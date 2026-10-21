@@ -45,10 +45,10 @@ export const OneRepMax = {
   },
 
   /**
-   * After a session. No 1RM yet (or the plan had none): the performed sets define it —
-   * "see what the person can do". Swapped to another exercise: the plan was for a different
-   * lift, so an existing 1RM is kept. Otherwise core's rules: all done → +2 %, near miss → same,
-   * bigger miss → what was shown; a deload never changes it.
+   * After a session. No 1RM yet: the performed sets define it — "see what the person can do".
+   * Swapped, or the plan had no 1RM: the weight was picked by eye, not prescribed, so an existing
+   * 1RM only goes up (to what the sets showed), never down. Otherwise core's rules: all done →
+   * +2 %, near miss → same, bigger miss → what was shown; a deload never changes it.
    */
   afterSession(args: {
     current: number | null;
@@ -60,7 +60,7 @@ export const OneRepMax = {
 
     if (current === null || planned.needsOneRepMax || swapped) {
       const shown = OneRepMax.round(bestOneRepMax(performed));
-      const after = (current === null || planned.needsOneRepMax) && shown > 0 ? shown : current;
+      const after = current === null ? (shown > 0 ? shown : null) : Math.max(current, shown);
       return {
         outcome: 'firstSession',
         missedReps: 0,

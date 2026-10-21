@@ -102,31 +102,36 @@ describe('WorkoutLog.record', () => {
 
   describe('swapped to an alternative that has a 1RM', () => {
     const b = userProgram({ nextSessionPosition: 1 });
-    const swapTo = (plan: SessionPlan) =>
+    // The weight was picked by eye, so the squat 1RM (150) only goes up, never down.
+    const swapTo = (plan: SessionPlan, load: number) =>
       WorkoutLog.record(b, plan, {
         sessionId: plan.sessionId,
         readiness: 'orange',
         performedOn: '2026-10-21',
-        exercises: [
-          { sessionExerciseId: 'b1', exerciseId: 'squat', sets: [{ load: 100, reps: 5 }] },
-        ],
+        exercises: [{ sessionExerciseId: 'b1', exerciseId: 'squat', sets: [{ load, reps: 5 }] }],
       });
 
-    it('keeps it when the planned exercise had a 1RM', () => {
-      const log = swapTo(planFor(b, { 'leg-press': 200, squat: 150 }, BODYWEIGHT));
-      expect(log.results[0]).toMatchObject({
-        outcome: 'firstSession',
-        oneRepMaxBefore: 150,
-        oneRepMaxAfter: 150,
+    describe.each([
+      ['the planned exercise had a 1RM', { 'leg-press': 200, squat: 150 }],
+      ['the planned exercise had none', { squat: 150 }],
+    ])('when %s', (_, oneRepMaxes) => {
+      it('keeps it when the sets show less', () => {
+        const log = swapTo(planFor(b, oneRepMaxes, BODYWEIGHT), 100);
+        expect(log.results[0]).toMatchObject({
+          outcome: 'firstSession',
+          oneRepMaxBefore: 150,
+          oneRepMaxAfter: 150,
+        });
+        expect(log.oneRepMaxUpdates.size).toBe(0);
       });
-      expect(log.oneRepMaxUpdates.size).toBe(0);
-    });
 
-    it('replaces it with the shown one when the planned exercise had none (as before 005)', () => {
-      const log = swapTo(planFor(b, { squat: 150 }, BODYWEIGHT));
-      const shown = OneRepMax.round(estimateOneRepMax(100, 5));
-      expect(log.results[0]).toMatchObject({ oneRepMaxBefore: 150, oneRepMaxAfter: shown });
-      expect(log.oneRepMaxUpdates.get('squat')).toBe(shown);
+      it('raises it when the sets show more', () => {
+        const log = swapTo(planFor(b, oneRepMaxes, BODYWEIGHT), 150);
+        const shown = OneRepMax.round(estimateOneRepMax(150, 5));
+        expect(shown).toBeGreaterThan(150);
+        expect(log.results[0]).toMatchObject({ oneRepMaxBefore: 150, oneRepMaxAfter: shown });
+        expect(log.oneRepMaxUpdates.get('squat')).toBe(shown);
+      });
     });
   });
 });
