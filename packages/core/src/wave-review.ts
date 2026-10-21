@@ -21,6 +21,11 @@ type Readiness = 'green' | 'orange' | 'red';
 
 /** One planned session of the lift in the block, as the review sees it. */
 export interface ReviewSession {
+  /**
+   * The lift's role in this session (default main). Only sessions where it is main count: a
+   * skipped session where it is an accessory, or absent, says nothing about it (SPEC notebook N4).
+   */
+  role?: 'main' | 'accessory';
   /** Deload week: not part of the review. */
   deload: boolean;
   /** The slot has modifiers (a pause): its sets say nothing about the wave, left out. */
@@ -31,7 +36,7 @@ export interface ReviewSession {
     /** Prescribed load (added weight for pull-ups / dips); null = picked by the athlete. */
     load: number | null;
   };
-  /** Null when the session was not logged. */
+  /** Null when the session was not logged, was skipped or the lift was left out of it. */
   logged: {
     readiness: Readiness;
     /** Weight on the bar / belt × reps, as done. */
@@ -52,7 +57,11 @@ export interface ReviewFacts {
   readiness: Record<Readiness, number>;
 }
 
-/** The facts of one lift over a block, without the deload week and paused (modified) slots. */
+/**
+ * The facts of one lift over a block, without the deload week, paused (modified) slots and
+ * sessions where it is not main. Only the planned sets count: sets beyond the plan are the
+ * athlete's extra and do not change the facts (SPEC notebook T2).
+ */
 export function collectReviewFacts(sessions: readonly ReviewSession[]): ReviewFacts {
   const facts: ReviewFacts = {
     sessionsPlanned: 0,
@@ -64,7 +73,7 @@ export function collectReviewFacts(sessions: readonly ReviewSession[]): ReviewFa
     readiness: { green: 0, orange: 0, red: 0 },
   };
   for (const s of sessions) {
-    if (s.deload || s.modified) continue;
+    if (s.deload || s.modified || (s.role ?? 'main') !== 'main') continue;
     facts.sessionsPlanned++;
     facts.setsPlanned += s.planned.sets;
     if (!s.logged) continue;
@@ -72,7 +81,7 @@ export function collectReviewFacts(sessions: readonly ReviewSession[]): ReviewFa
     facts.readiness[s.logged.readiness]++;
 
     const { repsMin, load } = s.planned;
-    const done = s.logged.sets;
+    const done = s.logged.sets.slice(0, s.planned.sets);
     facts.setsDone += done.filter(
       (d) => d.reps >= repsMin && (load === null || d.load >= load),
     ).length;

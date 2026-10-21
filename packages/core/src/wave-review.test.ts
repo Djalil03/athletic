@@ -150,6 +150,43 @@ describe('collectReviewFacts', () => {
     });
   });
 
+  it('only the planned sets count: a 4th set over a plan of 3 is the athlete’s extra', () => {
+    const plan = { sets: 3, repsMin: 6, load: 20 };
+    const extra = [...done(20, 6), { load: 15, reps: 2 }];
+    expect(collectReviewFacts([week(plan, extra)])).toEqual(
+      collectReviewFacts([week(plan, done(20, 6))]),
+    );
+    expect(collectReviewFacts([week(plan, extra)])).toMatchObject({
+      setsPlanned: 3,
+      setsDone: 3,
+      maxMissedReps: 0,
+      // The light 4th set is not a lowered session either.
+      loweredSessions: 0,
+    });
+  });
+
+  it('a skipped session where the lift is not main does not change its facts (N4)', () => {
+    const plan = { sets: 3, repsMin: 6, load: 20 };
+    const pullUpWeeks = [0, 1, 2, 3].map(() => week(plan, done(20, 6)));
+    // Arm day: pull-ups are an accessory there, and the day was skipped.
+    const armSkipped = week({ sets: 2, repsMin: 10, load: 10 }, null, { role: 'accessory' });
+    expect(collectReviewFacts([...pullUpWeeks, armSkipped])).toEqual(
+      collectReviewFacts(pullUpWeeks),
+    );
+  });
+
+  it('a skipped session where the lift is main is "not logged": pull-ups 3 of 4', () => {
+    const plan = { sets: 3, repsMin: 6, load: 20 };
+    const facts = collectReviewFacts([
+      week(plan, done(20, 6)),
+      week(plan, null),
+      week(plan, done(20, 6)),
+      week(plan, done(20, 6)),
+    ]);
+    expect(facts).toMatchObject({ sessionsPlanned: 4, sessionsLogged: 3 });
+    expect(recommendReview(facts, wave)).toEqual({ increment: 2.5, reason: 'incomplete' });
+  });
+
   it('leaves out the deload week and paused (modified) slots', () => {
     const facts = collectReviewFacts([
       week({ sets: 3, repsMin: 6, load: 20 }, done(20, 6)),

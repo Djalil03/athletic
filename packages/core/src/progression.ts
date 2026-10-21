@@ -37,7 +37,31 @@ export interface PercentWeeksRule {
   percents: readonly number[];
 }
 
+/** The rules of a programme template (validateRule, the admin editor, the wave). */
 export type ProgressionRule = RepWaveRule | BlockStepRule | StraightRule | PercentWeeksRule;
+
+/**
+ * A slot the athlete added to their own version of the programme (task 014, SPEC notebook P1):
+ * a number of sets, no percentages and no 1RM — "в прошлый раз" is the guide. Never in a template.
+ */
+export interface FreeRule {
+  type: 'free';
+  sets: number;
+}
+
+/** The rule of a slot in an effective session: the template's, or free for an added slot. */
+export type SlotRule = ProgressionRule | FreeRule;
+
+export const isFreeRule = (rule: SlotRule): rule is FreeRule => rule.type === 'free';
+
+/** What a free rule plans: sets, nothing else. */
+export interface FreePlan {
+  sets: number;
+  repsMin: null;
+  repsMax: null;
+  deload: false;
+  load: null;
+}
 
 export interface CyclePosition {
   /** 0-based index of the block (mesocycle) inside the programme. */
@@ -76,7 +100,21 @@ export function planExercise(
   rule: ProgressionRule,
   position: CyclePosition,
   ctx: PlanContext,
-): PlannedExercise {
+): PlannedExercise;
+export function planExercise(
+  rule: SlotRule,
+  position: CyclePosition,
+  ctx: PlanContext,
+): PlannedExercise | FreePlan;
+/** The plan of one week: sets, reps and load; a free rule gives the sets only. */
+export function planExercise(
+  rule: SlotRule,
+  position: CyclePosition,
+  ctx: PlanContext,
+): PlannedExercise | FreePlan {
+  if (rule.type === 'free') {
+    return { sets: rule.sets, repsMin: null, repsMax: null, deload: false, load: null };
+  }
   const base = {
     oneRepMax: ctx.oneRepMax,
     exercise: ctx.exercise,
