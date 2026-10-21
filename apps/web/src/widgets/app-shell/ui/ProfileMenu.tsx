@@ -3,6 +3,7 @@ import { LogOut, Settings } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { isAdmin, useSession } from '@/entities/session';
 import { useSignOut } from '@/features/auth';
+import { RestTimerMenuItem } from '@/features/rest-timer';
 import { LanguageMenuGroup } from '@/features/select-language';
 import { ThemeMenuGroup } from '@/features/select-theme';
 import { Menu, MenuItem, MenuLabel, MenuSeparator } from '@/shared/ui';
@@ -31,6 +32,8 @@ export function ProfileMenu() {
       <ThemeMenuGroup />
       <MenuSeparator />
       <LanguageMenuGroup />
+      <MenuSeparator />
+      <RestTimerMenuItem />
       <MenuSeparator />
       {isAdmin(session) && (
         <MenuItem

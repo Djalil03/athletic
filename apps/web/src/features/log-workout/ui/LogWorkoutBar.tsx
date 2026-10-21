@@ -1,27 +1,25 @@
-import type { Readiness } from '@athletic/core';
 import { useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { ExerciseEntry } from '@/entities/workout';
+import { workoutExercises, type Notebook } from '@/entities/workout';
 import {
   getGetOneRepMaxHistoryQueryKey,
+  getGetTodayQueryKey,
   getListProgressExercisesQueryKey,
   getListWorkoutsQueryKey,
   useLogWorkout,
   type TodayDto,
   type WorkoutResultDto,
 } from '@/shared/api';
-import { errorText, localIsoDate, parseDecimal } from '@/shared/lib';
+import { errorText, localIsoDate } from '@/shared/lib';
 import { Button, ErrorNote } from '@/shared/ui';
 
 /** What the result screen needs to know about each exercise of the session. */
 export type LoggedExercises = Record<string, { name: string; bodyweightLoaded: boolean }>;
 
 interface Props {
-  plan: TodayDto;
-  readiness: Readiness | null;
-  /** Same order as plan.exercises. */
-  entries: ExerciseEntry[];
+  /** The session's plan; null for a free workout. */
+  plan: TodayDto | null;
+  notebook: Notebook;
   /** Shown above the button (e.g. "rate your readiness first"). */
   warn: string | null;
   onNeedReadiness: () => void;
@@ -29,53 +27,45 @@ interface Props {
 }
 
 /**
- * Sends the sets marked done. The server recomputes the plan and checks the session;
- * exercises with no done sets are left out. The clientId is made once per opened workout, so a
- * retry after a dropped connection is recognised and recorded only once (task 007).
+ * Sends the workout as it was done (task 016): the exercises in their order, the ticked sets
+ * with their rest, the note. The server recomputes the plan and checks the session. The
+ * clientId lives in the notebook (and its draft), so a retry after a dropped connection — even
+ * after a reload — is recognised and recorded only once (task 007).
  */
-export function LogWorkoutBar({
-  plan,
-  readiness,
-  entries,
-  warn,
-  onNeedReadiness,
-  onLogged,
-}: Props) {
+export function LogWorkoutBar({ plan, notebook, warn, onNeedReadiness, onLogged }: Props) {
   const { t } = useTranslation();
   const log = useLogWorkout();
   const qc = useQueryClient();
-  const [clientId] = useState(() => crypto.randomUUID());
 
   const submit = async () => {
-    if (!readiness) {
+    // A programme session needs the readiness; a free one may go without.
+    if (plan && !notebook.readiness) {
       onNeedReadiness();
       return;
     }
-    const exercises = plan.exercises
-      .map((p, i) => {
-        const e = entries[i];
-        const sets = e.sets
-          .filter((s) => s.done)
-          .map((s) => ({ load: parseDecimal(s.load) || 0, reps: s.reps }));
-        return { sessionExerciseId: p.sessionExerciseId, exerciseId: e.exerciseId, sets };
-      })
-      .filter((e) => e.sets.length > 0);
-
-    const res = await log
-      .mutateAsync({
-        data: {
-          clientId,
-          performedOn: localIsoDate(),
+    const common = {
+      clientId: notebook.clientId,
+      performedOn: localIsoDate(),
+      ...(notebook.notes.trim() && { notes: notebook.notes.trim() }),
+      exercises: workoutExercises(notebook),
+    };
+    const data = plan
+      ? {
+          ...common,
           userProgramId: plan.userProgram.id,
           sessionId: plan.sessionId,
-          readiness,
-          exercises,
-        },
-      })
-      .catch(() => null);
+          readiness: notebook.readiness!,
+        }
+      : {
+          ...common,
+          kind: 'free' as const,
+          ...(notebook.readiness && { readiness: notebook.readiness }),
+        };
+    const res = await log.mutateAsync({ data }).catch(() => null);
     if (!res) return;
-    // The progress screen is stale now: new 1RM points and a new row in the feed.
+    // Today, the progress screen and the feed are stale now.
     for (const queryKey of [
+      getGetTodayQueryKey(),
       getListWorkoutsQueryKey(),
       getListProgressExercisesQueryKey(),
       getGetOneRepMaxHistoryQueryKey(),
@@ -83,9 +73,15 @@ export function LogWorkoutBar({
       void qc.invalidateQueries({ queryKey });
     }
     const exercisesById: LoggedExercises = {};
-    for (const p of plan.exercises) {
+    for (const e of notebook.exercises) {
+      exercisesById[e.exercise.id] = {
+        name: e.exercise.name,
+        bodyweightLoaded: e.exercise.bodyweightLoaded,
+      };
+    }
+    for (const p of plan?.exercises ?? []) {
       for (const e of [p.exercise, ...p.alternatives])
-        exercisesById[e.id] = { name: e.name, bodyweightLoaded: e.bodyweightLoaded };
+        exercisesById[e.id] ??= { name: e.name, bodyweightLoaded: e.bodyweightLoaded };
     }
     onLogged(res, exercisesById);
   };
@@ -99,7 +95,7 @@ export function LogWorkoutBar({
         variant="primary"
         size="lg"
         block
-        onClick={submit}
+        onClick={() => void submit()}
         loading={log.isPending}
         loadingText={t('today.saving')}
       >

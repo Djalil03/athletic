@@ -14,7 +14,7 @@ import { ProgramsPage } from '@/pages/programs';
 import { ProgressPage } from '@/pages/progress';
 import { StartProgramPage } from '@/pages/start-program';
 import { TodayPage } from '@/pages/today';
-import { WorkoutPage } from '@/pages/workout';
+import { FreeWorkoutPage, WorkoutPage } from '@/pages/workout';
 import { AdminShell } from '@/widgets/admin-shell';
 import { AppShell } from '@/widgets/app-shell';
 
@@ -51,6 +51,12 @@ const app = createRoute({
   component: AppShell,
 });
 const today = createRoute({ getParentRoute: () => app, path: '/', component: TodayPage });
+// Matched before /workout/$sessionId: a static path wins over a parameter.
+const freeWorkout = createRoute({
+  getParentRoute: () => app,
+  path: '/workout/free',
+  component: FreeWorkoutPage,
+});
 const workout = createRoute({
   getParentRoute: () => app,
   path: '/workout/$sessionId',
@@ -137,7 +143,7 @@ const adminProgram = createRoute({
 const routeTree = root.addChildren([
   login,
   register,
-  app.addChildren([today, workout, review, progress, programs, startProgram]),
+  app.addChildren([today, freeWorkout, workout, review, progress, programs, startProgram]),
   admin.addChildren([
     adminIndex,
     adminExercises.addChildren([adminExercisesIndex, adminExercise]),

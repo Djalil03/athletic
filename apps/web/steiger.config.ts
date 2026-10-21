@@ -26,8 +26,6 @@ export default defineConfig([
       './src/features/log-workout/**',
       './src/features/rate-readiness/**',
       './src/features/start-program/**',
-      './src/features/swap-exercise/**',
-      './src/widgets/exercise-card/**',
       './src/widgets/workout-result/**',
     ],
     rules: { 'fsd/insignificant-slice': 'off' },
@@ -35,7 +33,15 @@ export default defineConfig([
   {
     // Task 019 names these slices: the week strip and "next week" are Today's for now; the
     // notebook (020) and the feed (022) are the next places they may show up.
-    files: ['./src/widgets/week-strip/**', './src/features/advance-week/**'],
+    files: [
+      './src/widgets/week-strip/**',
+      './src/features/advance-week/**',
+      // Task 020 names these: the notebook's parts, used by the workout page (022 reuses them).
+      './src/widgets/workout-notebook/**',
+      './src/features/edit-workout/**',
+      './src/features/rest-timer/**',
+      './src/features/workout-draft/**',
+    ],
     rules: { 'fsd/insignificant-slice': 'off' },
   },
 ]);

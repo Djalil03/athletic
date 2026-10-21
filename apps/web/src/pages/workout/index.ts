@@ -1,1 +1,1 @@
-export { WorkoutPage } from './ui/WorkoutPage';
+export { FreeWorkoutPage, WorkoutPage } from './ui/WorkoutPage';

@@ -89,3 +89,32 @@ export function MenuRadioGroup<T extends string>({
     </M.Group>
   );
 }
+
+/** An on / off setting in a menu (the rest timer); a check when on. */
+export function MenuCheckboxItem({
+  checked,
+  onChange,
+  icon,
+  children,
+}: {
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+  icon?: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <M.CheckboxItem
+      checked={checked}
+      onCheckedChange={(v) => onChange(v === true)}
+      // Stays open: a setting is toggled and checked, not chosen and gone.
+      onSelect={(e) => e.preventDefault()}
+      className={item}
+    >
+      {icon && <span className="text-ink-muted">{icon}</span>}
+      <span className="flex-1">{children}</span>
+      <M.ItemIndicator>
+        <Check size={18} strokeWidth={2.4} aria-hidden />
+      </M.ItemIndicator>
+    </M.CheckboxItem>
+  );
+}

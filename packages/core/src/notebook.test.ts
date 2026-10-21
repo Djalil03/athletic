@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { lastTime, restToStore } from './index';
+import { lastTime, restToStore, setsVerdict } from './index';
 
 describe('restToStore', () => {
   it('keeps 15 s to 15 min, drops the rest', () => {
@@ -36,5 +36,31 @@ describe('lastTime', () => {
 
   it('never done: nothing', () => {
     expect(lastTime([], 0)).toBeNull();
+  });
+});
+
+describe('setsVerdict', () => {
+  const plan = { sets: 3, repsMin: 6, repsMax: 8 };
+  const done = (...reps: number[]) => reps.map((r) => ({ reps: r, done: true }));
+
+  it('nothing ticked yet: no line', () => {
+    expect(setsVerdict(plan, [{ reps: 6, done: false }])).toBeNull();
+  });
+
+  it('within the range: to plan', () => {
+    expect(setsVerdict(plan, done(6, 8, 7))).toEqual({ kind: 'plan' });
+  });
+
+  it('under the lower bound: short by the reps missing', () => {
+    expect(setsVerdict(plan, done(6, 5, 3))).toEqual({ kind: 'short', reps: 4 });
+  });
+
+  it('over the upper bound or an extra set: over plan', () => {
+    expect(setsVerdict(plan, done(9, 8, 8))).toEqual({ kind: 'over', reps: 1 });
+    expect(setsVerdict(plan, done(6, 6, 6, 5))).toEqual({ kind: 'over', reps: 5 });
+  });
+
+  it('a set not ticked does not count', () => {
+    expect(setsVerdict(plan, [...done(6, 6), { reps: 0, done: false }])).toEqual({ kind: 'plan' });
   });
 });

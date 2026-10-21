@@ -1,0 +1,130 @@
+import { DndContext } from '@dnd-kit/core';
+import { SortableContext } from '@dnd-kit/sortable';
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { useState } from 'react';
+import type { NotebookExercise } from '@/entities/workout';
+import type { ExerciseDto, PlannedExerciseDto } from '@/shared/api';
+import { NotebookExerciseCard } from './NotebookExerciseCard';
+
+const PULL: ExerciseDto = {
+  id: 'pull',
+  slug: 'weighted-pull-up',
+  name: 'Подтягивания с отягощением',
+  equipment: [],
+  primaryMuscles: [],
+  secondaryMuscles: [],
+  movements: [],
+  bodyweightLoaded: true,
+  repTolerance: 1,
+};
+const planned: PlannedExerciseDto = {
+  sessionExerciseId: 'slot-pull',
+  source: 'template',
+  exercise: PULL,
+  alternatives: [],
+  role: 'main',
+  sets: 3,
+  repsMin: 6,
+  repsMax: 8,
+  deload: false,
+  needsOneRepMax: false,
+  prescribedLoad: 25,
+  totalLoad: 105,
+  percent: 0.72,
+  belowBodyweight: false,
+  oneRepMax: 130,
+  previousLoad: 22.5,
+  lastTime: null,
+};
+const item = (patch: Partial<NotebookExercise> = {}): NotebookExercise => ({
+  key: 'pull',
+  slotId: 'slot-pull',
+  exercise: PULL,
+  removed: false,
+  lastTime: { performedOn: '2026-10-14', sets: [{ load: 22.5, reps: 7, restSeconds: 150 }] },
+  sets: [0, 1, 2].map(() => ({ load: '25', reps: 6, done: false, restSeconds: null })),
+  ...patch,
+});
+const noop = () => undefined;
+
+const meta = {
+  title: 'widgets/NotebookExerciseCard',
+  component: NotebookExerciseCard,
+  args: {
+    item: item(),
+    planned,
+    phase: 'accumulation',
+    isFirst: true,
+    isLast: false,
+    restSince: null,
+    onTick: noop,
+    onSetChange: noop,
+    onLower: noop,
+    onAddSet: noop,
+    onRemoveLastSet: noop,
+    onReplace: noop,
+    onRemove: noop,
+    onRestore: noop,
+    onMove: noop,
+  },
+  decorators: [
+    (Story) => (
+      <DndContext>
+        <SortableContext items={['pull']}>
+          <ol className="m-0 max-w-xl list-none p-0">{Story()}</ol>
+        </SortableContext>
+      </DndContext>
+    ),
+  ],
+  render: function Render(args) {
+    const [value, setValue] = useState(args.item);
+    return (
+      <NotebookExerciseCard
+        {...args}
+        item={value}
+        onTick={(i) =>
+          setValue((v) => ({
+            ...v,
+            sets: v.sets.map((s, j) => (j === i ? { ...s, done: !s.done } : s)),
+          }))
+        }
+        onSetChange={(i, update) =>
+          setValue((v) => ({ ...v, sets: v.sets.map((s, j) => (j === i ? update(s) : s)) }))
+        }
+      />
+    );
+  },
+} satisfies Meta<typeof NotebookExerciseCard>;
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+/** The plan, last time under each set; tick the discs. */
+export const ToPlan: Story = {};
+
+/** Two sets done, the rest clock under the second. */
+export const Resting: Story = {
+  args: {
+    item: item({
+      sets: [
+        { load: '25', reps: 7, done: true, restSeconds: null },
+        { load: '25', reps: 6, done: true, restSeconds: 140 },
+        { load: '25', reps: 6, done: false, restSeconds: null },
+      ],
+    }),
+    restSince: { index: 1, since: Date.now() - 72_000 },
+  },
+};
+
+/** An exercise added during the workout: no plan, last time is the guide. */
+export const Added: Story = {
+  args: {
+    planned: null,
+    item: item({
+      slotId: null,
+      sets: [0, 1, 2].map(() => ({ load: '', reps: 0, done: false, restSeconds: null })),
+    }),
+  },
+};
+
+/** Left out: a line with "Вернуть". */
+export const Removed: Story = { args: { item: item({ removed: true }) } };

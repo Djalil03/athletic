@@ -4,9 +4,9 @@ import { useTranslation } from 'react-i18next';
 import type { LoggedExercises } from '@/features/log-workout';
 import { useGetTodaySession, type WorkoutResultDto } from '@/shared/api';
 import { errorText } from '@/shared/lib';
-import { Button, ErrorNote, Spinner } from '@/shared/ui';
+import { Button, ErrorNote, Spinner, toast } from '@/shared/ui';
+import { WorkoutNotebook } from '@/widgets/workout-notebook';
 import { WorkoutResult } from '@/widgets/workout-result';
-import { SessionView } from './SessionView';
 
 interface Logged {
   result: WorkoutResultDto;
@@ -15,8 +15,8 @@ interface Logged {
 }
 
 /**
- * A session of the current week, opened from Today (task 019): its plan, done and logged here,
- * then the result. A session already done or skipped (another tab, a stale link) is not open.
+ * A session of the current week, opened from Today (tasks 019, 020): the notebook, then the
+ * result. A session already done or skipped (another tab, a stale link) is not open.
  */
 export function WorkoutPage({ sessionId }: { sessionId: string }) {
   const { t } = useTranslation();
@@ -48,12 +48,27 @@ export function WorkoutPage({ sessionId }: { sessionId: string }) {
   }
   const plan = day.data;
   return (
-    <SessionView
+    <WorkoutNotebook
       key={plan.sessionId}
       plan={plan}
       onLogged={(result, exercises) =>
         setLogged({ result, exercises, position: plan.userProgram.position })
       }
+    />
+  );
+}
+
+/** A workout outside the programme (SPEC notebook F1): an empty notebook, then back to Today. */
+export function FreeWorkoutPage() {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  return (
+    <WorkoutNotebook
+      plan={null}
+      onLogged={() => {
+        toast(t('notebook.logged'));
+        void navigate({ to: '/' });
+      }}
     />
   );
 }

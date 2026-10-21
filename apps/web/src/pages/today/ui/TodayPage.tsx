@@ -144,6 +144,9 @@ function WeekOverview({ today }: { today: TodayDto }) {
         >
           {t('week.start', { name: shown?.sessionName ?? '' })}
         </Button>
+        <Button asChild variant="secondary" block>
+          <Link to="/workout/free">{t('week.free')}</Link>
+        </Button>
       </div>
 
       <AdvanceWeekSheet
