@@ -1,8 +1,8 @@
 import type { Locale } from '@athletic/core';
 import { Controller, Get, Param, Post, Query } from '@nestjs/common';
 import { ApiBearerAuth, ApiOkResponse, ApiTags } from '@nestjs/swagger';
-import { CurrentUser, type AuthUser } from '../common/auth.js';
-import { RequestLocale } from '../common/locale.js';
+import { CurrentUser, type AuthUser } from '../shared/http/auth.js';
+import { RequestLocale } from '../shared/http/locale.js';
 import {
   ExerciseDto,
   ExerciseQueryDto,

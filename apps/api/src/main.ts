@@ -1,6 +1,6 @@
 import { SwaggerModule } from '@nestjs/swagger';
 import { buildOpenApi, createApp } from './app.js';
-import { loadConfig } from './config.js';
+import { loadConfig } from './shared/config/config.js';
 
 const config = loadConfig();
 const app = await createApp(config);

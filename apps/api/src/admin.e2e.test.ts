@@ -7,9 +7,9 @@ import { eq } from 'drizzle-orm';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, it } from 'vitest';
 import { createApp } from './app.js';
-import type { Db } from './db/client.js';
-import { DB } from './db/db.module.js';
-import { users } from './db/schema.js';
+import type { Db } from './shared/db/client.js';
+import { DB } from './shared/db/db.module.js';
+import { users } from './shared/db/schema.js';
 
 const hasDb = Boolean(process.env.DATABASE_URL);
 

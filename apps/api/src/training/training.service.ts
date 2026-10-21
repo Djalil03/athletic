@@ -11,10 +11,10 @@ import {
 } from '@athletic/core';
 import { BadRequestException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { and, asc, desc, eq, inArray } from 'drizzle-orm';
-import { pickTranslation } from '../common/locale.js';
+import { pickTranslation } from '../shared/kernel/index.js';
 import { CatalogService } from '../catalog/catalog.service.js';
-import type { Db } from '../db/client.js';
-import { DB } from '../db/db.module.js';
+import type { Db } from '../shared/db/client.js';
+import { DB } from '../shared/db/db.module.js';
 import {
   bodyMetrics,
   oneRepMaxes,
@@ -24,7 +24,7 @@ import {
   setLogs,
   userPrograms,
   workouts,
-} from '../db/schema.js';
+} from '../shared/db/schema.js';
 import type {
   ExerciseResultDto,
   LogWorkoutDto,

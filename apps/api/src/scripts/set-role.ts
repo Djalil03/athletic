@@ -1,8 +1,8 @@
 // pnpm --filter @athletic/api user:role <email> <user|admin>
 // The role is carried in the access token, so it takes effect on the next token refresh (≤ 15 min).
 import { sql } from 'drizzle-orm';
-import { createDb } from '../db/client.js';
-import { roleEnum, users } from '../db/schema.js';
+import { createDb } from '../shared/db/client.js';
+import { roleEnum, users } from '../shared/db/schema.js';
 
 type Role = (typeof roleEnum.enumValues)[number];
 const isRole = (v: string | undefined): v is Role => roleEnum.enumValues.includes(v as Role);

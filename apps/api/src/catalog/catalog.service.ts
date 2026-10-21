@@ -1,9 +1,9 @@
 import type { Locale } from '@athletic/core';
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { and, arrayContains, asc, eq, inArray, isNull, or, type SQL } from 'drizzle-orm';
-import { pickTranslation } from '../common/locale.js';
-import type { Db } from '../db/client.js';
-import { DB } from '../db/db.module.js';
+import { pickTranslation } from '../shared/kernel/index.js';
+import type { Db } from '../shared/db/client.js';
+import { DB } from '../shared/db/db.module.js';
 import {
   exercises,
   programs,
@@ -11,7 +11,7 @@ import {
   programTranslations,
   sessionExercises,
   sessionTranslations,
-} from '../db/schema.js';
+} from '../shared/db/schema.js';
 import type {
   ExerciseDto,
   ExerciseQueryDto,

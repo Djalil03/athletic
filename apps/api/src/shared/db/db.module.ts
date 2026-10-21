@@ -1,6 +1,6 @@
 import { Global, Inject, Module, type OnApplicationShutdown } from '@nestjs/common';
 import type pg from 'pg';
-import { CONFIG, type AppConfig } from '../config.js';
+import { CONFIG, type AppConfig } from '../config/config.js';
 import { createDb } from './client.js';
 
 export const DB = Symbol('DB');

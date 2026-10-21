@@ -7,11 +7,11 @@ import { ApiPropertyOptional } from '@nestjs/swagger';
 import { LOCALES } from '@athletic/core';
 import { UserDto } from '../auth/auth.dto.js';
 import { toUserDto } from '../auth/auth.service.js';
-import { CurrentUser, type AuthUser } from '../common/auth.js';
-import { RequestLocale } from '../common/locale.js';
-import type { Db } from '../db/client.js';
-import { DB } from '../db/db.module.js';
-import { users } from '../db/schema.js';
+import { CurrentUser, type AuthUser } from '../shared/http/auth.js';
+import { RequestLocale } from '../shared/http/locale.js';
+import type { Db } from '../shared/db/client.js';
+import { DB } from '../shared/db/db.module.js';
+import { users } from '../shared/db/schema.js';
 import {
   BodyMetricInputDto,
   LogWorkoutDto,

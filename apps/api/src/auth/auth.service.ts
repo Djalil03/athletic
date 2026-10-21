@@ -1,11 +1,11 @@
 import { ConflictException, Inject, Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { and, eq, isNull, sql } from 'drizzle-orm';
-import { CONFIG, type AppConfig } from '../config.js';
-import type { Db } from '../db/client.js';
-import { DB } from '../db/db.module.js';
-import { refreshTokens, users } from '../db/schema.js';
-import type { AccessTokenPayload } from '../common/auth.js';
+import { CONFIG, type AppConfig } from '../shared/config/config.js';
+import type { Db } from '../shared/db/client.js';
+import { DB } from '../shared/db/db.module.js';
+import { refreshTokens, users } from '../shared/db/schema.js';
+import type { AccessTokenPayload } from '../shared/http/auth.js';
 import type { AuthResponseDto, LoginDto, RegisterDto, UserDto } from './auth.dto.js';
 import { hashPassword, sha256, verifyPassword } from './password.js';
 

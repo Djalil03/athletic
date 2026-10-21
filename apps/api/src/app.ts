@@ -5,9 +5,10 @@ import { DocumentBuilder, SwaggerModule, type OpenAPIObject } from '@nestjs/swag
 import { AdminModule } from './admin/admin.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { CatalogModule } from './catalog/catalog.module.js';
-import { Public } from './common/auth.js';
-import { CONFIG, loadConfig, type AppConfig } from './config.js';
-import { DbModule } from './db/db.module.js';
+import { Public } from './shared/http/auth.js';
+import { CONFIG, loadConfig, type AppConfig } from './shared/config/config.js';
+import { DomainErrorFilter } from './shared/http/domain-error.filter.js';
+import { DbModule } from './shared/db/db.module.js';
 import { TrainingModule } from './training/training.module.js';
 
 @Controller('health')
@@ -49,6 +50,7 @@ export async function createApp(config: AppConfig = loadConfig()): Promise<INest
   app.useGlobalPipes(
     new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }),
   );
+  app.useGlobalFilters(new DomainErrorFilter());
   app.enableShutdownHooks();
   return app;
 }
