@@ -172,12 +172,17 @@ export type SessionOutcome = 'complete' | 'nearMiss' | 'miss';
 export interface EvaluationSettings {
   /** Missed reps in total (vs. the lower bound) that still count as "fine". */
   nearMissMaxReps: number;
-  /** 1RM bump after a fully completed session (share). */
+  /**
+   * 1RM bump after a fully completed session (share).
+   * @deprecated The +2 % per session rule is replaced by progression methods (task 008): for
+   * waveReview / none the 1RM does not change inside a block. Unused once the API moves (009).
+   */
   completeBump: number;
 }
 
 export const DEFAULT_EVALUATION_SETTINGS: EvaluationSettings = {
   nearMissMaxReps: 2,
+  // eslint-disable-next-line @typescript-eslint/no-deprecated -- the deprecated rule itself (009 removes it)
   completeBump: 0.02,
 };
 
@@ -203,6 +208,9 @@ export function evaluateSession(
 }
 
 /**
+ * @deprecated Replaced by progression methods (task 008, waveReview / none): inside a block the
+ * 1RM no longer follows each session. Kept until the API stops calling it (task 009).
+ *
  * New 1RM after a session.
  * - complete → grows by `completeBump` (or to the best set's estimate if that is higher)
  * - nearMiss → unchanged
@@ -216,6 +224,7 @@ export function nextOneRepMax(
   opts: { deload?: boolean; settings?: Partial<EvaluationSettings> } = {},
 ): number {
   if (opts.deload) return current;
+  // eslint-disable-next-line @typescript-eslint/no-deprecated -- the deprecated rule itself (009 removes it)
   const { completeBump } = { ...DEFAULT_EVALUATION_SETTINGS, ...opts.settings };
   const shown = bestOneRepMax(performed);
   switch (evaluation.outcome) {

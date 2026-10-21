@@ -155,6 +155,7 @@ describe('after the session', () => {
     expect(evaluateSession(planned, [10, 10, 10]).missedReps).toBe(20);
   });
 
+  /* eslint-disable @typescript-eslint/no-deprecated -- the old per-session rule stays tested until 009 removes it */
   it('moves the 1RM in the right direction', () => {
     const sets = [{ load: 65, reps: 10 }];
     expect(nextOneRepMax(100, { outcome: 'complete', missedReps: 0 }, sets)).toBeCloseTo(102);
@@ -167,6 +168,7 @@ describe('after the session', () => {
       100,
     );
   });
+  /* eslint-enable @typescript-eslint/no-deprecated */
 });
 
 describe('nutrition', () => {
