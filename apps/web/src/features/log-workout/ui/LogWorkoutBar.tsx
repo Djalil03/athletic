@@ -2,8 +2,11 @@ import type { Readiness } from '@athletic/core';
 import { useTranslation } from 'react-i18next';
 import type { ExerciseEntry } from '@/entities/workout';
 import { useLogWorkout, type TodayDto, type WorkoutResultDto } from '@/shared/api';
-import { errorText } from '@/shared/lib';
-import { LegacyButton, ErrorNote } from '@/shared/ui';
+import { errorText, parseDecimal } from '@/shared/lib';
+import { Button, ErrorNote } from '@/shared/ui';
+
+/** What the result screen needs to know about each exercise of the session. */
+export type LoggedExercises = Record<string, { name: string; bodyweightLoaded: boolean }>;
 
 interface Props {
   plan: TodayDto;
@@ -13,7 +16,7 @@ interface Props {
   /** Shown above the button (e.g. "rate your readiness first"). */
   warn: string | null;
   onNeedReadiness: () => void;
-  onLogged: (result: WorkoutResultDto, names: Record<string, string>) => void;
+  onLogged: (result: WorkoutResultDto, exercises: LoggedExercises) => void;
 }
 
 /**
@@ -41,7 +44,7 @@ export function LogWorkoutBar({
         const e = entries[i];
         const sets = e.sets
           .filter((s) => s.done)
-          .map((s) => ({ load: Number(s.load.replace(',', '.')) || 0, reps: s.reps }));
+          .map((s) => ({ load: parseDecimal(s.load) || 0, reps: s.reps }));
         return { sessionExerciseId: p.sessionExerciseId, exerciseId: e.exerciseId, sets };
       })
       .filter((e) => e.sets.length > 0);
@@ -57,25 +60,29 @@ export function LogWorkoutBar({
       })
       .catch(() => null);
     if (!res) return;
-    const names: Record<string, string> = {};
+    const exercisesById: LoggedExercises = {};
     for (const p of plan.exercises) {
-      names[p.exercise.id] = p.exercise.name;
-      for (const a of p.alternatives) names[a.id] = a.name;
+      for (const e of [p.exercise, ...p.alternatives])
+        exercisesById[e.id] = { name: e.name, bodyweightLoaded: e.bodyweightLoaded };
     }
-    onLogged(res, names);
+    onLogged(res, exercisesById);
   };
 
   return (
-    <div className="sticky bottom-4 flex flex-col gap-3">
+    // Glass over the scrolling sets, right above the bottom navigation (--nav-h from AppShell).
+    <div className="sticky bottom-[calc(var(--nav-h)+var(--space-3))] z-20 -mx-2 flex flex-col gap-3 rounded-xl bg-glass p-2 shadow-lg [-webkit-backdrop-filter:var(--glass-blur)] [backdrop-filter:var(--glass-blur)] md:bottom-4">
       {warn && <ErrorNote>{warn}</ErrorNote>}
       {log.error ? <ErrorNote>{errorText(t, log.error)}</ErrorNote> : null}
-      <LegacyButton
+      <Button
+        variant="primary"
+        size="lg"
+        block
         onClick={submit}
-        disabled={log.isPending}
-        className="w-full shadow-[0_8px_32px_rgba(0,0,0,0.45)]"
+        loading={log.isPending}
+        loadingText={t('today.saving')}
       >
-        {log.isPending ? t('today.saving') : t('today.finish')}
-      </LegacyButton>
+        {t('today.finish')}
+      </Button>
     </div>
   );
 }

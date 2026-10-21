@@ -1,70 +1,162 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { AnimatePresence, motion } from 'motion/react';
+import { ArrowRight, X } from 'lucide-react';
+import { motion, useReducedMotion } from 'motion/react';
+import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { getGetTodayQueryKey, type WorkoutResultDto } from '@/shared/api';
-import { kg } from '@/shared/lib';
-import { LegacyButton } from '@/shared/ui';
+import { OneRepMaxGauge } from '@/entities/one-rep-max';
+import type { LoggedExercises } from '@/features/log-workout';
+import {
+  getGetTodayQueryKey,
+  useGetToday,
+  type ExerciseResultDto,
+  type WorkoutResultDto,
+} from '@/shared/api';
+import { currentLocale } from '@/shared/i18n';
+import { formatKg } from '@/shared/lib';
+import { Badge, Button, Card, IconButton, StatNumber } from '@/shared/ui';
 
-/** After logging: what happened to each lift's 1RM. The one orchestrated motion moment of the app. */
-export function WorkoutResult({
-  result,
-  names,
-  onDone,
-}: {
+interface Props {
   result: WorkoutResultDto;
-  names: Record<string, string>;
+  exercises: LoggedExercises;
+  /** Where the logged session was in the cycle (the programme has moved on since). */
+  position: { block: number; week: number };
+  loggedSessionId: string;
   onDone: () => void;
-}) {
+}
+
+const has = (v: number | null | undefined): v is number => v !== null && v !== undefined;
+
+/**
+ * After logging: the main lift's 1RM on the gauge (the one orchestrated motion moment of the
+ * app), the other lifts in rows, and what comes next.
+ */
+export function WorkoutResult({ result, exercises, position, loggedSessionId, onDone }: Props) {
   const { t } = useTranslation();
+  const locale = currentLocale();
+  const reduced = useReducedMotion();
   const qc = useQueryClient();
-  const done = async () => {
-    await qc.invalidateQueries({ queryKey: getGetTodayQueryKey() });
-    onDone();
-  };
-  const tone: Record<string, string> = {
-    complete: 'var(--color-plate-green)',
-    nearMiss: 'var(--color-plate-yellow)',
-    miss: 'var(--color-plate-red)',
-    firstSession: 'var(--color-plate-blue)',
-  };
+  // The programme has advanced: fetch the next session for the "Next" card (and for Today).
+  useEffect(() => {
+    void qc.invalidateQueries({ queryKey: getGetTodayQueryKey() });
+  }, [qc]);
+  const today = useGetToday();
+  const next = today.data && today.data.sessionId !== loggedSessionId ? today.data : null;
+  const nextFirst = next?.exercises[0];
+
+  const [lead, ...rest] = result.results;
+  const info = (r: ExerciseResultDto) => exercises[r.exerciseId];
+  const record =
+    lead && has(lead.oneRepMaxBefore) && has(lead.oneRepMaxAfter)
+      ? lead.oneRepMaxAfter > lead.oneRepMaxBefore
+      : false;
+  const kg = t('today.kg');
+
+  const appear = (i: number) =>
+    reduced
+      ? {}
+      : {
+          initial: { opacity: 0, y: 12 },
+          animate: { opacity: 1, y: 0 },
+          transition: { delay: 0.12 * i, duration: 0.28 },
+        };
 
   return (
-    <section className="flex flex-col gap-6 py-4">
-      <h1 className="font-display text-4xl font-bold">{t('result.title')}</h1>
-      <ol className="flex flex-col gap-3">
-        <AnimatePresence>
-          {result.results.map((r, i) => (
-            <motion.li
-              key={r.exerciseId}
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.12 * i, duration: 0.28 }}
-              className="flex flex-col gap-3 rounded-3xl bg-mat p-5"
-              style={{ borderLeft: `6px solid ${tone[r.outcome]}` }}
-            >
-              <p className="font-semibold">{names[r.exerciseId] ?? ''}</p>
-              <p className="text-sm text-dust">{t(`result.${r.outcome}`)}</p>
-              {r.oneRepMaxAfter !== null && r.oneRepMaxAfter !== undefined && (
-                <p className="flex items-baseline gap-3">
-                  <span className="text-sm text-dust">{t('result.oneRepMax')}</span>
-                  {r.oneRepMaxBefore !== null &&
-                    r.oneRepMaxBefore !== undefined &&
-                    r.oneRepMaxBefore !== r.oneRepMaxAfter && (
-                      <span className="numeral text-xl text-dust line-through decoration-1">
-                        {kg(r.oneRepMaxBefore)}
-                      </span>
-                    )}
-                  <span className="numeral text-3xl font-bold" style={{ color: tone[r.outcome] }}>
-                    {kg(r.oneRepMaxAfter)}
-                  </span>
-                  <span className="text-sm text-dust">{t('today.kg')}</span>
-                </p>
-              )}
-            </motion.li>
-          ))}
-        </AnimatePresence>
-      </ol>
-      <LegacyButton onClick={done}>{t('result.done')}</LegacyButton>
+    <section className="flex flex-col gap-6 pb-4">
+      <div className="flex items-center justify-between">
+        <IconButton variant="secondary" aria-label={t('result.close')} onClick={onDone}>
+          <X size={22} strokeWidth={2.4} aria-hidden />
+        </IconButton>
+        <span className="body-sm text-ink-muted">
+          {t('result.position', { block: position.block + 1, week: position.week + 1 })}
+        </span>
+      </div>
+
+      <header className="flex flex-col gap-2">
+        <h1 className="display m-0">{t('result.title')}</h1>
+        {lead && (
+          <p className="body m-0 text-ink-muted">
+            {info(lead)?.name}. {t(`result.${lead.outcome}`)}
+          </p>
+        )}
+      </header>
+
+      {lead && has(lead.oneRepMaxAfter) && (
+        <motion.div {...appear(0)}>
+          <Card tone="raised" className="flex flex-col items-center gap-4 py-8 text-center">
+            {record && <Badge tone="accent">{t('result.record')}</Badge>}
+            <OneRepMaxGauge
+              value={lead.oneRepMaxAfter}
+              previous={has(lead.oneRepMaxBefore) ? lead.oneRepMaxBefore : undefined}
+              unit={kg}
+              label={t('result.oneRepMaxOf', { name: info(lead)?.name ?? '' })}
+            />
+            <p className="body-sm m-0 max-w-xs text-ink-muted">
+              {info(lead)?.bodyweightLoaded && `${t('result.bodyweightNote')} `}
+              {t(`result.explain.${lead.outcome}`)}
+            </p>
+          </Card>
+        </motion.div>
+      )}
+
+      {rest.length > 0 && (
+        <ol className="m-0 flex list-none flex-col gap-3 p-0">
+          {rest.map((r, i) => {
+            const diff =
+              has(r.oneRepMaxBefore) && has(r.oneRepMaxAfter)
+                ? Math.round((r.oneRepMaxAfter - r.oneRepMaxBefore) * 10) / 10
+                : null;
+            return (
+              <motion.li key={r.exerciseId} {...appear(i + 1)}>
+                <Card tone="flat" className="flex items-center justify-between gap-4">
+                  <div className="flex min-w-0 flex-col gap-1">
+                    <span className="heading">{info(r)?.name}</span>
+                    <span className="body-sm text-ink-muted">{t(`result.${r.outcome}`)}</span>
+                  </div>
+                  {has(r.oneRepMaxAfter) && (
+                    <StatNumber
+                      className="shrink-0"
+                      label={t('result.oneRepMax')}
+                      value={formatKg(Math.round(r.oneRepMaxAfter * 10) / 10, locale)}
+                      unit={kg}
+                      delta={
+                        diff === null
+                          ? undefined
+                          : diff === 0
+                            ? { value: t('result.unchanged'), direction: 'flat' }
+                            : {
+                                value: `${diff > 0 ? '+' : '−'}${formatKg(Math.abs(diff), locale)} ${kg}`,
+                                direction: diff > 0 ? 'up' : 'down',
+                              }
+                      }
+                    />
+                  )}
+                </Card>
+              </motion.li>
+            );
+          })}
+        </ol>
+      )}
+
+      {next && nextFirst && (
+        <Card tone="flat" className="flex items-center gap-4">
+          <span className="grid size-12 shrink-0 place-items-center rounded-pill bg-surface-sunken text-accent-ink">
+            <ArrowRight size={22} strokeWidth={2.4} aria-hidden />
+          </span>
+          <span className="flex flex-col">
+            <span className="caption text-ink-muted">{t('result.nextLabel')}</span>
+            <span className="heading">
+              {next.sessionName}, {nextFirst.sets} ×{' '}
+              {nextFirst.repsMin === nextFirst.repsMax
+                ? nextFirst.repsMin
+                : `${nextFirst.repsMin}–${nextFirst.repsMax}`}
+            </span>
+          </span>
+        </Card>
+      )}
+
+      <Button variant="accent" size="lg" block onClick={onDone}>
+        {t('result.done')}
+      </Button>
     </section>
   );
 }

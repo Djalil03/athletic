@@ -1,1 +1,1 @@
-export { LogWorkoutBar } from './ui/LogWorkoutBar';
+export { LogWorkoutBar, type LoggedExercises } from './ui/LogWorkoutBar';

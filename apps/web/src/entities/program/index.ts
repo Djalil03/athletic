@@ -14,4 +14,3 @@ export {
   type SessionForm,
   type SlotForm,
 } from './model/draft';
-export { ProgramCard } from './ui/ProgramCard';

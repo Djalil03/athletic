@@ -1,4 +1,6 @@
 import type { PlannedExerciseDto } from '@/shared/api';
+import { currentLocale } from '@/shared/i18n';
+import { formatKg } from '@/shared/lib';
 
 /** What the user has entered for one set of the workout in progress. */
 export interface SetEntry {
@@ -20,7 +22,8 @@ export function initialEntry(p: PlannedExerciseDto, exerciseId = p.exercise.id):
   return {
     exerciseId,
     sets: Array.from({ length: p.sets }, () => ({
-      load: planned ? String(p.prescribedLoad) : '',
+      // Shown as typed: a comma in ru / kk (parseDecimal reads both).
+      load: planned ? formatKg(p.prescribedLoad!, currentLocale()) : '',
       reps: p.repsMin,
       done: false,
     })),

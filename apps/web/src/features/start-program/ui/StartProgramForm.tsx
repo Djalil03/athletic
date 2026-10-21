@@ -3,8 +3,8 @@ import { useNavigate } from '@tanstack/react-router';
 import { useMemo, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getGetTodayQueryKey, useStartProgram, type ProgramDetailDto } from '@/shared/api';
-import { errorText } from '@/shared/lib';
-import { LegacyButton, ErrorNote, Field } from '@/shared/ui';
+import { errorText, parseDecimal } from '@/shared/lib';
+import { Button, Card, ErrorNote, SegmentedControl, TextField } from '@/shared/ui';
 import { periodisedLifts } from '../model/periodised-lifts';
 
 /** Variant, body weight and a recent heavy set per main lift → starts the programme. */
@@ -26,7 +26,7 @@ export function StartProgramForm({ program: p }: { program: ProgramDetailDto }) 
     const oneRepMaxes = lifts
       .map((l) => ({
         exerciseId: l.id,
-        load: Number(sets[l.id]?.load?.replace(',', '.')),
+        load: parseDecimal(sets[l.id]?.load ?? ''),
         reps: Number(sets[l.id]?.reps),
       }))
       .filter(
@@ -38,7 +38,7 @@ export function StartProgramForm({ program: p }: { program: ProgramDetailDto }) 
           sets[x.exerciseId]?.load !== '',
       )
       .map((x) => ({ exerciseId: x.exerciseId, set: { load: x.load, reps: x.reps } }));
-    const bw = Number(bodyweight.replace(',', '.'));
+    const bw = parseDecimal(bodyweight);
     const res = await start
       .mutateAsync({
         data: {
@@ -54,45 +54,42 @@ export function StartProgramForm({ program: p }: { program: ProgramDetailDto }) 
     await navigate({ to: '/' });
   };
 
+  const setField = (id: string, field: 'load' | 'reps', value: string) =>
+    setSets((all) => ({
+      ...all,
+      [id]: { load: all[id]?.load ?? '', reps: all[id]?.reps ?? '', [field]: value },
+    }));
+
   return (
-    <form onSubmit={submit} className="flex flex-col gap-8">
-      <header className="flex flex-col gap-2">
-        <p className="text-sm text-dust">{t('start.title')}</p>
-        <h1 className="font-display text-4xl font-bold">{p.name}</h1>
+    <form onSubmit={submit} className="flex flex-col gap-6">
+      <header className="flex flex-col gap-1">
+        <p className="body-sm m-0 text-ink-muted">{t('start.title')}</p>
+        <h1 className="display m-0">{p.name}</h1>
       </header>
 
-      <fieldset className="flex flex-col gap-3">
-        <legend className="mb-3 text-lg font-semibold">{t('start.variant')}</legend>
-        {p.variants.map((v) => (
-          <label
-            key={v}
-            className={`flex cursor-pointer flex-col gap-1 rounded-2xl border-2 p-4 transition-colors has-focus-visible:outline-2 has-focus-visible:outline-chalk ${
-              chosen === v ? 'border-chalk bg-mat-raised' : 'border-rail bg-mat'
-            }`}
-          >
-            <input
-              type="radio"
-              name="variant"
-              value={v}
-              checked={chosen === v}
-              onChange={() => setVariant(v)}
-              className="sr-only"
-            />
-            <span className="font-display text-xl font-semibold">
-              {t(`programs.variant.${v}`, { defaultValue: v })}
-            </span>
-            <span className="text-sm text-dust">
-              {t(`programs.variantHint.${v}`, { defaultValue: '' })}
-            </span>
-          </label>
-        ))}
-      </fieldset>
+      {p.variants.length > 1 && (
+        <div className="flex flex-col gap-3">
+          <SegmentedControl
+            label={t('start.variant')}
+            value={chosen}
+            onChange={setVariant}
+            options={p.variants.map((v) => ({
+              value: v,
+              label: t(`programs.variant.${v}`, { defaultValue: v }),
+              hint: t(`programs.variantShort.${v}`, { defaultValue: '' }),
+            }))}
+          />
+          <p className="body-sm m-0 text-ink-muted">
+            {t(`programs.variantHint.${chosen}`, { defaultValue: '' })}
+          </p>
+        </div>
+      )}
 
       {needsBodyweight && (
-        <Field
+        <TextField
           label={t('start.bodyweight')}
           hint={t('start.bodyweightHint')}
-          inputMode="decimal"
+          numeric
           value={bodyweight}
           onChange={(e) => setBodyweight(e.target.value)}
           required
@@ -102,45 +99,40 @@ export function StartProgramForm({ program: p }: { program: ProgramDetailDto }) 
       {lifts.length > 0 && (
         <section className="flex flex-col gap-4">
           <div className="flex flex-col gap-1">
-            <h2 className="text-lg font-semibold">{t('start.recentSet')}</h2>
-            <p className="max-w-prose text-sm text-dust">{t('start.recentSetHint')}</p>
+            <h2 className="heading m-0">{t('start.recentSet')}</h2>
+            <p className="body-sm m-0 text-ink-muted">{t('start.recentSetHint')}</p>
           </div>
           {lifts.map((l) => (
-            <div key={l.id} className="flex flex-col gap-3 rounded-2xl bg-mat p-4">
-              <p className="font-semibold">{l.name}</p>
+            <Card key={l.id} tone="flat" className="flex flex-col gap-4">
+              <p className="label m-0">{l.name}</p>
               <div className="grid grid-cols-2 gap-3">
-                <Field
-                  label={`${t('start.weight')}, ${t('today.kg')}`}
-                  inputMode="decimal"
+                <TextField
+                  label={t('start.weight')}
+                  aria-label={`${l.name}: ${t('start.weight')}, ${t('today.kg')}`}
+                  suffix={t('today.kg')}
+                  numeric
                   value={sets[l.id]?.load ?? ''}
-                  onChange={(e) =>
-                    setSets((s) => ({
-                      ...s,
-                      [l.id]: { load: e.target.value, reps: s[l.id]?.reps ?? '' },
-                    }))
-                  }
+                  onChange={(e) => setField(l.id, 'load', e.target.value)}
                 />
-                <Field
+                <TextField
                   label={t('today.reps')}
+                  aria-label={`${l.name}: ${t('today.reps')}`}
                   inputMode="numeric"
                   value={sets[l.id]?.reps ?? ''}
-                  onChange={(e) =>
-                    setSets((s) => ({
-                      ...s,
-                      [l.id]: { load: s[l.id]?.load ?? '', reps: e.target.value },
-                    }))
-                  }
+                  onChange={(e) => setField(l.id, 'reps', e.target.value)}
                 />
               </div>
-            </div>
+            </Card>
           ))}
         </section>
       )}
 
-      {start.error ? <ErrorNote>{errorText(t, start.error)}</ErrorNote> : null}
-      <LegacyButton type="submit" disabled={start.isPending}>
-        {t('start.cta')}
-      </LegacyButton>
+      <div className="sticky bottom-[calc(var(--nav-h)+var(--space-3))] z-20 -mx-2 flex flex-col gap-3 rounded-xl bg-glass p-2 shadow-lg [-webkit-backdrop-filter:var(--glass-blur)] [backdrop-filter:var(--glass-blur)] md:bottom-4">
+        {start.error ? <ErrorNote>{errorText(t, start.error)}</ErrorNote> : null}
+        <Button type="submit" variant="primary" size="lg" block loading={start.isPending}>
+          {t('start.cta')}
+        </Button>
+      </div>
     </form>
   );
 }

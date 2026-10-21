@@ -4,6 +4,11 @@ import type { Messages } from './ru';
 export const kk: Messages = {
   language: { ru: 'Русский', kk: 'Қазақша', en: 'English' },
   auth: {
+    // вычитка: 006
+    heroTitle: 'Циклмен жаттық',
+    heroText:
+      'Бағдарлама сенің қай аптада екеніңді біледі және әр жаттығуға салмақты өзі есептейді.',
+    heroWave: 'Цикл мысалы: үш блок, толқын 1ПМ-нің 80, 84, 89 және 60%',
     tagline: 'Циклдің қай аптасында екеніңді білетін бағдарлама.',
     signIn: 'Кіру',
     signUp: 'Тіркелу',
@@ -30,9 +35,22 @@ export const kk: Messages = {
   },
   // вычитка: admin
   // вычитка: тема и профиль
+  // вычитка: 006
+  common: { loading: 'Жүктелуде' },
+  cycle: {
+    block: '{{n}}-блок',
+    label: 'Цикл толқыны: {{weeks}} апта, биіктігі — 1ПМ үлесі, түсі — фаза',
+  },
   theme: { label: 'Тақырып', system: 'Жүйедегідей', light: 'Ашық', dark: 'Қараңғы' },
   profile: { menu: 'Профиль', language: 'Тіл' },
-  nav: { today: 'Бүгін', programs: 'Бағдарламалар', admin: 'Басқару', signOut: 'Шығу' },
+  // вычитка: nav.sections
+  nav: {
+    today: 'Бүгін',
+    programs: 'Бағдарламалар',
+    admin: 'Басқару',
+    signOut: 'Шығу',
+    sections: 'Бөлімдер',
+  },
   // вычитка: весь блок
   // вычитка: adminUi, exerciseForm, programForm, fieldErrors, catalog — черновой перевод (002)
   adminUi: {
@@ -262,6 +280,13 @@ export const kk: Messages = {
     deload: 'Жеңіл апта',
   },
   today: {
+    // вычитка: 006
+    position: '{{block}}-блок, {{week}}-апта, барлығы {{total}}',
+    programLine: '{{program}}, {{variant}}',
+    setsDone: '{{total}} ішінен {{done}}',
+    setReps: '{{n}}-тәсіл, қайталау',
+    addedLoad: 'Қосымша салмақ',
+    workingLoad: 'Жұмыс салмағы',
     noProgram: 'Бағдарлама әлі таңдалмаған',
     noProgramHint: 'Бағдарлама таңда — әр жаттығудың салмағын қосымша өзі есептейді.',
     pickProgram: 'Бағдарлама таңдау',
@@ -286,6 +311,20 @@ export const kk: Messages = {
     needReadiness: 'Алдымен қалпына келуіңді белгіле',
   },
   result: {
+    // вычитка: 006
+    close: 'Жабу',
+    position: '{{block}}-блок, {{week}}-апта',
+    record: 'Жаңа рекорд',
+    oneRepMaxOf: '1ПМ, {{name}}',
+    unchanged: 'өзгеріссіз',
+    nextLabel: 'Келесі',
+    bodyweightNote: 'Дене салмағы мен қосымша салмақ бірге.',
+    explain: {
+      complete: 'Барлық тәсіл орындалды — келесі аптада салмақ артады.',
+      nearMiss: 'Сәл жетпеді — келесі жаттығуда салмақ сол күйі.',
+      miss: '1ПМ орындалған тәсілдер бойынша қайта есептелді — келесі жаттығу жеңілірек.',
+      firstSession: 'Осы тәсілдер бойынша 1ПМ есептелді — салмақтар енді соған сүйенеді.',
+    },
     title: 'Жазылды',
     complete: 'Бәрі орындалды — салмақ өседі',
     nearMiss: 'Сәл жетпеді — салмақ сол күйі',
@@ -296,8 +335,14 @@ export const kk: Messages = {
     done: 'Дайын',
   },
   programs: {
+    // вычитка: 006
+    tiers: 'Бағдарлама деңгейі',
+    startCta: 'Бағдарламаны бастау',
+    cycleLabel: '«{{name}}» бағдарламасының цикл толқыны',
+    variantShort: { strength: '3 тәсіл, апталық толқын', volume: '5+ тәсіл, 10 → 9 → 8' },
     title: 'Бағдарламалар',
     tier: { author: 'Авторлық', base: 'Негізгі', custom: 'Өзімдікі' },
+    tierOne: { author: 'Авторлық', base: 'Негізгі', custom: 'Өзімдікі' }, // вычитка
     sessionsPerWeek: 'Аптасына жаттығу: {{n}}',
     blocks: 'Блок саны: {{n}}, әрқайсысы {{w}} апта',
     start: 'Бастау',

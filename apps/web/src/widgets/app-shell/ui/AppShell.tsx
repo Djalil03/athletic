@@ -1,41 +1,28 @@
 import { Link, Outlet } from '@tanstack/react-router';
-import { useTranslation } from 'react-i18next';
-import { Logo } from '@/shared/ui';
+import { Logo, Toaster } from '@/shared/ui';
+import { BottomNav } from './BottomNav';
 import { ProfileMenu } from './ProfileMenu';
 
-/** Header (the mark, the profile menu) + tabs around the signed-in pages. */
+/**
+ * The signed-in frame: a 640px column; the mark and the profile menu on top; the sections in a
+ * glass bar at the bottom on phones and in the header from md up. Pages put their sticky action
+ * bar at `bottom-(--nav-h)` so it sits above the bar.
+ */
 export function AppShell() {
-  const { t } = useTranslation();
-
-  const tab = 'rounded-full px-4 py-2 text-sm text-dust hover:text-chalk';
   return (
-    <div className="mx-auto flex min-h-dvh max-w-2xl flex-col px-4 pb-16 sm:px-6">
-      <header className="flex items-center justify-between gap-3 py-5">
-        <Link to="/" aria-label="Athletic">
+    <div className="mx-auto flex min-h-dvh max-w-[640px] flex-col px-4 pb-[calc(var(--nav-h)+var(--space-6))] [--nav-h:calc(72px+env(safe-area-inset-bottom))] md:[--nav-h:0px]">
+      <header className="flex items-center justify-between gap-3 py-4">
+        <Link to="/" aria-label="Athletic" className="rounded-md">
           <Logo />
         </Link>
+        <BottomNav className="hidden md:block" />
         <ProfileMenu />
       </header>
-      <nav className="mb-6 flex gap-1 rounded-full bg-mat p-1 self-start">
-        <Link
-          to="/"
-          className={tab}
-          activeOptions={{ exact: true }}
-          activeProps={{ className: 'bg-mat-raised !text-chalk' }}
-        >
-          {t('nav.today')}
-        </Link>
-        <Link
-          to="/programs"
-          className={tab}
-          activeProps={{ className: 'bg-mat-raised !text-chalk' }}
-        >
-          {t('nav.programs')}
-        </Link>
-      </nav>
       <main className="flex flex-1 flex-col">
         <Outlet />
       </main>
+      <BottomNav className="fixed inset-x-0 bottom-0 z-30 rounded-t-xl bg-glass px-2 pt-2 pb-[calc(var(--space-2)+env(safe-area-inset-bottom))] shadow-lg [-webkit-backdrop-filter:var(--glass-blur)] [backdrop-filter:var(--glass-blur)] md:hidden" />
+      <Toaster />
     </div>
   );
 }

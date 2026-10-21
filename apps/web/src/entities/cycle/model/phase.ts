@@ -16,3 +16,9 @@ export const PHASE_COLOR: Record<Phase, string> = {
 /** Index of a week in the cycle array (a week per entry, block by block). */
 export const weekIndex = (p: { block: number; week: number; weeksPerBlock: number }) =>
   p.block * p.weeksPerBlock + p.week;
+
+/** The phase of a position in a cycle from the API; accumulation if the cycle has no such week. */
+export const phaseAt = (
+  cycle: readonly { phase: Phase }[],
+  p: { block: number; week: number; weeksPerBlock: number },
+): Phase => cycle[weekIndex(p)]?.phase ?? 'accumulation';

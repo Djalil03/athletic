@@ -2,47 +2,66 @@ import type { Readiness } from '@athletic/core';
 import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { PHASE_COLOR, weekIndex } from '@/entities/cycle';
+import { phaseAt, weekIndex } from '@/entities/cycle';
 import { initialEntry, type ExerciseEntry } from '@/entities/workout';
-import { LogWorkoutBar } from '@/features/log-workout';
-import { ReadinessPicker } from '@/features/rate-readiness';
+import { LogWorkoutBar, type LoggedExercises } from '@/features/log-workout';
+import { ReadinessLights } from '@/features/rate-readiness';
 import { useGetToday, type TodayDto, type WorkoutResultDto } from '@/shared/api';
+import { currentLocale } from '@/shared/i18n';
 import { errorText } from '@/shared/lib';
-import { LegacyButton, ErrorNote, Spinner } from '@/shared/ui';
-import { CycleStrip } from '@/widgets/cycle-strip';
+import { Badge, Button, Card, ErrorNote, Spinner } from '@/shared/ui';
+import { CycleWave } from '@/widgets/cycle-wave';
 import { ExerciseCard } from '@/widgets/exercise-card';
 import { WorkoutResult } from '@/widgets/workout-result';
+
+interface Logged {
+  result: WorkoutResultDto;
+  exercises: LoggedExercises;
+  position: { block: number; week: number };
+  sessionId: string;
+}
 
 export function TodayPage() {
   const { t } = useTranslation();
   const today = useGetToday();
-  const [result, setResult] = useState<{
-    res: WorkoutResultDto;
-    names: Record<string, string>;
-  } | null>(null);
+  const [logged, setLogged] = useState<Logged | null>(null);
 
   if (today.error) return <ErrorNote>{errorText(t, today.error)}</ErrorNote>;
   if (today.isPending) return <Spinner />;
-  if (result)
+  if (logged)
     return (
-      <WorkoutResult result={result.res} names={result.names} onDone={() => setResult(null)} />
+      <WorkoutResult
+        result={logged.result}
+        exercises={logged.exercises}
+        position={logged.position}
+        loggedSessionId={logged.sessionId}
+        onDone={() => setLogged(null)}
+      />
     );
   if (!today.data) {
     return (
       <section className="flex flex-col items-start gap-4 py-10">
-        <h1 className="font-display text-3xl font-bold">{t('today.noProgram')}</h1>
-        <p className="max-w-md text-dust">{t('today.noProgramHint')}</p>
-        <Link to="/programs">
-          <LegacyButton>{t('today.pickProgram')}</LegacyButton>
-        </Link>
+        <h1 className="display m-0">{t('today.noProgram')}</h1>
+        <p className="body m-0 max-w-md text-ink-muted">{t('today.noProgramHint')}</p>
+        <Button asChild variant="primary" size="lg">
+          <Link to="/programs">{t('today.pickProgram')}</Link>
+        </Button>
       </section>
     );
   }
+  const plan = today.data;
   return (
     <SessionView
-      key={today.data.sessionId}
-      plan={today.data}
-      onLogged={(res, names) => setResult({ res, names })}
+      key={plan.sessionId}
+      plan={plan}
+      onLogged={(result, exercises) =>
+        setLogged({
+          result,
+          exercises,
+          position: plan.userProgram.position,
+          sessionId: plan.sessionId,
+        })
+      }
     />
   );
 }
@@ -52,37 +71,62 @@ function SessionView({
   onLogged,
 }: {
   plan: TodayDto;
-  onLogged: (r: WorkoutResultDto, names: Record<string, string>) => void;
+  onLogged: (result: WorkoutResultDto, exercises: LoggedExercises) => void;
 }) {
   const { t } = useTranslation();
-  const { position } = plan.userProgram;
-  const accent = PHASE_COLOR[plan.cycle[weekIndex(position)]?.phase ?? 'accumulation'];
+  const { position, variant, programName } = plan.userProgram;
+  const phase = phaseAt(plan.cycle, position);
   const [readiness, setReadiness] = useState<Readiness | null>(null);
   const [entries, setEntries] = useState<ExerciseEntry[]>(() =>
     plan.exercises.map((p) => initialEntry(p)),
   );
+  // The card being done: the one the user opened, else the first with sets left.
+  const [opened, setOpened] = useState<number | null>(null);
+  const firstUnfinished = entries.findIndex((e) => e.sets.some((s) => !s.done));
+  const expanded = opened ?? firstUnfinished;
   const [warn, setWarn] = useState<string | null>(null);
+  const variantName = t(`programs.variant.${variant}`, { defaultValue: variant });
 
   return (
-    <div className="flex flex-col gap-8">
-      <CycleStrip cycle={plan.cycle} position={position} />
+    <div className="flex flex-col gap-6">
+      <Card tone="flat" className="flex flex-col gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <Badge tone={phase}>{t(`phase.${phase}`)}</Badge>
+          <span className="body-sm text-ink-muted">
+            {t('today.position', {
+              block: position.block + 1,
+              week: position.week + 1,
+              total: position.weeksPerBlock,
+            })}
+          </span>
+        </div>
+        <CycleWave
+          weeks={plan.cycle}
+          weeksPerBlock={position.weeksPerBlock}
+          current={weekIndex(position)}
+          label={t('cycle.label', { weeks: plan.cycle.length })}
+        />
+      </Card>
 
       <header className="flex flex-col gap-1">
-        <p className="text-sm text-dust">{plan.userProgram.programName}</p>
-        <h1 className="font-display text-4xl font-bold leading-none sm:text-5xl">
-          {plan.sessionName}
-        </h1>
+        <p className="body-sm m-0 text-ink-muted">
+          {t('today.programLine', {
+            program: programName,
+            variant: variantName.toLocaleLowerCase(currentLocale()),
+          })}
+        </p>
+        <h1 className="display m-0">{plan.sessionName}</h1>
       </header>
 
-      <div id="readiness">
-        <ReadinessPicker
+      <Card tone="flat" id="readiness">
+        <ReadinessLights
           value={readiness}
           onChange={(next) => {
             setReadiness(next);
             setWarn(null);
           }}
         />
-      </div>
+      </Card>
 
       <div className="flex flex-col gap-4">
         {plan.exercises.map((p, i) => (
@@ -90,8 +134,10 @@ function SessionView({
             key={p.sessionExerciseId}
             planned={p}
             entry={entries[i]}
-            accent={accent}
-            onChange={(next) => setEntries((all) => all.map((e, j) => (j === i ? next : e)))}
+            phase={phase}
+            expanded={i === expanded}
+            onExpand={() => setOpened(i)}
+            onChange={(update) => setEntries((all) => all.map((e, j) => (j === i ? update(e) : e)))}
           />
         ))}
       </div>

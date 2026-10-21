@@ -2,70 +2,49 @@ import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import { AuthForm } from '@/features/auth';
 import { LanguageSelect } from '@/features/select-language';
-import { Logo } from '@/shared/ui';
+import type { CycleWeekDto } from '@/shared/api';
+import { Button, Logo } from '@/shared/ui';
+import { CycleWave } from '@/widgets/cycle-wave';
 
-/** One strength block drawn as plates on a bar: heights follow the rep wave, colours the phase. */
-function WaveOfPlates() {
-  const plates = [
-    { h: 200, c: 'var(--color-plate-blue)' },
-    { h: 200, c: 'var(--color-plate-blue)' },
-    { h: 168, c: 'var(--color-plate-yellow)' },
-    { h: 136, c: 'var(--color-plate-red)' },
-    { h: 96, c: 'var(--color-plate-green)' },
-  ];
-  return (
-    <svg viewBox="0 0 320 220" className="w-full max-w-sm" aria-hidden>
-      <rect x="0" y="104" width="320" height="12" rx="6" fill="var(--color-rail)" />
-      {plates.map((p, i) => (
-        <rect
-          key={i}
-          x={40 + i * 52}
-          y={110 - p.h / 2}
-          width="36"
-          height={p.h}
-          rx="10"
-          fill={p.c}
-        />
-      ))}
-      <rect x="292" y="92" width="14" height="36" rx="4" fill="var(--color-dust)" />
-    </svg>
-  );
-}
+/**
+ * A decorative cycle for the hero: three strength blocks, the 80 / 84 / 89 / 60% wave, a little
+ * higher each block. Illustration only; real waves come from the API.
+ */
+const EXAMPLE: CycleWeekDto[] = [0, 1, 2].flatMap((b) =>
+  (
+    [
+      ['accumulation', 0.8],
+      ['intensification', 0.84],
+      ['realization', 0.89],
+      ['deload', 0.6],
+    ] as const
+  ).map(([phase, percent]) => ({ phase, percent: percent + b * 0.015 })),
+);
 
 export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
   const { t } = useTranslation();
   return (
-    <div className="mx-auto grid min-h-dvh max-w-5xl items-center gap-10 px-4 py-8 sm:px-6 md:grid-cols-[1.1fr_1fr]">
+    <div className="mx-auto grid min-h-dvh max-w-5xl content-between gap-10 px-4 py-6 md:grid-cols-[1.1fr_1fr] md:content-center md:items-center md:gap-16 md:px-6">
       <section className="flex flex-col gap-8">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-4">
           <Logo variant="wordmark" />
-          <span className="md:hidden">
-            <LanguageSelect />
-          </span>
-        </div>
-        <WaveOfPlates />
-        <h1 className="font-display text-3xl font-bold leading-tight sm:text-4xl">
-          {t('auth.tagline')}
-        </h1>
-      </section>
-
-      <section className="flex flex-col gap-6 rounded-3xl bg-mat p-6 sm:p-8">
-        <div className="hidden justify-end md:flex">
           <LanguageSelect />
         </div>
-        <h2 className="font-display text-2xl font-semibold">
-          {mode === 'login' ? t('auth.signIn') : t('auth.signUp')}
-        </h2>
+        <CycleWave weeks={EXAMPLE} weeksPerBlock={4} current={5} label={t('auth.heroWave')} />
+        <div className="flex flex-col gap-3">
+          <h1 className="display m-0">{t('auth.heroTitle')}</h1>
+          <p className="body m-0 text-ink-muted">{t('auth.heroText')}</p>
+        </div>
+      </section>
+
+      <section className="flex flex-col gap-4">
+        <h2 className="sr-only">{mode === 'login' ? t('auth.signIn') : t('auth.signUp')}</h2>
         <AuthForm mode={mode} />
-        <p className="text-sm text-dust">
-          {mode === 'login' ? t('auth.noAccount') : t('auth.haveAccount')}{' '}
-          <Link
-            to={mode === 'login' ? '/register' : '/login'}
-            className="text-chalk underline underline-offset-4"
-          >
+        <Button asChild variant="ghost" size="lg" block>
+          <Link to={mode === 'login' ? '/register' : '/login'}>
             {mode === 'login' ? t('auth.signUp') : t('auth.signIn')}
           </Link>
-        </p>
+        </Button>
       </section>
     </div>
   );

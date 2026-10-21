@@ -5,7 +5,7 @@ import { sessionStore } from '@/entities/session';
 import { useLogin, useRegister } from '@/shared/api';
 import { currentLocale } from '@/shared/i18n';
 import { errorText } from '@/shared/lib';
-import { LegacyButton, ErrorNote, Field } from '@/shared/ui';
+import { Button, ErrorNote, TextField } from '@/shared/ui';
 
 export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
   const { t } = useTranslation();
@@ -34,7 +34,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
   return (
     <form onSubmit={submit} className="flex flex-col gap-4">
       {mode === 'register' && (
-        <Field
+        <TextField
           label={t('auth.name')}
           value={displayName}
           onChange={(e) => setDisplayName(e.target.value)}
@@ -42,7 +42,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
           autoComplete="given-name"
         />
       )}
-      <Field
+      <TextField
         label={t('auth.email')}
         type="email"
         value={email}
@@ -50,7 +50,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
         required
         autoComplete="email"
       />
-      <Field
+      <TextField
         label={t('auth.password')}
         type="password"
         value={password}
@@ -61,9 +61,9 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
         autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
       />
       {error ? <ErrorNote>{errorText(t, error)}</ErrorNote> : null}
-      <LegacyButton type="submit" disabled={pending} className="mt-2">
+      <Button type="submit" variant="primary" size="lg" block loading={pending} className="mt-2">
         {mode === 'login' ? t('auth.signIn') : t('auth.signUp')}
-      </LegacyButton>
+      </Button>
     </form>
   );
 }
