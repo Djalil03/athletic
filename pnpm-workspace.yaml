@@ -1,0 +1,10 @@
+packages:
+  - 'apps/*'
+  - 'packages/*'
+onlyBuiltDependencies:
+  - 'esbuild'
+  - '@nestjs/core'
+  - '@swc/core'
+# Telemetry postinstall of swagger-ui-dist; not needed.
+ignoredBuiltDependencies:
+  - '@scarf/scarf'

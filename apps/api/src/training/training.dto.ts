@@ -1,0 +1,185 @@
+import { READINESS_VALUES, type Readiness } from '@athletic/core';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
+import {
+  ArrayMaxSize,
+  IsArray,
+  IsDateString,
+  IsIn,
+  IsInt,
+  IsNumber,
+  IsObject,
+  IsOptional,
+  IsString,
+  IsUUID,
+  Max,
+  Min,
+  ValidateNested,
+} from 'class-validator';
+import { ExerciseDto, SetModifiersDto } from '../catalog/catalog.dto.js';
+
+// ---------------------------------------------------------------------------
+// Inputs
+// ---------------------------------------------------------------------------
+
+export class SetInputDto {
+  @ApiProperty({ description: 'Weight on the bar / belt, kg (added weight for pull-ups and dips)' })
+  @IsNumber()
+  @Min(0)
+  @Max(1000)
+  load: number;
+
+  @ApiProperty()
+  @IsInt()
+  @Min(0)
+  @Max(100)
+  reps: number;
+}
+
+export class OneRepMaxInputDto {
+  @ApiProperty() @IsUUID() exerciseId: string;
+
+  @ApiProperty({ type: SetInputDto, description: 'A recent hard set: weight × reps (1–20 reps)' })
+  @ValidateNested()
+  @Type(() => SetInputDto)
+  set: SetInputDto;
+}
+
+export class StartProgramDto {
+  @ApiProperty() @IsUUID() programId: string;
+  @ApiProperty({ example: 'strength' }) @IsString() variant: string;
+
+  @ApiPropertyOptional({ description: 'Needed for weighted pull-ups / dips' })
+  @IsOptional()
+  @IsNumber()
+  @Min(20)
+  @Max(300)
+  bodyweightKg?: number;
+
+  @ApiPropertyOptional({ type: [OneRepMaxInputDto] })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(50)
+  @ValidateNested({ each: true })
+  @Type(() => OneRepMaxInputDto)
+  oneRepMaxes?: OneRepMaxInputDto[];
+
+  @ApiPropertyOptional({
+    type: 'object',
+    additionalProperties: { type: 'string' },
+    description: 'sessionExerciseId → chosen exerciseId for "of choice" slots',
+  })
+  @IsOptional()
+  @IsObject()
+  choices?: Record<string, string>;
+}
+
+export class BodyMetricInputDto {
+  @ApiProperty() @IsNumber() @Min(20) @Max(300) weightKg: number;
+  @ApiPropertyOptional({ example: '2026-10-21' }) @IsOptional() @IsDateString() measuredOn?: string;
+}
+
+export class LoggedExerciseDto {
+  @ApiProperty() @IsUUID() sessionExerciseId: string;
+  @ApiProperty({ description: 'The exercise actually done (may be an alternative)' })
+  @IsUUID()
+  exerciseId: string;
+
+  @ApiProperty({ type: [SetInputDto] })
+  @IsArray()
+  @ArrayMaxSize(30)
+  @ValidateNested({ each: true })
+  @Type(() => SetInputDto)
+  sets: SetInputDto[];
+}
+
+export class LogWorkoutDto {
+  @ApiProperty() @IsUUID() userProgramId: string;
+  @ApiProperty() @IsUUID() sessionId: string;
+  @ApiProperty({ enum: READINESS_VALUES }) @IsIn(READINESS_VALUES) readiness: Readiness;
+  @ApiPropertyOptional() @IsOptional() @IsDateString() performedOn?: string;
+  @ApiPropertyOptional() @IsOptional() @IsNumber() @Min(20) @Max(300) bodyweightKg?: number;
+  @ApiPropertyOptional() @IsOptional() @IsString() notes?: string;
+
+  @ApiProperty({ type: [LoggedExerciseDto] })
+  @IsArray()
+  @ArrayMaxSize(30)
+  @ValidateNested({ each: true })
+  @Type(() => LoggedExerciseDto)
+  exercises: LoggedExerciseDto[];
+}
+
+// ---------------------------------------------------------------------------
+// Outputs
+// ---------------------------------------------------------------------------
+
+export class CyclePositionDto {
+  @ApiProperty({ description: '0-based block (mesocycle)' }) block: number;
+  @ApiProperty({ description: '0-based week inside the block' }) week: number;
+  @ApiProperty() weeksPerBlock: number;
+  @ApiProperty() blocks: number;
+}
+
+export class UserProgramDto {
+  @ApiProperty() id: string;
+  @ApiProperty() programId: string;
+  @ApiProperty() programName: string;
+  @ApiProperty() variant: string;
+  @ApiProperty() startedOn: string;
+  @ApiProperty({ enum: ['active', 'finished', 'abandoned'] }) status: string;
+  @ApiProperty({ type: CyclePositionDto }) position: CyclePositionDto;
+}
+
+export class PlannedExerciseDto {
+  @ApiProperty() sessionExerciseId: string;
+  @ApiProperty({ type: ExerciseDto }) exercise: ExerciseDto;
+  @ApiProperty({ type: [ExerciseDto] }) alternatives: ExerciseDto[];
+  @ApiProperty({ enum: ['main', 'accessory'] }) role: 'main' | 'accessory';
+  @ApiPropertyOptional({ type: String, nullable: true }) groupId: string | null;
+  @ApiPropertyOptional({ type: SetModifiersDto, nullable: true }) modifiers: SetModifiersDto | null;
+  @ApiProperty() sets: number;
+  @ApiProperty() repsMin: number;
+  @ApiProperty() repsMax: number;
+  @ApiProperty() deload: boolean;
+  @ApiProperty({
+    description: 'No 1RM yet: the user picks a weight, the first session sets the 1RM',
+  })
+  needsOneRepMax: boolean;
+  @ApiPropertyOptional({ type: Number, nullable: true, description: 'kg on the bar / belt' })
+  prescribedLoad: number | null;
+  @ApiPropertyOptional({ type: Number, nullable: true }) totalLoad: number | null;
+  @ApiPropertyOptional({ type: Number, nullable: true, description: 'Share of 1RM, 0..1' })
+  percent: number | null;
+  @ApiProperty() belowBodyweight: boolean;
+  @ApiPropertyOptional({ type: Number, nullable: true }) oneRepMax: number | null;
+}
+
+export class TodayDto {
+  @ApiProperty({ type: UserProgramDto }) userProgram: UserProgramDto;
+  @ApiProperty() sessionId: string;
+  @ApiProperty() sessionKey: string;
+  @ApiProperty() sessionName: string;
+  @ApiProperty() deloadWeek: boolean;
+  @ApiPropertyOptional({ type: Number, nullable: true }) bodyweightKg: number | null;
+  @ApiProperty({ type: [PlannedExerciseDto] }) exercises: PlannedExerciseDto[];
+}
+
+export class ExerciseResultDto {
+  @ApiProperty() exerciseId: string;
+  @ApiProperty({ enum: ['complete', 'nearMiss', 'miss', 'firstSession'] }) outcome: string;
+  @ApiProperty() missedReps: number;
+  @ApiPropertyOptional({ type: Number, nullable: true }) oneRepMaxBefore: number | null;
+  @ApiPropertyOptional({ type: Number, nullable: true }) oneRepMaxAfter: number | null;
+}
+
+export class WorkoutResultDto {
+  @ApiProperty() workoutId: string;
+  @ApiProperty({ type: [ExerciseResultDto] }) results: ExerciseResultDto[];
+  @ApiProperty({ type: UserProgramDto }) userProgram: UserProgramDto;
+}
+
+export class OneRepMaxDto {
+  @ApiProperty() exerciseId: string;
+  @ApiProperty() value: number;
+  @ApiProperty() updatedAt: string;
+}

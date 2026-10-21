@@ -1,0 +1,57 @@
+import { LOCALES, type Locale } from '@athletic/core';
+import { ApiProperty } from '@nestjs/swagger';
+import { IsEmail, IsIn, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
+
+export class RegisterDto {
+  @ApiProperty({ example: 'djalil@example.com' })
+  @IsEmail()
+  email: string;
+
+  @ApiProperty({ minLength: 8 })
+  @IsString()
+  @MinLength(8)
+  @MaxLength(128)
+  password: string;
+
+  @ApiProperty({ example: 'Джалиль' })
+  @IsString()
+  @MinLength(1)
+  @MaxLength(60)
+  displayName: string;
+
+  @ApiProperty({ enum: LOCALES, required: false })
+  @IsOptional()
+  @IsIn(LOCALES)
+  locale?: Locale;
+}
+
+export class LoginDto {
+  @ApiProperty()
+  @IsEmail()
+  email: string;
+
+  @ApiProperty()
+  @IsString()
+  password: string;
+}
+
+export class RefreshDto {
+  @ApiProperty()
+  @IsString()
+  refreshToken: string;
+}
+
+export class UserDto {
+  @ApiProperty() id: string;
+  @ApiProperty() email: string;
+  @ApiProperty() displayName: string;
+  @ApiProperty({ enum: LOCALES }) locale: Locale;
+  @ApiProperty({ enum: ['user', 'admin'] }) role: 'user' | 'admin';
+}
+
+export class AuthResponseDto {
+  @ApiProperty() accessToken: string;
+  @ApiProperty() refreshToken: string;
+  @ApiProperty({ description: 'Access token lifetime, seconds' }) expiresIn: number;
+  @ApiProperty({ type: UserDto }) user: UserDto;
+}

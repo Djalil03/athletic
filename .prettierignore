@@ -1,0 +1,6 @@
+pnpm-lock.yaml
+dist
+node_modules
+apps/web/src/api/generated
+apps/api/openapi.json
+apps/api/drizzle

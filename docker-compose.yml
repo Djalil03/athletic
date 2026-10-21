@@ -1,0 +1,20 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: athletic
+      POSTGRES_PASSWORD: athletic
+      POSTGRES_DB: athletic
+    ports:
+      - '5432:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    # `pnpm db:up` waits for this, so `db:migrate` right after it doesn't race the first start.
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U athletic']
+      interval: 2s
+      timeout: 5s
+      retries: 15
+volumes:
+  pgdata:

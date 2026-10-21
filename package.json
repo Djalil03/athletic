@@ -1,0 +1,32 @@
+{
+  "name": "athletic",
+  "private": true,
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "test": "turbo run test",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "db:up": "docker compose up -d --wait db",
+    "db:migrate": "pnpm --filter @athletic/core build && pnpm --filter @athletic/api db:migrate",
+    "db:seed": "pnpm --filter @athletic/api db:seed",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "api:client": "pnpm --filter @athletic/api openapi && pnpm --filter @athletic/web api:generate"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "eslint": "^9.39.5",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.13.0",
+    "prettier": "^3.6.2",
+    "turbo": "^2.11.10",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.72.0"
+  }
+}

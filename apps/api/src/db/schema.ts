@@ -1,0 +1,355 @@
+import type { ProgressionRule } from '@athletic/core';
+import { relations, sql } from 'drizzle-orm';
+import {
+  boolean,
+  date,
+  index,
+  integer,
+  jsonb,
+  pgEnum,
+  pgTable,
+  primaryKey,
+  real,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from 'drizzle-orm/pg-core';
+
+// ---------------------------------------------------------------------------
+// Enums
+// ---------------------------------------------------------------------------
+
+export const localeEnum = pgEnum('locale', ['ru', 'kk', 'en']);
+export const roleEnum = pgEnum('role', ['user', 'admin']);
+export const planEnum = pgEnum('plan', ['free', 'pro']);
+export const sexEnum = pgEnum('sex', ['male', 'female']);
+export const activityEnum = pgEnum('activity', [
+  'sedentary',
+  'light',
+  'moderate',
+  'high',
+  'veryHigh',
+]);
+export const readinessEnum = pgEnum('readiness', ['green', 'orange', 'red']);
+/** author = Djalil's own programmes, base = proven programmes by sport, custom = built by a user. */
+export const programTierEnum = pgEnum('program_tier', ['author', 'base', 'custom']);
+export const exerciseRoleEnum = pgEnum('exercise_role', ['main', 'accessory']);
+export const userProgramStatusEnum = pgEnum('user_program_status', [
+  'active',
+  'finished',
+  'abandoned',
+]);
+
+const id = () => uuid().primaryKey().defaultRandom();
+const createdAt = () => timestamp({ withTimezone: true }).notNull().defaultNow();
+
+// ---------------------------------------------------------------------------
+// Users & auth
+// ---------------------------------------------------------------------------
+
+export const users = pgTable(
+  'users',
+  {
+    id: id(),
+    email: text().notNull(),
+    passwordHash: text().notNull(),
+    displayName: text().notNull(),
+    locale: localeEnum().notNull().default('ru'),
+    role: roleEnum().notNull().default('user'),
+    plan: planEnum().notNull().default('free'),
+    sex: sexEnum(),
+    birthYear: integer(),
+    heightCm: real(),
+    activity: activityEnum(),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex('users_email_unique').on(sql`lower(${t.email})`)],
+);
+
+export const refreshTokens = pgTable(
+  'refresh_tokens',
+  {
+    id: id(),
+    userId: uuid()
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    tokenHash: text().notNull(),
+    expiresAt: timestamp({ withTimezone: true }).notNull(),
+    revokedAt: timestamp({ withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [index('refresh_tokens_user_idx').on(t.userId)],
+);
+
+export const bodyMetrics = pgTable(
+  'body_metrics',
+  {
+    id: id(),
+    userId: uuid()
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    measuredOn: date().notNull(),
+    weightKg: real().notNull(),
+    measurements: jsonb().$type<Record<string, number>>(),
+    createdAt: createdAt(),
+  },
+  (t) => [index('body_metrics_user_date_idx').on(t.userId, t.measuredOn)],
+);
+
+// ---------------------------------------------------------------------------
+// Exercises
+// ---------------------------------------------------------------------------
+
+export const exercises = pgTable('exercises', {
+  id: id(),
+  slug: text().notNull().unique(),
+  equipment: text()
+    .array()
+    .notNull()
+    .default(sql`'{}'::text[]`),
+  primaryMuscles: text()
+    .array()
+    .notNull()
+    .default(sql`'{}'::text[]`),
+  secondaryMuscles: text()
+    .array()
+    .notNull()
+    .default(sql`'{}'::text[]`),
+  /** Movement tags — needed for armwrestling (pronation, supination, side pressure, …). */
+  movements: text()
+    .array()
+    .notNull()
+    .default(sql`'{}'::text[]`),
+  bodyweightLoaded: boolean().notNull().default(false),
+  /** Multiplier on % of 1RM for multi-rep work (pull-ups < dips < presses). */
+  repTolerance: real().notNull().default(1),
+  ownerId: uuid().references(() => users.id, { onDelete: 'cascade' }),
+  createdAt: createdAt(),
+});
+
+export const exerciseTranslations = pgTable(
+  'exercise_translations',
+  {
+    exerciseId: uuid()
+      .notNull()
+      .references(() => exercises.id, { onDelete: 'cascade' }),
+    locale: localeEnum().notNull(),
+    name: text().notNull(),
+    technique: text(),
+  },
+  (t) => [primaryKey({ columns: [t.exerciseId, t.locale] })],
+);
+
+// ---------------------------------------------------------------------------
+// Programme templates
+// ---------------------------------------------------------------------------
+
+export const programs = pgTable('programs', {
+  id: id(),
+  slug: text().notNull().unique(),
+  tier: programTierEnum().notNull(),
+  /** streetlifting | bodybuilding | powerlifting | armwrestling | fitness | … */
+  sport: text().notNull(),
+  /** Macro variants of the same template, e.g. ['strength', 'volume']. */
+  variants: text().array().notNull(),
+  weeksPerBlock: integer().notNull().default(4),
+  blocks: integer().notNull().default(3),
+  ownerId: uuid().references(() => users.id, { onDelete: 'cascade' }),
+  /** For custom programmes copied from another one. */
+  sourceProgramId: uuid(),
+  createdAt: createdAt(),
+});
+
+export const programTranslations = pgTable(
+  'program_translations',
+  {
+    programId: uuid()
+      .notNull()
+      .references(() => programs.id, { onDelete: 'cascade' }),
+    locale: localeEnum().notNull(),
+    name: text().notNull(),
+    description: text(),
+  },
+  (t) => [primaryKey({ columns: [t.programId, t.locale] })],
+);
+
+export const programSessions = pgTable(
+  'program_sessions',
+  {
+    id: id(),
+    programId: uuid()
+      .notNull()
+      .references(() => programs.id, { onDelete: 'cascade' }),
+    position: integer().notNull(),
+    key: text().notNull(),
+  },
+  (t) => [uniqueIndex('program_sessions_program_key').on(t.programId, t.key)],
+);
+
+export const sessionTranslations = pgTable(
+  'session_translations',
+  {
+    sessionId: uuid()
+      .notNull()
+      .references(() => programSessions.id, { onDelete: 'cascade' }),
+    locale: localeEnum().notNull(),
+    name: text().notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.sessionId, t.locale] })],
+);
+
+export interface SetModifiers {
+  /** Pause in seconds and where (e.g. 'bottom'). */
+  pause?: { seconds: number; at?: string };
+  /** Tempo like '3-1-1-0'. */
+  tempo?: string;
+}
+
+export const sessionExercises = pgTable('session_exercises', {
+  id: id(),
+  sessionId: uuid()
+    .notNull()
+    .references(() => programSessions.id, { onDelete: 'cascade' }),
+  position: integer().notNull(),
+  role: exerciseRoleEnum().notNull().default('main'),
+  /** Default exercise. */
+  exerciseId: uuid()
+    .notNull()
+    .references(() => exercises.id),
+  /** "Exercise of choice" slot: the user may swap to any of these (leg day). */
+  alternativeIds: uuid()
+    .array()
+    .notNull()
+    .default(sql`'{}'::uuid[]`),
+  /** Same groupId = superset / circuit. */
+  groupId: text(),
+  /** Progression rule per programme variant, e.g. { strength: RepWave, volume: BlockStep }. */
+  rules: jsonb().$type<Record<string, ProgressionRule>>().notNull(),
+  modifiers: jsonb().$type<SetModifiers>(),
+});
+
+// ---------------------------------------------------------------------------
+// The user's side
+// ---------------------------------------------------------------------------
+
+export const userPrograms = pgTable(
+  'user_programs',
+  {
+    id: id(),
+    userId: uuid()
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    programId: uuid()
+      .notNull()
+      .references(() => programs.id),
+    variant: text().notNull(),
+    startedOn: date().notNull(),
+    currentBlock: integer().notNull().default(0),
+    currentWeek: integer().notNull().default(0),
+    /** Index of the next session inside the week. */
+    nextSessionPosition: integer().notNull().default(0),
+    /** Chosen exercise per "of choice" slot: sessionExerciseId → exerciseId. */
+    choices: jsonb().$type<Record<string, string>>().notNull().default({}),
+    status: userProgramStatusEnum().notNull().default('active'),
+    createdAt: createdAt(),
+  },
+  (t) => [index('user_programs_user_idx').on(t.userId)],
+);
+
+export const oneRepMaxes = pgTable(
+  'one_rep_maxes',
+  {
+    userId: uuid()
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    exerciseId: uuid()
+      .notNull()
+      .references(() => exercises.id, { onDelete: 'cascade' }),
+    /** Estimated 1RM, total load (body weight included for weighted body-weight lifts). */
+    value: real().notNull(),
+    updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.exerciseId] })],
+);
+
+export const workouts = pgTable(
+  'workouts',
+  {
+    id: id(),
+    userId: uuid()
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    userProgramId: uuid().references(() => userPrograms.id, { onDelete: 'set null' }),
+    sessionId: uuid().references(() => programSessions.id, { onDelete: 'set null' }),
+    performedOn: date().notNull(),
+    readiness: readinessEnum().notNull(),
+    block: integer(),
+    week: integer(),
+    bodyweightKg: real(),
+    notes: text(),
+    createdAt: createdAt(),
+  },
+  (t) => [index('workouts_user_date_idx').on(t.userId, t.performedOn)],
+);
+
+export const setLogs = pgTable(
+  'set_logs',
+  {
+    id: id(),
+    workoutId: uuid()
+      .notNull()
+      .references(() => workouts.id, { onDelete: 'cascade' }),
+    exerciseId: uuid()
+      .notNull()
+      .references(() => exercises.id),
+    setIndex: integer().notNull(),
+    /** What was on the bar / belt. */
+    load: real().notNull(),
+    /** load + body weight for weighted body-weight lifts. */
+    totalLoad: real().notNull(),
+    reps: integer().notNull(),
+    plannedLoad: real(),
+    plannedRepsMin: integer(),
+  },
+  (t) => [index('set_logs_workout_idx').on(t.workoutId)],
+);
+
+// ---------------------------------------------------------------------------
+// Relations (for db.query.*)
+// ---------------------------------------------------------------------------
+
+export const exercisesRelations = relations(exercises, ({ many }) => ({
+  translations: many(exerciseTranslations),
+}));
+export const exerciseTranslationsRelations = relations(exerciseTranslations, ({ one }) => ({
+  exercise: one(exercises, {
+    fields: [exerciseTranslations.exerciseId],
+    references: [exercises.id],
+  }),
+}));
+export const programsRelations = relations(programs, ({ many }) => ({
+  translations: many(programTranslations),
+  sessions: many(programSessions),
+}));
+export const programTranslationsRelations = relations(programTranslations, ({ one }) => ({
+  program: one(programs, { fields: [programTranslations.programId], references: [programs.id] }),
+}));
+export const programSessionsRelations = relations(programSessions, ({ one, many }) => ({
+  program: one(programs, { fields: [programSessions.programId], references: [programs.id] }),
+  translations: many(sessionTranslations),
+  exercises: many(sessionExercises),
+}));
+export const sessionTranslationsRelations = relations(sessionTranslations, ({ one }) => ({
+  session: one(programSessions, {
+    fields: [sessionTranslations.sessionId],
+    references: [programSessions.id],
+  }),
+}));
+export const sessionExercisesRelations = relations(sessionExercises, ({ one }) => ({
+  session: one(programSessions, {
+    fields: [sessionExercises.sessionId],
+    references: [programSessions.id],
+  }),
+  exercise: one(exercises, { fields: [sessionExercises.exerciseId], references: [exercises.id] }),
+}));

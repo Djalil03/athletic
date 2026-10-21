@@ -1,0 +1,12 @@
+export * from './strength';
+export * from './load';
+export * from './progression';
+export * from './nutrition';
+
+/** Self-rated recovery before a workout. Recorded only in the MVP; it does not change the plan yet. */
+export type Readiness = 'green' | 'orange' | 'red';
+export const READINESS_VALUES = ['green', 'orange', 'red'] as const satisfies readonly Readiness[];
+
+export const LOCALES = ['ru', 'kk', 'en'] as const;
+export type Locale = (typeof LOCALES)[number];
+export const DEFAULT_LOCALE: Locale = 'ru';

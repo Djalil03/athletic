@@ -1,0 +1,1500 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/api/health": {
+      "get": {
+        "operationId": "health",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Health"
+        ]
+      }
+    },
+    "/api/auth/register": {
+      "post": {
+        "operationId": "register",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "operationId": "login",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth/refresh": {
+      "post": {
+        "operationId": "refresh",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth/logout": {
+      "post": {
+        "operationId": "logout",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/exercises": {
+      "get": {
+        "operationId": "listExercises",
+        "parameters": [
+          {
+            "name": "muscle",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "movement",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "equipment",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "locale",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ru",
+                "kk",
+                "en"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ExerciseDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "catalog"
+        ]
+      }
+    },
+    "/api/programs": {
+      "get": {
+        "operationId": "listPrograms",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ProgramSummaryDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "catalog"
+        ]
+      }
+    },
+    "/api/programs/{idOrSlug}": {
+      "get": {
+        "operationId": "getProgram",
+        "parameters": [
+          {
+            "name": "idOrSlug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgramDetailDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "catalog"
+        ]
+      }
+    },
+    "/api/programs/{idOrSlug}/copy": {
+      "post": {
+        "operationId": "copyProgram",
+        "parameters": [
+          {
+            "name": "idOrSlug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgramDetailDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "catalog"
+        ]
+      }
+    },
+    "/api/me": {
+      "get": {
+        "operationId": "getMe",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "me"
+        ]
+      },
+      "patch": {
+        "operationId": "updateMe",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateMeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/me/body-metrics": {
+      "post": {
+        "operationId": "addBodyMetric",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BodyMetricInputDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/me/one-rep-maxes": {
+      "get": {
+        "operationId": "listOneRepMaxes",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/OneRepMaxDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "me"
+        ]
+      },
+      "put": {
+        "operationId": "setOneRepMax",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OneRepMaxInputDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/OneRepMaxDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/me/programs": {
+      "post": {
+        "operationId": "startProgram",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartProgramDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserProgramDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/me/programs/active": {
+      "get": {
+        "operationId": "activeProgram",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "null when no programme is running",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserProgramDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/me/programs/{id}": {
+      "get": {
+        "operationId": "getUserProgram",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserProgramDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/me/today": {
+      "get": {
+        "operationId": "getToday",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "null when no programme is running",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TodayDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/me/workouts": {
+      "post": {
+        "operationId": "logWorkout",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LogWorkoutDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkoutResultDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/admin/ping": {
+      "get": {
+        "operationId": "pingAdmin",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminPingDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "Athletic API",
+    "description": "Training periodisation, logs and nutrition. Clients are generated from this spec.",
+    "version": "0.1.0",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "type": "http"
+      }
+    },
+    "schemas": {
+      "RegisterDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "djalil@example.com"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 8
+          },
+          "displayName": {
+            "type": "string",
+            "example": "Джалиль"
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "ru",
+              "kk",
+              "en"
+            ]
+          }
+        },
+        "required": [
+          "email",
+          "password",
+          "displayName"
+        ]
+      },
+      "UserDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "ru",
+              "kk",
+              "en"
+            ]
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "user",
+              "admin"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "displayName",
+          "locale",
+          "role"
+        ]
+      },
+      "AuthResponseDto": {
+        "type": "object",
+        "properties": {
+          "accessToken": {
+            "type": "string"
+          },
+          "refreshToken": {
+            "type": "string"
+          },
+          "expiresIn": {
+            "type": "number",
+            "description": "Access token lifetime, seconds"
+          },
+          "user": {
+            "$ref": "#/components/schemas/UserDto"
+          }
+        },
+        "required": [
+          "accessToken",
+          "refreshToken",
+          "expiresIn",
+          "user"
+        ]
+      },
+      "LoginDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ]
+      },
+      "RefreshDto": {
+        "type": "object",
+        "properties": {
+          "refreshToken": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "refreshToken"
+        ]
+      },
+      "ExerciseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "technique": {
+            "type": "string",
+            "nullable": true
+          },
+          "equipment": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "primaryMuscles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "secondaryMuscles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "movements": {
+            "description": "Movement tags (pronation, supination, side-pressure, …)",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "bodyweightLoaded": {
+            "type": "boolean"
+          },
+          "repTolerance": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "name",
+          "equipment",
+          "primaryMuscles",
+          "secondaryMuscles",
+          "movements",
+          "bodyweightLoaded",
+          "repTolerance"
+        ]
+      },
+      "ProgramSummaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "tier": {
+            "type": "string",
+            "enum": [
+              "author",
+              "base",
+              "custom"
+            ]
+          },
+          "sport": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "variants": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "weeksPerBlock": {
+            "type": "number"
+          },
+          "blocks": {
+            "type": "number"
+          },
+          "sessionsPerWeek": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "tier",
+          "sport",
+          "name",
+          "variants",
+          "weeksPerBlock",
+          "blocks",
+          "sessionsPerWeek"
+        ]
+      },
+      "PauseDto": {
+        "type": "object",
+        "properties": {
+          "seconds": {
+            "type": "number"
+          },
+          "at": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "seconds"
+        ]
+      },
+      "SetModifiersDto": {
+        "type": "object",
+        "properties": {
+          "pause": {
+            "$ref": "#/components/schemas/PauseDto"
+          },
+          "tempo": {
+            "type": "string"
+          }
+        }
+      },
+      "SessionExerciseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "position": {
+            "type": "number"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "main",
+              "accessory"
+            ]
+          },
+          "exercise": {
+            "$ref": "#/components/schemas/ExerciseDto"
+          },
+          "alternatives": {
+            "description": "Allowed swaps for an \"exercise of choice\" slot",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExerciseDto"
+            }
+          },
+          "groupId": {
+            "type": "string",
+            "nullable": true
+          },
+          "rules": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Progression rule per variant (see @athletic/core ProgressionRule)"
+          },
+          "modifiers": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SetModifiersDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "position",
+          "role",
+          "exercise",
+          "alternatives",
+          "rules"
+        ]
+      },
+      "ProgramSessionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "position": {
+            "type": "number"
+          },
+          "name": {
+            "type": "string"
+          },
+          "exercises": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SessionExerciseDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "key",
+          "position",
+          "name",
+          "exercises"
+        ]
+      },
+      "ProgramDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "tier": {
+            "type": "string",
+            "enum": [
+              "author",
+              "base",
+              "custom"
+            ]
+          },
+          "sport": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "variants": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "weeksPerBlock": {
+            "type": "number"
+          },
+          "blocks": {
+            "type": "number"
+          },
+          "sessionsPerWeek": {
+            "type": "number"
+          },
+          "sessions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProgramSessionDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "tier",
+          "sport",
+          "name",
+          "variants",
+          "weeksPerBlock",
+          "blocks",
+          "sessionsPerWeek",
+          "sessions"
+        ]
+      },
+      "UpdateMeDto": {
+        "type": "object",
+        "properties": {
+          "displayName": {
+            "type": "string"
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "ru",
+              "kk",
+              "en"
+            ]
+          }
+        }
+      },
+      "BodyMetricInputDto": {
+        "type": "object",
+        "properties": {
+          "weightKg": {
+            "type": "number"
+          },
+          "measuredOn": {
+            "type": "string",
+            "example": "2026-10-21"
+          }
+        },
+        "required": [
+          "weightKg"
+        ]
+      },
+      "OneRepMaxDto": {
+        "type": "object",
+        "properties": {
+          "exerciseId": {
+            "type": "string"
+          },
+          "value": {
+            "type": "number"
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "exerciseId",
+          "value",
+          "updatedAt"
+        ]
+      },
+      "SetInputDto": {
+        "type": "object",
+        "properties": {
+          "load": {
+            "type": "number",
+            "description": "Weight on the bar / belt, kg (added weight for pull-ups and dips)"
+          },
+          "reps": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "load",
+          "reps"
+        ]
+      },
+      "OneRepMaxInputDto": {
+        "type": "object",
+        "properties": {
+          "exerciseId": {
+            "type": "string"
+          },
+          "set": {
+            "description": "A recent hard set: weight × reps (1–20 reps)",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SetInputDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "exerciseId",
+          "set"
+        ]
+      },
+      "StartProgramDto": {
+        "type": "object",
+        "properties": {
+          "programId": {
+            "type": "string"
+          },
+          "variant": {
+            "type": "string",
+            "example": "strength"
+          },
+          "bodyweightKg": {
+            "type": "number",
+            "description": "Needed for weighted pull-ups / dips"
+          },
+          "oneRepMaxes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OneRepMaxInputDto"
+            }
+          },
+          "choices": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "sessionExerciseId → chosen exerciseId for \"of choice\" slots"
+          }
+        },
+        "required": [
+          "programId",
+          "variant"
+        ]
+      },
+      "CyclePositionDto": {
+        "type": "object",
+        "properties": {
+          "block": {
+            "type": "number",
+            "description": "0-based block (mesocycle)"
+          },
+          "week": {
+            "type": "number",
+            "description": "0-based week inside the block"
+          },
+          "weeksPerBlock": {
+            "type": "number"
+          },
+          "blocks": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "block",
+          "week",
+          "weeksPerBlock",
+          "blocks"
+        ]
+      },
+      "UserProgramDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "programId": {
+            "type": "string"
+          },
+          "programName": {
+            "type": "string"
+          },
+          "variant": {
+            "type": "string"
+          },
+          "startedOn": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "finished",
+              "abandoned"
+            ]
+          },
+          "position": {
+            "$ref": "#/components/schemas/CyclePositionDto"
+          }
+        },
+        "required": [
+          "id",
+          "programId",
+          "programName",
+          "variant",
+          "startedOn",
+          "status",
+          "position"
+        ]
+      },
+      "PlannedExerciseDto": {
+        "type": "object",
+        "properties": {
+          "sessionExerciseId": {
+            "type": "string"
+          },
+          "exercise": {
+            "$ref": "#/components/schemas/ExerciseDto"
+          },
+          "alternatives": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExerciseDto"
+            }
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "main",
+              "accessory"
+            ]
+          },
+          "groupId": {
+            "type": "string",
+            "nullable": true
+          },
+          "modifiers": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SetModifiersDto"
+              }
+            ]
+          },
+          "sets": {
+            "type": "number"
+          },
+          "repsMin": {
+            "type": "number"
+          },
+          "repsMax": {
+            "type": "number"
+          },
+          "deload": {
+            "type": "boolean"
+          },
+          "needsOneRepMax": {
+            "type": "boolean",
+            "description": "No 1RM yet: the user picks a weight, the first session sets the 1RM"
+          },
+          "prescribedLoad": {
+            "type": "number",
+            "nullable": true,
+            "description": "kg on the bar / belt"
+          },
+          "totalLoad": {
+            "type": "number",
+            "nullable": true
+          },
+          "percent": {
+            "type": "number",
+            "nullable": true,
+            "description": "Share of 1RM, 0..1"
+          },
+          "belowBodyweight": {
+            "type": "boolean"
+          },
+          "oneRepMax": {
+            "type": "number",
+            "nullable": true
+          }
+        },
+        "required": [
+          "sessionExerciseId",
+          "exercise",
+          "alternatives",
+          "role",
+          "sets",
+          "repsMin",
+          "repsMax",
+          "deload",
+          "needsOneRepMax",
+          "belowBodyweight"
+        ]
+      },
+      "TodayDto": {
+        "type": "object",
+        "properties": {
+          "userProgram": {
+            "$ref": "#/components/schemas/UserProgramDto"
+          },
+          "sessionId": {
+            "type": "string"
+          },
+          "sessionKey": {
+            "type": "string"
+          },
+          "sessionName": {
+            "type": "string"
+          },
+          "deloadWeek": {
+            "type": "boolean"
+          },
+          "bodyweightKg": {
+            "type": "number",
+            "nullable": true
+          },
+          "exercises": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlannedExerciseDto"
+            }
+          }
+        },
+        "required": [
+          "userProgram",
+          "sessionId",
+          "sessionKey",
+          "sessionName",
+          "deloadWeek",
+          "exercises"
+        ]
+      },
+      "LoggedExerciseDto": {
+        "type": "object",
+        "properties": {
+          "sessionExerciseId": {
+            "type": "string"
+          },
+          "exerciseId": {
+            "type": "string",
+            "description": "The exercise actually done (may be an alternative)"
+          },
+          "sets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SetInputDto"
+            }
+          }
+        },
+        "required": [
+          "sessionExerciseId",
+          "exerciseId",
+          "sets"
+        ]
+      },
+      "LogWorkoutDto": {
+        "type": "object",
+        "properties": {
+          "userProgramId": {
+            "type": "string"
+          },
+          "sessionId": {
+            "type": "string"
+          },
+          "readiness": {
+            "type": "string",
+            "enum": [
+              "green",
+              "orange",
+              "red"
+            ]
+          },
+          "performedOn": {
+            "type": "string"
+          },
+          "bodyweightKg": {
+            "type": "number"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "exercises": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LoggedExerciseDto"
+            }
+          }
+        },
+        "required": [
+          "userProgramId",
+          "sessionId",
+          "readiness",
+          "exercises"
+        ]
+      },
+      "ExerciseResultDto": {
+        "type": "object",
+        "properties": {
+          "exerciseId": {
+            "type": "string"
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "complete",
+              "nearMiss",
+              "miss",
+              "firstSession"
+            ]
+          },
+          "missedReps": {
+            "type": "number"
+          },
+          "oneRepMaxBefore": {
+            "type": "number",
+            "nullable": true
+          },
+          "oneRepMaxAfter": {
+            "type": "number",
+            "nullable": true
+          }
+        },
+        "required": [
+          "exerciseId",
+          "outcome",
+          "missedReps"
+        ]
+      },
+      "WorkoutResultDto": {
+        "type": "object",
+        "properties": {
+          "workoutId": {
+            "type": "string"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExerciseResultDto"
+            }
+          },
+          "userProgram": {
+            "$ref": "#/components/schemas/UserProgramDto"
+          }
+        },
+        "required": [
+          "workoutId",
+          "results",
+          "userProgram"
+        ]
+      },
+      "AdminPingDto": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ]
+      }
+    }
+  }
+}
