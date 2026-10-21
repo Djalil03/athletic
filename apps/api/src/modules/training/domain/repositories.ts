@@ -1,5 +1,6 @@
 import type { Readiness } from '@athletic/core';
 import type { Id } from '../../../shared/kernel/index.js';
+import type { BlockWorkout, CycleReview, NewCycleReview } from './cycle-review.js';
 import type { ResultOutcome } from './one-rep-max.js';
 import type { NewUserProgram, UserProgram } from './user-program.js';
 import type { ExerciseResult, WorkoutLog } from './workout-log.js';
@@ -31,7 +32,10 @@ export interface OneRepMaxRepository {
 
 /** Why a 1RM changed: set when a programme starts, typed in by hand, or after a session. */
 export type OneRepMaxOrigin =
-  { source: 'initial' } | { source: 'manual' } | { source: 'workout'; workoutId: Id };
+  | { source: 'initial' }
+  | { source: 'manual' }
+  | { source: 'workout'; workoutId: Id }
+  | { source: 'review'; reviewId: Id };
 
 export interface BodyMetricRepository {
   add(userId: Id, weightKg: number, measuredOn: string): Promise<void>;
@@ -44,6 +48,23 @@ export interface WorkoutRepository {
   add(userId: Id, log: WorkoutLog): Promise<Id>;
   /** A workout already recorded under this idempotency key, with its stored results. */
   findByClientId(userId: Id, clientId: Id): Promise<RecordedWorkout | null>;
+  /** The workouts of one block of a programme, with their sets (for the wave review). */
+  forBlock(userProgramId: Id, block: number): Promise<BlockWorkout[]>;
+}
+
+/** Wave reviews of a user programme (task 010). */
+export interface CycleReviewRepository {
+  /** Not decided yet. */
+  pending(userProgramId: Id): Promise<CycleReview[]>;
+  /** Decided (by the athlete or auto), oldest block first. */
+  decided(userProgramId: Id): Promise<CycleReview[]>;
+  insert(reviews: readonly NewCycleReview[]): Promise<void>;
+  decide(
+    id: Id,
+    decision: { chosen: number; by: 'user' | 'auto'; oneRepMaxAfter: number | null },
+  ): Promise<void>;
+  /** Closes what is still open as keep (auto); returns how many. */
+  closePending(userProgramId: Id): Promise<number>;
 }
 
 export interface RecordedWorkout {
@@ -58,6 +79,7 @@ export interface TrainingRepositories {
   oneRepMaxes: OneRepMaxRepository;
   bodyMetrics: BodyMetricRepository;
   workouts: WorkoutRepository;
+  reviews: CycleReviewRepository;
 }
 
 /** Repositories on the plain connection, plus the same set bound to one transaction. */
@@ -83,6 +105,8 @@ export interface OneRepMaxPoint {
     week: number | null;
     outcome: ResultOutcome | null;
   } | null;
+  /** For source = review: what the athlete chose and what was recommended, kg. */
+  review: { chosen: number; recommended: number } | null;
 }
 
 export interface BodyMetricPoint {

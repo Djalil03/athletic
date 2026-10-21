@@ -1141,6 +1141,66 @@
         ]
       }
     },
+    "/api/me/cycle-review": {
+      "get": {
+        "operationId": "getCycleReview",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "null when no review waits",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CycleReviewDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "me"
+        ]
+      },
+      "post": {
+        "operationId": "decideCycleReview",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecideCycleReviewDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CycleReviewResultDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "me"
+        ]
+      }
+    },
     "/api/admin/ping": {
       "get": {
         "operationId": "pingAdmin",
@@ -2896,6 +2956,11 @@
           "oneRepMax": {
             "type": "number",
             "nullable": true
+          },
+          "previousLoad": {
+            "type": "number",
+            "nullable": true,
+            "description": "Main lift: this week at the 1RM before the last increment (the lowering hint); null without one"
           }
         },
         "required": [
@@ -2945,6 +3010,10 @@
             "items": {
               "$ref": "#/components/schemas/CycleWeekDto"
             }
+          },
+          "hasPendingReview": {
+            "type": "boolean",
+            "description": "A wave review of the block that ended waits for a decision"
           }
         },
         "required": [
@@ -2954,7 +3023,8 @@
           "sessionName",
           "deloadWeek",
           "exercises",
-          "cycle"
+          "cycle",
+          "hasPendingReview"
         ]
       },
       "LoggedExerciseDto": {
@@ -3153,6 +3223,23 @@
           "main"
         ]
       },
+      "ReviewChoiceDto": {
+        "type": "object",
+        "properties": {
+          "chosen": {
+            "type": "number",
+            "description": "kg"
+          },
+          "recommended": {
+            "type": "number",
+            "description": "kg"
+          }
+        },
+        "required": [
+          "chosen",
+          "recommended"
+        ]
+      },
       "OneRepMaxPointDto": {
         "type": "object",
         "properties": {
@@ -3169,7 +3256,18 @@
             "enum": [
               "initial",
               "workout",
-              "manual"
+              "manual",
+              "review"
+            ]
+          },
+          "review": {
+            "nullable": true,
+            "description": "For source = review: the choice and the recommendation",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReviewChoiceDto"
+              }
             ]
           },
           "readiness": {
@@ -3367,6 +3465,261 @@
         },
         "required": [
           "items"
+        ]
+      },
+      "ReviewReadinessDto": {
+        "type": "object",
+        "properties": {
+          "green": {
+            "type": "number"
+          },
+          "orange": {
+            "type": "number"
+          },
+          "red": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "green",
+          "orange",
+          "red"
+        ]
+      },
+      "ReviewFactsDto": {
+        "type": "object",
+        "properties": {
+          "sessionsPlanned": {
+            "type": "number"
+          },
+          "sessionsLogged": {
+            "type": "number"
+          },
+          "setsPlanned": {
+            "type": "number"
+          },
+          "setsDone": {
+            "type": "number",
+            "description": "Sets with reps ≥ the lower bound and load ≥ the plan"
+          },
+          "maxMissedReps": {
+            "type": "number",
+            "description": "Most reps short of the lower bound in one session"
+          },
+          "loweredSessions": {
+            "type": "number",
+            "description": "Sessions with a set below the planned weight"
+          },
+          "readiness": {
+            "$ref": "#/components/schemas/ReviewReadinessDto"
+          }
+        },
+        "required": [
+          "sessionsPlanned",
+          "sessionsLogged",
+          "setsPlanned",
+          "setsDone",
+          "maxMissedReps",
+          "loweredSessions",
+          "readiness"
+        ]
+      },
+      "ReviewPreviewDto": {
+        "type": "object",
+        "properties": {
+          "increment": {
+            "type": "number"
+          },
+          "topWeekLoadBefore": {
+            "type": "number",
+            "nullable": true,
+            "description": "The heaviest week as Today shows it (added weight for pull-ups / dips)"
+          },
+          "topWeekLoadAfter": {
+            "type": "number",
+            "nullable": true
+          }
+        },
+        "required": [
+          "increment"
+        ]
+      },
+      "CycleReviewExerciseDto": {
+        "type": "object",
+        "properties": {
+          "exerciseId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "bodyweightLoaded": {
+            "type": "boolean"
+          },
+          "wave": {
+            "type": "boolean",
+            "description": "A wave lift (pull-ups, dips): shown large"
+          },
+          "facts": {
+            "$ref": "#/components/schemas/ReviewFactsDto"
+          },
+          "recommended": {
+            "type": "number",
+            "description": "kg; 0 = keep"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "allDone",
+              "nearMiss",
+              "tiredDays",
+              "incomplete",
+              "miss",
+              "lowered",
+              "noOneRepMax"
+            ]
+          },
+          "options": {
+            "description": "kg, ascending; a negative one goes back to the weight before the last increment",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "oneRepMax": {
+            "type": "number",
+            "nullable": true,
+            "description": "Current 1RM, total load"
+          },
+          "previews": {
+            "description": "One per option",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReviewPreviewDto"
+            }
+          }
+        },
+        "required": [
+          "exerciseId",
+          "name",
+          "bodyweightLoaded",
+          "wave",
+          "facts",
+          "recommended",
+          "reason",
+          "options",
+          "previews"
+        ]
+      },
+      "CycleReviewDto": {
+        "type": "object",
+        "properties": {
+          "userProgramId": {
+            "type": "string"
+          },
+          "block": {
+            "type": "number",
+            "description": "The block that ended, 0-based"
+          },
+          "weeksPerBlock": {
+            "type": "number"
+          },
+          "cycle": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CycleWeekDto"
+            }
+          },
+          "exercises": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CycleReviewExerciseDto"
+            }
+          }
+        },
+        "required": [
+          "userProgramId",
+          "block",
+          "weeksPerBlock",
+          "cycle",
+          "exercises"
+        ]
+      },
+      "ReviewDecisionInputDto": {
+        "type": "object",
+        "properties": {
+          "exerciseId": {
+            "type": "string"
+          },
+          "increment": {
+            "type": "number",
+            "description": "kg, one of the options of that lift (0 = keep)"
+          }
+        },
+        "required": [
+          "exerciseId",
+          "increment"
+        ]
+      },
+      "DecideCycleReviewDto": {
+        "type": "object",
+        "properties": {
+          "decisions": {
+            "description": "Every lift of the review, once",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReviewDecisionInputDto"
+            }
+          }
+        },
+        "required": [
+          "decisions"
+        ]
+      },
+      "CycleReviewResultExerciseDto": {
+        "type": "object",
+        "properties": {
+          "exerciseId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "chosen": {
+            "type": "number",
+            "description": "kg"
+          },
+          "oneRepMaxBefore": {
+            "type": "number",
+            "nullable": true
+          },
+          "oneRepMaxAfter": {
+            "type": "number",
+            "nullable": true
+          }
+        },
+        "required": [
+          "exerciseId",
+          "name",
+          "chosen"
+        ]
+      },
+      "CycleReviewResultDto": {
+        "type": "object",
+        "properties": {
+          "block": {
+            "type": "number"
+          },
+          "exercises": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CycleReviewResultExerciseDto"
+            }
+          }
+        },
+        "required": [
+          "block",
+          "exercises"
         ]
       },
       "AdminPingDto": {

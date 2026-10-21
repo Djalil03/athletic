@@ -27,6 +27,7 @@ export function toTodayDto(view: TodayView): TodayDto {
     // PlannedSlot has the PlannedExerciseDto shape and field order.
     exercises: [...plan.exercises],
     cycle: [...view.cycle],
+    hasPendingReview: view.hasPendingReview,
   };
 }
 

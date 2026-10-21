@@ -1,5 +1,6 @@
 import {
   planExercise,
+  previousBlockLoad,
   type CyclePosition,
   type ProgressionMethod,
   type ProgressionRule,
@@ -35,6 +36,11 @@ export interface PlannedSlot {
   percent: number | null;
   belowBodyweight: boolean;
   oneRepMax: number | null;
+  /**
+   * Main lift: the weight of this week at the 1RM before the last increment — what the
+   * lowering hint offers after a clear miss (task 010, SPEC R11); null without an increment.
+   */
+  previousLoad: number | null;
 }
 
 export interface SessionPlanInput {
@@ -46,6 +52,8 @@ export interface SessionPlanInput {
   bodyweight: number | null;
   /** The progression method of the running variant (decides what a workout does to 1RMs). */
   method: ProgressionMethod;
+  /** The 1RM before the last wave-review increment, per exercise. */
+  previousOneRepMaxes?: ReadonlyMap<Id, number>;
 }
 
 /** Sets/reps of a rule without a 1RM (so the UI can still show "3 × 6–8"). */
@@ -83,6 +91,7 @@ export class SessionPlan {
     oneRepMaxes,
     bodyweight,
     method,
+    previousOneRepMaxes = new Map(),
   }: SessionPlanInput): SessionPlan {
     const position = userProgram.position;
     const planned = session.exercises.map((se): PlannedSlot => {
@@ -97,6 +106,14 @@ export class SessionPlan {
         ? planExercise(rule, position, { oneRepMax, exercise, bodyweight: bodyweight ?? undefined })
         : null;
       const shape = plan ?? planShape(rule, position);
+      const previous = previousOneRepMaxes.get(exercise.id) ?? null;
+      const previousLoad =
+        plan && se.role === 'main'
+          ? previousBlockLoad(rule, previous, position, {
+              exercise,
+              bodyweight: bodyweight ?? undefined,
+            })
+          : null;
 
       return {
         sessionExerciseId: se.id,
@@ -117,6 +134,7 @@ export class SessionPlan {
         percent: plan?.load.percent ?? null,
         belowBodyweight: plan?.load.belowBodyweight ?? false,
         oneRepMax,
+        previousLoad,
       };
     });
     return new SessionPlan(session, planned, bodyweight, oneRepMaxes, method);

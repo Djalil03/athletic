@@ -39,4 +39,9 @@ export interface PlannedExerciseDto {
   belowBodyweight: boolean;
   /** @nullable */
   oneRepMax?: number | null;
+  /**
+     * Main lift: this week at the 1RM before the last increment (the lowering hint); null without one
+     * @nullable
+     */
+  previousLoad?: number | null;
 }

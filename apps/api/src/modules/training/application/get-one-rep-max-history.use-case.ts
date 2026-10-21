@@ -27,6 +27,7 @@ export class GetOneRepMaxHistory {
         date: p.date,
         value: p.value,
         source: p.source,
+        review: p.review,
         readiness: w?.readiness ?? null,
         outcome: w?.outcome ?? null,
         block: w?.block ?? null,

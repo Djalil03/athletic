@@ -20,4 +20,6 @@ export interface TodayDto {
   exercises: PlannedExerciseDto[];
   /** Wave of the running variant, a week per entry; position marks the current week */
   cycle: CycleWeekDto[];
+  /** A wave review of the block that ended waits for a decision */
+  hasPendingReview: boolean;
 }

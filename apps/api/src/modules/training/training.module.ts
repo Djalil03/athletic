@@ -2,6 +2,8 @@ import { Module } from '@nestjs/common';
 import { CatalogModule } from '../catalog/index.js';
 import { AddBodyMetric } from './application/add-body-metric.use-case.js';
 import { Clock } from './application/clock.js';
+import { DecideCycleReview, GetCycleReview } from './application/cycle-review.use-cases.js';
+import { CycleReviewer } from './application/cycle-reviewer.js';
 import { GetActiveProgram } from './application/get-active-program.use-case.js';
 import { GetOneRepMaxHistory } from './application/get-one-rep-max-history.use-case.js';
 import { GetTodayPlan } from './application/get-today-plan.use-case.js';
@@ -19,18 +21,22 @@ import { PROGRESS_READER, TRAINING_UNIT_OF_WORK } from './domain/repositories.js
 import { catalogReaderProvider } from './infrastructure/catalog-reader.binding.js';
 import { DrizzleProgressReader } from './infrastructure/drizzle-progress.reader.js';
 import { DrizzleTrainingUnitOfWork } from './infrastructure/drizzle-training.repositories.js';
+import { CycleReviewController } from './interface/http/cycle-review.controller.js';
 import { ProgressController } from './interface/http/progress.controller.js';
 import { TrainingController } from './interface/http/training.controller.js';
 
 /** The user's programme, today's plan, workouts, 1RMs, body weight and their history. */
 @Module({
   imports: [CatalogModule],
-  controllers: [TrainingController, ProgressController],
+  controllers: [TrainingController, ProgressController, CycleReviewController],
   providers: [
     { provide: TRAINING_UNIT_OF_WORK, useClass: DrizzleTrainingUnitOfWork },
     { provide: PROGRESS_READER, useClass: DrizzleProgressReader },
     catalogReaderProvider,
     Clock,
+    CycleReviewer,
+    GetCycleReview,
+    DecideCycleReview,
     SessionPlanner,
     ProgramContexts,
     AddBodyMetric,

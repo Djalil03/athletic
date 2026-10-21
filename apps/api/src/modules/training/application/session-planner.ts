@@ -7,6 +7,7 @@ import {
 } from '../domain/catalog-reader.port.js';
 import { ProgramHasNoSessionsError } from '../domain/errors.js';
 import type { TrainingRepositories } from '../domain/repositories.js';
+import { previousOneRepMaxes } from './cycle-reviewer.js';
 import { SessionPlan } from '../domain/session-plan.js';
 import type { UserProgram } from '../domain/user-program.js';
 
@@ -25,10 +26,11 @@ export class SessionPlanner {
     const session = userProgram.currentSession(template);
 
     const ids = SessionPlan.exerciseIds(session);
-    const [exercises, oneRepMaxes, bodyweight] = await Promise.all([
+    const [exercises, oneRepMaxes, bodyweight, decided] = await Promise.all([
       this.catalog.exercisesByIds(ids, locale),
       repos.oneRepMaxes.forExercises(userProgram.userId, ids),
       repos.bodyMetrics.latest(userProgram.userId),
+      repos.reviews.decided(userProgram.id),
     ]);
     // A variant without a method (should not happen: programmes are validated) changes nothing.
     const method = template.progression[userProgram.variant] ?? { type: 'none' };
@@ -39,6 +41,7 @@ export class SessionPlanner {
       oneRepMaxes,
       bodyweight,
       method,
+      previousOneRepMaxes: previousOneRepMaxes(decided),
     });
     return { plan, template };
   }

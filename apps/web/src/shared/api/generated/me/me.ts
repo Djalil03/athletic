@@ -27,6 +27,9 @@ import type {
 import type {
   BodyMetricDto,
   BodyMetricInputDto,
+  CycleReviewDto,
+  CycleReviewResultDto,
+  DecideCycleReviewDto,
   GetOneRepMaxHistoryParams,
   ListBodyMetricsParams,
   ListWorkoutsParams,
@@ -1338,3 +1341,178 @@ export function useGetOneRepMaxHistory<TData = Awaited<ReturnType<typeof getOneR
 
 
 
+export const getGetCycleReviewUrl = () => {
+
+
+
+
+  return `/api/me/cycle-review`
+}
+
+export const getCycleReview = async ( options?: Parameters<typeof http>[1]): Promise<CycleReviewDto> => {
+
+  return http<CycleReviewDto>(getGetCycleReviewUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetCycleReviewQueryKey = () => {
+    return [
+    `/api/me/cycle-review`
+    ] as const;
+    }
+
+
+export const getGetCycleReviewQueryOptions = <TData = Awaited<ReturnType<typeof getCycleReview>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCycleReview>>, TError, TData>>, request?: SecondParameter<typeof http>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetCycleReviewQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCycleReview>>> = ({ signal }) => getCycleReview({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCycleReview>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetCycleReviewQueryResult = NonNullable<Awaited<ReturnType<typeof getCycleReview>>>
+export type GetCycleReviewQueryError = unknown
+
+
+export function useGetCycleReview<TData = Awaited<ReturnType<typeof getCycleReview>>, TError = unknown>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCycleReview>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCycleReview>>,
+          TError,
+          Awaited<ReturnType<typeof getCycleReview>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetCycleReview<TData = Awaited<ReturnType<typeof getCycleReview>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCycleReview>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCycleReview>>,
+          TError,
+          Awaited<ReturnType<typeof getCycleReview>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetCycleReview<TData = Awaited<ReturnType<typeof getCycleReview>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCycleReview>>, TError, TData>>, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetCycleReview<TData = Awaited<ReturnType<typeof getCycleReview>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCycleReview>>, TError, TData>>, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetCycleReviewQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getDecideCycleReviewUrl = () => {
+
+
+
+
+  return `/api/me/cycle-review`
+}
+
+export const decideCycleReview = async (decideCycleReviewDto: DecideCycleReviewDto, options?: Parameters<typeof http>[1]): Promise<CycleReviewResultDto> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return http<CycleReviewResultDto>(getDecideCycleReviewUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(decideCycleReviewDto)
+  }
+);}
+
+
+
+
+
+export const getDecideCycleReviewMutationKey = () => ['decideCycleReview'] as const;
+
+export const getDecideCycleReviewMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof decideCycleReview>>, TError,DecideCycleReviewMutationVariables, TContext>, request?: SecondParameter<typeof http>}
+): UseMutationOptions<Awaited<ReturnType<typeof decideCycleReview>>, TError,DecideCycleReviewMutationVariables, TContext> => {
+
+const mutationKey = getDecideCycleReviewMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof decideCycleReview>>, DecideCycleReviewMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  decideCycleReview(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DecideCycleReviewMutationResult = NonNullable<Awaited<ReturnType<typeof decideCycleReview>>>
+    export type DecideCycleReviewMutationBody = DecideCycleReviewDto
+    export type DecideCycleReviewMutationError = unknown
+    export type DecideCycleReviewMutationVariables = {data: DecideCycleReviewDto}
+
+    export const useDecideCycleReview = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof decideCycleReview>>, TError,DecideCycleReviewMutationVariables, TContext>, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof decideCycleReview>>,
+        TError,
+        DecideCycleReviewMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDecideCycleReviewMutationOptions(options), queryClient);
+    }

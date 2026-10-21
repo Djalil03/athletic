@@ -48,10 +48,22 @@ export class WorkoutsQueryDto {
 // Responses
 // ---------------------------------------------------------------------------
 
+export class ReviewChoiceDto {
+  @ApiProperty({ description: 'kg' }) chosen: number;
+  @ApiProperty({ description: 'kg' }) recommended: number;
+}
+
 export class OneRepMaxPointDto {
   @ApiProperty({ description: "The workout's date, or the day the value was set" }) date: string;
   @ApiProperty({ description: 'Total load, kg' }) value: number;
-  @ApiProperty({ enum: ['initial', 'workout', 'manual'] }) source: 'initial' | 'workout' | 'manual';
+  @ApiProperty({ enum: ['initial', 'workout', 'manual', 'review'] })
+  source: 'initial' | 'workout' | 'manual' | 'review';
+  @ApiPropertyOptional({
+    type: () => ReviewChoiceDto,
+    nullable: true,
+    description: 'For source = review: the choice and the recommendation',
+  })
+  review: ReviewChoiceDto | null;
   @ApiPropertyOptional({ enum: READINESS_VALUES, nullable: true }) readiness: Readiness | null;
   @ApiPropertyOptional({ enum: OUTCOMES, nullable: true }) outcome: Outcome | null;
   @ApiPropertyOptional({ type: Number, nullable: true }) block: number | null;

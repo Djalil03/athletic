@@ -17,6 +17,14 @@ export class GetTodayPlan {
     const userProgram = await this.uow.userPrograms.findActive(userId);
     if (!userProgram) return null;
     const { plan, template } = await this.planner.plan(userProgram, locale, this.uow);
-    return { userProgram, template, plan, cycle: programCycle(template, userProgram.variant) };
+    // A block ended and its review is waiting: the app shows it instead of the session (011).
+    const hasPendingReview = (await this.uow.reviews.pending(userProgram.id)).length > 0;
+    return {
+      userProgram,
+      template,
+      plan,
+      cycle: programCycle(template, userProgram.variant),
+      hasPendingReview,
+    };
   }
 }

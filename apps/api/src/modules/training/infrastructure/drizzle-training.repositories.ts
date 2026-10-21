@@ -12,9 +12,11 @@ import {
   workouts,
 } from '../../../shared/db/schema.js';
 import type { Id } from '../../../shared/kernel/index.js';
+import type { BlockWorkout } from '../domain/cycle-review.js';
 import { ClientIdReusedError } from '../domain/errors.js';
 import type {
   BodyMetricRepository,
+  CycleReviewRepository,
   OneRepMaxOrigin,
   OneRepMaxRecord,
   OneRepMaxRepository,
@@ -26,6 +28,7 @@ import type {
 } from '../domain/repositories.js';
 import { UserProgram, type NewUserProgram } from '../domain/user-program.js';
 import type { WorkoutLog } from '../domain/workout-log.js';
+import { DrizzleCycleReviewRepository } from './drizzle-cycle-review.repository.js';
 
 const toUserProgram = (row: typeof userPrograms.$inferSelect): UserProgram =>
   UserProgram.restore({
@@ -129,6 +132,7 @@ class DrizzleOneRepMaxRepository implements OneRepMaxRepository {
       value,
       source: origin.source,
       workoutId: origin.source === 'workout' ? origin.workoutId : null,
+      reviewId: origin.source === 'review' ? origin.reviewId : null,
     });
   }
 }
@@ -188,6 +192,37 @@ class DrizzleWorkoutRepository implements WorkoutRepository {
     return workout.id;
   }
 
+  async forBlock(userProgramId: Id, block: number): Promise<BlockWorkout[]> {
+    const rows = await this.db.query.workouts.findMany({
+      where: and(eq(workouts.userProgramId, userProgramId), eq(workouts.block, block)),
+      orderBy: asc(workouts.createdAt),
+    });
+    if (rows.length === 0) return [];
+    const sets = await this.db
+      .select()
+      .from(setLogs)
+      .where(
+        inArray(
+          setLogs.workoutId,
+          rows.map((w) => w.id),
+        ),
+      )
+      .orderBy(asc(setLogs.setIndex));
+    return rows.map((w) => ({
+      sessionId: w.sessionId,
+      week: w.week,
+      readiness: w.readiness,
+      sets: sets
+        .filter((s) => s.workoutId === w.id)
+        .map((s) => ({
+          exerciseId: s.exerciseId,
+          load: s.load,
+          reps: s.reps,
+          plannedLoad: s.plannedLoad,
+        })),
+    }));
+  }
+
   async findByClientId(userId: Id, clientId: Id): Promise<RecordedWorkout | null> {
     const workout = await this.db.query.workouts.findFirst({
       where: and(eq(workouts.userId, userId), eq(workouts.clientId, clientId)),
@@ -217,12 +252,14 @@ class DrizzleTrainingRepositories implements TrainingRepositories {
   readonly oneRepMaxes: OneRepMaxRepository;
   readonly bodyMetrics: BodyMetricRepository;
   readonly workouts: WorkoutRepository;
+  readonly reviews: CycleReviewRepository;
 
   constructor(db: DbOrTx) {
     this.userPrograms = new DrizzleUserProgramRepository(db);
     this.oneRepMaxes = new DrizzleOneRepMaxRepository(db);
     this.bodyMetrics = new DrizzleBodyMetricRepository(db);
     this.workouts = new DrizzleWorkoutRepository(db);
+    this.reviews = new DrizzleCycleReviewRepository(db);
   }
 }
 

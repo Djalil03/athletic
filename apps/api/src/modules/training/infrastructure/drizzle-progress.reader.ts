@@ -4,6 +4,7 @@ import type { Db } from '../../../shared/db/client.js';
 import { DB } from '../../../shared/db/db.module.js';
 import {
   bodyMetrics,
+  cycleReviews,
   oneRepMaxHistory,
   setLogs,
   workoutExerciseResults,
@@ -38,9 +39,12 @@ export class DrizzleProgressReader implements ProgressReader {
         readiness: workouts.readiness,
         block: workouts.block,
         week: workouts.week,
+        chosen: cycleReviews.chosen,
+        recommended: cycleReviews.recommended,
       })
       .from(oneRepMaxHistory)
       .leftJoin(workouts, eq(workouts.id, oneRepMaxHistory.workoutId))
+      .leftJoin(cycleReviews, eq(cycleReviews.id, oneRepMaxHistory.reviewId))
       .where(and(eq(oneRepMaxHistory.userId, userId), eq(oneRepMaxHistory.exerciseId, exerciseId)))
       .orderBy(
         asc(sql`coalesce(${workouts.performedOn}, ${oneRepMaxHistory.createdAt}::date)`),
@@ -80,6 +84,10 @@ export class DrizzleProgressReader implements ProgressReader {
               week: r.week,
               outcome: outcomes.get(r.workoutId) ?? null,
             }
+          : null,
+      review:
+        r.chosen !== null && r.recommended !== null
+          ? { chosen: r.chosen, recommended: r.recommended }
           : null,
     }));
   }

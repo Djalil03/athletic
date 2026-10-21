@@ -1,4 +1,4 @@
-import type { ProgramProgression, ProgressionRule } from '@athletic/core';
+import type { ProgramProgression, ProgressionRule, ReviewFacts } from '@athletic/core';
 import { relations, sql } from 'drizzle-orm';
 import {
   boolean,
@@ -41,7 +41,13 @@ export const userProgramStatusEnum = pgEnum('user_program_status', [
   'abandoned',
 ]);
 /** initial = set when a programme starts, manual = PUT /me/one-rep-maxes, workout = after a session. */
-export const oneRepMaxSourceEnum = pgEnum('one_rep_max_source', ['initial', 'workout', 'manual']);
+export const oneRepMaxSourceEnum = pgEnum('one_rep_max_source', [
+  'initial',
+  'workout',
+  'manual',
+  'review',
+]);
+export const reviewDecidedByEnum = pgEnum('review_decided_by', ['user', 'auto']);
 export const exerciseOutcomeEnum = pgEnum('exercise_outcome', [
   'complete',
   'nearMiss',
@@ -369,9 +375,46 @@ export const oneRepMaxHistory = pgTable(
     value: real().notNull(),
     source: oneRepMaxSourceEnum().notNull(),
     workoutId: uuid().references(() => workouts.id, { onDelete: 'set null' }),
+    /** The wave review that set it (source = review, task 010). */
+    reviewId: uuid().references(() => cycleReviews.id, { onDelete: 'set null' }),
     createdAt: createdAt(),
   },
   (t) => [index('one_rep_max_history_user_exercise_idx').on(t.userId, t.exerciseId, t.createdAt)],
+);
+
+/**
+ * The wave review ("Итог волны", task 010): after the last session of a block, one row per main
+ * lift of the variant — the facts, the recommendation, the options and, once decided, the choice.
+ */
+export const cycleReviews = pgTable(
+  'cycle_reviews',
+  {
+    id: id(),
+    userProgramId: uuid()
+      .notNull()
+      .references(() => userPrograms.id, { onDelete: 'cascade' }),
+    /** The block that ended, 0-based. */
+    block: integer().notNull(),
+    exerciseId: uuid()
+      .notNull()
+      .references(() => exercises.id),
+    /** The main slot whose rule the increment is applied with. */
+    sessionExerciseId: uuid().references(() => sessionExercises.id, { onDelete: 'set null' }),
+    /** core ReviewFacts. */
+    facts: jsonb().$type<ReviewFacts>().notNull(),
+    /** kg; 0 = keep the weight. */
+    recommended: real().notNull(),
+    reason: text().notNull(),
+    /** kg the athlete may choose from, ascending (a negative one = back to the last weight). */
+    options: jsonb().$type<number[]>().notNull(),
+    chosen: real(),
+    decidedBy: reviewDecidedByEnum(),
+    oneRepMaxBefore: real(),
+    oneRepMaxAfter: real(),
+    createdAt: createdAt(),
+    decidedAt: timestamp({ withTimezone: true }),
+  },
+  (t) => [uniqueIndex('cycle_reviews_unique').on(t.userProgramId, t.block, t.exerciseId)],
 );
 
 // ---------------------------------------------------------------------------

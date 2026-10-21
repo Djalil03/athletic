@@ -3,7 +3,8 @@
 // Goes through the real use cases — StartProgram, LogWorkout, AddBodyMetric — so 1RMs, their
 // history and the per-exercise results are what the app itself would have written. Sessions are
 // dated back from today, one every 1–2 days; mostly done, some near misses and misses, readiness
-// varies. A finished programme is started again (keeping the 1RMs). Recreates the history: the
+// varies; after each block the wave review is decided by its recommendation (now and then left
+// to close as keep). A finished programme is started again (keeping the 1RMs). Recreates the history: the
 // user's workouts, programmes, 1RMs and body weight are wiped first, so a re-run after a rule
 // change (task 009) gives data made by the current rules. Same email → same pattern (a seeded
 // generator).
@@ -13,6 +14,10 @@ import { and, eq, gte, sql } from 'drizzle-orm';
 import { buildAppModule } from '../app.js';
 import { AddBodyMetric } from '../modules/training/application/add-body-metric.use-case.js';
 import { Clock } from '../modules/training/application/clock.js';
+import {
+  DecideCycleReview,
+  GetCycleReview,
+} from '../modules/training/application/cycle-review.use-cases.js';
 import { GetTodayPlan } from '../modules/training/application/get-today-plan.use-case.js';
 import { LogWorkout } from '../modules/training/application/log-workout.use-case.js';
 import { StartProgram } from '../modules/training/application/start-program.use-case.js';
@@ -63,6 +68,8 @@ const start = app.get(StartProgram);
 const today = app.get(GetTodayPlan);
 const log = app.get(LogWorkout);
 const bodyMetric = app.get(AddBodyMetric);
+const getReview = app.get(GetCycleReview);
+const decideReview = app.get(DecideCycleReview);
 // Client dates are checked against today (−2 / +1 days): the made-up history moves the clock
 // to the day of each workout instead.
 const clock = app.get(Clock);
@@ -140,6 +147,15 @@ for (const gap of gaps) {
   day -= gap;
   const performedOn = isoDay(daysAgo(day + 1));
   clockDay = performedOn;
+  // After a block the athlete takes the recommendation (task 010), now and then keeps instead.
+  const review = await getReview.execute(user.id, 'ru');
+  if (review && rnd() < 0.85) {
+    await decideReview.execute(
+      user.id,
+      review.exercises.map((e) => ({ exerciseId: e.exerciseId, increment: e.recommended })),
+      'ru',
+    );
+  }
   let view = await today.execute(user.id, 'ru');
   if (!view) {
     await startProgram(false);

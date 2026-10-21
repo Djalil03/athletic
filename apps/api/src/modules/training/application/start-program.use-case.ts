@@ -6,6 +6,7 @@ import { TRAINING_UNIT_OF_WORK, type TrainingUnitOfWork } from '../domain/reposi
 import { assertLocalDate } from '../domain/local-date.js';
 import { UserProgram } from '../domain/user-program.js';
 import { Clock } from './clock.js';
+import { CycleReviewer } from './cycle-reviewer.js';
 import { SetOneRepMaxes, type OneRepMaxInput } from './set-one-rep-maxes.use-case.js';
 import type { UserProgramView } from './views.js';
 
@@ -29,6 +30,7 @@ export class StartProgram {
     @Inject(CATALOG_READER) private readonly catalog: CatalogReader,
     private readonly setOneRepMaxes: SetOneRepMaxes,
     private readonly clock: Clock,
+    private readonly reviewer: CycleReviewer,
   ) {}
 
   async execute(userId: Id, input: StartProgramInput, locale: Locale): Promise<UserProgramView> {
@@ -43,6 +45,8 @@ export class StartProgram {
       for (const running of await repos.userPrograms.listActive(userId)) {
         running.abandon();
         await repos.userPrograms.save(running);
+        // A review of the left programme can no longer be decided (SPEC section 9).
+        await this.reviewer.closePending(repos, running.id);
       }
       const created = await repos.userPrograms.create({
         userId,

@@ -7,6 +7,7 @@ import { assertLocalDate } from '../domain/local-date.js';
 import { TRAINING_UNIT_OF_WORK, type TrainingUnitOfWork } from '../domain/repositories.js';
 import { WorkoutLog, type WorkoutInput } from '../domain/workout-log.js';
 import { Clock } from './clock.js';
+import { CycleReviewer } from './cycle-reviewer.js';
 import { SessionPlanner } from './session-planner.js';
 import type { WorkoutResultView } from './views.js';
 
@@ -34,6 +35,7 @@ export class LogWorkout {
     @Inject(CATALOG_READER) private readonly catalog: CatalogReader,
     private readonly planner: SessionPlanner,
     private readonly clock: Clock,
+    private readonly reviewer: CycleReviewer,
   ) {}
 
   async execute(userId: Id, input: LogWorkoutInput, locale: Locale): Promise<LogWorkoutOutcome> {
@@ -58,6 +60,8 @@ export class LogWorkout {
         return { view, replayed: true };
       }
       if (!userProgram.isActive) throw new UserProgramNotFoundError();
+      // The first session of a new block: a review still open is closed as keep (SPEC R9).
+      await this.reviewer.closePending(repos, userProgram.id);
 
       if (input.bodyweightKg) {
         await repos.bodyMetrics.add(userId, input.bodyweightKg, input.performedOn);
@@ -70,8 +74,13 @@ export class LogWorkout {
       for (const [exerciseId, value] of log.oneRepMaxUpdates) {
         await repos.oneRepMaxes.upsert(userId, exerciseId, value, { source: 'workout', workoutId });
       }
+      const { block } = userProgram.position;
       userProgram.advance(template);
       await repos.userPrograms.save(userProgram);
+      // This session ended the block: review its main lifts (SPEC R4).
+      if (userProgram.position.block > block) {
+        await this.reviewer.afterBlock(repos, userProgram, template, block);
+      }
       return { view: { workoutId, results: log.results, userProgram, template }, replayed: false };
     });
   }

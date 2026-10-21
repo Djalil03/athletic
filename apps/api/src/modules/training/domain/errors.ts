@@ -105,3 +105,35 @@ export class PerformedOnOutOfRangeError extends DomainError {
     super('performed_on_out_of_range');
   }
 }
+
+// Wave review (task 010)
+
+/** The review was decided already (or closed as "keep" when the next block started). */
+export class ReviewAlreadyDecidedError extends DomainError {
+  readonly kind = 'conflict';
+  constructor() {
+    super('review_already_decided');
+  }
+}
+
+export class UnknownReviewExerciseError extends DomainError {
+  readonly kind = 'invalid';
+  constructor(exerciseId: Id) {
+    super('unknown_review_exercise', { exerciseId });
+  }
+}
+
+export class IncrementNotAllowedError extends DomainError {
+  readonly kind = 'invalid';
+  constructor(exerciseId: Id) {
+    super('increment_not_allowed', { exerciseId });
+  }
+}
+
+/** Every lift of the review needs a decision, all in one request. */
+export class DecisionsIncompleteError extends DomainError {
+  readonly kind = 'invalid';
+  constructor() {
+    super('decisions_incomplete');
+  }
+}

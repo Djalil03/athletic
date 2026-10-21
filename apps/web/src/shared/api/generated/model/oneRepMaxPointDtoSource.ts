@@ -13,4 +13,5 @@ export const OneRepMaxPointDtoSource = {
   initial: 'initial',
   workout: 'workout',
   manual: 'manual',
+  review: 'review',
 } as const;

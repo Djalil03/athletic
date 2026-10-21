@@ -174,6 +174,13 @@ export class PlannedExerciseDto {
   percent: number | null;
   @ApiProperty() belowBodyweight: boolean;
   @ApiPropertyOptional({ type: Number, nullable: true }) oneRepMax: number | null;
+  @ApiPropertyOptional({
+    type: Number,
+    nullable: true,
+    description:
+      'Main lift: this week at the 1RM before the last increment (the lowering hint); null without one',
+  })
+  previousLoad: number | null;
 }
 
 export class TodayDto {
@@ -189,6 +196,8 @@ export class TodayDto {
     description: 'Wave of the running variant, a week per entry; position marks the current week',
   })
   cycle: CycleWeekDto[];
+  @ApiProperty({ description: 'A wave review of the block that ended waits for a decision' })
+  hasPendingReview: boolean;
 }
 
 export class ExerciseResultDto {

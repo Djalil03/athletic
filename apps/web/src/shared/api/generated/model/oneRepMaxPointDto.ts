@@ -9,6 +9,7 @@ import type { OneRepMaxPointDtoOutcome } from './oneRepMaxPointDtoOutcome';
 import type { OneRepMaxPointDtoPhase } from './oneRepMaxPointDtoPhase';
 import type { OneRepMaxPointDtoReadiness } from './oneRepMaxPointDtoReadiness';
 import type { OneRepMaxPointDtoSource } from './oneRepMaxPointDtoSource';
+import type { ReviewChoiceDto } from './reviewChoiceDto';
 
 export interface OneRepMaxPointDto {
   /** The workout's date, or the day the value was set */
@@ -16,6 +17,11 @@ export interface OneRepMaxPointDto {
   /** Total load, kg */
   value: number;
   source: OneRepMaxPointDtoSource;
+  /**
+     * For source = review: the choice and the recommendation
+     * @nullable
+     */
+  review?: ReviewChoiceDto | null;
   /** @nullable */
   readiness?: OneRepMaxPointDtoReadiness;
   /** @nullable */

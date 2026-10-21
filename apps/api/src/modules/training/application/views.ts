@@ -1,6 +1,7 @@
-import type { Change, CyclePhase, CycleWeek, Readiness } from '@athletic/core';
+import type { Change, CyclePhase, CycleWeek, Readiness, ReviewFacts } from '@athletic/core';
 import type { Id } from '../../../shared/kernel/index.js';
 import type { ProgramTemplate } from '../domain/catalog-reader.port.js';
+import type { CycleReviewReason } from '../domain/cycle-review.js';
 import type { ResultOutcome } from '../domain/one-rep-max.js';
 import type { SessionPlan } from '../domain/session-plan.js';
 import type { UserProgram } from '../domain/user-program.js';
@@ -17,6 +18,8 @@ export interface TodayView extends UserProgramView {
   plan: SessionPlan;
   /** The wave of the running variant, a week per entry; userProgram.position marks the current one. */
   cycle: CycleWeek[];
+  /** A wave review of the block that ended waits for a decision. */
+  hasPendingReview: boolean;
 }
 
 export interface WorkoutResultView extends UserProgramView {
@@ -29,7 +32,9 @@ export interface WorkoutResultView extends UserProgramView {
 export interface OneRepMaxPointView {
   date: string;
   value: number;
-  source: 'initial' | 'workout' | 'manual';
+  source: 'initial' | 'workout' | 'manual' | 'review';
+  /** For source = review: the choice and the recommendation, kg. */
+  review: { chosen: number; recommended: number } | null;
   readiness: Readiness | null;
   outcome: ResultOutcome | null;
   block: number | null;
@@ -73,4 +78,43 @@ export interface WorkoutHistoryItemView {
 export interface WorkoutHistoryView {
   items: WorkoutHistoryItemView[];
   nextCursor: string | null;
+}
+
+// Wave review (task 010)
+
+export interface CycleReviewView {
+  userProgramId: Id;
+  /** The block that ended, 0-based. */
+  block: number;
+  weeksPerBlock: number;
+  /** The wave of the running variant, a week per entry. */
+  cycle: CycleWeek[];
+  exercises: {
+    exerciseId: Id;
+    name: string;
+    bodyweightLoaded: boolean;
+    /** A wave lift (repWave: pull-ups, dips) — shown large; the other main lifts in a list. */
+    wave: boolean;
+    facts: ReviewFacts;
+    recommended: number;
+    reason: CycleReviewReason;
+    options: number[];
+    oneRepMax: number | null;
+    previews: {
+      increment: number;
+      topWeekLoadBefore: number | null;
+      topWeekLoadAfter: number | null;
+    }[];
+  }[];
+}
+
+export interface CycleReviewResultView {
+  block: number;
+  exercises: {
+    exerciseId: Id;
+    name: string;
+    chosen: number;
+    oneRepMaxBefore: number | null;
+    oneRepMaxAfter: number | null;
+  }[];
 }
