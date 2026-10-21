@@ -40,6 +40,14 @@ export const userProgramStatusEnum = pgEnum('user_program_status', [
   'finished',
   'abandoned',
 ]);
+/** initial = set when a programme starts, manual = PUT /me/one-rep-maxes, workout = after a session. */
+export const oneRepMaxSourceEnum = pgEnum('one_rep_max_source', ['initial', 'workout', 'manual']);
+export const exerciseOutcomeEnum = pgEnum('exercise_outcome', [
+  'complete',
+  'nearMiss',
+  'miss',
+  'firstSession',
+]);
 
 const id = () => uuid().primaryKey().defaultRandom();
 const createdAt = () => timestamp({ withTimezone: true }).notNull().defaultNow();
@@ -313,6 +321,49 @@ export const setLogs = pgTable(
     plannedRepsMin: integer(),
   },
   (t) => [index('set_logs_workout_idx').on(t.workoutId)],
+);
+
+/** What a session did to each lift: the outcome and the 1RM before / after (task 003). */
+export const workoutExerciseResults = pgTable(
+  'workout_exercise_results',
+  {
+    id: id(),
+    workoutId: uuid()
+      .notNull()
+      .references(() => workouts.id, { onDelete: 'cascade' }),
+    exerciseId: uuid()
+      .notNull()
+      .references(() => exercises.id),
+    /** Order inside the workout. */
+    position: integer().notNull(),
+    outcome: exerciseOutcomeEnum().notNull(),
+    missedReps: integer().notNull(),
+    oneRepMaxBefore: real(),
+    oneRepMaxAfter: real(),
+  },
+  (t) => [index('workout_exercise_results_workout_idx').on(t.workoutId)],
+);
+
+/**
+ * Every change of a 1RM (one_rep_maxes keeps only the current value). Never rebuilt from
+ * set_logs after the fact.
+ */
+export const oneRepMaxHistory = pgTable(
+  'one_rep_max_history',
+  {
+    id: id(),
+    userId: uuid()
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    exerciseId: uuid()
+      .notNull()
+      .references(() => exercises.id, { onDelete: 'cascade' }),
+    value: real().notNull(),
+    source: oneRepMaxSourceEnum().notNull(),
+    workoutId: uuid().references(() => workouts.id, { onDelete: 'set null' }),
+    createdAt: createdAt(),
+  },
+  (t) => [index('one_rep_max_history_user_exercise_idx').on(t.userId, t.exerciseId, t.createdAt)],
 );
 
 // ---------------------------------------------------------------------------

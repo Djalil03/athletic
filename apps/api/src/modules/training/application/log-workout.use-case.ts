@@ -43,7 +43,7 @@ export class LogWorkout {
 
       const workoutId = await repos.workouts.add(userId, log);
       for (const [exerciseId, value] of log.oneRepMaxUpdates) {
-        await repos.oneRepMaxes.upsert(userId, exerciseId, value);
+        await repos.oneRepMaxes.upsert(userId, exerciseId, value, { source: 'workout', workoutId });
       }
       userProgram.advance(template);
       await repos.userPrograms.save(userProgram);

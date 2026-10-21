@@ -5,6 +5,7 @@ import { UnknownExerciseError } from '../domain/errors.js';
 import { OneRepMax } from '../domain/one-rep-max.js';
 import {
   TRAINING_UNIT_OF_WORK,
+  type OneRepMaxOrigin,
   type TrainingRepositories,
   type TrainingUnitOfWork,
 } from '../domain/repositories.js';
@@ -23,11 +24,12 @@ export class SetOneRepMaxes {
     @Inject(CATALOG_READER) private readonly catalog: CatalogReader,
   ) {}
 
-  /** `repos` lets StartProgram run this inside its transaction. */
+  /** `repos` and `origin` let StartProgram run this inside its transaction as the initial values. */
   async execute(
     userId: Id,
     inputs: readonly OneRepMaxInput[],
     repos: TrainingRepositories = this.uow,
+    origin: OneRepMaxOrigin = { source: 'manual' },
   ): Promise<void> {
     if (inputs.length === 0) return;
     const profiles = await this.catalog.exercisesByIds(
@@ -40,7 +42,7 @@ export class SetOneRepMaxes {
       const exercise = profiles.get(input.exerciseId);
       if (!exercise) throw new UnknownExerciseError(input.exerciseId);
       const value = OneRepMax.fromRecentSet(exercise, input.set, bodyweight);
-      await repos.oneRepMaxes.upsert(userId, input.exerciseId, value);
+      await repos.oneRepMaxes.upsert(userId, input.exerciseId, value, origin);
     }
   }
 }

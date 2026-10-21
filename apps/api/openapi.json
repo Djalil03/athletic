@@ -746,6 +746,52 @@
         "tags": [
           "me"
         ]
+      },
+      "get": {
+        "operationId": "listBodyMetrics",
+        "parameters": [
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-09-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-10-21",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One value per day, oldest first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BodyMetricDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "me"
+        ]
       }
     },
     "/api/me/one-rep-maxes": {
@@ -958,6 +1004,118 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/WorkoutResultDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "me"
+        ]
+      },
+      "get": {
+        "operationId": "listWorkouts",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "nextCursor of the previous page",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Newest first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkoutHistoryDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/me/progress/exercises": {
+      "get": {
+        "operationId": "listProgressExercises",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ProgressExerciseDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/me/progress/one-rep-max": {
+      "get": {
+        "operationId": "getOneRepMaxHistory",
+        "parameters": [
+          {
+            "name": "exerciseId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Oldest first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/OneRepMaxPointDto"
+                  }
                 }
               }
             }
@@ -2852,6 +3010,292 @@
           "workoutId",
           "results",
           "userProgram"
+        ]
+      },
+      "ChangeDto": {
+        "type": "object",
+        "properties": {
+          "since": {
+            "type": "string",
+            "description": "Counted from this date"
+          },
+          "kg": {
+            "type": "number"
+          },
+          "percent": {
+            "type": "number",
+            "description": "Share of the starting value (0.05 = +5 %)"
+          }
+        },
+        "required": [
+          "since",
+          "kg",
+          "percent"
+        ]
+      },
+      "ProgressExerciseDto": {
+        "type": "object",
+        "properties": {
+          "exerciseId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "bodyweightLoaded": {
+            "type": "boolean"
+          },
+          "oneRepMax": {
+            "type": "number",
+            "nullable": true,
+            "description": "Current 1RM, total load"
+          },
+          "addedOneRepMax": {
+            "type": "number",
+            "nullable": true,
+            "description": "Weighted pull-ups / dips: 1RM minus the latest body weight"
+          },
+          "change": {
+            "nullable": true,
+            "description": "Over the last 30 days",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ChangeDto"
+              }
+            ]
+          },
+          "points": {
+            "type": "number",
+            "description": "History points"
+          },
+          "main": {
+            "type": "boolean",
+            "description": "A main lift of the running programme"
+          }
+        },
+        "required": [
+          "exerciseId",
+          "name",
+          "bodyweightLoaded",
+          "points",
+          "main"
+        ]
+      },
+      "OneRepMaxPointDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "description": "The workout's date, or the day the value was set"
+          },
+          "value": {
+            "type": "number",
+            "description": "Total load, kg"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "initial",
+              "workout",
+              "manual"
+            ]
+          },
+          "readiness": {
+            "type": "string",
+            "enum": [
+              "green",
+              "orange",
+              "red"
+            ],
+            "nullable": true
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "complete",
+              "nearMiss",
+              "miss",
+              "firstSession"
+            ],
+            "nullable": true
+          },
+          "block": {
+            "type": "number",
+            "nullable": true
+          },
+          "week": {
+            "type": "number",
+            "nullable": true
+          },
+          "phase": {
+            "type": "string",
+            "enum": [
+              "accumulation",
+              "intensification",
+              "realization",
+              "deload"
+            ],
+            "nullable": true
+          }
+        },
+        "required": [
+          "date",
+          "value",
+          "source"
+        ]
+      },
+      "BodyMetricDto": {
+        "type": "object",
+        "properties": {
+          "measuredOn": {
+            "type": "string"
+          },
+          "weightKg": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "measuredOn",
+          "weightKg"
+        ]
+      },
+      "HistorySetDto": {
+        "type": "object",
+        "properties": {
+          "load": {
+            "type": "number",
+            "description": "On the bar / belt"
+          },
+          "totalLoad": {
+            "type": "number",
+            "description": "Body weight included for weighted pull-ups / dips"
+          },
+          "reps": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "load",
+          "totalLoad",
+          "reps"
+        ]
+      },
+      "HistoryExerciseDto": {
+        "type": "object",
+        "properties": {
+          "exerciseId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "sets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HistorySetDto"
+            }
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "complete",
+              "nearMiss",
+              "miss",
+              "firstSession"
+            ],
+            "nullable": true,
+            "description": "Null for workouts logged before results were stored"
+          },
+          "missedReps": {
+            "type": "number",
+            "nullable": true
+          },
+          "oneRepMaxBefore": {
+            "type": "number",
+            "nullable": true
+          },
+          "oneRepMaxAfter": {
+            "type": "number",
+            "nullable": true
+          }
+        },
+        "required": [
+          "exerciseId",
+          "name",
+          "sets"
+        ]
+      },
+      "WorkoutHistoryItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "performedOn": {
+            "type": "string"
+          },
+          "sessionName": {
+            "type": "string",
+            "nullable": true
+          },
+          "readiness": {
+            "type": "string",
+            "enum": [
+              "green",
+              "orange",
+              "red"
+            ]
+          },
+          "block": {
+            "type": "number",
+            "nullable": true
+          },
+          "week": {
+            "type": "number",
+            "nullable": true
+          },
+          "phase": {
+            "type": "string",
+            "enum": [
+              "accumulation",
+              "intensification",
+              "realization",
+              "deload"
+            ],
+            "nullable": true
+          },
+          "exercises": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HistoryExerciseDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "performedOn",
+          "readiness",
+          "exercises"
+        ]
+      },
+      "WorkoutHistoryDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkoutHistoryItemDto"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true,
+            "description": "Null on the last page"
+          }
+        },
+        "required": [
+          "items"
         ]
       },
       "AdminPingDto": {

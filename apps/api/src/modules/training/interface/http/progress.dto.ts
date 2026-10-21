@@ -1,0 +1,128 @@
+import { CYCLE_PHASES, READINESS_VALUES, type CyclePhase, type Readiness } from '@athletic/core';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
+import {
+  IsDateString,
+  IsInt,
+  IsOptional,
+  IsString,
+  IsUUID,
+  Max,
+  MaxLength,
+  Min,
+} from 'class-validator';
+
+const OUTCOMES = ['complete', 'nearMiss', 'miss', 'firstSession'] as const;
+type Outcome = (typeof OUTCOMES)[number];
+
+// ---------------------------------------------------------------------------
+// Queries
+// ---------------------------------------------------------------------------
+
+export class OneRepMaxHistoryQueryDto {
+  @ApiProperty() @IsUUID() exerciseId: string;
+}
+
+export class BodyMetricsQueryDto {
+  @ApiPropertyOptional({ example: '2026-09-01' }) @IsOptional() @IsDateString() from?: string;
+  @ApiPropertyOptional({ example: '2026-10-21' }) @IsOptional() @IsDateString() to?: string;
+}
+
+export class WorkoutsQueryDto {
+  @ApiPropertyOptional({ description: 'nextCursor of the previous page' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(300)
+  cursor?: string;
+
+  @ApiPropertyOptional({ default: 20, minimum: 1, maximum: 50 })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(50)
+  limit?: number;
+}
+
+// ---------------------------------------------------------------------------
+// Responses
+// ---------------------------------------------------------------------------
+
+export class OneRepMaxPointDto {
+  @ApiProperty({ description: "The workout's date, or the day the value was set" }) date: string;
+  @ApiProperty({ description: 'Total load, kg' }) value: number;
+  @ApiProperty({ enum: ['initial', 'workout', 'manual'] }) source: 'initial' | 'workout' | 'manual';
+  @ApiPropertyOptional({ enum: READINESS_VALUES, nullable: true }) readiness: Readiness | null;
+  @ApiPropertyOptional({ enum: OUTCOMES, nullable: true }) outcome: Outcome | null;
+  @ApiPropertyOptional({ type: Number, nullable: true }) block: number | null;
+  @ApiPropertyOptional({ type: Number, nullable: true }) week: number | null;
+  @ApiPropertyOptional({ enum: CYCLE_PHASES, nullable: true }) phase: CyclePhase | null;
+}
+
+export class ChangeDto {
+  @ApiProperty({ description: 'Counted from this date' }) since: string;
+  @ApiProperty() kg: number;
+  @ApiProperty({ description: 'Share of the starting value (0.05 = +5 %)' }) percent: number;
+}
+
+export class ProgressExerciseDto {
+  @ApiProperty() exerciseId: string;
+  @ApiProperty() name: string;
+  @ApiProperty() bodyweightLoaded: boolean;
+  @ApiPropertyOptional({ type: Number, nullable: true, description: 'Current 1RM, total load' })
+  oneRepMax: number | null;
+  @ApiPropertyOptional({
+    type: Number,
+    nullable: true,
+    description: 'Weighted pull-ups / dips: 1RM minus the latest body weight',
+  })
+  addedOneRepMax: number | null;
+  @ApiPropertyOptional({ type: ChangeDto, nullable: true, description: 'Over the last 30 days' })
+  change: ChangeDto | null;
+  @ApiProperty({ description: 'History points' }) points: number;
+  @ApiProperty({ description: 'A main lift of the running programme' }) main: boolean;
+}
+
+export class BodyMetricDto {
+  @ApiProperty() measuredOn: string;
+  @ApiProperty() weightKg: number;
+}
+
+export class HistorySetDto {
+  @ApiProperty({ description: 'On the bar / belt' }) load: number;
+  @ApiProperty({ description: 'Body weight included for weighted pull-ups / dips' })
+  totalLoad: number;
+  @ApiProperty() reps: number;
+}
+
+export class HistoryExerciseDto {
+  @ApiProperty() exerciseId: string;
+  @ApiProperty() name: string;
+  @ApiProperty({ type: [HistorySetDto] }) sets: HistorySetDto[];
+  @ApiPropertyOptional({
+    enum: OUTCOMES,
+    nullable: true,
+    description: 'Null for workouts logged before results were stored',
+  })
+  outcome: Outcome | null;
+  @ApiPropertyOptional({ type: Number, nullable: true }) missedReps: number | null;
+  @ApiPropertyOptional({ type: Number, nullable: true }) oneRepMaxBefore: number | null;
+  @ApiPropertyOptional({ type: Number, nullable: true }) oneRepMaxAfter: number | null;
+}
+
+export class WorkoutHistoryItemDto {
+  @ApiProperty() id: string;
+  @ApiProperty() performedOn: string;
+  @ApiPropertyOptional({ type: String, nullable: true }) sessionName: string | null;
+  @ApiProperty({ enum: READINESS_VALUES }) readiness: Readiness;
+  @ApiPropertyOptional({ type: Number, nullable: true }) block: number | null;
+  @ApiPropertyOptional({ type: Number, nullable: true }) week: number | null;
+  @ApiPropertyOptional({ enum: CYCLE_PHASES, nullable: true }) phase: CyclePhase | null;
+  @ApiProperty({ type: [HistoryExerciseDto] }) exercises: HistoryExerciseDto[];
+}
+
+export class WorkoutHistoryDto {
+  @ApiProperty({ type: [WorkoutHistoryItemDto] }) items: WorkoutHistoryItemDto[];
+  @ApiPropertyOptional({ type: String, nullable: true, description: 'Null on the last page' })
+  nextCursor: string | null;
+}

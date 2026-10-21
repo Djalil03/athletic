@@ -81,3 +81,11 @@ export class ExerciseNotAllowedError extends DomainError {
     super('exercise_not_allowed_here');
   }
 }
+
+/** GET /me/workouts got a cursor this API did not hand out. */
+export class InvalidCursorError extends DomainError {
+  readonly kind = 'invalid';
+  constructor() {
+    super('invalid_cursor');
+  }
+}

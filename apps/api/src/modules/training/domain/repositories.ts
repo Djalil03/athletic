@@ -1,4 +1,6 @@
+import type { Readiness } from '@athletic/core';
 import type { Id } from '../../../shared/kernel/index.js';
+import type { ResultOutcome } from './one-rep-max.js';
 import type { NewUserProgram, UserProgram } from './user-program.js';
 import type { WorkoutLog } from './workout-log.js';
 
@@ -21,8 +23,13 @@ export interface OneRepMaxRecord {
 export interface OneRepMaxRepository {
   list(userId: Id): Promise<OneRepMaxRecord[]>;
   forExercises(userId: Id, exerciseIds: readonly Id[]): Promise<Map<Id, number>>;
-  upsert(userId: Id, exerciseId: Id, value: number): Promise<void>;
+  /** Stores the current value and adds a history point (task 003). */
+  upsert(userId: Id, exerciseId: Id, value: number, origin: OneRepMaxOrigin): Promise<void>;
 }
+
+/** Why a 1RM changed: set when a programme starts, typed in by hand, or after a session. */
+export type OneRepMaxOrigin =
+  { source: 'initial' } | { source: 'manual' } | { source: 'workout'; workoutId: Id };
 
 export interface BodyMetricRepository {
   add(userId: Id, weightKg: number, measuredOn: string): Promise<void>;
@@ -31,7 +38,7 @@ export interface BodyMetricRepository {
 }
 
 export interface WorkoutRepository {
-  /** The workout with its sets; returns the workout id. */
+  /** The workout with its sets and per-exercise results; returns the workout id. */
   add(userId: Id, log: WorkoutLog): Promise<Id>;
 }
 
@@ -48,3 +55,69 @@ export interface TrainingUnitOfWork extends TrainingRepositories {
 }
 
 export const TRAINING_UNIT_OF_WORK = Symbol('TrainingUnitOfWork');
+
+// ---------------------------------------------------------------------------
+// Read side: the user's history for the progress screen (task 003)
+// ---------------------------------------------------------------------------
+
+export interface OneRepMaxPoint {
+  value: number;
+  source: OneRepMaxOrigin['source'];
+  /** The workout's date for points from a session, otherwise the day it was set. */
+  date: string;
+  workout: {
+    userProgramId: Id | null;
+    readiness: Readiness;
+    block: number | null;
+    week: number | null;
+    outcome: ResultOutcome | null;
+  } | null;
+}
+
+export interface BodyMetricPoint {
+  measuredOn: string;
+  weightKg: number;
+}
+
+export interface WorkoutHistoryEntry {
+  id: Id;
+  performedOn: string;
+  createdAt: Date;
+  userProgramId: Id | null;
+  sessionId: Id | null;
+  readiness: Readiness;
+  block: number | null;
+  week: number | null;
+  /** In the order they were logged. */
+  exercises: {
+    exerciseId: Id;
+    sets: { load: number; totalLoad: number; reps: number }[];
+    /** Null for workouts logged before results were stored. */
+    result: {
+      outcome: ResultOutcome;
+      missedReps: number;
+      oneRepMaxBefore: number | null;
+      oneRepMaxAfter: number | null;
+    } | null;
+  }[];
+}
+
+/** Keyset position in the workout feed (newest first). */
+export interface WorkoutCursor {
+  performedOn: string;
+  createdAt: Date;
+  id: Id;
+}
+
+export interface ProgressReader {
+  /** Oldest first. */
+  oneRepMaxHistory(userId: Id, exerciseId: Id): Promise<OneRepMaxPoint[]>;
+  /** Exercises with at least one history point, and how many points each has. */
+  historyExercises(userId: Id): Promise<{ exerciseId: Id; points: number }[]>;
+  /** One value per day (the last one entered), oldest first. */
+  bodyMetrics(userId: Id, range: { from?: string; to?: string }): Promise<BodyMetricPoint[]>;
+  /** Newest first, strictly after the cursor. */
+  workouts(userId: Id, after: WorkoutCursor | null, limit: number): Promise<WorkoutHistoryEntry[]>;
+}
+
+export const PROGRESS_READER = Symbol('ProgressReader');

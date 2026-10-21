@@ -45,7 +45,9 @@ export class StartProgram {
         startedOn: isoToday(),
         choices: input.choices ?? {},
       });
-      await this.setOneRepMaxes.execute(userId, input.oneRepMaxes ?? [], repos);
+      await this.setOneRepMaxes.execute(userId, input.oneRepMaxes ?? [], repos, {
+        source: 'initial',
+      });
       return created;
     });
     return { userProgram, template: template! };

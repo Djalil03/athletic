@@ -25,15 +25,22 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  BodyMetricDto,
   BodyMetricInputDto,
+  GetOneRepMaxHistoryParams,
+  ListBodyMetricsParams,
+  ListWorkoutsParams,
   LogWorkoutDto,
   OneRepMaxDto,
   OneRepMaxInputDto,
+  OneRepMaxPointDto,
+  ProgressExerciseDto,
   StartProgramDto,
   TodayDto,
   UpdateMeDto,
   UserDto,
   UserProgramDto,
+  WorkoutHistoryDto,
   WorkoutResultDto
 } from '../model';
 
@@ -315,7 +322,108 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       > => {
       return useMutation(getAddBodyMetricMutationOptions(options), queryClient);
     }
-    export const getListOneRepMaxesUrl = () => {
+    export const getListBodyMetricsUrl = (params?: ListBodyMetricsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/me/body-metrics?${stringifiedParams}` : `/api/me/body-metrics`
+}
+
+export const listBodyMetrics = async (params?: ListBodyMetricsParams, options?: Parameters<typeof http>[1]): Promise<BodyMetricDto[]> => {
+
+  return http<BodyMetricDto[]>(getListBodyMetricsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListBodyMetricsQueryKey = (params?: ListBodyMetricsParams,) => {
+    return [
+    `/api/me/body-metrics`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListBodyMetricsQueryOptions = <TData = Awaited<ReturnType<typeof listBodyMetrics>>, TError = unknown>(params?: ListBodyMetricsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listBodyMetrics>>, TError, TData>>, request?: SecondParameter<typeof http>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListBodyMetricsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listBodyMetrics>>> = ({ signal }) => listBodyMetrics(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listBodyMetrics>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListBodyMetricsQueryResult = NonNullable<Awaited<ReturnType<typeof listBodyMetrics>>>
+export type ListBodyMetricsQueryError = unknown
+
+
+export function useListBodyMetrics<TData = Awaited<ReturnType<typeof listBodyMetrics>>, TError = unknown>(
+ params: undefined |  ListBodyMetricsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listBodyMetrics>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listBodyMetrics>>,
+          TError,
+          Awaited<ReturnType<typeof listBodyMetrics>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListBodyMetrics<TData = Awaited<ReturnType<typeof listBodyMetrics>>, TError = unknown>(
+ params?: ListBodyMetricsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listBodyMetrics>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listBodyMetrics>>,
+          TError,
+          Awaited<ReturnType<typeof listBodyMetrics>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListBodyMetrics<TData = Awaited<ReturnType<typeof listBodyMetrics>>, TError = unknown>(
+ params?: ListBodyMetricsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listBodyMetrics>>, TError, TData>>, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useListBodyMetrics<TData = Awaited<ReturnType<typeof listBodyMetrics>>, TError = unknown>(
+ params?: ListBodyMetricsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listBodyMetrics>>, TError, TData>>, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListBodyMetricsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getListOneRepMaxesUrl = () => {
 
 
 
@@ -934,3 +1042,299 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       > => {
       return useMutation(getLogWorkoutMutationOptions(options), queryClient);
     }
+    export const getListWorkoutsUrl = (params?: ListWorkoutsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/me/workouts?${stringifiedParams}` : `/api/me/workouts`
+}
+
+export const listWorkouts = async (params?: ListWorkoutsParams, options?: Parameters<typeof http>[1]): Promise<WorkoutHistoryDto> => {
+
+  return http<WorkoutHistoryDto>(getListWorkoutsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListWorkoutsQueryKey = (params?: ListWorkoutsParams,) => {
+    return [
+    `/api/me/workouts`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListWorkoutsQueryOptions = <TData = Awaited<ReturnType<typeof listWorkouts>>, TError = unknown>(params?: ListWorkoutsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listWorkouts>>, TError, TData>>, request?: SecondParameter<typeof http>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListWorkoutsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listWorkouts>>> = ({ signal }) => listWorkouts(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listWorkouts>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListWorkoutsQueryResult = NonNullable<Awaited<ReturnType<typeof listWorkouts>>>
+export type ListWorkoutsQueryError = unknown
+
+
+export function useListWorkouts<TData = Awaited<ReturnType<typeof listWorkouts>>, TError = unknown>(
+ params: undefined |  ListWorkoutsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listWorkouts>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listWorkouts>>,
+          TError,
+          Awaited<ReturnType<typeof listWorkouts>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListWorkouts<TData = Awaited<ReturnType<typeof listWorkouts>>, TError = unknown>(
+ params?: ListWorkoutsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listWorkouts>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listWorkouts>>,
+          TError,
+          Awaited<ReturnType<typeof listWorkouts>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListWorkouts<TData = Awaited<ReturnType<typeof listWorkouts>>, TError = unknown>(
+ params?: ListWorkoutsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listWorkouts>>, TError, TData>>, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useListWorkouts<TData = Awaited<ReturnType<typeof listWorkouts>>, TError = unknown>(
+ params?: ListWorkoutsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listWorkouts>>, TError, TData>>, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListWorkoutsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getListProgressExercisesUrl = () => {
+
+
+
+
+  return `/api/me/progress/exercises`
+}
+
+export const listProgressExercises = async ( options?: Parameters<typeof http>[1]): Promise<ProgressExerciseDto[]> => {
+
+  return http<ProgressExerciseDto[]>(getListProgressExercisesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListProgressExercisesQueryKey = () => {
+    return [
+    `/api/me/progress/exercises`
+    ] as const;
+    }
+
+
+export const getListProgressExercisesQueryOptions = <TData = Awaited<ReturnType<typeof listProgressExercises>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listProgressExercises>>, TError, TData>>, request?: SecondParameter<typeof http>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListProgressExercisesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listProgressExercises>>> = ({ signal }) => listProgressExercises({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listProgressExercises>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListProgressExercisesQueryResult = NonNullable<Awaited<ReturnType<typeof listProgressExercises>>>
+export type ListProgressExercisesQueryError = unknown
+
+
+export function useListProgressExercises<TData = Awaited<ReturnType<typeof listProgressExercises>>, TError = unknown>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listProgressExercises>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listProgressExercises>>,
+          TError,
+          Awaited<ReturnType<typeof listProgressExercises>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListProgressExercises<TData = Awaited<ReturnType<typeof listProgressExercises>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listProgressExercises>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listProgressExercises>>,
+          TError,
+          Awaited<ReturnType<typeof listProgressExercises>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListProgressExercises<TData = Awaited<ReturnType<typeof listProgressExercises>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listProgressExercises>>, TError, TData>>, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useListProgressExercises<TData = Awaited<ReturnType<typeof listProgressExercises>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listProgressExercises>>, TError, TData>>, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListProgressExercisesQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getGetOneRepMaxHistoryUrl = (params: GetOneRepMaxHistoryParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/me/progress/one-rep-max?${stringifiedParams}` : `/api/me/progress/one-rep-max`
+}
+
+export const getOneRepMaxHistory = async (params: GetOneRepMaxHistoryParams, options?: Parameters<typeof http>[1]): Promise<OneRepMaxPointDto[]> => {
+
+  return http<OneRepMaxPointDto[]>(getGetOneRepMaxHistoryUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetOneRepMaxHistoryQueryKey = (params?: GetOneRepMaxHistoryParams,) => {
+    return [
+    `/api/me/progress/one-rep-max`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetOneRepMaxHistoryQueryOptions = <TData = Awaited<ReturnType<typeof getOneRepMaxHistory>>, TError = unknown>(params: GetOneRepMaxHistoryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOneRepMaxHistory>>, TError, TData>>, request?: SecondParameter<typeof http>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetOneRepMaxHistoryQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getOneRepMaxHistory>>> = ({ signal }) => getOneRepMaxHistory(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getOneRepMaxHistory>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetOneRepMaxHistoryQueryResult = NonNullable<Awaited<ReturnType<typeof getOneRepMaxHistory>>>
+export type GetOneRepMaxHistoryQueryError = unknown
+
+
+export function useGetOneRepMaxHistory<TData = Awaited<ReturnType<typeof getOneRepMaxHistory>>, TError = unknown>(
+ params: GetOneRepMaxHistoryParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOneRepMaxHistory>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getOneRepMaxHistory>>,
+          TError,
+          Awaited<ReturnType<typeof getOneRepMaxHistory>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetOneRepMaxHistory<TData = Awaited<ReturnType<typeof getOneRepMaxHistory>>, TError = unknown>(
+ params: GetOneRepMaxHistoryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOneRepMaxHistory>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getOneRepMaxHistory>>,
+          TError,
+          Awaited<ReturnType<typeof getOneRepMaxHistory>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetOneRepMaxHistory<TData = Awaited<ReturnType<typeof getOneRepMaxHistory>>, TError = unknown>(
+ params: GetOneRepMaxHistoryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOneRepMaxHistory>>, TError, TData>>, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetOneRepMaxHistory<TData = Awaited<ReturnType<typeof getOneRepMaxHistory>>, TError = unknown>(
+ params: GetOneRepMaxHistoryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOneRepMaxHistory>>, TError, TData>>, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetOneRepMaxHistoryQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+

@@ -4,14 +4,17 @@ import type { Db, DbOrTx } from '../../../shared/db/client.js';
 import { DB } from '../../../shared/db/db.module.js';
 import {
   bodyMetrics,
+  oneRepMaxHistory,
   oneRepMaxes,
   setLogs,
   userPrograms,
+  workoutExerciseResults,
   workouts,
 } from '../../../shared/db/schema.js';
 import type { Id } from '../../../shared/kernel/index.js';
 import type {
   BodyMetricRepository,
+  OneRepMaxOrigin,
   OneRepMaxRecord,
   OneRepMaxRepository,
   TrainingRepositories,
@@ -101,7 +104,7 @@ class DrizzleOneRepMaxRepository implements OneRepMaxRepository {
     return new Map(rows.map((r) => [r.exerciseId, r.value]));
   }
 
-  async upsert(userId: Id, exerciseId: Id, value: number): Promise<void> {
+  async upsert(userId: Id, exerciseId: Id, value: number, origin: OneRepMaxOrigin): Promise<void> {
     await this.db
       .insert(oneRepMaxes)
       .values({ userId, exerciseId, value })
@@ -109,6 +112,13 @@ class DrizzleOneRepMaxRepository implements OneRepMaxRepository {
         target: [oneRepMaxes.userId, oneRepMaxes.exerciseId],
         set: { value, updatedAt: new Date() },
       });
+    await this.db.insert(oneRepMaxHistory).values({
+      userId,
+      exerciseId,
+      value,
+      source: origin.source,
+      workoutId: origin.source === 'workout' ? origin.workoutId : null,
+    });
   }
 }
 
@@ -148,6 +158,11 @@ class DrizzleWorkoutRepository implements WorkoutRepository {
       .returning({ id: workouts.id });
     if (log.sets.length) {
       await this.db.insert(setLogs).values(log.sets.map((s) => ({ ...s, workoutId: workout.id })));
+    }
+    if (log.results.length) {
+      await this.db
+        .insert(workoutExerciseResults)
+        .values(log.results.map((r, position) => ({ ...r, position, workoutId: workout.id })));
     }
     return workout.id;
   }

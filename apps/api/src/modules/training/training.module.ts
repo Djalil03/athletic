@@ -2,26 +2,35 @@ import { Module } from '@nestjs/common';
 import { CatalogModule } from '../catalog/index.js';
 import { AddBodyMetric } from './application/add-body-metric.use-case.js';
 import { GetActiveProgram } from './application/get-active-program.use-case.js';
+import { GetOneRepMaxHistory } from './application/get-one-rep-max-history.use-case.js';
 import { GetTodayPlan } from './application/get-today-plan.use-case.js';
 import { GetUserProgram } from './application/get-user-program.use-case.js';
+import { ListBodyMetrics } from './application/list-body-metrics.use-case.js';
 import { ListOneRepMaxes } from './application/list-one-rep-maxes.use-case.js';
+import { ListProgressExercises } from './application/list-progress-exercises.use-case.js';
+import { ListWorkouts } from './application/list-workouts.use-case.js';
 import { LogWorkout } from './application/log-workout.use-case.js';
+import { ProgramContexts } from './application/program-contexts.js';
 import { SessionPlanner } from './application/session-planner.js';
 import { SetOneRepMaxes } from './application/set-one-rep-maxes.use-case.js';
 import { StartProgram } from './application/start-program.use-case.js';
-import { TRAINING_UNIT_OF_WORK } from './domain/repositories.js';
+import { PROGRESS_READER, TRAINING_UNIT_OF_WORK } from './domain/repositories.js';
 import { catalogReaderProvider } from './infrastructure/catalog-reader.binding.js';
+import { DrizzleProgressReader } from './infrastructure/drizzle-progress.reader.js';
 import { DrizzleTrainingUnitOfWork } from './infrastructure/drizzle-training.repositories.js';
+import { ProgressController } from './interface/http/progress.controller.js';
 import { TrainingController } from './interface/http/training.controller.js';
 
-/** The user's programme, today's plan, workouts, 1RMs and body weight. */
+/** The user's programme, today's plan, workouts, 1RMs, body weight and their history. */
 @Module({
   imports: [CatalogModule],
-  controllers: [TrainingController],
+  controllers: [TrainingController, ProgressController],
   providers: [
     { provide: TRAINING_UNIT_OF_WORK, useClass: DrizzleTrainingUnitOfWork },
+    { provide: PROGRESS_READER, useClass: DrizzleProgressReader },
     catalogReaderProvider,
     SessionPlanner,
+    ProgramContexts,
     AddBodyMetric,
     ListOneRepMaxes,
     SetOneRepMaxes,
@@ -30,6 +39,10 @@ import { TrainingController } from './interface/http/training.controller.js';
     GetUserProgram,
     GetTodayPlan,
     LogWorkout,
+    GetOneRepMaxHistory,
+    ListProgressExercises,
+    ListBodyMetrics,
+    ListWorkouts,
   ],
 })
 export class TrainingModule {}
