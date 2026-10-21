@@ -16,7 +16,9 @@ const url = process.env.DATABASE_URL;
 if (!url) throw new Error('DATABASE_URL is not set');
 const { db, pool } = createDb(url);
 
-// Exercises: upsert by slug, translations replaced (safe to re-run).
+// Exercises: added when missing, never overwritten — once the admin area exists, the database
+// is the source of truth (repTolerance, names, …). Safe to re-run.
+let added = 0;
 const ids = new Map<string, string>();
 for (const e of SEED_EXERCISES) {
   const values = {
@@ -28,11 +30,18 @@ for (const e of SEED_EXERCISES) {
     bodyweightLoaded: e.bodyweightLoaded ?? false,
     repTolerance: e.repTolerance ?? 1,
   };
-  const [row] = await db
+  const [inserted] = await db
     .insert(exercises)
     .values(values)
-    .onConflictDoUpdate({ target: exercises.slug, set: values })
+    .onConflictDoNothing({ target: exercises.slug })
     .returning({ id: exercises.id });
+  if (inserted) added++;
+  const row =
+    inserted ??
+    (await db.query.exercises.findFirst({
+      where: eq(exercises.slug, e.slug),
+      columns: { id: true },
+    }))!;
   ids.set(e.slug, row.id);
   for (const [locale, name] of [
     ['ru', e.ru],
@@ -41,13 +50,10 @@ for (const e of SEED_EXERCISES) {
     await db
       .insert(exerciseTranslations)
       .values({ exerciseId: row.id, locale, name })
-      .onConflictDoUpdate({
-        target: [exerciseTranslations.exerciseId, exerciseTranslations.locale],
-        set: { name },
-      });
+      .onConflictDoNothing();
   }
 }
-console.log(`exercises: ${ids.size}`);
+console.log(`exercises: ${ids.size} (${added} added)`);
 
 async function seedProgram(p: SeedProgram) {
   const existing = await db.query.programs.findFirst({ where: eq(programs.slug, p.slug) });

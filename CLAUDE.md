@@ -46,11 +46,14 @@ app.ts        корневой модуль; порядок модулей = п�
 
 ```
 app/        точка входа, провайдеры, роутер, глобальные стили, привязка сессии к API-клиенту
-pages/      auth, today, programs, start-program, admin
-widgets/    app-shell, cycle-strip, exercise-card, workout-result
+pages/      auth, today, programs, start-program, admin-exercises, admin-programs
+widgets/    app-shell, admin-shell, cycle-strip, exercise-card, workout-result,
+            program-editor (переиспользуемый редактор шаблона: админка, потом конструктор)
 features/   auth, select-language, start-program, rate-readiness, log-set, swap-exercise, log-workout
-entities/   session (пользователь и токены), cycle (фазы и цвета), readiness, program, workout (ввод подходов)
-shared/     api (http.ts + generated), ui, lib (kg, errorText), i18n
+entities/   session (пользователь и токены), cycle (фазы и цвета), readiness, workout (ввод подходов),
+            program (карточка + модель черновика для редактора), exercise (форма, справочники, имена)
+shared/     api (http.ts + generated), ui (в т.ч. TranslatedField, ChipSelect, Tabs, toast,
+            UnsavedChangesGuard), lib (kg, errorText, FieldErrors, LocalizedText), i18n
 ```
 
 - Импорт только вниз: `app → pages → widgets → features → entities → shared`. Между слайсами одного слоя импортов нет.
@@ -64,7 +67,7 @@ shared/     api (http.ts + generated), ui, lib (kg, errorText), i18n
 pnpm install
 pnpm db:up            # Postgres в Docker
 pnpm db:migrate       # применить миграции
-pnpm db:seed          # упражнения + программа «Стритлифтинг» (идемпотентно)
+pnpm db:seed          # упражнения + «Стритлифтинг»: только недостающее, правки из админки не трогает
 pnpm dev              # API :3000 (+ /api/docs) и веб :5173 (прокси /api)
 pnpm lint && pnpm build && pnpm test   # обязательно перед тем, как считать задачу сделанной
 pnpm --filter @athletic/api user:role <email> admin   # назначить админа (действует после refresh токена)
@@ -84,7 +87,8 @@ pnpm --filter @athletic/api db:generate   # после изменения schema
 - **Турник и брусья** (`bodyweightLoaded`): 1ПМ и расчёт — от веса тела + отягощение; пользователю показывается только отягощение.
 - **После тренировки:** всё выполнено → 1ПМ +2%; недобор до 2 повторений → без изменений; больше → 1ПМ по факту; разгрузка 1ПМ не меняет. Нет 1ПМ или упражнение заменено → первая тренировка задаёт 1ПМ.
 - **Светофор восстановления** (`green/orange/red`) пока только сохраняется в `workouts.readiness` и план НЕ меняет.
-- Пороги и коэффициенты — в `DEFAULT_*_SETTINGS` в core и в сиде. Менять их только по ТЗ.
+- Пороги и коэффициенты — в `DEFAULT_*_SETTINGS` в core. Менять их только по ТЗ. Коэффициенты упражнений (`repTolerance`) и правила программ правит владелец в админке (`/admin`); сид их больше не перезаписывает.
+- Справочники мышц, движений, оборудования — `packages/core/src/catalog.ts` (ключи; подписи — `catalog.*` в i18n веба). Проверка правил прогрессии — `validateRule` в core, её вызывают и редактор, и API.
 
 ## Код
 
@@ -92,7 +96,7 @@ pnpm --filter @athletic/api db:generate   # после изменения schema
 - ORM — **Drizzle**, не Prisma (бинарный движок Prisma недоступен в части окружений). Схема — `apps/api/src/shared/db/schema.ts`, `casing: 'snake_case'`. Применённые миграции не редактировать — только генерировать новые.
 - DTO — классы с `class-validator` + `@ApiProperty`; ответы тоже описывать DTO, иначе клиенты будут без типов. `operationId` = имя метода контроллера, поэтому имена методов должны быть понятными (`getToday`, `logWorkout`).
 - `apps/web/src/shared/api/generated` — сгенерированный код, руками не править. Запросы идут через `shared/api/http.ts` (токен, refresh, язык). Токены хранит `entities/session`, к клиенту она подключается через `bindAuth` в `app/main.tsx`.
-- Ошибки API — коды-строки (`email_taken`, `not_the_current_session`). В API это доменные ошибки (см. выше), на вебе они переводятся в `shared/lib/errors.ts` + `errors.*` в i18n.
+- Ошибки API — коды-строки (`email_taken`, `not_the_current_session`). Ошибки форм — `400 { message, details: [{ path, code }] }`, путь — до поля (`sessions.1.exercises.0.rules.strength.weeks.0.reps`); веб показывает их у поля (`fieldErrorsOf`, `fieldErrors.*` в i18n). В API это доменные ошибки (см. выше), на вебе они переводятся в `shared/lib/errors.ts` + `errors.*` в i18n.
 - Форматирование — Prettier (`pnpm format`).
 
 ## Языки

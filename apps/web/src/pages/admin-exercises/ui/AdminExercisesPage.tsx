@@ -1,0 +1,180 @@
+import { ARM_MOVEMENTS, BASE_MOVEMENTS, EQUIPMENT, MUSCLES, type Locale } from '@athletic/core';
+import { Link, Outlet, useNavigate, useParams } from '@tanstack/react-router';
+import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { exerciseName } from '@/entities/exercise';
+import { ExerciseEditor } from './ExerciseEditor';
+import { useListAdminExercises, type AdminExerciseDto } from '@/shared/api';
+import { currentLocale } from '@/shared/i18n';
+import { errorText } from '@/shared/lib';
+import { Button, ErrorNote, Spinner } from '@/shared/ui';
+
+const select =
+  'h-10 min-w-0 rounded-xl border border-rail bg-mat px-3 text-sm text-chalk focus:border-chalk focus:outline-none';
+
+/** Exercise library: list with search and filters on the left, the form on the right. */
+export function AdminExercisesPage() {
+  const { t } = useTranslation();
+  const locale = currentLocale();
+  const list = useListAdminExercises();
+  const { exerciseId } = useParams({ strict: false });
+  const [query, setQuery] = useState('');
+  const [muscle, setMuscle] = useState('');
+  const [movement, setMovement] = useState('');
+  const [equipment, setEquipment] = useState('');
+
+  const shown = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return (list.data ?? [])
+      .filter(
+        (e) => !muscle || [...e.primaryMuscles, ...e.secondaryMuscles].some((m) => m === muscle),
+      )
+      .filter((e) => !movement || e.movements.some((m) => m === movement))
+      .filter((e) => !equipment || e.equipment.some((m) => m === equipment))
+      .filter(
+        (e) =>
+          !q ||
+          e.slug.includes(q) ||
+          e.translations.some((tr) => tr.name.toLowerCase().includes(q)),
+      )
+      .sort((a, b) => exerciseName(a, locale).localeCompare(exerciseName(b, locale), locale));
+  }, [list.data, query, muscle, movement, equipment, locale]);
+
+  if (list.error) return <ErrorNote>{errorText(t, list.error)}</ErrorNote>;
+  if (!list.data) return <Spinner />;
+
+  return (
+    <div className="grid gap-6 md:grid-cols-[20rem_minmax(0,1fr)] lg:grid-cols-[22rem_minmax(0,1fr)]">
+      <aside className={`flex-col gap-3 ${exerciseId ? 'hidden md:flex' : 'flex'}`}>
+        <Link to="/admin/exercises/$exerciseId" params={{ exerciseId: 'new' }}>
+          <Button className="w-full">{t('adminUi.newExercise')}</Button>
+        </Link>
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder={t('adminUi.search')}
+          aria-label={t('adminUi.search')}
+          className={`${select} h-11`}
+        />
+        <div className="grid gap-2">
+          <select
+            aria-label={t('adminUi.allMuscles')}
+            value={muscle}
+            onChange={(e) => setMuscle(e.target.value)}
+            className={select}
+          >
+            <option value="">{t('adminUi.allMuscles')}</option>
+            {MUSCLES.map((m) => (
+              <option key={m} value={m}>
+                {t(`catalog.muscle.${m}`)}
+              </option>
+            ))}
+          </select>
+          <select
+            aria-label={t('adminUi.allMovements')}
+            value={movement}
+            onChange={(e) => setMovement(e.target.value)}
+            className={select}
+          >
+            <option value="">{t('adminUi.allMovements')}</option>
+            {[...BASE_MOVEMENTS, ...ARM_MOVEMENTS].map((m) => (
+              <option key={m} value={m}>
+                {t(`catalog.movement.${m}`)}
+              </option>
+            ))}
+          </select>
+          <select
+            aria-label={t('adminUi.allEquipment')}
+            value={equipment}
+            onChange={(e) => setEquipment(e.target.value)}
+            className={select}
+          >
+            <option value="">{t('adminUi.allEquipment')}</option>
+            {EQUIPMENT.map((m) => (
+              <option key={m} value={m}>
+                {t(`catalog.equipment.${m}`)}
+              </option>
+            ))}
+          </select>
+        </div>
+        <ul className="flex flex-col gap-1">
+          {shown.map((e) => (
+            <ExerciseRow key={e.id} exercise={e} locale={locale} />
+          ))}
+          {shown.length === 0 && (
+            <li className="py-6 text-center text-sm text-dust">{t('adminUi.nothingFound')}</li>
+          )}
+        </ul>
+      </aside>
+      <section
+        className={
+          exerciseId ? 'flex min-w-0 flex-col gap-4' : 'hidden min-w-0 md:flex md:flex-col'
+        }
+      >
+        {exerciseId && (
+          <Link to="/admin/exercises" className="text-sm text-dust hover:text-chalk md:hidden">
+            {t('adminUi.backToList')}
+          </Link>
+        )}
+        <Outlet />
+      </section>
+    </div>
+  );
+}
+
+function ExerciseRow({ exercise: e, locale }: { exercise: AdminExerciseDto; locale: Locale }) {
+  const { t } = useTranslation();
+  return (
+    <li>
+      <Link
+        to="/admin/exercises/$exerciseId"
+        params={{ exerciseId: e.id }}
+        className="flex flex-col gap-0.5 rounded-xl px-3 py-2.5 hover:bg-mat"
+        activeProps={{ className: 'bg-mat-raised hover:bg-mat-raised' }}
+      >
+        <span className="leading-snug">{exerciseName(e, locale)}</span>
+        <span className="flex flex-wrap items-center gap-x-3 text-xs text-dust">
+          {e.slug}
+          {e.missingLocales.length > 0 && (
+            <span className="text-plate-yellow">
+              {t('adminUi.missing', { langs: e.missingLocales.join(', ') })}
+            </span>
+          )}
+        </span>
+      </Link>
+    </li>
+  );
+}
+
+export function ExercisePlaceholder() {
+  const { t } = useTranslation();
+  return <p className="rounded-3xl bg-mat p-8 text-dust">{t('adminUi.pickExercise')}</p>;
+}
+
+/** The form for `/admin/exercises/:id` (`new` = create). */
+export function ExerciseEditPage({ exerciseId }: { exerciseId: string }) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const list = useListAdminExercises();
+  if (list.error) return <ErrorNote>{errorText(t, list.error)}</ErrorNote>;
+  if (!list.data) return <Spinner />;
+  const exercise = exerciseId === 'new' ? null : list.data.find((e) => e.id === exerciseId);
+  if (exercise === undefined) return <ErrorNote>{t('errors.exercise_not_found')}</ErrorNote>;
+
+  return (
+    <ExerciseEditor
+      key={exerciseId}
+      exercise={exercise}
+      onSaved={(saved) => {
+        if (!exercise)
+          void navigate({
+            to: '/admin/exercises/$exerciseId',
+            params: { exerciseId: saved.id },
+            ignoreBlocker: true,
+          });
+      }}
+      onDeleted={() => void navigate({ to: '/admin/exercises', ignoreBlocker: true })}
+    />
+  );
+}

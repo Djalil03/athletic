@@ -7,6 +7,11 @@ export default defineConfig([
   // Generated from openapi.json by orval, not written by hand.
   { ignores: ['./src/shared/api/generated/**'] },
   {
+    // Task 002: the programme editor is built for reuse (a user programme builder comes next).
+    files: ['./src/widgets/program-editor/**'],
+    rules: { 'fsd/insignificant-slice': 'off' },
+  },
+  {
     // The slice layout is fixed by task 005 and 002/003 build on it (cycle phases on the
     // progress chart, the programme editor); today each of these has a single consumer.
     // Steiger counts references transitively, so the entities under them look single-use too.

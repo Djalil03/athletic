@@ -6,6 +6,12 @@ const KNOWN = [
   'email_taken',
   'not_the_current_session',
   'bodyweight_required',
+  'invalid_exercise',
+  'invalid_program',
+  'exercise_in_use',
+  'program_in_use',
+  'program_not_found',
+  'exercise_not_found',
 ] as const;
 
 /** API error codes → human text in the current language. */

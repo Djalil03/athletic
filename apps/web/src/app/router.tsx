@@ -6,11 +6,13 @@ import {
   redirect,
 } from '@tanstack/react-router';
 import { isAdmin, sessionStore } from '@/entities/session';
-import { AdminPage } from '@/pages/admin';
+import { AdminExercisesPage, ExerciseEditPage, ExercisePlaceholder } from '@/pages/admin-exercises';
+import { AdminProgramsPage, ProgramEditPage, ProgramPlaceholder } from '@/pages/admin-programs';
 import { AuthPage } from '@/pages/auth';
 import { ProgramsPage } from '@/pages/programs';
 import { StartProgramPage } from '@/pages/start-program';
 import { TodayPage } from '@/pages/today';
+import { AdminShell } from '@/widgets/admin-shell';
 import { AppShell } from '@/widgets/app-shell';
 
 const root = createRootRoute({ component: Outlet });
@@ -19,6 +21,7 @@ const requireAuth = () => {
   if (!sessionStore.get()) throw redirect({ to: '/login' });
 };
 const requireAdmin = () => {
+  requireAuth();
   if (!isAdmin(sessionStore.get())) throw redirect({ to: '/' });
 };
 const guestOnly = () => {
@@ -59,17 +62,66 @@ const startProgram = createRoute({
   },
 });
 
+// The admin area has its own, wider frame; the API checks the role again on every request.
 const admin = createRoute({
-  getParentRoute: () => app,
+  getParentRoute: () => root,
   path: '/admin',
   beforeLoad: requireAdmin,
-  component: AdminPage,
+  component: AdminShell,
+});
+const adminIndex = createRoute({
+  getParentRoute: () => admin,
+  path: '/',
+  beforeLoad: () => {
+    throw redirect({ to: '/admin/exercises' });
+  },
+});
+const adminExercises = createRoute({
+  getParentRoute: () => admin,
+  path: 'exercises',
+  component: AdminExercisesPage,
+});
+const adminExercisesIndex = createRoute({
+  getParentRoute: () => adminExercises,
+  path: '/',
+  component: ExercisePlaceholder,
+});
+const adminExercise = createRoute({
+  getParentRoute: () => adminExercises,
+  path: '$exerciseId',
+  component: function Exercise() {
+    const { exerciseId } = adminExercise.useParams();
+    return <ExerciseEditPage exerciseId={exerciseId} />;
+  },
+});
+const adminPrograms = createRoute({
+  getParentRoute: () => admin,
+  path: 'programs',
+  component: AdminProgramsPage,
+});
+const adminProgramsIndex = createRoute({
+  getParentRoute: () => adminPrograms,
+  path: '/',
+  component: ProgramPlaceholder,
+});
+const adminProgram = createRoute({
+  getParentRoute: () => adminPrograms,
+  path: '$programId',
+  component: function Program() {
+    const { programId } = adminProgram.useParams();
+    return <ProgramEditPage programId={programId} />;
+  },
 });
 
 const routeTree = root.addChildren([
   login,
   register,
-  app.addChildren([today, programs, startProgram, admin]),
+  app.addChildren([today, programs, startProgram]),
+  admin.addChildren([
+    adminIndex,
+    adminExercises.addChildren([adminExercisesIndex, adminExercise]),
+    adminPrograms.addChildren([adminProgramsIndex, adminProgram]),
+  ]),
 ]);
 
 export const router = createRouter({ routeTree, defaultPreload: 'intent' });

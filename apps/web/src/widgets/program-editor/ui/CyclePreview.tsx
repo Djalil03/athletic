@@ -1,0 +1,146 @@
+import { planCycle, validateRule, type ProgressionRule } from '@athletic/core';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { PHASE_COLOR, phaseOf } from '@/entities/cycle';
+import { kg } from '@/shared/lib';
+import type { ExerciseOption } from './types';
+
+const TEST_ONE_REP_MAX = 100;
+const TEST_BODYWEIGHT = 80;
+
+/**
+ * The rule over the whole cycle for a test 1RM: block / week → sets × reps → load. Computed here
+ * with core — the same functions the server plans with — so no request is needed.
+ */
+export function CyclePreview({
+  rule,
+  variant,
+  shape,
+  exercise,
+}: {
+  rule: ProgressionRule;
+  variant: string;
+  shape: { blocks: number; weeksPerBlock: number };
+  exercise: ExerciseOption | undefined;
+}) {
+  const { t } = useTranslation();
+  const [oneRepMax, setOneRepMax] = useState(TEST_ONE_REP_MAX);
+  const [bodyweight, setBodyweight] = useState(TEST_BODYWEIGHT);
+
+  const valid =
+    validateRule(rule).length === 0 &&
+    shape.blocks >= 1 &&
+    shape.blocks <= 12 &&
+    shape.weeksPerBlock >= 1 &&
+    shape.weeksPerBlock <= 12 &&
+    oneRepMax > 0 &&
+    (!exercise?.bodyweightLoaded || bodyweight > 0);
+  const rows =
+    exercise && valid
+      ? planCycle(rule, shape, {
+          // For weighted pull-ups / dips the test 1RM is the added weight; the plan works on the total.
+          oneRepMax: exercise.bodyweightLoaded ? bodyweight + oneRepMax : oneRepMax,
+          exercise: {
+            bodyweightLoaded: exercise.bodyweightLoaded,
+            repTolerance: exercise.repTolerance,
+          },
+          bodyweight: exercise.bodyweightLoaded ? bodyweight : undefined,
+        })
+      : [];
+
+  const input = (label: string, value: number, set: (v: number) => void) => (
+    <label className="flex items-center gap-2 text-xs text-dust">
+      {label}
+      <input
+        type="number"
+        inputMode="decimal"
+        value={String(value)}
+        onChange={(e) => set(Number(e.target.value))}
+        className="numeral h-9 w-20 rounded-lg border border-rail bg-floor px-2 text-center text-sm text-chalk focus:border-chalk focus:outline-none"
+      />
+    </label>
+  );
+
+  return (
+    <section
+      className="flex flex-col gap-3 rounded-2xl bg-floor/60 p-4"
+      aria-label={t('programForm.preview')}
+    >
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h5 className="text-sm font-semibold">{t('programForm.preview')}</h5>
+        <div className="flex flex-wrap gap-3">
+          {input(
+            exercise?.bodyweightLoaded
+              ? t('programForm.previewOneRepMaxAdded')
+              : t('programForm.previewOneRepMax'),
+            oneRepMax,
+            setOneRepMax,
+          )}
+          {exercise?.bodyweightLoaded &&
+            input(t('programForm.previewBodyweight'), bodyweight, setBodyweight)}
+        </div>
+      </div>
+      {!exercise ? (
+        <p className="text-sm text-dust">{t('programForm.previewPick')}</p>
+      ) : rows.length === 0 ? (
+        <p className="text-sm text-dust">{t('programForm.previewInvalid')}</p>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[18rem] text-sm">
+            <thead className="text-left text-xs text-dust">
+              <tr>
+                <th className="py-1.5 font-normal">{t('programForm.previewWhen')}</th>
+                <th className="py-1.5 font-normal">{t('programForm.previewSets')}</th>
+                <th className="py-1.5 text-right font-normal">{t('programForm.previewLoad')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r) => {
+                const phase = phaseOf(variant, r.block, r.week, shape.weeksPerBlock);
+                const reps =
+                  r.repsMin === r.repsMax ? r.repsMin : `${String(r.repsMin)}–${String(r.repsMax)}`;
+                const unweighted =
+                  exercise.bodyweightLoaded &&
+                  (r.load.belowBodyweight || r.load.prescribedLoad === 0);
+                const load = exercise.bodyweightLoaded
+                  ? `+${kg(r.load.prescribedLoad)}`
+                  : kg(r.load.prescribedLoad);
+                return (
+                  <tr
+                    key={`${String(r.block)}-${String(r.week)}`}
+                    className="border-t border-rail/60"
+                  >
+                    <td className="py-1.5">
+                      <span className="flex items-center gap-2">
+                        <span
+                          aria-hidden
+                          className="block size-2.5 rounded-full"
+                          style={{ background: PHASE_COLOR[phase] }}
+                        />
+                        {t('programForm.block', { n: r.block + 1 })} · {r.week + 1}
+                        <span className="sr-only">{t(`phase.${phase}`)}</span>
+                      </span>
+                    </td>
+                    <td className="numeral py-1.5">
+                      {r.sets} × {reps}
+                    </td>
+                    <td className="numeral py-1.5 text-right" style={{ color: PHASE_COLOR[phase] }}>
+                      {unweighted ? (
+                        t('today.unweighted')
+                      ) : (
+                        <>
+                          {load} <span className="text-xs text-dust">{t('today.kg')}</span>
+                        </>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+      <p className="text-xs text-dust">{t('programForm.previewHint')}</p>
+    </section>
+  );
+}
