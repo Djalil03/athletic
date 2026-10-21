@@ -114,6 +114,7 @@ export const ru = {
     incrementNew: 'Новая прибавка, кг',
     addIncrement: 'Добавить',
     removeIncrement: 'Убрать {{kg}} кг',
+    incrementError: '{{kg}} кг: {{error}}',
     reviewMark: 'Итог',
     reviewHint: 'Атлет решает о прибавке: {{list}} кг',
     removeVariant: 'Убрать вариант {{v}}',

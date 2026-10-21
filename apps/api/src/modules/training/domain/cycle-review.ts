@@ -3,6 +3,7 @@ import {
   oneRepMaxForIncrement,
   planExercise,
   recommendReview,
+  selectReviewedSlots,
   topWeek,
   type ExerciseLoadProfile,
   type ProgressionMethod,
@@ -74,22 +75,25 @@ export interface ReviewedSlot {
 
 /**
  * The main slots of the running variant, one per exercise. Slots with modifiers (a pause) are
- * left out: their sets say nothing about the wave (SPEC R3, section 9).
+ * left out: their sets say nothing about the wave (SPEC R3, section 9). The choice is core's
+ * selectReviewedSlots, the same the programme editor marks in its preview.
  */
 export function reviewedSlots(template: ProgramTemplate, userProgram: UserProgram): ReviewedSlot[] {
-  const seen = new Set<Id>();
-  const slots: ReviewedSlot[] = [];
-  for (const session of template.sessions) {
-    for (const slot of session.exercises) {
-      const rule = slot.rules[userProgram.variant];
-      if (slot.role !== 'main' || slot.modifiers !== null || !rule) continue;
-      const exerciseId = userProgram.exerciseFor(slot);
-      if (seen.has(exerciseId)) continue;
-      seen.add(exerciseId);
-      slots.push({ slot, sessionId: session.id, exerciseId, rule });
-    }
-  }
-  return slots;
+  const variant = userProgram.variant;
+  const sessions = template.sessions.map((session) =>
+    session.exercises.map((slot) => ({ slot, sessionId: session.id })),
+  );
+  return selectReviewedSlots(sessions, {
+    isMain: ({ slot }) => slot.role === 'main',
+    hasModifiers: ({ slot }) => slot.modifiers !== null,
+    hasRule: ({ slot }) => slot.rules[variant] !== undefined,
+    exercise: ({ slot }) => userProgram.exerciseFor(slot),
+  }).map(({ slot, sessionId }) => ({
+    slot,
+    sessionId,
+    exerciseId: userProgram.exerciseFor(slot),
+    rule: slot.rules[variant],
+  }));
 }
 
 /**

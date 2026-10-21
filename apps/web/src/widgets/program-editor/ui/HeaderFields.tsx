@@ -1,3 +1,4 @@
+import { useId, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { errorsUnder, withVariants, type ProgramForm } from '@/entities/program';
 import type { FieldErrors } from '@/shared/lib';
@@ -76,21 +77,19 @@ export function HeaderFields({ value: f, onChange, errors }: Props) {
               aria-label={v}
               className="flex flex-col gap-3 rounded-2xl border border-line p-4"
             >
-              <div className="flex items-center gap-1 self-start rounded-xl border border-line bg-surface-sunken pl-3">
-                <input
-                  aria-label={`${t('programForm.variants')} ${String(i + 1)}`}
-                  value={v}
-                  spellCheck={false}
-                  onChange={(e) =>
-                    onChange(
-                      withVariants(
-                        f,
-                        variants.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)),
-                      ),
-                    )
-                  }
-                  className="h-10 w-32 bg-transparent text-ink focus:outline-none"
-                />
+              <VariantName
+                label={`${t('programForm.variants')} ${String(i + 1)}`}
+                value={v}
+                taken={(name) => f.variants.some((x, j) => j !== i && x === name)}
+                onRename={(name) =>
+                  onChange(
+                    withVariants(
+                      f,
+                      variants.map((x, j) => (j === i ? { ...x, name } : x)),
+                    ),
+                  )
+                }
+              >
                 {f.variants.length > 1 && (
                   <button
                     type="button"
@@ -108,9 +107,11 @@ export function HeaderFields({ value: f, onChange, errors }: Props) {
                     ×
                   </button>
                 )}
-              </div>
+              </VariantName>
               <FieldError>{msg(`variants.${String(i)}`)}</FieldError>
+              {/* Keyed by place and name: an unsent step typed here never moves to another variant. */}
               <ProgressionField
+                key={`${String(i)}:${v}`}
                 value={f.progression[v]}
                 onChange={(m) => set('progression', { ...f.progression, [v]: m })}
                 errors={errorsUnder(errors, `progression.${v}`)}
@@ -160,5 +161,60 @@ export function HeaderFields({ value: f, onChange, errors }: Props) {
         />
       </div>
     </section>
+  );
+}
+
+/**
+ * A variant's name. A name another variant has is kept here with "duplicate" and not passed on:
+ * two variants under one key would lose one's rules and progression method.
+ */
+function VariantName({
+  label,
+  value,
+  taken,
+  onRename,
+  children,
+}: {
+  label: string;
+  value: string;
+  taken: (name: string) => boolean;
+  onRename: (name: string) => void;
+  /** The remove button, inside the same pill. */
+  children?: ReactNode;
+}) {
+  const { t } = useTranslation();
+  const errorId = useId();
+  // What is typed, for the name it was typed over; a new name from outside wins.
+  const [typed, setTyped] = useState({ over: value, text: value });
+  const text = typed.over === value ? typed.text : value;
+  const duplicate = text !== value;
+  return (
+    <div className="flex flex-col gap-1 self-start">
+      <div className="flex items-center gap-1 rounded-xl border border-line bg-surface-sunken pl-3 has-[[aria-invalid=true]]:border-danger">
+        <input
+          aria-label={label}
+          value={text}
+          spellCheck={false}
+          aria-invalid={duplicate ? true : undefined}
+          aria-describedby={duplicate ? errorId : undefined}
+          onChange={(e) => {
+            const name = e.target.value;
+            if (taken(name)) {
+              setTyped({ over: value, text: name });
+            } else {
+              setTyped({ over: name, text: name });
+              onRename(name);
+            }
+          }}
+          className="h-10 w-32 bg-transparent text-ink focus:outline-none"
+        />
+        {children}
+      </div>
+      {duplicate && (
+        <p id={errorId} className="text-xs text-danger">
+          {t('fieldErrors.duplicate')}
+        </p>
+      )}
+    </div>
   );
 }

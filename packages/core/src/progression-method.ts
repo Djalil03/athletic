@@ -28,6 +28,45 @@ export type ProgramProgression = Record<string, ProgressionMethod>;
 /** Plate step the increments must fit (the same as DEFAULT_LOAD_SETTINGS.roundTo). */
 export const INCREMENT_STEP = 1.25;
 
+/** What a variant switched to the wave review starts with (SPEC: +2,5 or +5 kg). */
+export const DEFAULT_PROGRESSION_SETTINGS: { readonly increments: readonly number[] } = {
+  increments: [2.5, 5],
+};
+
+/** How selectReviewedSlots reads a slot, whatever its shape (API template, editor form). */
+export interface ReviewSlotAccess<S> {
+  isMain: (slot: S) => boolean;
+  /** A pause or a tempo: such sets never change the 1RM, so the slot is not reviewed. */
+  hasModifiers: (slot: S) => boolean;
+  /** The slot has a rule for the variant being reviewed. */
+  hasRule: (slot: S) => boolean;
+  /** The exercise done in the slot: one review per exercise. */
+  exercise: (slot: S) => string;
+}
+
+/**
+ * The slots a wave review covers, sessions in order: main, without modifiers, with a rule for
+ * the variant, and only the first slot of each exercise. The API reviews these; the editor marks
+ * them in the cycle preview.
+ */
+export function selectReviewedSlots<S>(
+  sessions: readonly (readonly S[])[],
+  access: ReviewSlotAccess<S>,
+): S[] {
+  const seen = new Set<string>();
+  const slots: S[] = [];
+  for (const session of sessions) {
+    for (const slot of session) {
+      if (!access.isMain(slot) || access.hasModifiers(slot) || !access.hasRule(slot)) continue;
+      const exercise = access.exercise(slot);
+      if (seen.has(exercise)) continue;
+      seen.add(exercise);
+      slots.push(slot);
+    }
+  }
+  return slots;
+}
+
 export type ProgressionErrorCode =
   | 'not_an_object'
   | 'missing_method'

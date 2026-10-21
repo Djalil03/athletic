@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
   collectReviewFacts,
+  DEFAULT_PROGRESSION_SETTINGS,
   lowerSuggestion,
   oneRepMaxForIncrement,
   planExercise,
   previousBlockLoad,
   recommendReview,
+  selectReviewedSlots,
   topWeek,
   validateProgression,
   type ProgressionRule,
@@ -327,5 +329,52 @@ describe('validateProgression', () => {
       'volume:unknown_type',
     ]);
     expect(validateProgression(null, variants)).toEqual([':not_an_object']);
+  });
+});
+
+describe('DEFAULT_PROGRESSION_SETTINGS', () => {
+  it('the default steps are a valid wave review', () => {
+    const increments = [...DEFAULT_PROGRESSION_SETTINGS.increments];
+    expect(validateProgression({ s: { type: 'waveReview', increments } }, ['s'])).toEqual([]);
+  });
+});
+
+describe('selectReviewedSlots', () => {
+  interface Slot {
+    id: string;
+    exercise: string;
+    role: 'main' | 'accessory';
+    paused?: boolean;
+    noRule?: boolean;
+  }
+  const access = {
+    isMain: (s: Slot) => s.role === 'main',
+    hasModifiers: (s: Slot) => s.paused === true,
+    hasRule: (s: Slot) => s.noRule !== true,
+    exercise: (s: Slot) => s.exercise,
+  };
+
+  it('main slots without modifiers, the first of each exercise, in session order', () => {
+    const sessions: Slot[][] = [
+      [
+        { id: 'a1', exercise: 'pull-up', role: 'main' },
+        { id: 'a2', exercise: 'dip', role: 'accessory' },
+        { id: 'a3', exercise: 'squat', role: 'main', paused: true },
+      ],
+      [
+        { id: 'b1', exercise: 'dip', role: 'main' },
+        { id: 'b2', exercise: 'pull-up', role: 'main' },
+        { id: 'b3', exercise: 'bench', role: 'main', noRule: true },
+      ],
+    ];
+    expect(selectReviewedSlots(sessions, access).map((s) => s.id)).toEqual(['a1', 'b1']);
+  });
+
+  it('a paused first slot does not hide a plain one of the same exercise later', () => {
+    const sessions: Slot[][] = [
+      [{ id: 'a1', exercise: 'squat', role: 'main', paused: true }],
+      [{ id: 'b1', exercise: 'squat', role: 'main' }],
+    ];
+    expect(selectReviewedSlots(sessions, access).map((s) => s.id)).toEqual(['b1']);
   });
 });

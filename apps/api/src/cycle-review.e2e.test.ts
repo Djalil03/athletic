@@ -43,6 +43,7 @@ interface ReviewExercise {
   facts: { setsPlanned: number; setsDone: number; readiness: { orange: number } };
   previews: {
     increment: number;
+    week: number | null;
     topWeekLoadBefore: number | null;
     topWeekLoadAfter: number | null;
   }[];

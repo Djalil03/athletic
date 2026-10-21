@@ -1,17 +1,19 @@
-import type { ProgressionMethod } from '@athletic/core';
+import { INCREMENT_STEP, type ProgressionMethod } from '@athletic/core';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { defaultMethod, PROGRESSION_TYPES, type ProgressionType } from '@/entities/program';
 import { currentLocale } from '@/shared/i18n';
 import { cn, formatKg, parseDecimal, type FieldErrors } from '@/shared/lib';
-import { Button, FieldError, SelectField } from '@/shared/ui';
+import { Button, SelectField } from '@/shared/ui';
 import { useFieldMessages } from '../lib/errors';
 import { Cross } from './icons';
 
-/** The add field's range; whether a step is a multiple of 1,25 is the API's check. */
-const MIN = 1.25;
+/**
+ * The add field's range and arrow step. Whether a step fits the plates is validateProgression's
+ * check (the form's and the API's); the upper bound is only this field's.
+ */
+const MIN = INCREMENT_STEP;
 const MAX = 20;
-const STEP = 1.25;
 
 const LABEL: Record<ProgressionType, string> = {
   waveReview: 'programForm.progressionWaveReview',
@@ -34,14 +36,23 @@ export function ProgressionField({ value, onChange, errors }: Props) {
   const locale = currentLocale();
   const { msg } = useFieldMessages(errors);
   const [draft, setDraft] = useState('');
+  // The author's steps while "no increases" is picked, so switching back brings them back.
+  const [kept, setKept] = useState<number[]>([]);
   const inputId = useId();
+  const errorId = useId();
   const method = value ?? defaultMethod('none');
   const increments = method.type === 'waveReview' ? method.increments : [];
   const typed = parseDecimal(draft);
   const canAdd = draft.trim() !== '' && Number.isFinite(typed) && typed >= MIN && typed <= MAX;
-  // The list's own error, else the first step's (the API checks each step).
+
+  // The list's own error (no steps), else each wrong step named: "3 кг: Кратно 1,25 кг".
   const stepError = increments.map((_, i) => msg(`increments.${String(i)}`));
-  const listError = msg('increments') ?? stepError.find(Boolean);
+  const listOnly = msg('increments');
+  const named = increments.flatMap((kg, i) => {
+    const error = stepError[i];
+    return error ? [t('programForm.incrementError', { kg: formatKg(kg, locale), error })] : [];
+  });
+  const error = listOnly ?? (named.length ? named.join('; ') : undefined);
 
   const setIncrements = (next: number[]) =>
     onChange({ type: 'waveReview', increments: [...new Set(next)].sort((a, b) => a - b) });
@@ -50,13 +61,19 @@ export function ProgressionField({ value, onChange, errors }: Props) {
     setIncrements([...increments, typed]);
     setDraft('');
   };
+  const pick = (type: ProgressionType) => {
+    if (method.type === 'waveReview') setKept(increments);
+    onChange(
+      type === 'waveReview' && kept.length > 0 ? { type, increments: kept } : defaultMethod(type),
+    );
+  };
 
   return (
     <div className="flex flex-col gap-3">
       <SelectField
         label={t('programForm.progression')}
         value={method.type}
-        onChange={(e) => onChange(defaultMethod(e.target.value as ProgressionType))}
+        onChange={(e) => pick(e.target.value as ProgressionType)}
         error={msg('')}
       >
         {PROGRESSION_TYPES.map((type) => (
@@ -75,13 +92,15 @@ export function ProgressionField({ value, onChange, errors }: Props) {
                 key={kg}
                 className={cn(
                   'font-numeral tabular-nums inline-flex h-10 items-center gap-1 rounded-pill bg-surface-sunken pr-1 pl-3 text-sm text-ink',
-                  stepError[i] && 'shadow-[inset_0_0_0_1.5px_var(--danger)]',
+                  stepError[i] && 'shadow-[inset_0_0_0_2px_var(--danger)]',
                 )}
               >
                 {formatKg(kg, locale)}
                 <button
                   type="button"
                   aria-label={t('programForm.removeIncrement', { kg: formatKg(kg, locale) })}
+                  // A wrong step's own button says what is wrong with it.
+                  aria-describedby={stepError[i] ? errorId : undefined}
                   onClick={() => setIncrements(increments.filter((x) => x !== kg))}
                   className="grid size-8 cursor-pointer place-items-center rounded-pill text-ink-muted hover:text-ink"
                 >
@@ -99,7 +118,7 @@ export function ProgressionField({ value, onChange, errors }: Props) {
                 inputMode="decimal"
                 min={MIN}
                 max={MAX}
-                step={STEP}
+                step={INCREMENT_STEP}
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
                 onKeyDown={(e) => {
@@ -109,7 +128,8 @@ export function ProgressionField({ value, onChange, errors }: Props) {
                   }
                 }}
                 // A step's error is on its chip; the field only for the list's (no steps left).
-                aria-invalid={msg('increments') ? true : undefined}
+                aria-invalid={listOnly ? true : undefined}
+                aria-describedby={listOnly ? errorId : undefined}
                 className="font-numeral tabular-nums h-10 w-20 rounded-xl border border-line bg-surface px-2 text-center text-sm text-ink focus:border-ink focus:outline-none aria-[invalid=true]:border-danger"
               />
               <Button type="button" variant="secondary" onClick={add} disabled={!canAdd}>
@@ -117,7 +137,11 @@ export function ProgressionField({ value, onChange, errors }: Props) {
               </Button>
             </span>
           </div>
-          <FieldError>{listError}</FieldError>
+          {error && (
+            <p id={errorId} className="text-xs text-danger">
+              {error}
+            </p>
+          )}
         </fieldset>
       )}
     </div>

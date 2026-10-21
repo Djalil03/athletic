@@ -21,6 +21,7 @@ import {
   errorsUnder,
   newSession,
   newSlot,
+  reviewedSlotUids,
   type ProgramForm,
   type SessionForm,
 } from '@/entities/program';
@@ -157,6 +158,8 @@ function SessionCard({
   const setSlots = (exercisesNext: SessionForm['exercises']) =>
     onChange({ ...s, exercises: exercisesNext });
   const shape = { blocks: program.blocks, weeksPerBlock: program.weeksPerBlock };
+  // Per variant, the slots its wave review covers (the API's choice, from core).
+  const reviewed = program.variants.map((v) => ({ v, uids: reviewedSlotUids(program, v) }));
   const iconButton =
     'grid size-10 place-items-center rounded-xl text-ink-muted hover:bg-surface-sunken hover:text-ink disabled:opacity-30';
 
@@ -237,6 +240,7 @@ function SessionCard({
             value={slot}
             variants={program.variants}
             progression={program.progression}
+            reviewedIn={reviewed.filter((r) => r.uids.has(slot.uid)).map((r) => r.v)}
             shape={shape}
             exercises={exercises}
             errors={errorsUnder(errors, `exercises.${String(i)}`)}

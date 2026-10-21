@@ -1,5 +1,4 @@
 export {
-  DEFAULT_INCREMENTS,
   defaultMethod,
   defaultRule,
   emptyProgram,
@@ -8,6 +7,7 @@ export {
   newSlot,
   programFormOf,
   programInputOf,
+  reviewedSlotUids,
   PROGRESSION_TYPES,
   RULE_TYPES,
   validateProgramForm,

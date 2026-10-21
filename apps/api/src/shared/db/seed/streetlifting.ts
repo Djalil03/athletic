@@ -1,4 +1,8 @@
-import type { ProgramProgression, ProgressionRule } from '@athletic/core';
+import {
+  DEFAULT_PROGRESSION_SETTINGS,
+  type ProgramProgression,
+  type ProgressionRule,
+} from '@athletic/core';
 import type { SetModifiers } from '../schema.js';
 
 /**
@@ -66,7 +70,7 @@ export const STREETLIFTING: SeedProgram = {
   // Strength: the 1RM changes only through the wave review after a block; volume: never by
   // kilograms — fewer reps per block raise the weight by themselves (SPEC R10).
   progression: {
-    strength: { type: 'waveReview', increments: [2.5, 5] },
+    strength: { type: 'waveReview', increments: [...DEFAULT_PROGRESSION_SETTINGS.increments] },
     volume: { type: 'none' },
   },
   ru: {

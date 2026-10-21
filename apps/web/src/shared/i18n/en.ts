@@ -116,6 +116,7 @@ export const en: Messages = {
     incrementNew: 'New increase, kg',
     addIncrement: 'Add',
     removeIncrement: 'Remove {{kg}} kg',
+    incrementError: '{{kg}} kg: {{error}}',
     reviewMark: 'Review',
     reviewHint: 'The athlete decides on the increase: {{list}} kg',
     removeVariant: 'Remove variant {{v}}',

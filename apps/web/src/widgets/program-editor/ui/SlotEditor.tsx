@@ -19,8 +19,10 @@ interface Props {
   isFirst: boolean;
   isLast: boolean;
   variants: string[];
-  /** The programme's methods: a main slot of a wave-review variant shows the reviews. */
+  /** The programme's methods: the steps the athlete will pick from. */
   progression: ProgramProgression;
+  /** The variants whose wave review covers this slot (main, no pause or tempo, first of its exercise). */
+  reviewedIn: string[];
   shape: { blocks: number; weeksPerBlock: number };
   exercises: ExerciseOption[];
   /** Relative to the slot. */
@@ -38,6 +40,7 @@ export function SlotEditor({
   isLast,
   variants,
   progression,
+  reviewedIn,
   shape,
   exercises,
   errors,
@@ -50,8 +53,8 @@ export function SlotEditor({
   const exercise = exercises.find((e) => e.id === s.exerciseId);
   const rule = s.rules[shown];
   const method = progression[shown];
-  // Only main lifts are reviewed; an accessory's 1RM never changes.
-  const reviews = s.role === 'main' && method?.type === 'waveReview' ? method.increments : null;
+  const reviews =
+    reviewedIn.includes(shown) && method?.type === 'waveReview' ? method.increments : null;
   const iconButton =
     'grid size-9 place-items-center rounded-full text-ink-muted hover:bg-surface-sunken hover:text-ink disabled:opacity-30';
 

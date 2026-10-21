@@ -124,6 +124,7 @@ export const kk: Messages = {
     incrementNew: 'Жаңа қосымша, кг', // вычитка
     addIncrement: 'Қосу', // вычитка
     removeIncrement: '{{kg}} кг алып тастау', // вычитка
+    incrementError: '{{kg}} кг: {{error}}', // вычитка
     reviewMark: 'Қорытынды', // вычитка
     reviewHint: 'Спортшы қосымшаны шешеді: {{list}} кг', // вычитка
     removeVariant: '{{v}} нұсқасын алып тастау',

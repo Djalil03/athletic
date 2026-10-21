@@ -1,6 +1,9 @@
 import {
+  DEFAULT_PROGRESSION_SETTINGS,
   LOCALES,
   parseRuleError,
+  selectReviewedSlots,
+  validateProgression,
   validateRule,
   type ProgramProgression,
   type ProgressionMethod,
@@ -20,12 +23,11 @@ export const RULE_TYPES: RuleType[] = ['repWave', 'blockStep', 'straight', 'perc
 
 export type ProgressionType = ProgressionMethod['type'];
 export const PROGRESSION_TYPES: ProgressionType[] = ['waveReview', 'none'];
-/** What a variant switched to the wave review starts with (the SPEC's default). */
-export const DEFAULT_INCREMENTS = [2.5, 5];
-
-/** A method of each type; a variant switched back to the wave review gets the default steps. */
+/** A method of each type; the wave review starts with core's default steps (a fresh copy). */
 export const defaultMethod = (type: ProgressionType): ProgressionMethod =>
-  type === 'waveReview' ? { type, increments: DEFAULT_INCREMENTS } : { type };
+  type === 'waveReview'
+    ? { type, increments: [...DEFAULT_PROGRESSION_SETTINGS.increments] }
+    : { type };
 
 export interface SlotForm {
   uid: string;
@@ -160,9 +162,7 @@ export const programInputOf = (f: ProgramForm): ProgramInputDto => ({
   sport: f.sport.trim(),
   variants: f.variants,
   // Always sent, one per variant: the server keeps no method the editor did not show.
-  progression: Object.fromEntries(
-    f.variants.map((v) => [v, f.progression[v] ?? defaultMethod('none')]),
-  ),
+  progression: progressionOf(f),
   weeksPerBlock: f.weeksPerBlock,
   blocks: f.blocks,
   translations: LOCALES.map((locale) => ({
@@ -191,9 +191,14 @@ export const programInputOf = (f: ProgramForm): ProgramInputDto => ({
   })),
 });
 
+/** A method for every variant (none where the form has none): what is sent and checked. */
+const progressionOf = (f: ProgramForm): ProgramProgression =>
+  Object.fromEntries(f.variants.map((v) => [v, f.progression[v] ?? defaultMethod('none')]));
+
 /**
- * What can be checked before sending: rules (core's validateRule — the same check the API runs),
- * required names and keys. The API checks the rest (unique slug, existing exercises, …).
+ * What can be checked before sending: rules and the progression (core's validateRule and
+ * validateProgression — the checks the API runs), required names and keys. The API checks the
+ * rest (unique slug, existing exercises, …).
  */
 export function validateProgramForm(f: ProgramForm): FieldErrors {
   const errors: FieldErrors = {};
@@ -224,7 +229,31 @@ export function validateProgramForm(f: ProgramForm): FieldErrors {
       }
     });
   });
+  // The same check the API runs on what is sent (`progression.strength.increments.1`).
+  for (const err of validateProgression(progressionOf(f), f.variants)) {
+    const { path, code } = parseRuleError(err);
+    add(path ? `progression.${path}` : 'progression', code);
+  }
   return errors;
+}
+
+/**
+ * The slots the wave review of `variant` will cover (their `uid`s): core's selectReviewedSlots,
+ * the same choice the API makes. Empty when the variant has no wave review.
+ */
+export function reviewedSlotUids(f: ProgramForm, variant: string): Set<string> {
+  if (f.progression[variant]?.type !== 'waveReview') return new Set();
+  const slots = selectReviewedSlots(
+    f.sessions.map((s) => s.exercises),
+    {
+      isMain: (e) => e.role === 'main',
+      // What programInputOf sends as modifiers.
+      hasModifiers: (e) => e.pause !== null || e.tempo.trim() !== '',
+      hasRule: (e) => variant in e.rules,
+      exercise: (e) => e.exerciseId,
+    },
+  );
+  return new Set(slots.map((e) => e.uid));
 }
 
 /** Errors under a path prefix, with the prefix cut off (`sessions.0.` → `key`, …). */
@@ -240,12 +269,14 @@ export function errorsUnder(errors: FieldErrors, prefix: string): FieldErrors {
 /**
  * The programme's variants change: each new variant says which old one its rules come from
  * (`from`; null = copy the first variant's). Renaming keeps a rule and the progression method,
- * removing drops them; a new variant starts without increments (`none`).
+ * removing drops them; a new variant starts without increments (`none`). Two variants with one
+ * name would share a key and lose one's rules and method, so such a change is not applied.
  */
 export function withVariants(
   f: ProgramForm,
   next: { name: string; from: string | null }[],
 ): ProgramForm {
+  if (new Set(next.map((v) => v.name)).size < next.length) return f;
   const remap = (rules: Record<string, ProgressionRule>) =>
     Object.fromEntries(
       next.map(({ name, from }) => [
