@@ -177,6 +177,27 @@ export class LogWorkoutDto {
   exercises: LoggedExerciseDto[];
 }
 
+/** A saved set as corrected (task 018). */
+export class SetCorrectionDto extends SetInputDto {
+  @ApiProperty() @IsUUID() setLogId: string;
+}
+
+/** Correcting a saved workout: weights, reps and the note; nothing added or removed. */
+export class EditWorkoutDto {
+  @ApiProperty({ type: [SetCorrectionDto] })
+  @IsArray()
+  @ArrayMaxSize(400)
+  @ValidateNested({ each: true })
+  @Type(() => SetCorrectionDto)
+  sets: SetCorrectionDto[];
+
+  @ApiPropertyOptional({ type: String, nullable: true, description: 'null clears it' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(2000)
+  notes?: string | null;
+}
+
 /** "Следующая неделя": the week the athlete means (task 015). */
 export class AdvanceWeekDto {
   @ApiProperty({ description: '0-based block of the week to close' })
@@ -330,6 +351,12 @@ export class WorkoutResultDto {
     description: 'Null for a free workout',
   })
   userProgram: UserProgramDto | null;
+}
+
+export class EditedWorkoutDto {
+  @ApiProperty() workoutId: string;
+  @ApiProperty({ type: [ExerciseResultDto], description: 'Recomputed from the corrected sets' })
+  results: ExerciseResultDto[];
 }
 
 export class AdvanceWeekResultDto {

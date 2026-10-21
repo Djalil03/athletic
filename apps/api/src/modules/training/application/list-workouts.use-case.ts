@@ -5,11 +5,16 @@ import { CATALOG_READER, type CatalogReader } from '../domain/catalog-reader.por
 import { InvalidCursorError } from '../domain/errors.js';
 import {
   PROGRESS_READER,
+  TRAINING_UNIT_OF_WORK,
   type ProgressReader,
+  type TrainingUnitOfWork,
   type WorkoutCursor,
 } from '../domain/repositories.js';
+import { isEditable } from '../domain/workout-edit.js';
+import { Clock } from './clock.js';
 import { ProgramContexts } from './program-contexts.js';
 import type { WorkoutHistoryView } from './views.js';
+import { editContext } from './workout-edit.use-cases.js';
 
 /** The cursor is opaque to clients: base64url of the last item's sort key. */
 const encode = (c: WorkoutCursor) =>
@@ -50,6 +55,8 @@ export class ListWorkouts {
     @Inject(PROGRESS_READER) private readonly progress: ProgressReader,
     @Inject(CATALOG_READER) private readonly catalog: CatalogReader,
     private readonly programs: ProgramContexts,
+    @Inject(TRAINING_UNIT_OF_WORK) private readonly uow: TrainingUnitOfWork,
+    private readonly clock: Clock,
   ) {}
 
   async execute(
@@ -61,6 +68,7 @@ export class ListWorkouts {
     // One extra row says whether there is a next page.
     const rows = await this.progress.workouts(userId, after, page.limit + 1);
     const items = rows.slice(0, page.limit);
+    const editing = await editContext(this.uow, userId, this.clock.utcToday());
     const [contexts, exercises] = await Promise.all([
       this.programs.load(
         userId,
@@ -81,6 +89,7 @@ export class ListWorkouts {
           kind: w.kind,
           performedOn: w.performedOn,
           notes: w.notes,
+          editable: isEditable(w, editing),
           sessionName: context?.sessionName(w.sessionId) ?? null,
           readiness: w.readiness,
           block: w.block,

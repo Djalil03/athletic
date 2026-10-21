@@ -1063,6 +1063,77 @@
         ]
       }
     },
+    "/api/me/workouts/{workoutId}": {
+      "patch": {
+        "operationId": "correctWorkout",
+        "parameters": [
+          {
+            "name": "workoutId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EditWorkoutDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EditedWorkoutDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "me"
+        ]
+      },
+      "delete": {
+        "operationId": "deleteWorkout",
+        "parameters": [
+          {
+            "name": "workoutId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "me"
+        ]
+      }
+    },
     "/api/me/exercises/{exerciseId}/last": {
       "get": {
         "operationId": "getLastTime",
@@ -3449,6 +3520,102 @@
           "skipped"
         ]
       },
+      "SetCorrectionDto": {
+        "type": "object",
+        "properties": {
+          "load": {
+            "type": "number",
+            "description": "Weight on the bar / belt, kg (added weight for pull-ups and dips)"
+          },
+          "reps": {
+            "type": "number"
+          },
+          "setLogId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "load",
+          "reps",
+          "setLogId"
+        ]
+      },
+      "EditWorkoutDto": {
+        "type": "object",
+        "properties": {
+          "sets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SetCorrectionDto"
+            }
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true,
+            "description": "null clears it"
+          }
+        },
+        "required": [
+          "sets"
+        ]
+      },
+      "ExerciseResultDto": {
+        "type": "object",
+        "properties": {
+          "exerciseId": {
+            "type": "string"
+          },
+          "position": {
+            "type": "number",
+            "description": "Place of the exercise in the workout"
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "complete",
+              "nearMiss",
+              "miss",
+              "firstSession"
+            ]
+          },
+          "missedReps": {
+            "type": "number"
+          },
+          "oneRepMaxBefore": {
+            "type": "number",
+            "nullable": true
+          },
+          "oneRepMaxAfter": {
+            "type": "number",
+            "nullable": true
+          }
+        },
+        "required": [
+          "exerciseId",
+          "position",
+          "outcome",
+          "missedReps"
+        ]
+      },
+      "EditedWorkoutDto": {
+        "type": "object",
+        "properties": {
+          "workoutId": {
+            "type": "string"
+          },
+          "results": {
+            "description": "Recomputed from the corrected sets",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExerciseResultDto"
+            }
+          }
+        },
+        "required": [
+          "workoutId",
+          "results"
+        ]
+      },
       "LoggedSetDto": {
         "type": "object",
         "properties": {
@@ -3550,44 +3717,6 @@
           "clientId",
           "performedOn",
           "exercises"
-        ]
-      },
-      "ExerciseResultDto": {
-        "type": "object",
-        "properties": {
-          "exerciseId": {
-            "type": "string"
-          },
-          "position": {
-            "type": "number",
-            "description": "Place of the exercise in the workout"
-          },
-          "outcome": {
-            "type": "string",
-            "enum": [
-              "complete",
-              "nearMiss",
-              "miss",
-              "firstSession"
-            ]
-          },
-          "missedReps": {
-            "type": "number"
-          },
-          "oneRepMaxBefore": {
-            "type": "number",
-            "nullable": true
-          },
-          "oneRepMaxAfter": {
-            "type": "number",
-            "nullable": true
-          }
-        },
-        "required": [
-          "exerciseId",
-          "position",
-          "outcome",
-          "missedReps"
         ]
       },
       "WorkoutResultDto": {
@@ -3886,6 +4015,10 @@
             "type": "string",
             "nullable": true
           },
+          "editable": {
+            "type": "boolean",
+            "description": "Can still be corrected or deleted: the current block, or a recent free one"
+          },
           "sessionName": {
             "type": "string",
             "nullable": true
@@ -3927,6 +4060,7 @@
           "id",
           "kind",
           "performedOn",
+          "editable",
           "readiness",
           "exercises"
         ]

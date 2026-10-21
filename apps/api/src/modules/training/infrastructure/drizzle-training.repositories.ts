@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, max, min, sql } from 'drizzle-orm';
 import type { Db, DbOrTx } from '../../../shared/db/client.js';
 import { DB } from '../../../shared/db/db.module.js';
 import {
@@ -19,6 +19,7 @@ import type {
   BodyMetricRepository,
   CycleReviewRepository,
   OneRepMaxOrigin,
+  OneRepMaxPointRow,
   OneRepMaxRecord,
   OneRepMaxRepository,
   LastTime,
@@ -141,6 +142,50 @@ class DrizzleOneRepMaxRepository implements OneRepMaxRepository {
       workoutId: origin.source === 'workout' ? origin.workoutId : null,
       reviewId: origin.source === 'review' ? origin.reviewId : null,
     });
+  }
+
+  async pointsOfWorkout(userId: Id, workoutId: Id): Promise<OneRepMaxPointRow[]> {
+    return this.db
+      .select({
+        id: oneRepMaxHistory.id,
+        exerciseId: oneRepMaxHistory.exerciseId,
+        value: oneRepMaxHistory.value,
+      })
+      .from(oneRepMaxHistory)
+      .where(
+        and(
+          eq(oneRepMaxHistory.userId, userId),
+          eq(oneRepMaxHistory.workoutId, workoutId),
+          eq(oneRepMaxHistory.source, 'workout'),
+        ),
+      );
+  }
+
+  async lastPoints(userId: Id, exerciseId: Id): Promise<OneRepMaxPointRow[]> {
+    return this.db
+      .select({
+        id: oneRepMaxHistory.id,
+        exerciseId: oneRepMaxHistory.exerciseId,
+        value: oneRepMaxHistory.value,
+      })
+      .from(oneRepMaxHistory)
+      .where(and(eq(oneRepMaxHistory.userId, userId), eq(oneRepMaxHistory.exerciseId, exerciseId)))
+      .orderBy(desc(oneRepMaxHistory.createdAt), desc(oneRepMaxHistory.id))
+      .limit(2);
+  }
+
+  async updatePoint(pointId: Id, value: number): Promise<void> {
+    await this.db.update(oneRepMaxHistory).set({ value }).where(eq(oneRepMaxHistory.id, pointId));
+  }
+
+  async deletePoint(pointId: Id): Promise<void> {
+    await this.db.delete(oneRepMaxHistory).where(eq(oneRepMaxHistory.id, pointId));
+  }
+
+  async setCurrent(userId: Id, exerciseId: Id, value: number | null): Promise<void> {
+    const row = and(eq(oneRepMaxes.userId, userId), eq(oneRepMaxes.exerciseId, exerciseId));
+    if (value === null) await this.db.delete(oneRepMaxes).where(row);
+    else await this.db.update(oneRepMaxes).set({ value, updatedAt: new Date() }).where(row);
   }
 }
 
@@ -316,6 +361,11 @@ class DrizzleWorkoutRepository implements WorkoutRepository {
         plannedRepsMin: s.plannedRepsMin,
       });
     }
+    const results = await this.db
+      .select()
+      .from(workoutExerciseResults)
+      .where(eq(workoutExerciseResults.workoutId, w.id))
+      .orderBy(asc(workoutExerciseResults.position));
     return {
       id: w.id,
       kind: w.kind,
@@ -326,10 +376,79 @@ class DrizzleWorkoutRepository implements WorkoutRepository {
       performedOn: w.performedOn,
       readiness: w.readiness,
       notes: w.notes,
+      bodyweightKg: w.bodyweightKg,
       createdAt: w.createdAt,
+      results: results.map((r) => ({
+        exerciseId: r.exerciseId,
+        position: r.position,
+        outcome: r.outcome,
+        missedReps: r.missedReps,
+        oneRepMaxBefore: r.oneRepMaxBefore,
+        oneRepMaxAfter: r.oneRepMaxAfter,
+      })),
       plannedSlots: w.plannedSlots,
       exercises,
     };
+  }
+
+  async datesOfBlock(userProgramId: Id, block: number) {
+    const [row] = await this.db
+      .select({ first: min(workouts.performedOn), last: max(workouts.performedOn) })
+      .from(workouts)
+      .where(and(eq(workouts.userProgramId, userProgramId), eq(workouts.block, block)));
+    return row?.first && row.last ? { first: row.first, last: row.last } : null;
+  }
+
+  async firstOfWeek(userProgramId: Id, block: number, week: number): Promise<string | null> {
+    const [row] = await this.db
+      .select({ first: min(workouts.performedOn) })
+      .from(workouts)
+      .where(
+        and(
+          eq(workouts.userProgramId, userProgramId),
+          eq(workouts.block, block),
+          eq(workouts.week, week),
+        ),
+      );
+    return row?.first ?? null;
+  }
+
+  async updateSets(sets: readonly { id: Id; load: number; totalLoad: number; reps: number }[]) {
+    for (const s of sets) {
+      await this.db
+        .update(setLogs)
+        .set({ load: s.load, totalLoad: s.totalLoad, reps: s.reps })
+        .where(eq(setLogs.id, s.id));
+    }
+  }
+
+  async updateNotes(workoutId: Id, notes: string | null): Promise<void> {
+    await this.db.update(workouts).set({ notes }).where(eq(workouts.id, workoutId));
+  }
+
+  async updateResult(
+    workoutId: Id,
+    position: number,
+    result: {
+      outcome: 'complete' | 'nearMiss' | 'miss' | 'firstSession';
+      missedReps: number;
+      oneRepMaxBefore: number | null;
+      oneRepMaxAfter: number | null;
+    },
+  ): Promise<void> {
+    await this.db
+      .update(workoutExerciseResults)
+      .set(result)
+      .where(
+        and(
+          eq(workoutExerciseResults.workoutId, workoutId),
+          eq(workoutExerciseResults.position, position),
+        ),
+      );
+  }
+
+  async delete(workoutId: Id): Promise<void> {
+    await this.db.delete(workouts).where(eq(workouts.id, workoutId));
   }
 
   async sessionsDone(userProgramId: Id, block: number, week: number): Promise<Id[]> {

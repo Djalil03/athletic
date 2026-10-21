@@ -16,6 +16,8 @@ export interface WorkoutHistoryItemDto {
   performedOn: string;
   /** @nullable */
   notes?: string | null;
+  /** Can still be corrected or deleted: the current block, or a recent free one */
+  editable: boolean;
   /** @nullable */
   sessionName?: string | null;
   readiness: WorkoutHistoryItemDtoReadiness;

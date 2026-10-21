@@ -26,6 +26,7 @@ import { SessionPlanner } from './application/session-planner.js';
 import { SetOneRepMaxes } from './application/set-one-rep-maxes.use-case.js';
 import { StartProgram } from './application/start-program.use-case.js';
 import { WeekCloser } from './application/week-closer.js';
+import { DeleteWorkout, EditWorkout } from './application/workout-edit.use-cases.js';
 import { PROGRESS_READER, TRAINING_UNIT_OF_WORK } from './domain/repositories.js';
 import { catalogReaderProvider } from './infrastructure/catalog-reader.binding.js';
 import { DrizzleProgressReader } from './infrastructure/drizzle-progress.reader.js';
@@ -68,6 +69,8 @@ import { TrainingController } from './interface/http/training.controller.js';
     GetUserProgram,
     GetTodayPlan,
     LogWorkout,
+    EditWorkout,
+    DeleteWorkout,
     GetLastTime,
     GetOneRepMaxHistory,
     ListProgressExercises,

@@ -35,6 +35,20 @@ export interface OneRepMaxRepository {
   forExercises(userId: Id, exerciseIds: readonly Id[]): Promise<Map<Id, number>>;
   /** Stores the current value and adds a history point (task 003). */
   upsert(userId: Id, exerciseId: Id, value: number, origin: OneRepMaxOrigin): Promise<void>;
+  /** History points a workout made (source workout), task 018. */
+  pointsOfWorkout(userId: Id, workoutId: Id): Promise<OneRepMaxPointRow[]>;
+  /** The last two history points of an exercise, newest first. */
+  lastPoints(userId: Id, exerciseId: Id): Promise<OneRepMaxPointRow[]>;
+  updatePoint(pointId: Id, value: number): Promise<void>;
+  deletePoint(pointId: Id): Promise<void>;
+  /** The current value as it is (no history point); null removes it. */
+  setCurrent(userId: Id, exerciseId: Id, value: number | null): Promise<void>;
+}
+
+export interface OneRepMaxPointRow {
+  id: Id;
+  exerciseId: Id;
+  value: number;
 }
 
 /** Why a 1RM changed: set when a programme starts, typed in by hand, or after a session. */
@@ -72,6 +86,21 @@ export interface WorkoutRepository {
   forBlock(userProgramId: Id, block: number): Promise<BlockWorkout[]>;
   /** One of the user's workouts with its sets, in the order done; null when there is none. */
   findLogged(userId: Id, workoutId: Id): Promise<LoggedWorkout | null>;
+  /** The first and last local dates of a programme's workouts in a block; null without any. */
+  datesOfBlock(userProgramId: Id, block: number): Promise<{ first: string; last: string } | null>;
+  /** The first local date of a programme's workouts in a week; null without any. */
+  firstOfWeek(userProgramId: Id, block: number, week: number): Promise<string | null>;
+  updateSets(
+    sets: readonly { id: Id; load: number; totalLoad: number; reps: number }[],
+  ): Promise<void>;
+  updateNotes(workoutId: Id, notes: string | null): Promise<void>;
+  updateResult(
+    workoutId: Id,
+    position: number,
+    result: Pick<ExerciseResult, 'outcome' | 'missedReps' | 'oneRepMaxBefore' | 'oneRepMaxAfter'>,
+  ): Promise<void>;
+  /** The workout, its sets and results. */
+  delete(workoutId: Id): Promise<void>;
   /** Sessions logged in one week of a programme. */
   sessionsDone(userProgramId: Id, block: number, week: number): Promise<Id[]>;
 }
@@ -87,7 +116,10 @@ export interface LoggedWorkout {
   performedOn: string;
   readiness: Readiness;
   notes: string | null;
+  bodyweightKg: number | null;
   createdAt: Date;
+  /** Per slot done, by place in the workout. */
+  results: (Omit<ExerciseResult, 'exerciseId'> & { exerciseId: Id })[];
   /** The plan it was logged against; null for free workouts and those logged before task 017. */
   plannedSlots: PlannedSlotRef[] | null;
   exercises: {

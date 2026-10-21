@@ -166,6 +166,11 @@ export class UserProgram {
     this.state.weekStartedOn ??= on;
   }
 
+  /** The week's first workout as it is now (one was deleted, task 018); null without any. */
+  restartWeek(firstOn: string | null): void {
+    this.state.weekStartedOn = firstOn;
+  }
+
   /**
    * Every session of the week done or skipped (N2): next week → next block → finished.
    * Whether it is time to close is the week's (`week(...).complete`), not this method's.

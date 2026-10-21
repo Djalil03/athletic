@@ -32,6 +32,8 @@ import type {
   CycleReviewDto,
   CycleReviewResultDto,
   DecideCycleReviewDto,
+  EditWorkoutDto,
+  EditedWorkoutDto,
   GetOneRepMaxHistoryParams,
   LastTimeDto,
   ListBodyMetricsParams,
@@ -1145,6 +1147,155 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
         TContext
       > => {
       return useMutation(getAdvanceWeekMutationOptions(options), queryClient);
+    }
+    export const getCorrectWorkoutUrl = (workoutId: string,) => {
+
+
+
+
+  return `/api/me/workouts/${workoutId}`
+}
+
+export const correctWorkout = async (workoutId: string,
+    editWorkoutDto: EditWorkoutDto, options?: Parameters<typeof http>[1]): Promise<EditedWorkoutDto> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return http<EditedWorkoutDto>(getCorrectWorkoutUrl(workoutId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(editWorkoutDto)
+  }
+);}
+
+
+
+
+
+export const getCorrectWorkoutMutationKey = () => ['correctWorkout'] as const;
+
+export const getCorrectWorkoutMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof correctWorkout>>, TError,CorrectWorkoutMutationVariables, TContext>, request?: SecondParameter<typeof http>}
+): UseMutationOptions<Awaited<ReturnType<typeof correctWorkout>>, TError,CorrectWorkoutMutationVariables, TContext> => {
+
+const mutationKey = getCorrectWorkoutMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof correctWorkout>>, CorrectWorkoutMutationVariables> = (props) => {
+          const {workoutId,data} = props ?? {};
+
+          return  correctWorkout(workoutId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CorrectWorkoutMutationResult = NonNullable<Awaited<ReturnType<typeof correctWorkout>>>
+    export type CorrectWorkoutMutationBody = EditWorkoutDto
+    export type CorrectWorkoutMutationError = unknown
+    export type CorrectWorkoutMutationVariables = {workoutId: string;data: EditWorkoutDto}
+
+    export const useCorrectWorkout = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof correctWorkout>>, TError,CorrectWorkoutMutationVariables, TContext>, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof correctWorkout>>,
+        TError,
+        CorrectWorkoutMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCorrectWorkoutMutationOptions(options), queryClient);
+    }
+    export const getDeleteWorkoutUrl = (workoutId: string,) => {
+
+
+
+
+  return `/api/me/workouts/${workoutId}`
+}
+
+export const deleteWorkout = async (workoutId: string, options?: Parameters<typeof http>[1]): Promise<void> => {
+
+  return http<void>(getDeleteWorkoutUrl(workoutId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteWorkoutMutationKey = () => ['deleteWorkout'] as const;
+
+export const getDeleteWorkoutMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteWorkout>>, TError,DeleteWorkoutMutationVariables, TContext>, request?: SecondParameter<typeof http>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteWorkout>>, TError,DeleteWorkoutMutationVariables, TContext> => {
+
+const mutationKey = getDeleteWorkoutMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteWorkout>>, DeleteWorkoutMutationVariables> = (props) => {
+          const {workoutId} = props ?? {};
+
+          return  deleteWorkout(workoutId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteWorkoutMutationResult = NonNullable<Awaited<ReturnType<typeof deleteWorkout>>>
+
+    export type DeleteWorkoutMutationError = unknown
+    export type DeleteWorkoutMutationVariables = {workoutId: string}
+
+    export const useDeleteWorkout = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteWorkout>>, TError,DeleteWorkoutMutationVariables, TContext>, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deleteWorkout>>,
+        TError,
+        DeleteWorkoutMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteWorkoutMutationOptions(options), queryClient);
     }
     export const getGetLastTimeUrl = (exerciseId: string,) => {
 

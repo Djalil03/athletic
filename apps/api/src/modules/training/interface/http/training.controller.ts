@@ -2,10 +2,12 @@ import type { Locale } from '@athletic/core';
 import {
   Body,
   Controller,
+  Delete,
   Get,
   HttpCode,
   Param,
   ParseUUIDPipe,
+  Patch,
   Post,
   Put,
   Res,
@@ -23,6 +25,7 @@ import { ListOneRepMaxes } from '../../application/list-one-rep-maxes.use-case.j
 import { LogWorkout, type LogWorkoutInput } from '../../application/log-workout.use-case.js';
 import { SetOneRepMaxes } from '../../application/set-one-rep-maxes.use-case.js';
 import { StartProgram } from '../../application/start-program.use-case.js';
+import { DeleteWorkout, EditWorkout } from '../../application/workout-edit.use-cases.js';
 import {
   toAdvanceWeekResultDto,
   toOneRepMaxDto,
@@ -34,6 +37,8 @@ import {
   AdvanceWeekDto,
   AdvanceWeekResultDto,
   BodyMetricInputDto,
+  EditedWorkoutDto,
+  EditWorkoutDto,
   LastTimeDto,
   LogWorkoutDto,
   OneRepMaxDto,
@@ -59,6 +64,8 @@ export class TrainingController {
     private readonly log: LogWorkout,
     private readonly advance: AdvanceWeek,
     private readonly lastTime: GetLastTime,
+    private readonly editWorkout: EditWorkout,
+    private readonly removeWorkout: DeleteWorkout,
   ) {}
 
   @Post('body-metrics')
@@ -146,6 +153,27 @@ export class TrainingController {
     @RequestLocale() locale: Locale,
   ): Promise<AdvanceWeekResultDto> {
     return toAdvanceWeekResultDto(await this.advance.execute(user.id, dto, locale));
+  }
+
+  @Patch('workouts/:workoutId')
+  @ApiOkResponse({ type: EditedWorkoutDto })
+  async correctWorkout(
+    @CurrentUser() user: AuthUser,
+    @Param('workoutId', ParseUUIDPipe) workoutId: string,
+    @Body() dto: EditWorkoutDto,
+    @RequestLocale() locale: Locale,
+  ): Promise<EditedWorkoutDto> {
+    const edited = await this.editWorkout.execute(user.id, workoutId, dto, locale);
+    return { workoutId: edited.workoutId, results: [...edited.results] };
+  }
+
+  @Delete('workouts/:workoutId')
+  @HttpCode(204)
+  deleteWorkout(
+    @CurrentUser() user: AuthUser,
+    @Param('workoutId', ParseUUIDPipe) workoutId: string,
+  ): Promise<void> {
+    return this.removeWorkout.execute(user.id, workoutId);
   }
 
   @Get('exercises/:exerciseId/last')

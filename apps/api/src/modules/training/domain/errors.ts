@@ -93,6 +93,22 @@ export class UnknownSessionExerciseError extends DomainError {
   }
 }
 
+/** A saved workout of a past block, or of a block with a review, is read-only (E3). */
+export class WorkoutLockedError extends DomainError {
+  readonly kind = 'conflict';
+  constructor() {
+    super('workout_locked');
+  }
+}
+
+/** A correction names a set the workout does not have. */
+export class UnknownSetError extends DomainError {
+  readonly kind = 'invalid';
+  constructor(setLogId: Id) {
+    super(`unknown_set:${setLogId}`);
+  }
+}
+
 /** No such workout of this user (or not of the running programme). */
 export class WorkoutNotFoundError extends DomainError {
   readonly kind = 'notFound';

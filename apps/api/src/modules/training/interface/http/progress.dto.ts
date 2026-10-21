@@ -130,6 +130,10 @@ export class WorkoutHistoryItemDto {
   @ApiProperty({ enum: ['program', 'free'] }) kind: 'program' | 'free';
   @ApiProperty() performedOn: string;
   @ApiPropertyOptional({ type: String, nullable: true }) notes: string | null;
+  @ApiProperty({
+    description: 'Can still be corrected or deleted: the current block, or a recent free one',
+  })
+  editable: boolean;
   @ApiPropertyOptional({ type: String, nullable: true }) sessionName: string | null;
   @ApiProperty({ enum: READINESS_VALUES }) readiness: Readiness;
   @ApiPropertyOptional({ type: Number, nullable: true }) block: number | null;

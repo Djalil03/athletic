@@ -74,6 +74,8 @@ export interface WorkoutHistoryItemView {
   kind: 'program' | 'free';
   performedOn: string;
   notes: string | null;
+  /** Can still be corrected or deleted (task 018). */
+  editable: boolean;
   sessionName: string | null;
   readiness: Readiness;
   block: number | null;
