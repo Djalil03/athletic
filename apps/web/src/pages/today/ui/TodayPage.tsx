@@ -1,46 +1,30 @@
-import type { Readiness } from '@athletic/core';
-import { Link } from '@tanstack/react-router';
-import { useEffect, useRef, useState } from 'react';
+import { Link, useNavigate } from '@tanstack/react-router';
+import { MoreHorizontal } from 'lucide-react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { phaseAt, weekIndex } from '@/entities/cycle';
-import { initialEntry, type ExerciseEntry } from '@/entities/workout';
+import {
+  AdvanceWeekSheet,
+  hideStalledWeek,
+  isStalledWeekHidden,
+  StalledWeekCard,
+} from '@/features/advance-week';
 import { isReviewPostponed, postponeReview, ReviewInvite } from '@/features/decide-review';
-import { LogWorkoutBar, type LoggedExercises } from '@/features/log-workout';
-import { ReadinessLights } from '@/features/rate-readiness';
-import { useGetToday, type TodayDto, type WorkoutResultDto } from '@/shared/api';
-import { currentLocale } from '@/shared/i18n';
+import { useGetToday, useGetTodaySession, type TodayDto } from '@/shared/api';
 import { errorText } from '@/shared/lib';
-import { Badge, Button, Card, ErrorNote, Spinner } from '@/shared/ui';
+import { Badge, Button, Card, ErrorNote, IconButton, Menu, MenuItem, Spinner } from '@/shared/ui';
 import { CycleWave } from '@/widgets/cycle-wave';
-import { ExerciseCard } from '@/widgets/exercise-card';
-import { WorkoutResult } from '@/widgets/workout-result';
-
-interface Logged {
-  result: WorkoutResultDto;
-  exercises: LoggedExercises;
-  position: { block: number; week: number };
-  sessionId: string;
-}
+import { WeekStrip } from '@/widgets/week-strip';
+import { SessionPreview } from './SessionPreview';
 
 export function TodayPage() {
   const { t } = useTranslation();
   const today = useGetToday();
-  const [logged, setLogged] = useState<Logged | null>(null);
   // Re-renders after "later" (the choice itself lives in localStorage until the end of the day).
-  const [later, setLater] = useState(0);
+  const [, setLater] = useState(0);
 
   if (today.error) return <ErrorNote>{errorText(t, today.error)}</ErrorNote>;
   if (today.isPending) return <Spinner />;
-  if (logged)
-    return (
-      <WorkoutResult
-        result={logged.result}
-        exercises={logged.exercises}
-        position={logged.position}
-        loggedSessionId={logged.sessionId}
-        onDone={() => setLogged(null)}
-      />
-    );
   if (!today.data) {
     return (
       <section className="flex flex-col items-start gap-4 py-10">
@@ -54,7 +38,7 @@ export function TodayPage() {
   }
   const plan = today.data;
   const { id: userProgramId, position } = plan.userProgram;
-  // A block ended and its review waits: show it instead of the session, unless put off today.
+  // A block ended and its review waits: show it instead of the week, unless put off today.
   if (plan.hasPendingReview && !isReviewPostponed(userProgramId, position.block)) {
     return (
       <ReviewInvite
@@ -66,120 +50,107 @@ export function TodayPage() {
       />
     );
   }
-  return (
-    <SessionView
-      key={plan.sessionId}
-      plan={plan}
-      focusTitle={later > 0}
-      onLogged={(result, exercises) =>
-        setLogged({
-          result,
-          exercises,
-          position: plan.userProgram.position,
-          sessionId: plan.sessionId,
-        })
-      }
-    />
-  );
+  return <WeekOverview key={`${String(plan.week.block)}-${String(plan.week.week)}`} today={plan} />;
 }
 
-function SessionView({
-  plan,
-  focusTitle = false,
-  onLogged,
-}: {
-  plan: TodayDto;
-  /** After "later" the invite and its focused button are gone: focus moves to the session. */
-  focusTitle?: boolean;
-  onLogged: (result: WorkoutResultDto, exercises: LoggedExercises) => void;
-}) {
+/**
+ * The current week (task 019): where the block is, the sessions of the week in any order, the
+ * plan of the one picked (the first to do by default) and "Начать" for it.
+ */
+function WeekOverview({ today }: { today: TodayDto }) {
   const { t } = useTranslation();
-  const title = useRef<HTMLHeadingElement>(null);
-  useEffect(() => {
-    if (focusTitle) title.current?.focus();
-  }, [focusTitle]);
-  const { position, variant, programName } = plan.userProgram;
-  const phase = phaseAt(plan.cycle, position);
-  const [readiness, setReadiness] = useState<Readiness | null>(null);
-  const [entries, setEntries] = useState<ExerciseEntry[]>(() =>
-    plan.exercises.map((p) => initialEntry(p)),
-  );
-  // The card being done: the one the user opened, else the first with sets left.
-  const [opened, setOpened] = useState<number | null>(null);
-  const firstUnfinished = entries.findIndex((e) => e.sets.some((s) => !s.done));
-  const expanded = opened ?? firstUnfinished;
-  const [warn, setWarn] = useState<string | null>(null);
-  const variantName = t(`programs.variant.${variant}`, { defaultValue: variant });
+  const navigate = useNavigate();
+  const { week, userProgram } = today;
+  const { position } = userProgram;
+  const phase = phaseAt(today.cycle, position);
+  const [selected, setSelected] = useState<string>(week.next ?? today.sessionId);
+  const [advancing, setAdvancing] = useState(false);
+  const [, setHidden] = useState(0);
+  const other = useGetTodaySession(selected, { query: { enabled: selected !== today.sessionId } });
+  const shown = selected === today.sessionId ? today : other.data;
+  const stalled =
+    week.stalled &&
+    week.days !== null &&
+    week.days !== undefined &&
+    !isStalledWeekHidden(userProgram.id, week.block, week.week);
 
   return (
     <div className="flex flex-col gap-6">
       <Card tone="flat" className="flex flex-col gap-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <Badge tone={phase}>{t(`phase.${phase}`)}</Badge>
-          <span className="body-sm text-ink-muted">
-            {t('today.position', {
-              block: position.block + 1,
-              week: position.week + 1,
-              total: position.weeksPerBlock,
-            })}
-          </span>
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge tone={phase}>{t(`phase.${phase}`)}</Badge>
+            <h1 className="body-sm m-0 font-normal text-ink-muted">
+              {t('week.position', {
+                block: position.block + 1,
+                week: position.week + 1,
+                total: position.weeksPerBlock,
+              })}
+            </h1>
+          </div>
+          <Menu
+            trigger={
+              <IconButton variant="secondary" aria-label={t('week.menu')}>
+                <MoreHorizontal size={20} strokeWidth={2.2} aria-hidden />
+              </IconButton>
+            }
+          >
+            <MenuItem onSelect={() => setAdvancing(true)}>{t('week.advance')}</MenuItem>
+          </Menu>
         </div>
         <CycleWave
-          weeks={plan.cycle}
+          weeks={today.cycle}
           weeksPerBlock={position.weeksPerBlock}
           current={weekIndex(position)}
-          label={t('cycle.label', { weeks: plan.cycle.length })}
+          label={t('cycle.label', { weeks: today.cycle.length })}
         />
       </Card>
 
-      <header className="flex flex-col gap-1">
-        <p className="body-sm m-0 text-ink-muted">
-          {t('today.programLine', {
-            program: programName,
-            variant: variantName.toLocaleLowerCase(currentLocale()),
-          })}
-        </p>
-        <h1 ref={title} tabIndex={-1} className="display m-0 outline-none">
-          {plan.sessionName}
-        </h1>
-      </header>
-
-      <Card tone="flat" id="readiness">
-        <ReadinessLights
-          value={readiness}
-          onChange={(next) => {
-            setReadiness(next);
-            setWarn(null);
+      {stalled && (
+        <StalledWeekCard
+          days={week.days!}
+          onAdvance={() => setAdvancing(true)}
+          onLater={() => {
+            hideStalledWeek(userProgram.id, week.block, week.week);
+            setHidden((n) => n + 1);
           }}
         />
-      </Card>
+      )}
 
-      <div className="flex flex-col gap-4">
-        {plan.exercises.map((p, i) => (
-          <ExerciseCard
-            key={p.sessionExerciseId}
-            planned={p}
-            entry={entries[i]}
-            phase={phase}
-            expanded={i === expanded}
-            onExpand={() => setOpened(i)}
-            onChange={(update) => setEntries((all) => all.map((e, j) => (j === i ? update(e) : e)))}
-          />
-        ))}
+      <WeekStrip
+        items={week.items}
+        selected={selected}
+        onSelect={setSelected}
+        onOpenDone={() => void navigate({ to: '/progress' })}
+      />
+
+      {shown ? (
+        <SessionPreview plan={shown} />
+      ) : other.error ? (
+        <ErrorNote>{errorText(t, other.error)}</ErrorNote>
+      ) : (
+        <Spinner />
+      )}
+
+      <div className="sticky bottom-[calc(var(--nav-h)+var(--space-3))] z-20 -mx-2 flex flex-col gap-2 rounded-xl bg-glass p-2 shadow-lg [-webkit-backdrop-filter:var(--glass-blur)] [backdrop-filter:var(--glass-blur)] md:bottom-4">
+        <Button
+          variant="primary"
+          size="lg"
+          block
+          disabled={!shown}
+          onClick={() =>
+            void navigate({ to: '/workout/$sessionId', params: { sessionId: selected } })
+          }
+        >
+          {t('week.start', { name: shown?.sessionName ?? '' })}
+        </Button>
       </div>
 
-      <LogWorkoutBar
-        plan={plan}
-        readiness={readiness}
-        entries={entries}
-        warn={warn}
-        onNeedReadiness={() => {
-          setWarn(t('today.needReadiness'));
-          document
-            .getElementById('readiness')
-            ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }}
-        onLogged={onLogged}
+      <AdvanceWeekSheet
+        open={advancing}
+        onOpenChange={setAdvancing}
+        week={week}
+        weeksPerBlock={position.weeksPerBlock}
       />
     </div>
   );

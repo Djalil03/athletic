@@ -89,7 +89,7 @@ export class ListWorkouts {
           kind: w.kind,
           performedOn: w.performedOn,
           notes: w.notes,
-          editable: isEditable(w, editing),
+          editable: w.kind !== 'skip' && isEditable({ ...w, kind: w.kind }, editing),
           sessionName: context?.sessionName(w.sessionId) ?? null,
           readiness: w.readiness,
           block: w.block,

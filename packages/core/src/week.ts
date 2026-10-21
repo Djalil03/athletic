@@ -37,6 +37,8 @@ export interface WeekStatus {
   complete: boolean;
   /** The week started long ago and is still open: offer "Следующая неделя". */
   stalled: boolean;
+  /** Days since the week's first workout; null before it. */
+  days: number | null;
 }
 
 const DAY = 86_400_000;
@@ -53,9 +55,8 @@ export function weekStatus(input: WeekInput): WeekStatus {
   const items = input.sessions.map((sessionId) => ({ sessionId, status: statusOf(sessionId) }));
   const next = items.find((i) => i.status === 'todo')?.sessionId ?? null;
   const complete = next === null;
-  const stalled =
-    !complete &&
-    input.firstWorkoutOn !== null &&
-    daysBetween(input.firstWorkoutOn, input.today) >= stalledAfterDays;
-  return { items, next, complete, stalled };
+  const days =
+    input.firstWorkoutOn === null ? null : daysBetween(input.firstWorkoutOn, input.today);
+  const stalled = !complete && days !== null && days >= stalledAfterDays;
+  return { items, next, complete, stalled, days };
 }

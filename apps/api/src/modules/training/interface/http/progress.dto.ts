@@ -127,7 +127,11 @@ export class HistoryExerciseDto {
 
 export class WorkoutHistoryItemDto {
   @ApiProperty() id: string;
-  @ApiProperty({ enum: ['program', 'free'] }) kind: 'program' | 'free';
+  @ApiProperty({
+    enum: ['program', 'free', 'skip'],
+    description: 'skip: a session of a week the athlete moved on from — no sets',
+  })
+  kind: 'program' | 'free' | 'skip';
   @ApiProperty() performedOn: string;
   @ApiPropertyOptional({ type: String, nullable: true }) notes: string | null;
   @ApiProperty({
@@ -135,7 +139,8 @@ export class WorkoutHistoryItemDto {
   })
   editable: boolean;
   @ApiPropertyOptional({ type: String, nullable: true }) sessionName: string | null;
-  @ApiProperty({ enum: READINESS_VALUES }) readiness: Readiness;
+  @ApiPropertyOptional({ enum: READINESS_VALUES, nullable: true, description: 'Null for a skip' })
+  readiness: Readiness | null;
   @ApiPropertyOptional({ type: Number, nullable: true }) block: number | null;
   @ApiPropertyOptional({ type: Number, nullable: true }) week: number | null;
   @ApiPropertyOptional({ enum: CYCLE_PHASES, nullable: true }) phase: CyclePhase | null;

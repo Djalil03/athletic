@@ -31,6 +31,8 @@ export function toWeekDto({ userProgram, template, week }: TodayView): WeekDto {
     items: week.items.map((i) => ({ ...i, name: names.get(i.sessionId) ?? '' })),
     next: week.next,
     stalled: week.stalled,
+    startedOn: userProgram.weekStartedOn,
+    days: week.days,
   };
 }
 

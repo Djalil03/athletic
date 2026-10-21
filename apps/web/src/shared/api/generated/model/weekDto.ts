@@ -21,4 +21,14 @@ export interface WeekDto {
   next?: string | null;
   /** Open 10+ days since its first workout: offer the next week */
   stalled: boolean;
+  /**
+     * Local date of the week’s first workout; null before it
+     * @nullable
+     */
+  startedOn?: string | null;
+  /**
+     * Days since the week’s first workout; null before it
+     * @nullable
+     */
+  days?: number | null;
 }

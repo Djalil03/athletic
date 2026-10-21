@@ -6,7 +6,9 @@ import {
   bodyMetrics,
   cycleReviews,
   oneRepMaxHistory,
+  sessionSkips,
   setLogs,
+  userPrograms,
   workoutExerciseResults,
   workouts,
 } from '../../../shared/db/schema.js';
@@ -139,9 +141,46 @@ export class DrizzleProgressReader implements ProgressReader {
       )
       .orderBy(desc(workouts.performedOn), desc(createdMs), desc(workouts.id))
       .limit(limit);
-    if (page.length === 0) return [];
+    // Skipped sessions are lines of the feed too ("Арм 2 · пропуск", task 019): on the UTC day
+    // they were skipped, in the same order as workouts.
+    const skipOn = sql<string>`(${sessionSkips.createdAt} at time zone 'UTC')::date`;
+    const skipMs = sql`date_trunc('milliseconds', ${sessionSkips.createdAt})`;
+    const skips = await this.db
+      .select({
+        id: sessionSkips.id,
+        performedOn: sql<string>`${skipOn}::text`,
+        createdAt: sessionSkips.createdAt,
+        userProgramId: sessionSkips.userProgramId,
+        sessionId: sessionSkips.sessionId,
+        block: sessionSkips.block,
+        week: sessionSkips.week,
+      })
+      .from(sessionSkips)
+      .innerJoin(userPrograms, eq(userPrograms.id, sessionSkips.userProgramId))
+      .where(
+        and(
+          eq(userPrograms.userId, userId),
+          after
+            ? sql`(${skipOn}, ${skipMs}, ${sessionSkips.id}) < (${after.performedOn}, ${after.createdAt.toISOString()}::timestamptz, ${after.id}::uuid)`
+            : undefined,
+        ),
+      )
+      .orderBy(desc(skipOn), desc(skipMs), desc(sessionSkips.id))
+      .limit(limit);
 
-    const ids = page.map((w) => w.id);
+    const key = (r: { performedOn: string; createdAt: Date; id: string }) =>
+      [r.performedOn, String(r.createdAt.getTime()).padStart(16, '0'), r.id].join('|');
+    const merged = [
+      ...page.map((w) => ({ row: w, skip: false as const, k: key(w) })),
+      ...skips.map((s) => ({ row: s, skip: true as const, k: key(s) })),
+    ]
+      .sort((a, b) => (a.k < b.k ? 1 : a.k > b.k ? -1 : 0))
+      .slice(0, limit);
+    const shown = merged.flatMap((m) => (m.skip ? [] : [m.row]));
+    if (shown.length === 0)
+      return merged.map((m) => (m.skip ? skipEntry(m.row) : null)).filter((e) => e !== null);
+
+    const ids = shown.map((w) => w.id);
     const [sets, results] = await Promise.all([
       this.db
         .select()
@@ -155,54 +194,84 @@ export class DrizzleProgressReader implements ProgressReader {
         .orderBy(asc(workoutExerciseResults.position)),
     ]);
 
-    return page.map((w) => {
-      // Each exercise has its place in the workout (set_logs.position, task 016; filled for
-      // older sets from their result). The result of a slot has the same place; an exercise
-      // added during the workout, or done in a free one, has none.
-      const byPlace = new Map<number, WorkoutHistoryEntry['exercises'][number]>();
-      for (const s of sets.filter((x) => x.workoutId === w.id)) {
-        const entry = byPlace.get(s.position) ?? {
-          exerciseId: s.exerciseId,
-          sets: [],
-          result: null,
-        };
-        entry.sets.push({
-          load: s.load,
-          totalLoad: s.totalLoad,
-          reps: s.reps,
-          restSeconds: s.restSeconds,
-        });
-        byPlace.set(s.position, entry);
-      }
-      for (const r of results.filter((x) => x.workoutId === w.id)) {
-        // A slot done with no sets still shows its result.
-        const entry = byPlace.get(r.position) ?? {
-          exerciseId: r.exerciseId,
-          sets: [],
-          result: null,
-        };
-        entry.result = {
-          outcome: r.outcome,
-          missedReps: r.missedReps,
-          oneRepMaxBefore: r.oneRepMaxBefore,
-          oneRepMaxAfter: r.oneRepMaxAfter,
-        };
-        byPlace.set(r.position, entry);
-      }
-      const exercises = [...byPlace.entries()].sort(([a], [b]) => a - b).map(([, e]) => e);
-      return {
-        id: w.id,
-        kind: w.kind,
-        notes: w.notes,
-        performedOn: w.performedOn,
-        createdAt: w.createdAt,
-        userProgramId: w.userProgramId,
-        sessionId: w.sessionId,
-        readiness: w.readiness,
-        block: w.block,
-        week: w.week,
-        exercises,
-      };
-    });
+    const entries = new Map(
+      shown
+        .map((w) => {
+          // Each exercise has its place in the workout (set_logs.position, task 016; filled for
+          // older sets from their result). The result of a slot has the same place; an exercise
+          // added during the workout, or done in a free one, has none.
+          const byPlace = new Map<number, WorkoutHistoryEntry['exercises'][number]>();
+          for (const s of sets.filter((x) => x.workoutId === w.id)) {
+            const entry = byPlace.get(s.position) ?? {
+              exerciseId: s.exerciseId,
+              sets: [],
+              result: null,
+            };
+            entry.sets.push({
+              load: s.load,
+              totalLoad: s.totalLoad,
+              reps: s.reps,
+              restSeconds: s.restSeconds,
+            });
+            byPlace.set(s.position, entry);
+          }
+          for (const r of results.filter((x) => x.workoutId === w.id)) {
+            // A slot done with no sets still shows its result.
+            const entry = byPlace.get(r.position) ?? {
+              exerciseId: r.exerciseId,
+              sets: [],
+              result: null,
+            };
+            entry.result = {
+              outcome: r.outcome,
+              missedReps: r.missedReps,
+              oneRepMaxBefore: r.oneRepMaxBefore,
+              oneRepMaxAfter: r.oneRepMaxAfter,
+            };
+            byPlace.set(r.position, entry);
+          }
+          const exercises = [...byPlace.entries()].sort(([a], [b]) => a - b).map(([, e]) => e);
+          return {
+            id: w.id,
+            kind: w.kind,
+            notes: w.notes,
+            performedOn: w.performedOn,
+            createdAt: w.createdAt,
+            userProgramId: w.userProgramId,
+            sessionId: w.sessionId,
+            readiness: w.readiness,
+            block: w.block,
+            week: w.week,
+            exercises,
+          };
+        })
+        .map((e) => [e.id, e] as const),
+    );
+    return merged.map((m) => (m.skip ? skipEntry(m.row) : entries.get(m.row.id)!));
   }
+}
+
+/** A skipped session as a line of the feed. */
+function skipEntry(s: {
+  id: string;
+  performedOn: string;
+  createdAt: Date;
+  userProgramId: string;
+  sessionId: string;
+  block: number;
+  week: number;
+}): WorkoutHistoryEntry {
+  return {
+    id: s.id,
+    kind: 'skip',
+    notes: null,
+    performedOn: s.performedOn,
+    createdAt: s.createdAt,
+    userProgramId: s.userProgramId,
+    sessionId: s.sessionId,
+    readiness: null,
+    block: s.block,
+    week: s.week,
+    exercises: [],
+  };
 }

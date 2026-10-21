@@ -48,12 +48,13 @@ app.ts        корневой модуль; порядок модулей = п�
 
 ```
 app/        точка входа, провайдеры, роутер, глобальные стили, привязка сессии к API-клиенту
-pages/      auth, today, programs, start-program, progress (график 1ПМ, вес тела, история),
+pages/      auth, today (неделя), workout (тренировка недели), programs, start-program,
+            progress (график 1ПМ, вес тела, история),
             admin-exercises, admin-programs
-widgets/    app-shell (шапка, меню профиля, BottomNav), admin-shell, cycle-wave, exercise-card,
+widgets/    app-shell (шапка, меню профиля, BottomNav), admin-shell, cycle-wave, exercise-card, week-strip,
             workout-result, program-editor (переиспользуемый редактор шаблона: админка, потом конструктор)
 features/   auth, select-language, select-theme, start-program, rate-readiness (ReadinessLights),
-            log-set (SetRow, LowerHint — подсказка снижения), swap-exercise, log-workout
+            log-set (SetRow, LowerHint — подсказка снижения), swap-exercise, log-workout, advance-week
 entities/   session (пользователь и токены), cycle (цвет фазы, позиция в волне), one-rep-max (шкала),
             workout (ввод подходов), program (модель черновика для редактора), exercise (форма, справочники)
 shared/     api (http.ts + generated), ui (кит 006 + формы 002), lib (cn, formatKg, parseDecimal,

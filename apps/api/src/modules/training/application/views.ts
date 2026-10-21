@@ -71,13 +71,13 @@ export interface ProgressExerciseView {
 
 export interface WorkoutHistoryItemView {
   id: Id;
-  kind: 'program' | 'free';
+  kind: 'program' | 'free' | 'skip';
   performedOn: string;
   notes: string | null;
   /** Can still be corrected or deleted (task 018). */
   editable: boolean;
   sessionName: string | null;
-  readiness: Readiness;
+  readiness: Readiness | null;
   block: number | null;
   week: number | null;
   phase: CyclePhase | null;

@@ -6,7 +6,11 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type WorkoutHistoryItemDtoReadiness = typeof WorkoutHistoryItemDtoReadiness[keyof typeof WorkoutHistoryItemDtoReadiness];
+/**
+ * Null for a skip
+ * @nullable
+ */
+export type WorkoutHistoryItemDtoReadiness = typeof WorkoutHistoryItemDtoReadiness[keyof typeof WorkoutHistoryItemDtoReadiness] | null;
 
 
 export const WorkoutHistoryItemDtoReadiness = {

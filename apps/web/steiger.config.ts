@@ -32,4 +32,10 @@ export default defineConfig([
     ],
     rules: { 'fsd/insignificant-slice': 'off' },
   },
+  {
+    // Task 019 names these slices: the week strip and "next week" are Today's for now; the
+    // notebook (020) and the feed (022) are the next places they may show up.
+    files: ['./src/widgets/week-strip/**', './src/features/advance-week/**'],
+    rules: { 'fsd/insignificant-slice': 'off' },
+  },
 ]);

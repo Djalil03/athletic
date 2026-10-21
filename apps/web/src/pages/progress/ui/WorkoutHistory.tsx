@@ -1,5 +1,5 @@
 import { useInfiniteQuery } from '@tanstack/react-query';
-import { ChevronDown } from 'lucide-react';
+import { Ban, ChevronDown } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -38,7 +38,7 @@ export function WorkoutHistory() {
       <ol className="m-0 flex list-none flex-col gap-3 p-0">
         {items.map((w) => (
           <li key={w.id}>
-            <WorkoutRow workout={w} />
+            {w.kind === 'skip' ? <SkipRow skip={w} /> : <WorkoutRow workout={w} />}
           </li>
         ))}
       </ol>
@@ -57,6 +57,22 @@ export function WorkoutHistory() {
   );
 }
 
+/** A session of a week the athlete moved on from: one line, nothing to open (task 019). */
+function SkipRow({ skip }: { skip: WorkoutHistoryItemDto }) {
+  const { t } = useTranslation();
+  return (
+    <Card tone="flat" className="flex items-center gap-4 text-ink-muted">
+      <Ban size={18} strokeWidth={2.2} aria-hidden className="shrink-0" />
+      <span className="flex min-w-0 flex-col gap-0.5">
+        <span className="label truncate">
+          {t('progress.skip', { name: skip.sessionName ?? '—' })}
+        </span>
+        <span className="body-sm">{formatDay(skip.performedOn, currentLocale())}</span>
+      </span>
+    </Card>
+  );
+}
+
 function WorkoutRow({ workout: w }: { workout: WorkoutHistoryItemDto }) {
   const { t } = useTranslation();
   const locale = currentLocale();
@@ -65,7 +81,7 @@ function WorkoutRow({ workout: w }: { workout: WorkoutHistoryItemDto }) {
   const lead = w.exercises[0] as HistoryExerciseDto | undefined;
   const summary = [
     formatDay(w.performedOn, locale),
-    t(`progress.readiness.${w.readiness}`),
+    w.readiness ? t(`progress.readiness.${w.readiness}`) : '',
     lead?.outcome ? t(`progress.outcome.${lead.outcome}`) : '',
   ]
     .filter(Boolean)
@@ -82,7 +98,7 @@ function WorkoutRow({ workout: w }: { workout: WorkoutHistoryItemDto }) {
         <span
           aria-hidden
           className="size-3 shrink-0 rounded-pill"
-          style={{ background: READINESS_COLOR[w.readiness] }}
+          style={{ background: w.readiness ? READINESS_COLOR[w.readiness] : 'var(--ink-muted)' }}
         />
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="heading truncate">{w.sessionName ?? lead?.name ?? '—'}</span>

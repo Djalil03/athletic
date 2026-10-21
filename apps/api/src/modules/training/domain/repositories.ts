@@ -206,12 +206,14 @@ export interface BodyMetricPoint {
 
 export interface WorkoutHistoryEntry {
   id: Id;
-  kind: 'program' | 'free';
+  /** skip: a session of a week the athlete moved on from (no sets, task 019). */
+  kind: 'program' | 'free' | 'skip';
   performedOn: string;
   createdAt: Date;
   userProgramId: Id | null;
   sessionId: Id | null;
-  readiness: Readiness;
+  /** Null for a skip. */
+  readiness: Readiness | null;
   block: number | null;
   week: number | null;
   notes: string | null;

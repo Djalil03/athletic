@@ -12,6 +12,7 @@ import type { WorkoutHistoryItemDtoReadiness } from './workoutHistoryItemDtoRead
 
 export interface WorkoutHistoryItemDto {
   id: string;
+  /** skip: a session of a week the athlete moved on from — no sets */
   kind: WorkoutHistoryItemDtoKind;
   performedOn: string;
   /** @nullable */
@@ -20,7 +21,11 @@ export interface WorkoutHistoryItemDto {
   editable: boolean;
   /** @nullable */
   sessionName?: string | null;
-  readiness: WorkoutHistoryItemDtoReadiness;
+  /**
+     * Null for a skip
+     * @nullable
+     */
+  readiness?: WorkoutHistoryItemDtoReadiness;
   /** @nullable */
   block?: number | null;
   /** @nullable */

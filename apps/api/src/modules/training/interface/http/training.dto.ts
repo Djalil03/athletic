@@ -308,6 +308,18 @@ export class WeekDto {
   next: string | null;
   @ApiProperty({ description: 'Open 10+ days since its first workout: offer the next week' })
   stalled: boolean;
+  @ApiPropertyOptional({
+    type: String,
+    nullable: true,
+    description: 'Local date of the week’s first workout; null before it',
+  })
+  startedOn: string | null;
+  @ApiPropertyOptional({
+    type: Number,
+    nullable: true,
+    description: 'Days since the week’s first workout; null before it',
+  })
+  days: number | null;
 }
 
 export class TodayDto {

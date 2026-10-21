@@ -31,7 +31,7 @@ describe('weekStatus', () => {
 
   it('stalled 10 days after the first workout of the week, not after 9', () => {
     const open = { ...base, done: ['A'], firstWorkoutOn: '2026-10-11' };
-    expect(weekStatus({ ...open, today: '2026-10-21' }).stalled).toBe(true);
+    expect(weekStatus({ ...open, today: '2026-10-21' })).toMatchObject({ stalled: true, days: 10 });
     expect(weekStatus({ ...open, today: '2026-10-20' }).stalled).toBe(false);
     // A closed week is never stalled; nor one not started.
     expect(weekStatus({ ...open, done: sessions, today: '2026-10-30' }).stalled).toBe(false);

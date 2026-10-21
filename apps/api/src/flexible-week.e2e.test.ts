@@ -203,6 +203,40 @@ describe.skipIf(!hasDb)('flexible week', () => {
         .from(sessionSkips)
         .where(inArray(sessionSkips.userProgramId, [upId]));
     expect(await skips()).toHaveLength(2);
+    // The feed shows them as lines of their own, newest first, above the workouts of the week.
+    const feed = (await http.get('/api/me/workouts').set(auth).expect(200)).body.items as {
+      kind: string;
+      sessionName: string | null;
+      editable: boolean;
+      exercises: unknown[];
+    }[];
+    // Skipped together: the same moment, their order between them is not meaningful.
+    expect(
+      feed
+        .filter((i) => i.kind === 'skip')
+        .map((i) => i.sessionName)
+        .sort(),
+    ).toEqual(['Арм 1', 'Арм 2']);
+    expect(
+      feed.filter((i) => i.kind === 'skip').every((i) => !i.editable && i.exercises.length === 0),
+    ).toBe(true);
+    expect(feed.filter((i) => i.kind === 'program')).toHaveLength(3);
+    // Paged one by one, nothing is lost or repeated.
+    const seen: string[] = [];
+    let cursor: string | null = null;
+    do {
+      const page: { items: { id: string }[]; nextCursor: string | null } = (
+        await http
+          .get('/api/me/workouts')
+          .query({ limit: 1, ...(cursor ? { cursor } : {}) })
+          .set(auth)
+          .expect(200)
+      ).body;
+      seen.push(...page.items.map((i) => i.id));
+      cursor = page.nextCursor;
+    } while (cursor);
+    expect(seen).toHaveLength(5);
+    expect(new Set(seen).size).toBe(5);
 
     // The same request again (a double tap): 200, the same answer, the second week untouched.
     const repeat = await advance(auth, 0, 0).expect(200);

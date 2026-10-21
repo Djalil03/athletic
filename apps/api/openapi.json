@@ -3269,6 +3269,16 @@
           "stalled": {
             "type": "boolean",
             "description": "Open 10+ days since its first workout: offer the next week"
+          },
+          "startedOn": {
+            "type": "string",
+            "nullable": true,
+            "description": "Local date of the week’s first workout; null before it"
+          },
+          "days": {
+            "type": "number",
+            "nullable": true,
+            "description": "Days since the week’s first workout; null before it"
           }
         },
         "required": [
@@ -4005,8 +4015,10 @@
             "type": "string",
             "enum": [
               "program",
-              "free"
-            ]
+              "free",
+              "skip"
+            ],
+            "description": "skip: a session of a week the athlete moved on from — no sets"
           },
           "performedOn": {
             "type": "string"
@@ -4029,7 +4041,9 @@
               "green",
               "orange",
               "red"
-            ]
+            ],
+            "nullable": true,
+            "description": "Null for a skip"
           },
           "block": {
             "type": "number",
@@ -4061,7 +4075,6 @@
           "kind",
           "performedOn",
           "editable",
-          "readiness",
           "exercises"
         ]
       },
