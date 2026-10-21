@@ -6,13 +6,13 @@ export default defineConfig({
     input: '../api/openapi.json',
     output: {
       mode: 'tags-split',
-      target: 'src/api/generated',
-      schemas: 'src/api/generated/model',
+      target: 'src/shared/api/generated',
+      schemas: 'src/shared/api/generated/model',
       client: 'react-query',
       httpClient: 'fetch',
       clean: true,
       override: {
-        mutator: { path: 'src/api/http.ts', name: 'http' },
+        mutator: { path: 'src/shared/api/http.ts', name: 'http' },
         fetch: { includeHttpResponseReturnType: false },
       },
     },

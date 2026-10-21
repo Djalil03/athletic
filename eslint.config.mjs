@@ -13,7 +13,7 @@ export default defineConfig(
     '**/dist/',
     '**/.turbo/',
     '**/coverage/',
-    'apps/web/src/api/generated/',
+    'apps/web/src/shared/api/generated/',
     'apps/api/drizzle/',
   ]),
 

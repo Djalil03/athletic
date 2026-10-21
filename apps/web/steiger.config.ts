@@ -1,0 +1,30 @@
+import fsd from '@feature-sliced/steiger-plugin';
+import { defineConfig } from 'steiger';
+
+// Feature-Sliced Design boundaries for src/ (pnpm lint).
+export default defineConfig([
+  ...fsd.configs.recommended,
+  // Generated from openapi.json by orval, not written by hand.
+  { ignores: ['./src/shared/api/generated/**'] },
+  {
+    // The slice layout is fixed by task 005 and 002/003 build on it (cycle phases on the
+    // progress chart, the programme editor); today each of these has a single consumer.
+    // Steiger counts references transitively, so the entities under them look single-use too.
+    // Re-check when they get a second consumer, or merge them if they stay single-use after 003.
+    files: [
+      './src/entities/cycle/**',
+      './src/entities/program/**',
+      './src/entities/readiness/**',
+      './src/entities/workout/**',
+      './src/features/log-set/**',
+      './src/features/log-workout/**',
+      './src/features/rate-readiness/**',
+      './src/features/start-program/**',
+      './src/features/swap-exercise/**',
+      './src/widgets/cycle-strip/**',
+      './src/widgets/exercise-card/**',
+      './src/widgets/workout-result/**',
+    ],
+    rules: { 'fsd/insignificant-slice': 'off' },
+  },
+]);

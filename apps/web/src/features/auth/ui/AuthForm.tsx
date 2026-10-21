@@ -1,0 +1,69 @@
+import { useNavigate } from '@tanstack/react-router';
+import { useState, type FormEvent } from 'react';
+import { useTranslation } from 'react-i18next';
+import { sessionStore } from '@/entities/session';
+import { useLogin, useRegister } from '@/shared/api';
+import { currentLocale } from '@/shared/i18n';
+import { errorText } from '@/shared/lib';
+import { Button, ErrorNote, Field } from '@/shared/ui';
+
+export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [displayName, setDisplayName] = useState('');
+  const login = useLogin();
+  const register = useRegister();
+  const pending = login.isPending || register.isPending;
+  const error = login.error ?? register.error;
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    const res =
+      mode === 'login'
+        ? await login.mutateAsync({ data: { email, password } }).catch(() => null)
+        : await register
+            .mutateAsync({ data: { email, password, displayName, locale: currentLocale() } })
+            .catch(() => null);
+    if (!res) return;
+    sessionStore.set(sessionStore.fromResponse(res));
+    await navigate({ to: '/' });
+  };
+
+  return (
+    <form onSubmit={submit} className="flex flex-col gap-4">
+      {mode === 'register' && (
+        <Field
+          label={t('auth.name')}
+          value={displayName}
+          onChange={(e) => setDisplayName(e.target.value)}
+          required
+          autoComplete="given-name"
+        />
+      )}
+      <Field
+        label={t('auth.email')}
+        type="email"
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+        required
+        autoComplete="email"
+      />
+      <Field
+        label={t('auth.password')}
+        type="password"
+        value={password}
+        onChange={(e) => setPassword(e.target.value)}
+        required
+        minLength={mode === 'register' ? 8 : undefined}
+        hint={mode === 'register' ? t('auth.passwordHint') : undefined}
+        autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+      />
+      {error ? <ErrorNote>{errorText(t, error)}</ErrorNote> : null}
+      <Button type="submit" disabled={pending} className="mt-2">
+        {mode === 'login' ? t('auth.signIn') : t('auth.signUp')}
+      </Button>
+    </form>
+  );
+}
