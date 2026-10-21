@@ -5,7 +5,7 @@ import { sessionStore } from '@/entities/session';
 import { useLogin, useRegister } from '@/shared/api';
 import { currentLocale } from '@/shared/i18n';
 import { errorText } from '@/shared/lib';
-import { Button, ErrorNote, Field } from '@/shared/ui';
+import { LegacyButton, ErrorNote, Field } from '@/shared/ui';
 
 export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
   const { t } = useTranslation();
@@ -61,9 +61,9 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
         autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
       />
       {error ? <ErrorNote>{errorText(t, error)}</ErrorNote> : null}
-      <Button type="submit" disabled={pending} className="mt-2">
+      <LegacyButton type="submit" disabled={pending} className="mt-2">
         {mode === 'login' ? t('auth.signIn') : t('auth.signUp')}
-      </Button>
+      </LegacyButton>
     </form>
   );
 }

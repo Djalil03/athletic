@@ -17,7 +17,7 @@ import {
 } from '@/shared/api';
 import { currentLocale } from '@/shared/i18n';
 import { errorText, pickText, textOf, type FieldErrors } from '@/shared/lib';
-import { Button, ErrorNote, Spinner, UnsavedChangesGuard } from '@/shared/ui';
+import { LegacyButton, ErrorNote, Spinner, UnsavedChangesGuard } from '@/shared/ui';
 import { ProgramEditor, type ExerciseOption } from '@/widgets/program-editor';
 
 /** Author and base programmes: list on the left, the template editor on the right. */
@@ -34,7 +34,7 @@ export function AdminProgramsPage() {
     <div className="grid gap-6 md:grid-cols-[18rem_minmax(0,1fr)]">
       <aside className={`flex-col gap-3 ${programId ? 'hidden md:flex' : 'flex'}`}>
         <Link to="/admin/programs/$programId" params={{ programId: 'new' }}>
-          <Button className="w-full">{t('adminUi.newProgram')}</Button>
+          <LegacyButton className="w-full">{t('adminUi.newProgram')}</LegacyButton>
         </Link>
         <ul className="flex flex-col gap-1">
           {list.data.map((p) => (

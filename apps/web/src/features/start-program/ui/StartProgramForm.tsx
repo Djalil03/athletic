@@ -4,7 +4,7 @@ import { useMemo, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getGetTodayQueryKey, useStartProgram, type ProgramDetailDto } from '@/shared/api';
 import { errorText } from '@/shared/lib';
-import { Button, ErrorNote, Field } from '@/shared/ui';
+import { LegacyButton, ErrorNote, Field } from '@/shared/ui';
 import { periodisedLifts } from '../model/periodised-lifts';
 
 /** Variant, body weight and a recent heavy set per main lift → starts the programme. */
@@ -138,9 +138,9 @@ export function StartProgramForm({ program: p }: { program: ProgramDetailDto }) 
       )}
 
       {start.error ? <ErrorNote>{errorText(t, start.error)}</ErrorNote> : null}
-      <Button type="submit" disabled={start.isPending}>
+      <LegacyButton type="submit" disabled={start.isPending}>
         {t('start.cta')}
-      </Button>
+      </LegacyButton>
     </form>
   );
 }

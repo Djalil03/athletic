@@ -9,7 +9,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { defaultRule, RULE_TYPES, type RuleType } from '@/entities/program';
 import type { FieldErrors } from '@/shared/lib';
-import { Button, FieldError, SelectField } from '@/shared/ui';
+import { LegacyButton, FieldError, SelectField } from '@/shared/ui';
 import { useFieldMessages } from '../lib/errors';
 
 interface Props {
@@ -229,14 +229,14 @@ function Weeks({
         );
       })}
       <FieldError>{msg('weeks')}</FieldError>
-      <Button
+      <LegacyButton
         type="button"
         variant="quiet"
         className="!h-10 self-start"
         onClick={() => onChange({ ...rule, weeks: [...rule.weeks, { reps: [5, 5] }] })}
       >
         {t('programForm.addWeek')}
-      </Button>
+      </LegacyButton>
     </div>
   );
 }
@@ -289,14 +289,14 @@ function NumberList({
             </button>
           </div>
         ))}
-        <Button
+        <LegacyButton
           type="button"
           variant="quiet"
           className="!h-10"
           onClick={() => onChange([...values, values.at(-1) ?? fresh])}
         >
           {addLabel}
-        </Button>
+        </LegacyButton>
       </div>
       <FieldError>{firstError}</FieldError>
     </fieldset>

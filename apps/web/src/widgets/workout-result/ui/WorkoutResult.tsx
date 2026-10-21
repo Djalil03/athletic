@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { useTranslation } from 'react-i18next';
 import { getGetTodayQueryKey, type WorkoutResultDto } from '@/shared/api';
 import { kg } from '@/shared/lib';
-import { Button } from '@/shared/ui';
+import { LegacyButton } from '@/shared/ui';
 
 /** After logging: what happened to each lift's 1RM. The one orchestrated motion moment of the app. */
 export function WorkoutResult({
@@ -64,7 +64,7 @@ export function WorkoutResult({
           ))}
         </AnimatePresence>
       </ol>
-      <Button onClick={done}>{t('result.done')}</Button>
+      <LegacyButton onClick={done}>{t('result.done')}</LegacyButton>
     </section>
   );
 }

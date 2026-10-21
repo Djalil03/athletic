@@ -4,3 +4,4 @@ node_modules
 apps/web/src/shared/api/generated
 apps/api/openapi.json
 apps/api/drizzle
+storybook-static

@@ -1,0 +1,26 @@
+/*
+ * Pre-006 palette ("gym floor and plates"), still used by the screens not yet redesigned.
+ * Deleted together with them (task 006, stage 5) — do not use in new code; check:design flags it.
+ */
+@theme {
+  --color-floor: #1e2124;
+  --color-mat: #272b2f;
+  --color-mat-raised: #30353a;
+  --color-rail: #41474e;
+  --color-chalk: #ece9e2;
+  --color-dust: #a7aaa7;
+  --color-plate-blue: #2a6ad4;
+  --color-plate-yellow: #f2c230;
+  --color-plate-red: #d7263d;
+  --color-plate-green: #2e9a4e;
+  --color-ready-orange: #f08a24;
+  --font-display: var(--font-numeral);
+}
+
+/* Numbers that must be read at arm's length. */
+.numeral {
+  font-family: var(--font-numeral);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  line-height: 0.95;
+}

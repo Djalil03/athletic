@@ -13,6 +13,7 @@ export default defineConfig(
     '**/dist/',
     '**/.turbo/',
     '**/coverage/',
+    '**/storybook-static/',
     'apps/web/src/shared/api/generated/',
     'apps/api/drizzle/',
   ]),

@@ -25,7 +25,7 @@ import {
   type SessionForm,
 } from '@/entities/program';
 import type { FieldErrors } from '@/shared/lib';
-import { Button, Field, FieldError, TranslatedField } from '@/shared/ui';
+import { LegacyButton, Field, FieldError, TranslatedField } from '@/shared/ui';
 import { useFieldMessages } from '../lib/errors';
 import { ChevronDown, ChevronUp, Cross, Grip } from './icons';
 import { SlotEditor } from './SlotEditor';
@@ -108,14 +108,14 @@ export function SessionList({ value: f, onChange, errors, exercises }: Props) {
           </ol>
         </SortableContext>
       </DndContext>
-      <Button
+      <LegacyButton
         type="button"
         variant="quiet"
         className="self-start"
         onClick={() => setSessions([...f.sessions, newSession(freeKey())])}
       >
         {t('programForm.addSession')}
-      </Button>
+      </LegacyButton>
     </section>
   );
 }
@@ -247,14 +247,14 @@ function SessionCard({
           />
         ))}
         <FieldError>{msg('exercises')}</FieldError>
-        <Button
+        <LegacyButton
           type="button"
           variant="quiet"
           className="!h-10 self-start"
           onClick={() => setSlots([...s.exercises, newSlot(program.variants, '')])}
         >
           {t('programForm.addExercise')}
-        </Button>
+        </LegacyButton>
       </div>
     </li>
   );

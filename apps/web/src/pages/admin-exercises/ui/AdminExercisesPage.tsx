@@ -7,7 +7,7 @@ import { ExerciseEditor } from './ExerciseEditor';
 import { useListAdminExercises, type AdminExerciseDto } from '@/shared/api';
 import { currentLocale } from '@/shared/i18n';
 import { errorText } from '@/shared/lib';
-import { Button, ErrorNote, Spinner } from '@/shared/ui';
+import { LegacyButton, ErrorNote, Spinner } from '@/shared/ui';
 
 const select =
   'h-10 min-w-0 rounded-xl border border-rail bg-mat px-3 text-sm text-chalk focus:border-chalk focus:outline-none';
@@ -47,7 +47,7 @@ export function AdminExercisesPage() {
     <div className="grid gap-6 md:grid-cols-[20rem_minmax(0,1fr)] lg:grid-cols-[22rem_minmax(0,1fr)]">
       <aside className={`flex-col gap-3 ${exerciseId ? 'hidden md:flex' : 'flex'}`}>
         <Link to="/admin/exercises/$exerciseId" params={{ exerciseId: 'new' }}>
-          <Button className="w-full">{t('adminUi.newExercise')}</Button>
+          <LegacyButton className="w-full">{t('adminUi.newExercise')}</LegacyButton>
         </Link>
         <input
           type="search"

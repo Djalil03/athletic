@@ -12,7 +12,7 @@ import {
   type ProgramUsageDto,
 } from '@/shared/api';
 import { errorDetails, errorText, fieldErrorsOf, type FieldErrors } from '@/shared/lib';
-import { Button, ErrorNote, toast } from '@/shared/ui';
+import { LegacyButton, ErrorNote, toast } from '@/shared/ui';
 
 interface Props {
   /** null = a new programme. */
@@ -101,10 +101,10 @@ export function ProgramActions({
         {program &&
           (confirmDelete ? (
             <span className="flex gap-2">
-              <Button type="button" variant="quiet" onClick={() => setConfirmDelete(false)}>
+              <LegacyButton type="button" variant="quiet" onClick={() => setConfirmDelete(false)}>
                 {t('adminUi.cancel')}
-              </Button>
-              <Button
+              </LegacyButton>
+              <LegacyButton
                 type="button"
                 variant="quiet"
                 className="!border-plate-red !text-plate-red"
@@ -112,21 +112,21 @@ export function ProgramActions({
                 onClick={destroy}
               >
                 {t('adminUi.confirmDelete')}
-              </Button>
+              </LegacyButton>
             </span>
           ) : (
-            <Button type="button" variant="quiet" onClick={() => setConfirmDelete(true)}>
+            <LegacyButton type="button" variant="quiet" onClick={() => setConfirmDelete(true)}>
               {t('adminUi.delete')}
-            </Button>
+            </LegacyButton>
           ))}
-        <Button
+        <LegacyButton
           type="button"
           onClick={save}
           disabled={saving || (!dirty && program !== null)}
           className="ml-auto"
         >
           {saving ? t('adminUi.saving') : t('adminUi.save')}
-        </Button>
+        </LegacyButton>
       </div>
     </div>
   );

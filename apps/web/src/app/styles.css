@@ -1,71 +1,47 @@
 @import 'tailwindcss';
+@import '@athletic/tokens/tokens.css';
+@import '@athletic/tokens/typography.css';
+@import '@athletic/tokens/tailwind.css';
+@import './fonts.css';
+@import './legacy.css';
 
-/*
- * Visual language: the gym floor and competition plates.
- * Graphite rubber floor, chalk-white type, and IWF plate colours that carry meaning:
- * blue (20 kg) = accumulation, yellow (15) = intensification, red (25) = realisation, green (10) = deload.
- */
-@theme {
-  --color-floor: #1e2124;
-  --color-mat: #272b2f;
-  --color-mat-raised: #30353a;
-  --color-rail: #41474e;
-  --color-chalk: #ece9e2;
-  --color-dust: #a7aaa7;
-  --color-plate-blue: #2a6ad4;
-  --color-plate-yellow: #f2c230;
-  --color-plate-red: #d7263d;
-  --color-plate-green: #2e9a4e;
-  --color-ready-orange: #f08a24;
+/* Everything visual comes from @athletic/tokens; see CLAUDE.md, "Дизайн". */
 
-  --font-display: 'Unbounded Variable', 'Arial Black', sans-serif;
-  --font-sans: 'Onest Variable', system-ui, sans-serif;
-
-  --radius-plate: 999px;
-}
-
-:root {
-  color-scheme: dark;
-  background: var(--color-floor);
-  color: var(--color-chalk);
-  font-family: var(--font-sans);
-  -webkit-font-smoothing: antialiased;
-}
-
-body {
-  margin: 0;
-  min-height: 100dvh;
-  background: var(--color-floor);
-}
-
-:focus-visible {
-  outline: 2px solid var(--color-chalk);
-  outline-offset: 3px;
-}
-
-/* Numbers that must be read at arm's length. */
-.numeral {
-  font-family: var(--font-display);
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.02em;
-  line-height: 0.95;
-}
-
-input[type='number']::-webkit-inner-spin-button,
-input[type='number']::-webkit-outer-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
-}
-input[type='number'] {
-  -moz-appearance: textfield;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
+@layer base {
+  :root {
+    font-family: var(--font-sans);
+    background: var(--bg);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+  }
+  [data-theme='light'] {
+    color-scheme: light;
+  }
+  [data-theme='dark'] {
+    color-scheme: dark;
+  }
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background: var(--bg);
+  }
+  /* One focus look for every interactive element: a solid 2px ring, 2px away. */
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+  .numeral-xl,
+  .numeral-lg,
+  .numeral-md {
+    font-variant-numeric: tabular-nums;
+  }
+  input[type='number']::-webkit-inner-spin-button,
+  input[type='number']::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  input[type='number'] {
+    -moz-appearance: textfield;
   }
 }
 
@@ -73,5 +49,26 @@ input[type='number'] {
   from {
     opacity: 0;
     transform: translateY(8px);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import type { ExerciseEntry } from '@/entities/workout';
 import { useLogWorkout, type TodayDto, type WorkoutResultDto } from '@/shared/api';
 import { errorText } from '@/shared/lib';
-import { Button, ErrorNote } from '@/shared/ui';
+import { LegacyButton, ErrorNote } from '@/shared/ui';
 
 interface Props {
   plan: TodayDto;
@@ -69,13 +69,13 @@ export function LogWorkoutBar({
     <div className="sticky bottom-4 flex flex-col gap-3">
       {warn && <ErrorNote>{warn}</ErrorNote>}
       {log.error ? <ErrorNote>{errorText(t, log.error)}</ErrorNote> : null}
-      <Button
+      <LegacyButton
         onClick={submit}
         disabled={log.isPending}
         className="w-full shadow-[0_8px_32px_rgba(0,0,0,0.45)]"
       >
         {log.isPending ? t('today.saving') : t('today.finish')}
-      </Button>
+      </LegacyButton>
     </div>
   );
 }

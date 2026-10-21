@@ -8,7 +8,7 @@ import { LogWorkoutBar } from '@/features/log-workout';
 import { ReadinessPicker } from '@/features/rate-readiness';
 import { useGetToday, type TodayDto, type WorkoutResultDto } from '@/shared/api';
 import { errorText } from '@/shared/lib';
-import { Button, ErrorNote, Spinner } from '@/shared/ui';
+import { LegacyButton, ErrorNote, Spinner } from '@/shared/ui';
 import { CycleStrip } from '@/widgets/cycle-strip';
 import { ExerciseCard } from '@/widgets/exercise-card';
 import { WorkoutResult } from '@/widgets/workout-result';
@@ -33,7 +33,7 @@ export function TodayPage() {
         <h1 className="font-display text-3xl font-bold">{t('today.noProgram')}</h1>
         <p className="max-w-md text-dust">{t('today.noProgramHint')}</p>
         <Link to="/programs">
-          <Button>{t('today.pickProgram')}</Button>
+          <LegacyButton>{t('today.pickProgram')}</LegacyButton>
         </Link>
       </section>
     );

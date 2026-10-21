@@ -20,7 +20,7 @@ import {
 } from '@/shared/api';
 import { errorDetails, errorText, fieldErrorsOf, kg, type FieldErrors } from '@/shared/lib';
 import {
-  Button,
+  LegacyButton,
   ChipSelect,
   ErrorNote,
   Field,
@@ -216,10 +216,10 @@ export function ExerciseEditor({ exercise, onSaved, onDeleted }: Props) {
         {exercise &&
           (confirmDelete ? (
             <span className="flex gap-2">
-              <Button type="button" variant="quiet" onClick={() => setConfirmDelete(false)}>
+              <LegacyButton type="button" variant="quiet" onClick={() => setConfirmDelete(false)}>
                 {t('adminUi.cancel')}
-              </Button>
-              <Button
+              </LegacyButton>
+              <LegacyButton
                 type="button"
                 variant="quiet"
                 className="!border-plate-red !text-plate-red"
@@ -227,20 +227,20 @@ export function ExerciseEditor({ exercise, onSaved, onDeleted }: Props) {
                 onClick={destroy}
               >
                 {t('adminUi.confirmDelete')}
-              </Button>
+              </LegacyButton>
             </span>
           ) : (
-            <Button type="button" variant="quiet" onClick={() => setConfirmDelete(true)}>
+            <LegacyButton type="button" variant="quiet" onClick={() => setConfirmDelete(true)}>
               {t('adminUi.delete')}
-            </Button>
+            </LegacyButton>
           ))}
-        <Button
+        <LegacyButton
           type="submit"
           disabled={saving || (!dirty && exercise !== null)}
           className="ml-auto"
         >
           {saving ? t('adminUi.saving') : t('adminUi.save')}
-        </Button>
+        </LegacyButton>
       </div>
     </form>
   );

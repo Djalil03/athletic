@@ -1,45 +1,61 @@
+import { CircleAlert, CircleCheck } from 'lucide-react';
+import { Toast as T } from 'radix-ui';
 import { useSyncExternalStore } from 'react';
+import { cn } from '../lib/cn';
 
-/** Short confirmations ("Saved"). One at a time; disappears by itself. */
+/** Short notices ("Saved", a network error). Radix Toast underneath: announced, swipe to dismiss. */
 
-let message: { id: number; text: string } | null = null;
+type Tone = 'success' | 'error';
+interface Notice {
+  id: number;
+  text: string;
+  tone: Tone;
+}
+
+let notices: Notice[] = [];
 const listeners = new Set<() => void>();
-let timer: ReturnType<typeof setTimeout> | undefined;
+const emit = () => listeners.forEach((l) => l());
+let next = 0;
 
-function emit() {
-  listeners.forEach((l) => l());
-}
-
-export function toast(text: string) {
-  message = { id: Date.now(), text };
+export function toast(text: string, tone: Tone = 'success') {
+  notices = [...notices.slice(-2), { id: ++next, text, tone }];
   emit();
-  clearTimeout(timer);
-  timer = setTimeout(() => {
-    message = null;
-    emit();
-  }, 2500);
 }
+
+const dismiss = (id: number) => {
+  notices = notices.filter((n) => n.id !== id);
+  emit();
+};
 
 const subscribe = (l: () => void) => {
   listeners.add(l);
   return () => listeners.delete(l);
 };
 
+/** Mount once per layout. */
 export function Toaster() {
-  const current = useSyncExternalStore(subscribe, () => message);
+  const current = useSyncExternalStore(subscribe, () => notices);
   return (
-    <div
-      aria-live="polite"
-      className="pointer-events-none fixed inset-x-0 bottom-6 z-50 flex justify-center px-4"
-    >
-      {current && (
-        <p
-          key={current.id}
-          className="rounded-full bg-chalk px-5 py-2.5 text-sm font-semibold text-floor shadow-[0_8px_32px_rgba(0,0,0,0.45)] motion-safe:animate-[toast-in_160ms_ease-out]"
+    <T.Provider duration={2500} swipeDirection="down">
+      {current.map((n) => (
+        <T.Root
+          key={n.id}
+          type={n.tone === 'error' ? 'foreground' : 'background'}
+          onOpenChange={(open) => !open && dismiss(n.id)}
+          className={cn(
+            'label flex items-center gap-2 rounded-pill bg-surface-raised px-5 py-3 text-ink shadow-lg',
+            'motion-safe:animate-[toast-in_var(--duration-base)_ease-out] data-[swipe=end]:translate-y-(--radix-toast-swipe-end-y)',
+          )}
         >
-          {current.text}
-        </p>
-      )}
-    </div>
+          {n.tone === 'error' ? (
+            <CircleAlert size={20} strokeWidth={2.2} className="text-danger" aria-hidden />
+          ) : (
+            <CircleCheck size={20} strokeWidth={2.2} className="text-success" aria-hidden />
+          )}
+          <T.Description>{n.text}</T.Description>
+        </T.Root>
+      ))}
+      <T.Viewport className="fixed inset-x-0 bottom-24 z-50 mx-auto flex w-max max-w-[calc(100vw-2rem)] flex-col items-center gap-2 outline-none sm:bottom-8" />
+    </T.Provider>
   );
 }

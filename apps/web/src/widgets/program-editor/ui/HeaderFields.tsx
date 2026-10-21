@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { withVariants, type ProgramForm } from '@/entities/program';
 import type { FieldErrors } from '@/shared/lib';
-import { Button, Field, FieldError, SelectField, TranslatedField } from '@/shared/ui';
+import { LegacyButton, Field, FieldError, SelectField, TranslatedField } from '@/shared/ui';
 import { useFieldMessages } from '../lib/errors';
 
 interface Props {
@@ -106,7 +106,7 @@ export function HeaderFields({ value: f, onChange, errors }: Props) {
               <FieldError>{msg(`variants.${String(i)}`)}</FieldError>
             </div>
           ))}
-          <Button
+          <LegacyButton
             type="button"
             variant="quiet"
             className="!h-10"
@@ -120,7 +120,7 @@ export function HeaderFields({ value: f, onChange, errors }: Props) {
             }
           >
             {t('programForm.addVariant')}
-          </Button>
+          </LegacyButton>
         </div>
         <FieldError>{msg('variants')}</FieldError>
       </fieldset>

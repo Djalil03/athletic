@@ -1,6 +1,6 @@
 import { useBlocker } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
-import { Button } from './Button';
+import { LegacyButton } from './legacy/LegacyButton';
 
 /**
  * While `when` is true: leaving the page in the app asks first, closing or reloading the tab
@@ -27,10 +27,10 @@ export function UnsavedChangesGuard({ when }: { when: boolean }) {
         </p>
         <p className="text-sm text-dust">{t('adminUi.unsavedHint')}</p>
         <div className="flex flex-wrap justify-end gap-2">
-          <Button variant="quiet" onClick={blocker.reset} autoFocus>
+          <LegacyButton variant="quiet" onClick={blocker.reset} autoFocus>
             {t('adminUi.stay')}
-          </Button>
-          <Button onClick={blocker.proceed}>{t('adminUi.leave')}</Button>
+          </LegacyButton>
+          <LegacyButton onClick={blocker.proceed}>{t('adminUi.leave')}</LegacyButton>
         </div>
       </div>
     </div>
