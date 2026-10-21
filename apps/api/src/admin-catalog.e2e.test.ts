@@ -341,16 +341,21 @@ describe.skipIf(!hasDb)('admin catalogue', () => {
       .expect(201);
     expect(chosen.body.results[0].exerciseId).toBe(squat.id);
 
-    // Next week starts at A again; removing A makes position 0 → B (position taken modulo).
+    // Next week starts at A again. A is done and then removed by the author: the week is what the
+    // template has now — B and legs, both to do, B first (task 015: no position to wrap).
     const nextA = (await http.get('/api/me/today').set(user).expect(200)).body;
     expect(nextA.sessionKey).toBe('A');
-    await log(nextA); // position 1 of 3 → after A is removed, 1 % 2 = legs
+    await log(nextA);
     const withoutA = toInput(saved);
     withoutA.sessions.shift();
     await http.put(`/api/admin/programs/${programId}`).set(admin).send(withoutA).expect(200);
-    const wrapped = (await http.get('/api/me/today').set(user).expect(200)).body;
-    expect(wrapped.sessionKey).toBe('legs');
-    await log(wrapped);
+    const afterRemoval = (await http.get('/api/me/today').set(user).expect(200)).body;
+    expect(afterRemoval.sessionKey).toBe('B');
+    expect(afterRemoval.week.items.map((i: { status: string }) => i.status)).toEqual([
+      'todo',
+      'todo',
+    ]);
+    await log(afterRemoval);
 
     // Can't delete what is in use.
     const inUse = await http.delete(`/api/admin/exercises/${press.id}`).set(admin).expect(409);

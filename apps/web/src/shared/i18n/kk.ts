@@ -22,7 +22,8 @@ export const kk: Messages = {
   errors: {
     invalid_credentials: 'Email немесе құпиясөз қате',
     email_taken: 'Бұл email тіркелген — кіріңіз',
-    not_the_current_session: 'Бұл жаттығу жазылып қойған. Бетті жаңартыңыз',
+    session_not_available: 'Бұл жаттығу жазылып немесе өткізіліп қойған. Бетті жаңартыңыз', // вычитка
+    week_mismatch: 'Апта ауысып кетті. Бетті жаңартыңыз', // вычитка
     bodyweight_required: 'Дене салмағын көрсетіңіз — турник пен брусьяға керек',
     // вычитка: коды админки
     invalid_exercise: 'Белгіленген өрістерді тексеріңіз',

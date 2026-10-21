@@ -13,8 +13,15 @@ export interface UserProgramRepository {
   lockOwned(userId: Id, id: Id): Promise<UserProgram | null>;
   listActive(userId: Id): Promise<UserProgram[]>;
   create(program: NewUserProgram): Promise<UserProgram>;
-  /** Persists position and status. */
+  /** Persists position, the week's start and status. */
   save(program: UserProgram): Promise<void>;
+}
+
+/** Sessions of a week the athlete moved on from without doing them (task 015). */
+export interface SessionSkipRepository {
+  forWeek(userProgramId: Id, block: number, week: number): Promise<Id[]>;
+  /** Adds the skips; one already there is left as it is. */
+  add(userProgramId: Id, block: number, week: number, sessionIds: readonly Id[]): Promise<void>;
 }
 
 export interface OneRepMaxRecord {
@@ -50,6 +57,8 @@ export interface WorkoutRepository {
   findByClientId(userId: Id, clientId: Id): Promise<RecordedWorkout | null>;
   /** The workouts of one block of a programme, with their sets (for the wave review). */
   forBlock(userProgramId: Id, block: number): Promise<BlockWorkout[]>;
+  /** Sessions logged in one week of a programme. */
+  sessionsDone(userProgramId: Id, block: number, week: number): Promise<Id[]>;
 }
 
 /** Wave reviews of a user programme (task 010). */
@@ -80,6 +89,7 @@ export interface TrainingRepositories {
   bodyMetrics: BodyMetricRepository;
   workouts: WorkoutRepository;
   reviews: CycleReviewRepository;
+  skips: SessionSkipRepository;
 }
 
 /** Repositories on the plain connection, plus the same set bound to one transaction. */

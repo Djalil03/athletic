@@ -8,9 +8,12 @@
 import type { CycleWeekDto } from './cycleWeekDto';
 import type { PlannedExerciseDto } from './plannedExerciseDto';
 import type { UserProgramDto } from './userProgramDto';
+import type { WeekDto } from './weekDto';
 
 export interface TodayDto {
   userProgram: UserProgramDto;
+  week: WeekDto;
+  /** The session planned below: week.next, or the one asked for */
   sessionId: string;
   sessionKey: string;
   sessionName: string;

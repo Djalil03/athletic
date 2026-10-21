@@ -1,7 +1,7 @@
-import type { CyclePosition } from '@athletic/core';
+import { weekStatus, type CyclePosition, type WeekStatus } from '@athletic/core';
 import type { Id } from '../../../shared/kernel/index.js';
 import type { ProgramTemplate } from './catalog-reader.port.js';
-import { ProgramHasNoSessionsError, ProgramNotFoundError, UnknownVariantError } from './errors.js';
+import { ProgramNotFoundError, UnknownVariantError } from './errors.js';
 
 export type UserProgramStatus = 'active' | 'finished' | 'abandoned';
 
@@ -15,8 +15,10 @@ export interface UserProgramState {
   block: number;
   /** 0-based week inside the block. */
   week: number;
-  /** Index of the next session inside the week. */
+  /** No longer decides anything (task 015: the week is any order); reset when a week closes. */
   nextSessionPosition: number;
+  /** Local date of the current week's first workout; null before it. */
+  weekStartedOn: string | null;
   /** Chosen exercise per "of choice" slot: sessionExerciseId → exerciseId. */
   choices: Record<Id, Id>;
   status: UserProgramStatus;
@@ -26,6 +28,12 @@ export type NewUserProgram = Pick<
   UserProgramState,
   'userId' | 'programId' | 'variant' | 'startedOn' | 'choices'
 >;
+
+/** What is known about the current week besides the template: what was done and skipped. */
+export interface WeekFacts {
+  done: readonly Id[];
+  skipped: readonly Id[];
+}
 
 /**
  * A programme a user runs: where they are in the cycle and what they chose.
@@ -76,8 +84,8 @@ export class UserProgram {
   get position(): CyclePosition {
     return { block: this.state.block, week: this.state.week };
   }
-  get nextSessionPosition(): number {
-    return this.state.nextSessionPosition;
+  get weekStartedOn(): string | null {
+    return this.state.weekStartedOn;
   }
 
   snapshot(): UserProgramState {
@@ -89,26 +97,52 @@ export class UserProgram {
     return this.state.choices[slot.id] ?? slot.exerciseId;
   }
 
-  currentSession<S>(template: { sessions: readonly S[] }): S {
-    const { sessions } = template;
-    if (sessions.length === 0) throw new ProgramHasNoSessionsError();
-    return sessions[this.state.nextSessionPosition % sessions.length];
+  /** A session of the template by id; null when there is none. */
+  session<S extends { id: Id }>(template: { sessions: readonly S[] }, sessionId: Id): S | null {
+    return template.sessions.find((s) => s.id === sessionId) ?? null;
   }
 
-  /** Next session → next week → next block → finished. */
-  advance(template: Pick<ProgramTemplate, 'sessions' | 'weeksPerBlock' | 'blocks'>): void {
-    const sessionsPerWeek = Math.max(1, template.sessions.length);
+  /**
+   * The current week (SPEC notebook N1): every session of the template done, skipped or to do,
+   * the first to do as a hint, and whether it has dragged on (`today` against its first workout).
+   */
+  week(template: { sessions: readonly { id: Id }[] }, facts: WeekFacts, today: string): WeekStatus {
+    return weekStatus({
+      sessions: template.sessions.map((s) => s.id),
+      done: facts.done,
+      skipped: facts.skipped,
+      firstWorkoutOn: this.state.weekStartedOn,
+      today,
+    });
+  }
+
+  /** The week's first workout starts its clock (for "the week has dragged on"). */
+  startWeek(on: string): void {
+    this.state.weekStartedOn ??= on;
+  }
+
+  /**
+   * Every session of the week done or skipped (N2): next week → next block → finished.
+   * Whether it is time to close is the week's (`week(...).complete`), not this method's.
+   */
+  closeWeek(template: Pick<ProgramTemplate, 'weeksPerBlock' | 'blocks'>): void {
     const s = this.state;
-    s.nextSessionPosition += 1;
-    if (s.nextSessionPosition >= sessionsPerWeek) {
-      s.nextSessionPosition = 0;
-      s.week += 1;
-      if (s.week >= template.weeksPerBlock) {
-        s.week = 0;
-        s.block += 1;
-        if (s.block >= template.blocks) s.status = 'finished';
-      }
+    s.nextSessionPosition = 0;
+    s.weekStartedOn = null;
+    s.week += 1;
+    if (s.week >= template.weeksPerBlock) {
+      s.week = 0;
+      s.block += 1;
+      if (s.block >= template.blocks) s.status = 'finished';
     }
+  }
+
+  /** The week just before the current one (null at the very start). */
+  previousWeek(template: Pick<ProgramTemplate, 'weeksPerBlock'>): CyclePosition | null {
+    const { block, week } = this.state;
+    if (week > 0) return { block, week: week - 1 };
+    if (block > 0) return { block: block - 1, week: template.weeksPerBlock - 1 };
+    return null;
   }
 
   abandon(): void {

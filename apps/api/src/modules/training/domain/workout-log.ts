@@ -3,7 +3,7 @@ import type { Id } from '../../../shared/kernel/index.js';
 import {
   BodyweightRequiredError,
   ExerciseNotAllowedError,
-  NotCurrentSessionError,
+  SessionNotAvailableError,
   UnknownSessionExerciseError,
 } from './errors.js';
 import { OneRepMax, type ResultOutcome } from './one-rep-max.js';
@@ -70,7 +70,7 @@ export class WorkoutLog {
   ) {}
 
   static record(userProgram: UserProgram, plan: SessionPlan, input: WorkoutInput): WorkoutLog {
-    if (plan.sessionId !== input.sessionId) throw new NotCurrentSessionError();
+    if (plan.sessionId !== input.sessionId) throw new SessionNotAvailableError();
     const bodyweight = plan.bodyweight;
 
     // Updated as we go: an exercise logged twice sees the first entry's result.

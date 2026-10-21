@@ -1,55 +1,78 @@
 import { describe, expect, it } from 'vitest';
-import { ProgramHasNoSessionsError, ProgramNotFoundError, UnknownVariantError } from './errors.js';
+import { ProgramNotFoundError, UnknownVariantError } from './errors.js';
 import { TEMPLATE, userProgram } from './fixtures.test-helpers.js';
 import { UserProgram } from './user-program.js';
 
+// TEMPLATE: sessions A and B, 2 weeks per block, 2 blocks.
 const where = (up: UserProgram) => ({
   block: up.position.block,
   week: up.position.week,
-  next: up.nextSessionPosition,
   status: up.status,
 });
+const TODAY = '2026-10-21';
 
-describe('UserProgram.advance', () => {
-  it('moves to the next session inside the week', () => {
-    const up = userProgram();
-    up.advance(TEMPLATE);
-    expect(where(up)).toEqual({ block: 0, week: 0, next: 1, status: 'active' });
+describe('UserProgram.week', () => {
+  it('any order: B done first, A is next', () => {
+    const w = userProgram().week(TEMPLATE, { done: ['session-b'], skipped: [] }, TODAY);
+    expect(w.next).toBe('session-a');
+    expect(w.complete).toBe(false);
   });
 
-  it('after the last session of the week starts the next week', () => {
-    const up = userProgram({ nextSessionPosition: 1 });
-    up.advance(TEMPLATE);
-    expect(where(up)).toEqual({ block: 0, week: 1, next: 0, status: 'active' });
+  it('done and skipped together close it', () => {
+    const w = userProgram().week(TEMPLATE, { done: ['session-a'], skipped: ['session-b'] }, TODAY);
+    expect(w).toMatchObject({ next: null, complete: true });
+  });
+
+  it('drags on 10 days after its first workout', () => {
+    const up = userProgram();
+    up.startWeek('2026-10-11');
+    up.startWeek('2026-10-15'); // a later workout does not move the start
+    expect(up.weekStartedOn).toBe('2026-10-11');
+    expect(up.week(TEMPLATE, { done: ['session-a'], skipped: [] }, TODAY).stalled).toBe(true);
+  });
+});
+
+describe('UserProgram.closeWeek', () => {
+  it('starts the next week and forgets when this one started', () => {
+    const up = userProgram();
+    up.startWeek('2026-10-11');
+    up.closeWeek(TEMPLATE);
+    expect(where(up)).toEqual({ block: 0, week: 1, status: 'active' });
+    expect(up.weekStartedOn).toBeNull();
   });
 
   it('after the last week of a block starts the next block', () => {
-    const up = userProgram({ week: 1, nextSessionPosition: 1 });
-    up.advance(TEMPLATE);
-    expect(where(up)).toEqual({ block: 1, week: 0, next: 0, status: 'active' });
+    const up = userProgram({ week: 1 });
+    up.closeWeek(TEMPLATE);
+    expect(where(up)).toEqual({ block: 1, week: 0, status: 'active' });
   });
 
-  it('after the last session of the last block finishes the programme', () => {
-    const up = userProgram({ block: 1, week: 1, nextSessionPosition: 1 });
-    up.advance(TEMPLATE);
-    expect(where(up)).toEqual({ block: 2, week: 0, next: 0, status: 'finished' });
+  it('after the last week of the last block finishes the programme', () => {
+    const up = userProgram({ block: 1, week: 1 });
+    up.closeWeek(TEMPLATE);
+    expect(where(up)).toEqual({ block: 2, week: 0, status: 'finished' });
     expect(up.isActive).toBe(false);
   });
 
-  it('walks the whole programme in sessions × weeks × blocks steps', () => {
+  it('walks the whole programme in weeks × blocks steps', () => {
     const up = userProgram();
-    for (let i = 0; i < 2 * 2 * 2 - 1; i++) up.advance(TEMPLATE);
+    for (let i = 0; i < 2 * 2 - 1; i++) up.closeWeek(TEMPLATE);
     expect(up.isActive).toBe(true);
-    up.advance(TEMPLATE);
+    up.closeWeek(TEMPLATE);
     expect(up.status).toBe('finished');
+  });
+
+  it('knows the week before the current one', () => {
+    expect(userProgram().previousWeek(TEMPLATE)).toBeNull();
+    expect(userProgram({ week: 1 }).previousWeek(TEMPLATE)).toEqual({ block: 0, week: 0 });
+    expect(userProgram({ block: 1 }).previousWeek(TEMPLATE)).toEqual({ block: 0, week: 1 });
   });
 });
 
 describe('UserProgram', () => {
-  it('picks the session by position, wrapping around the week', () => {
-    expect(userProgram({ nextSessionPosition: 1 }).currentSession(TEMPLATE).key).toBe('B');
-    expect(userProgram({ nextSessionPosition: 2 }).currentSession(TEMPLATE).key).toBe('A');
-    expect(() => userProgram().currentSession({ sessions: [] })).toThrow(ProgramHasNoSessionsError);
+  it('finds a session of the template by id', () => {
+    expect(userProgram().session(TEMPLATE, 'session-b')?.key).toBe('B');
+    expect(userProgram().session(TEMPLATE, 'nope')).toBeNull();
   });
 
   it('uses the chosen exercise for an "of choice" slot', () => {

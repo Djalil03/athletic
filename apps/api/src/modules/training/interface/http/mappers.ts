@@ -1,6 +1,14 @@
 import type { OneRepMaxRecord } from '../../domain/repositories.js';
+import type { AdvanceWeekView } from '../../application/advance-week.use-case.js';
 import type { TodayView, UserProgramView, WorkoutResultView } from '../../application/views.js';
-import type { OneRepMaxDto, TodayDto, UserProgramDto, WorkoutResultDto } from './training.dto.js';
+import type {
+  AdvanceWeekResultDto,
+  OneRepMaxDto,
+  TodayDto,
+  UserProgramDto,
+  WeekDto,
+  WorkoutResultDto,
+} from './training.dto.js';
 
 export function toUserProgramDto({ userProgram, template }: UserProgramView): UserProgramDto {
   const { block, week } = userProgram.position;
@@ -15,10 +23,21 @@ export function toUserProgramDto({ userProgram, template }: UserProgramView): Us
   };
 }
 
+export function toWeekDto({ userProgram, template, week }: TodayView): WeekDto {
+  const names = new Map(template.sessions.map((s) => [s.id, s.name]));
+  return {
+    ...userProgram.position,
+    items: week.items.map((i) => ({ ...i, name: names.get(i.sessionId) ?? '' })),
+    next: week.next,
+    stalled: week.stalled,
+  };
+}
+
 export function toTodayDto(view: TodayView): TodayDto {
   const { plan } = view;
   return {
     userProgram: toUserProgramDto(view),
+    week: toWeekDto(view),
     sessionId: plan.session.id,
     sessionKey: plan.session.key,
     sessionName: plan.session.name,
@@ -35,6 +54,11 @@ export const toWorkoutResultDto = (view: WorkoutResultView): WorkoutResultDto =>
   workoutId: view.workoutId,
   results: [...view.results],
   userProgram: toUserProgramDto(view),
+});
+
+export const toAdvanceWeekResultDto = (view: AdvanceWeekView): AdvanceWeekResultDto => ({
+  userProgram: toUserProgramDto(view),
+  skipped: view.skipped,
 });
 
 export const toOneRepMaxDto = (r: OneRepMaxRecord): OneRepMaxDto => ({

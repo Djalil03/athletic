@@ -36,6 +36,13 @@
       "when": 1792583643468,
       "tag": "0004_cycle_reviews",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1792593831297,
+      "tag": "0005_flexible_week",
+      "breakpoints": true
     }
   ]
 }

@@ -4,6 +4,7 @@ import { ApiBearerAuth, ApiCreatedResponse, ApiOkResponse, ApiTags } from '@nest
 import { CurrentUser, type AuthUser } from '../../../../shared/http/auth.js';
 import { RequestLocale } from '../../../../shared/http/locale.js';
 import { AddBodyMetric } from '../../application/add-body-metric.use-case.js';
+import { AdvanceWeek } from '../../application/advance-week.use-case.js';
 import { GetActiveProgram } from '../../application/get-active-program.use-case.js';
 import { GetTodayPlan } from '../../application/get-today-plan.use-case.js';
 import { GetUserProgram } from '../../application/get-user-program.use-case.js';
@@ -11,8 +12,16 @@ import { ListOneRepMaxes } from '../../application/list-one-rep-maxes.use-case.j
 import { LogWorkout } from '../../application/log-workout.use-case.js';
 import { SetOneRepMaxes } from '../../application/set-one-rep-maxes.use-case.js';
 import { StartProgram } from '../../application/start-program.use-case.js';
-import { toOneRepMaxDto, toTodayDto, toUserProgramDto, toWorkoutResultDto } from './mappers.js';
 import {
+  toAdvanceWeekResultDto,
+  toOneRepMaxDto,
+  toTodayDto,
+  toUserProgramDto,
+  toWorkoutResultDto,
+} from './mappers.js';
+import {
+  AdvanceWeekDto,
+  AdvanceWeekResultDto,
   BodyMetricInputDto,
   LogWorkoutDto,
   OneRepMaxDto,
@@ -36,6 +45,7 @@ export class TrainingController {
     private readonly userProgram: GetUserProgram,
     private readonly today: GetTodayPlan,
     private readonly log: LogWorkout,
+    private readonly advance: AdvanceWeek,
   ) {}
 
   @Post('body-metrics')
@@ -98,6 +108,31 @@ export class TrainingController {
   ): Promise<TodayDto | null> {
     const view = await this.today.execute(user.id, locale);
     return view ? toTodayDto(view) : null;
+  }
+
+  @Get('today/sessions/:sessionId')
+  @ApiOkResponse({ type: TodayDto, description: 'The plan of any session still open this week' })
+  async getTodaySession(
+    @CurrentUser() user: AuthUser,
+    @Param('sessionId') sessionId: string,
+    @RequestLocale() locale: Locale,
+  ): Promise<TodayDto> {
+    // Without a running programme there is no week: the same 404 as a session not open.
+    return toTodayDto((await this.today.execute(user.id, locale, sessionId))!);
+  }
+
+  @Post('week/advance')
+  @HttpCode(200)
+  @ApiOkResponse({
+    type: AdvanceWeekResultDto,
+    description: 'The sessions left are skipped and the week closes; a repeat changes nothing',
+  })
+  async advanceWeek(
+    @CurrentUser() user: AuthUser,
+    @Body() dto: AdvanceWeekDto,
+    @RequestLocale() locale: Locale,
+  ): Promise<AdvanceWeekResultDto> {
+    return toAdvanceWeekResultDto(await this.advance.execute(user.id, dto, locale));
   }
 
   @Post('workouts')

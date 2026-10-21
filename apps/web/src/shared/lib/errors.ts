@@ -4,7 +4,8 @@ import { ApiError } from '../api';
 const KNOWN = [
   'invalid_credentials',
   'email_taken',
-  'not_the_current_session',
+  'session_not_available',
+  'week_mismatch',
   'bodyweight_required',
   'invalid_exercise',
   'invalid_program',

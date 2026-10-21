@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   BodyweightRequiredError,
   ExerciseNotAllowedError,
-  NotCurrentSessionError,
+  SessionNotAvailableError,
   UnknownSessionExerciseError,
 } from './errors.js';
 import { planFor, userProgram, WAVE_REVIEW } from './fixtures.test-helpers.js';
@@ -37,7 +37,7 @@ describe('WorkoutLog.record', () => {
   const plan = planFor(userProgram(), { 'pull-up': 120 }, BODYWEIGHT);
 
   it('rejects a session other than the planned one', () => {
-    expect(() => record(plan, [], 'session-b')).toThrow(NotCurrentSessionError);
+    expect(() => record(plan, [], 'session-b')).toThrow(SessionNotAvailableError);
   });
 
   it('rejects a slot that is not in the session', () => {
@@ -57,9 +57,9 @@ describe('WorkoutLog.record', () => {
   });
 
   it('a first session of a main lift defines the 1RM from the performed sets', () => {
-    const legs = planFor(userProgram({ nextSessionPosition: 1 }), {}, BODYWEIGHT);
+    const legs = planFor(userProgram(), {}, BODYWEIGHT, undefined, 'session-b');
     expect(legs.slot('b1')!.needsOneRepMax).toBe(true);
-    const log = WorkoutLog.record(userProgram({ nextSessionPosition: 1 }), legs, {
+    const log = WorkoutLog.record(userProgram(), legs, {
       clientId: 'client-3',
       sessionId: legs.sessionId,
       readiness: 'green',
@@ -143,7 +143,7 @@ describe('WorkoutLog.record', () => {
   });
 
   describe('swapped to an alternative that has a 1RM', () => {
-    const b = userProgram({ nextSessionPosition: 1 });
+    const b = userProgram();
     // The weight was picked by eye, so the squat 1RM (150) only goes up, never down.
     const swapTo = (plan: SessionPlan, load: number) =>
       WorkoutLog.record(b, plan, {
@@ -159,7 +159,7 @@ describe('WorkoutLog.record', () => {
       ['the planned exercise had none', { squat: 150 }],
     ])('when %s', (_, oneRepMaxes) => {
       it('keeps it when the sets show less', () => {
-        const log = swapTo(planFor(b, oneRepMaxes, BODYWEIGHT), 100);
+        const log = swapTo(planFor(b, oneRepMaxes, BODYWEIGHT, undefined, 'session-b'), 100);
         expect(log.results[0]).toMatchObject({
           outcome: 'firstSession',
           oneRepMaxBefore: 150,
@@ -169,7 +169,7 @@ describe('WorkoutLog.record', () => {
       });
 
       it('raises it when the sets show more', () => {
-        const log = swapTo(planFor(b, oneRepMaxes, BODYWEIGHT), 150);
+        const log = swapTo(planFor(b, oneRepMaxes, BODYWEIGHT, undefined, 'session-b'), 150);
         const shown = OneRepMax.round(estimateOneRepMax(150, 5));
         expect(shown).toBeGreaterThan(150);
         expect(log.results[0]).toMatchObject({ oneRepMaxBefore: 150, oneRepMaxAfter: shown });

@@ -1,5 +1,6 @@
-import type { Locale } from '@athletic/core';
+import type { Locale, WeekStatus } from '@athletic/core';
 import { Inject, Injectable } from '@nestjs/common';
+import type { Id } from '../../../shared/kernel/index.js';
 import {
   CATALOG_READER,
   type CatalogReader,
@@ -11,19 +12,45 @@ import { previousOneRepMaxes } from './cycle-reviewer.js';
 import { SessionPlan } from '../domain/session-plan.js';
 import type { UserProgram } from '../domain/user-program.js';
 
-/** Loads what a plan is made of and builds it. Used for "today" and again when logging. */
+/**
+ * Loads what a plan is made of and builds it. Used for "today", for any session of the week and
+ * again when logging; the week itself (done, skipped, the hint) comes from `week`.
+ */
 @Injectable()
 export class SessionPlanner {
   constructor(@Inject(CATALOG_READER) private readonly catalog: CatalogReader) {}
 
+  /** The programme's template; templates in use are never deleted. */
+  async template(userProgram: UserProgram, locale: Locale): Promise<ProgramTemplate> {
+    const template = await this.catalog.programTemplate(userProgram.programId, locale);
+    if (!template || template.sessions.length === 0) throw new ProgramHasNoSessionsError();
+    return template;
+  }
+
+  /** The current week: what was done and skipped, the first session to do, a stalled week. */
+  async week(
+    userProgram: UserProgram,
+    template: ProgramTemplate,
+    repos: TrainingRepositories,
+    today: string,
+  ): Promise<WeekStatus> {
+    const { block, week } = userProgram.position;
+    // One after the other: inside a transaction both go over the same connection anyway.
+    const done = await repos.workouts.sessionsDone(userProgram.id, block, week);
+    const skipped = await repos.skips.forWeek(userProgram.id, block, week);
+    return userProgram.week(template, { done, skipped }, today);
+  }
+
+  /** The plan of one session of the template (the caller checks it is open this week). */
   async plan(
     userProgram: UserProgram,
+    template: ProgramTemplate,
+    sessionId: Id,
     locale: Locale,
     repos: TrainingRepositories,
-  ): Promise<{ plan: SessionPlan; template: ProgramTemplate }> {
-    const template = await this.catalog.programTemplate(userProgram.programId, locale);
-    if (!template) throw new ProgramHasNoSessionsError();
-    const session = userProgram.currentSession(template);
+  ): Promise<SessionPlan> {
+    const session = userProgram.session(template, sessionId);
+    if (!session) throw new ProgramHasNoSessionsError();
 
     const ids = SessionPlan.exerciseIds(session);
     const [exercises, oneRepMaxes, bodyweight, decided] = await Promise.all([
@@ -34,7 +61,7 @@ export class SessionPlanner {
     ]);
     // A variant without a method (should not happen: programmes are validated) changes nothing.
     const method = template.progression[userProgram.variant] ?? { type: 'none' };
-    const plan = SessionPlan.build({
+    return SessionPlan.build({
       userProgram,
       session,
       exercises,
@@ -43,6 +70,5 @@ export class SessionPlanner {
       method,
       previousOneRepMaxes: previousOneRepMaxes(decided),
     });
-    return { plan, template };
   }
 }

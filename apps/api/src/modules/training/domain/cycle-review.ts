@@ -123,9 +123,14 @@ export function blockSessions(
       deload: shape.deload,
       modified: false,
       planned: { sets: shape.sets, repsMin: shape.repsMin, load: sets[0]?.plannedLoad ?? null },
-      logged: workout
-        ? { readiness: workout.readiness, sets: sets.map((s) => ({ load: s.load, reps: s.reps })) }
-        : null,
+      // A skipped session, or the lift left out of it, is "not logged" (SPEC notebook N4, T3).
+      logged:
+        workout && sets.length > 0
+          ? {
+              readiness: workout.readiness,
+              sets: sets.map((s) => ({ load: s.load, reps: s.reps })),
+            }
+          : null,
     };
   });
 }

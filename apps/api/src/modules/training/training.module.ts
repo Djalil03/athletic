@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { CatalogModule } from '../catalog/index.js';
 import { AddBodyMetric } from './application/add-body-metric.use-case.js';
+import { AdvanceWeek } from './application/advance-week.use-case.js';
 import { Clock } from './application/clock.js';
 import { DecideCycleReview, GetCycleReview } from './application/cycle-review.use-cases.js';
 import { CycleReviewer } from './application/cycle-reviewer.js';
@@ -17,6 +18,7 @@ import { ProgramContexts } from './application/program-contexts.js';
 import { SessionPlanner } from './application/session-planner.js';
 import { SetOneRepMaxes } from './application/set-one-rep-maxes.use-case.js';
 import { StartProgram } from './application/start-program.use-case.js';
+import { WeekCloser } from './application/week-closer.js';
 import { PROGRESS_READER, TRAINING_UNIT_OF_WORK } from './domain/repositories.js';
 import { catalogReaderProvider } from './infrastructure/catalog-reader.binding.js';
 import { DrizzleProgressReader } from './infrastructure/drizzle-progress.reader.js';
@@ -38,6 +40,8 @@ import { TrainingController } from './interface/http/training.controller.js';
     GetCycleReview,
     DecideCycleReview,
     SessionPlanner,
+    WeekCloser,
+    AdvanceWeek,
     ProgramContexts,
     AddBodyMetric,
     ListOneRepMaxes,

@@ -6,6 +6,7 @@ import {
   bodyMetrics,
   oneRepMaxHistory,
   oneRepMaxes,
+  sessionSkips,
   setLogs,
   userPrograms,
   workoutExerciseResults,
@@ -21,6 +22,7 @@ import type {
   OneRepMaxRecord,
   OneRepMaxRepository,
   RecordedWorkout,
+  SessionSkipRepository,
   TrainingRepositories,
   TrainingUnitOfWork,
   UserProgramRepository,
@@ -40,6 +42,7 @@ const toUserProgram = (row: typeof userPrograms.$inferSelect): UserProgram =>
     block: row.currentBlock,
     week: row.currentWeek,
     nextSessionPosition: row.nextSessionPosition,
+    weekStartedOn: row.weekStartedOn,
     choices: row.choices,
     status: row.status,
   });
@@ -89,6 +92,7 @@ class DrizzleUserProgramRepository implements UserProgramRepository {
       .update(userPrograms)
       .set({
         nextSessionPosition: s.nextSessionPosition,
+        weekStartedOn: s.weekStartedOn,
         currentWeek: s.week,
         currentBlock: s.block,
         status: s.status,
@@ -223,6 +227,20 @@ class DrizzleWorkoutRepository implements WorkoutRepository {
     }));
   }
 
+  async sessionsDone(userProgramId: Id, block: number, week: number): Promise<Id[]> {
+    const rows = await this.db
+      .select({ sessionId: workouts.sessionId })
+      .from(workouts)
+      .where(
+        and(
+          eq(workouts.userProgramId, userProgramId),
+          eq(workouts.block, block),
+          eq(workouts.week, week),
+        ),
+      );
+    return [...new Set(rows.map((r) => r.sessionId).filter((id): id is Id => id !== null))];
+  }
+
   async findByClientId(userId: Id, clientId: Id): Promise<RecordedWorkout | null> {
     const workout = await this.db.query.workouts.findFirst({
       where: and(eq(workouts.userId, userId), eq(workouts.clientId, clientId)),
@@ -247,12 +265,39 @@ class DrizzleWorkoutRepository implements WorkoutRepository {
   }
 }
 
+class DrizzleSessionSkipRepository implements SessionSkipRepository {
+  constructor(private readonly db: DbOrTx) {}
+
+  async forWeek(userProgramId: Id, block: number, week: number): Promise<Id[]> {
+    const rows = await this.db
+      .select({ sessionId: sessionSkips.sessionId })
+      .from(sessionSkips)
+      .where(
+        and(
+          eq(sessionSkips.userProgramId, userProgramId),
+          eq(sessionSkips.block, block),
+          eq(sessionSkips.week, week),
+        ),
+      );
+    return rows.map((r) => r.sessionId);
+  }
+
+  async add(userProgramId: Id, block: number, week: number, sessionIds: readonly Id[]) {
+    if (sessionIds.length === 0) return;
+    await this.db
+      .insert(sessionSkips)
+      .values(sessionIds.map((sessionId) => ({ userProgramId, block, week, sessionId })))
+      .onConflictDoNothing();
+  }
+}
+
 class DrizzleTrainingRepositories implements TrainingRepositories {
   readonly userPrograms: UserProgramRepository;
   readonly oneRepMaxes: OneRepMaxRepository;
   readonly bodyMetrics: BodyMetricRepository;
   readonly workouts: WorkoutRepository;
   readonly reviews: CycleReviewRepository;
+  readonly skips: SessionSkipRepository;
 
   constructor(db: DbOrTx) {
     this.userPrograms = new DrizzleUserProgramRepository(db);
@@ -260,6 +305,7 @@ class DrizzleTrainingRepositories implements TrainingRepositories {
     this.bodyMetrics = new DrizzleBodyMetricRepository(db);
     this.workouts = new DrizzleWorkoutRepository(db);
     this.reviews = new DrizzleCycleReviewRepository(db);
+    this.skips = new DrizzleSessionSkipRepository(db);
   }
 }
 

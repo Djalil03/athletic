@@ -983,6 +983,77 @@
         ]
       }
     },
+    "/api/me/today/sessions/{sessionId}": {
+      "get": {
+        "operationId": "getTodaySession",
+        "parameters": [
+          {
+            "name": "sessionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The plan of any session still open this week",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TodayDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/me/week/advance": {
+      "post": {
+        "operationId": "advanceWeek",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdvanceWeekDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The sessions left are skipped and the week closes; a repeat changes nothing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdvanceWeekResultDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "me"
+        ]
+      }
+    },
     "/api/me/workouts": {
       "post": {
         "operationId": "logWorkout",
@@ -2885,6 +2956,65 @@
           "position"
         ]
       },
+      "WeekSessionDto": {
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "done",
+              "skipped",
+              "todo"
+            ]
+          }
+        },
+        "required": [
+          "sessionId",
+          "name",
+          "status"
+        ]
+      },
+      "WeekDto": {
+        "type": "object",
+        "properties": {
+          "block": {
+            "type": "number",
+            "description": "0-based block"
+          },
+          "week": {
+            "type": "number",
+            "description": "0-based week inside the block"
+          },
+          "items": {
+            "description": "In template order",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WeekSessionDto"
+            }
+          },
+          "next": {
+            "type": "string",
+            "nullable": true,
+            "description": "The first session to do, in template order (a hint, not a queue)"
+          },
+          "stalled": {
+            "type": "boolean",
+            "description": "Open 10+ days since its first workout: offer the next week"
+          }
+        },
+        "required": [
+          "block",
+          "week",
+          "items",
+          "stalled"
+        ]
+      },
       "PlannedExerciseDto": {
         "type": "object",
         "properties": {
@@ -2982,8 +3112,12 @@
           "userProgram": {
             "$ref": "#/components/schemas/UserProgramDto"
           },
+          "week": {
+            "$ref": "#/components/schemas/WeekDto"
+          },
           "sessionId": {
-            "type": "string"
+            "type": "string",
+            "description": "The session planned below: week.next, or the one asked for"
           },
           "sessionKey": {
             "type": "string"
@@ -3018,6 +3152,7 @@
         },
         "required": [
           "userProgram",
+          "week",
           "sessionId",
           "sessionKey",
           "sessionName",
@@ -3025,6 +3160,42 @@
           "exercises",
           "cycle",
           "hasPendingReview"
+        ]
+      },
+      "AdvanceWeekDto": {
+        "type": "object",
+        "properties": {
+          "block": {
+            "type": "number",
+            "description": "0-based block of the week to close"
+          },
+          "week": {
+            "type": "number",
+            "description": "0-based week inside the block"
+          }
+        },
+        "required": [
+          "block",
+          "week"
+        ]
+      },
+      "AdvanceWeekResultDto": {
+        "type": "object",
+        "properties": {
+          "userProgram": {
+            "$ref": "#/components/schemas/UserProgramDto"
+          },
+          "skipped": {
+            "description": "Sessions of that week marked as skipped",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "userProgram",
+          "skipped"
         ]
       },
       "LoggedExerciseDto": {

@@ -1,4 +1,11 @@
-import type { Change, CyclePhase, CycleWeek, Readiness, ReviewFacts } from '@athletic/core';
+import type {
+  Change,
+  CyclePhase,
+  CycleWeek,
+  Readiness,
+  ReviewFacts,
+  WeekStatus,
+} from '@athletic/core';
 import type { Id } from '../../../shared/kernel/index.js';
 import type { ProgramTemplate } from '../domain/catalog-reader.port.js';
 import type { CycleReviewReason } from '../domain/cycle-review.js';
@@ -15,7 +22,10 @@ export interface UserProgramView {
 }
 
 export interface TodayView extends UserProgramView {
+  /** The session shown: the first to do this week, or the one asked for. */
   plan: SessionPlan;
+  /** The current week: each session done, skipped or to do, the hint, a stalled week. */
+  week: WeekStatus;
   /** The wave of the running variant, a week per entry; userProgram.position marks the current one. */
   cycle: CycleWeek[];
   /** A wave review of the block that ended waits for a decision. */

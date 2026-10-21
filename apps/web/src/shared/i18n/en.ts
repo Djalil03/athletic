@@ -20,7 +20,8 @@ export const en: Messages = {
   errors: {
     invalid_credentials: 'Wrong email or password',
     email_taken: 'This email is already registered — sign in instead',
-    not_the_current_session: 'This workout is already logged. Reload the page',
+    session_not_available: 'This workout is already logged or skipped. Reload the page',
+    week_mismatch: 'The week has already moved on. Reload the page',
     bodyweight_required: 'Add your body weight — pull-ups and dips need it',
     invalid_exercise: 'Check the marked fields',
     invalid_program: 'Check the marked fields',

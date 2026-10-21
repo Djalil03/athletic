@@ -263,8 +263,13 @@ export const userPrograms = pgTable(
     startedOn: date().notNull(),
     currentBlock: integer().notNull().default(0),
     currentWeek: integer().notNull().default(0),
-    /** Index of the next session inside the week. */
+    /**
+     * Index of the next session inside the week. Since task 015 the week is any order (done and
+     * skipped sessions decide), so this is no longer read; kept until a later cleanup.
+     */
     nextSessionPosition: integer().notNull().default(0),
+    /** Local date of the first workout of the current week (a stalled week, task 015). */
+    weekStartedOn: date(),
     /** Chosen exercise per "of choice" slot: sessionExerciseId → exerciseId. */
     choices: jsonb().$type<Record<string, string>>().notNull().default({}),
     status: userProgramStatusEnum().notNull().default('active'),
@@ -335,6 +340,27 @@ export const setLogs = pgTable(
     plannedRepsMin: integer(),
   },
   (t) => [index('set_logs_workout_idx').on(t.workoutId)],
+);
+
+/**
+ * A session of a week the athlete did not do and moved on from ("Следующая неделя", task 015).
+ * Together with the week's workouts it says what is left of the week.
+ */
+export const sessionSkips = pgTable(
+  'session_skips',
+  {
+    id: id(),
+    userProgramId: uuid()
+      .notNull()
+      .references(() => userPrograms.id, { onDelete: 'cascade' }),
+    block: integer().notNull(),
+    week: integer().notNull(),
+    sessionId: uuid()
+      .notNull()
+      .references(() => programSessions.id, { onDelete: 'cascade' }),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex('session_skips_unique').on(t.userProgramId, t.block, t.week, t.sessionId)],
 );
 
 /** What a session did to each lift: the outcome and the 1RM before / after (task 003). */

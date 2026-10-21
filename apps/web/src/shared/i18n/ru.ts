@@ -17,7 +17,8 @@ export const ru = {
   errors: {
     invalid_credentials: 'Неверный email или пароль',
     email_taken: 'Этот email уже зарегистрирован — войдите',
-    not_the_current_session: 'Эта тренировка уже записана. Обновите страницу',
+    session_not_available: 'Эта тренировка уже записана или пропущена. Обновите страницу',
+    week_mismatch: 'Неделя уже сменилась. Обновите страницу',
     bodyweight_required: 'Укажите вес тела — он нужен для турника и брусьев',
     invalid_exercise: 'Проверьте отмеченные поля',
     invalid_program: 'Проверьте отмеченные поля',

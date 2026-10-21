@@ -25,6 +25,8 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  AdvanceWeekDto,
+  AdvanceWeekResultDto,
   BodyMetricDto,
   BodyMetricInputDto,
   CycleReviewDto,
@@ -964,7 +966,182 @@ export function useGetToday<TData = Awaited<ReturnType<typeof getToday>>, TError
 
 
 
-export const getLogWorkoutUrl = () => {
+export const getGetTodaySessionUrl = (sessionId: string,) => {
+
+
+
+
+  return `/api/me/today/sessions/${sessionId}`
+}
+
+export const getTodaySession = async (sessionId: string, options?: Parameters<typeof http>[1]): Promise<TodayDto> => {
+
+  return http<TodayDto>(getGetTodaySessionUrl(sessionId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetTodaySessionQueryKey = (sessionId: string,) => {
+    return [
+    `/api/me/today/sessions/${sessionId}`
+    ] as const;
+    }
+
+
+export const getGetTodaySessionQueryOptions = <TData = Awaited<ReturnType<typeof getTodaySession>>, TError = unknown>(sessionId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTodaySession>>, TError, TData>>, request?: SecondParameter<typeof http>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetTodaySessionQueryKey(sessionId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getTodaySession>>> = ({ signal }) => getTodaySession(sessionId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: sessionId !== null && sessionId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getTodaySession>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetTodaySessionQueryResult = NonNullable<Awaited<ReturnType<typeof getTodaySession>>>
+export type GetTodaySessionQueryError = unknown
+
+
+export function useGetTodaySession<TData = Awaited<ReturnType<typeof getTodaySession>>, TError = unknown>(
+ sessionId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTodaySession>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getTodaySession>>,
+          TError,
+          Awaited<ReturnType<typeof getTodaySession>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetTodaySession<TData = Awaited<ReturnType<typeof getTodaySession>>, TError = unknown>(
+ sessionId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTodaySession>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getTodaySession>>,
+          TError,
+          Awaited<ReturnType<typeof getTodaySession>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetTodaySession<TData = Awaited<ReturnType<typeof getTodaySession>>, TError = unknown>(
+ sessionId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTodaySession>>, TError, TData>>, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetTodaySession<TData = Awaited<ReturnType<typeof getTodaySession>>, TError = unknown>(
+ sessionId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTodaySession>>, TError, TData>>, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetTodaySessionQueryOptions(sessionId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getAdvanceWeekUrl = () => {
+
+
+
+
+  return `/api/me/week/advance`
+}
+
+export const advanceWeek = async (advanceWeekDto: AdvanceWeekDto, options?: Parameters<typeof http>[1]): Promise<AdvanceWeekResultDto> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return http<AdvanceWeekResultDto>(getAdvanceWeekUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(advanceWeekDto)
+  }
+);}
+
+
+
+
+
+export const getAdvanceWeekMutationKey = () => ['advanceWeek'] as const;
+
+export const getAdvanceWeekMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof advanceWeek>>, TError,AdvanceWeekMutationVariables, TContext>, request?: SecondParameter<typeof http>}
+): UseMutationOptions<Awaited<ReturnType<typeof advanceWeek>>, TError,AdvanceWeekMutationVariables, TContext> => {
+
+const mutationKey = getAdvanceWeekMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof advanceWeek>>, AdvanceWeekMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  advanceWeek(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AdvanceWeekMutationResult = NonNullable<Awaited<ReturnType<typeof advanceWeek>>>
+    export type AdvanceWeekMutationBody = AdvanceWeekDto
+    export type AdvanceWeekMutationError = unknown
+    export type AdvanceWeekMutationVariables = {data: AdvanceWeekDto}
+
+    export const useAdvanceWeek = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof advanceWeek>>, TError,AdvanceWeekMutationVariables, TContext>, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof advanceWeek>>,
+        TError,
+        AdvanceWeekMutationVariables,
+        TContext
+      > => {
+      return useMutation(getAdvanceWeekMutationOptions(options), queryClient);
+    }
+    export const getLogWorkoutUrl = () => {
 
 
 

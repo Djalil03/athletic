@@ -143,7 +143,7 @@ describe.skipIf(!hasDb)('reliable logging', () => {
     const statuses = [a.status, b.status].sort();
     expect(statuses).toEqual([201, 400]);
     const refused = a.status === 400 ? a : b;
-    expect(refused.body.message).toBe('not_the_current_session');
+    expect(refused.body.message).toBe('session_not_available');
     expect((await http.get('/api/me/workouts').set(auth).expect(200)).body.items).toHaveLength(1);
   });
 

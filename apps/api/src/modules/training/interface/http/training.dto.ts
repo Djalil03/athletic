@@ -131,6 +131,19 @@ export class LogWorkoutDto {
   exercises: LoggedExerciseDto[];
 }
 
+/** "Следующая неделя": the week the athlete means (task 015). */
+export class AdvanceWeekDto {
+  @ApiProperty({ description: '0-based block of the week to close' })
+  @IsInt()
+  @Min(0)
+  block: number;
+
+  @ApiProperty({ description: '0-based week inside the block' })
+  @IsInt()
+  @Min(0)
+  week: number;
+}
+
 // ---------------------------------------------------------------------------
 // Outputs
 // ---------------------------------------------------------------------------
@@ -183,9 +196,33 @@ export class PlannedExerciseDto {
   previousLoad: number | null;
 }
 
+export class WeekSessionDto {
+  @ApiProperty() sessionId: string;
+  @ApiProperty() name: string;
+  @ApiProperty({ enum: ['done', 'skipped', 'todo'] }) status: 'done' | 'skipped' | 'todo';
+}
+
+/** The current week of the block: any order, skips allowed (task 015). */
+export class WeekDto {
+  @ApiProperty({ description: '0-based block' }) block: number;
+  @ApiProperty({ description: '0-based week inside the block' }) week: number;
+  @ApiProperty({ type: [WeekSessionDto], description: 'In template order' })
+  items: WeekSessionDto[];
+  @ApiPropertyOptional({
+    type: String,
+    nullable: true,
+    description: 'The first session to do, in template order (a hint, not a queue)',
+  })
+  next: string | null;
+  @ApiProperty({ description: 'Open 10+ days since its first workout: offer the next week' })
+  stalled: boolean;
+}
+
 export class TodayDto {
   @ApiProperty({ type: UserProgramDto }) userProgram: UserProgramDto;
-  @ApiProperty() sessionId: string;
+  @ApiProperty({ type: WeekDto }) week: WeekDto;
+  @ApiProperty({ description: 'The session planned below: week.next, or the one asked for' })
+  sessionId: string;
   @ApiProperty() sessionKey: string;
   @ApiProperty() sessionName: string;
   @ApiProperty() deloadWeek: boolean;
@@ -212,6 +249,12 @@ export class WorkoutResultDto {
   @ApiProperty() workoutId: string;
   @ApiProperty({ type: [ExerciseResultDto] }) results: ExerciseResultDto[];
   @ApiProperty({ type: UserProgramDto }) userProgram: UserProgramDto;
+}
+
+export class AdvanceWeekResultDto {
+  @ApiProperty({ type: UserProgramDto }) userProgram: UserProgramDto;
+  @ApiProperty({ type: [String], description: 'Sessions of that week marked as skipped' })
+  skipped: string[];
 }
 
 export class OneRepMaxDto {

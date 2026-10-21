@@ -80,6 +80,7 @@ export const userProgram = (state: Partial<UserProgramState> = {}): UserProgram 
     block: 0,
     week: 0,
     nextSessionPosition: 0,
+    weekStartedOn: null,
     choices: {},
     status: 'active',
     ...state,
@@ -90,11 +91,12 @@ export function planFor(
   oneRepMaxes: Record<string, number>,
   bodyweight: number | null,
   method: ProgressionMethod = WAVE_REVIEW,
+  sessionId = 'session-a',
 ): SessionPlan {
   return SessionPlan.build({
     method,
     userProgram: up,
-    session: up.currentSession(TEMPLATE),
+    session: up.session(TEMPLATE, sessionId)!,
     exercises: new Map([PULL_UP, DIP, LEG_PRESS, SQUAT].map((e) => [e.id, e])),
     oneRepMaxes: new Map(Object.entries(oneRepMaxes)),
     bodyweight,

@@ -59,11 +59,30 @@ export class BodyweightRequiredError extends DomainError {
   }
 }
 
-/** The client logged a session other than the one the server plans next (stale screen). */
-export class NotCurrentSessionError extends DomainError {
+/**
+ * Logged a session that is not open in the current week: not in the template, already done or
+ * skipped (task 015; a stale screen, another tab).
+ */
+export class SessionNotAvailableError extends DomainError {
   readonly kind = 'invalid';
   constructor() {
-    super('not_the_current_session');
+    super('session_not_available');
+  }
+}
+
+/** The plan of a session that is not open in the current week (GET /me/today/sessions/:id). */
+export class SessionNotInWeekError extends DomainError {
+  readonly kind = 'notFound';
+  constructor() {
+    super('session_not_available');
+  }
+}
+
+/** "Следующая неделя" for a week that is not the current one (and not the one just closed). */
+export class WeekMismatchError extends DomainError {
+  readonly kind = 'conflict';
+  constructor() {
+    super('week_mismatch');
   }
 }
 
