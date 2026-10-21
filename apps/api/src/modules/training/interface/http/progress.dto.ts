@@ -105,6 +105,8 @@ export class HistorySetDto {
   @ApiProperty({ description: 'Body weight included for weighted pull-ups / dips' })
   totalLoad: number;
   @ApiProperty() reps: number;
+  @ApiPropertyOptional({ type: Number, nullable: true, description: 'Rest before the set, s' })
+  restSeconds: number | null;
 }
 
 export class HistoryExerciseDto {
@@ -114,7 +116,8 @@ export class HistoryExerciseDto {
   @ApiPropertyOptional({
     enum: OUTCOMES,
     nullable: true,
-    description: 'Null for workouts logged before results were stored',
+    description:
+      'Null for an exercise added during the workout, a free workout, and workouts logged before results were stored',
   })
   outcome: Outcome | null;
   @ApiPropertyOptional({ type: Number, nullable: true }) missedReps: number | null;
@@ -124,7 +127,9 @@ export class HistoryExerciseDto {
 
 export class WorkoutHistoryItemDto {
   @ApiProperty() id: string;
+  @ApiProperty({ enum: ['program', 'free'] }) kind: 'program' | 'free';
   @ApiProperty() performedOn: string;
+  @ApiPropertyOptional({ type: String, nullable: true }) notes: string | null;
   @ApiPropertyOptional({ type: String, nullable: true }) sessionName: string | null;
   @ApiProperty({ enum: READINESS_VALUES }) readiness: Readiness;
   @ApiPropertyOptional({ type: Number, nullable: true }) block: number | null;

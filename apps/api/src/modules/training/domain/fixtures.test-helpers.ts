@@ -22,6 +22,11 @@ export const PULL_UP = exercise('pull-up', { bodyweightLoaded: true, repToleranc
 export const DIP = exercise('dip', { bodyweightLoaded: true, repTolerance: 0.95 });
 export const LEG_PRESS = exercise('leg-press');
 export const SQUAT = exercise('squat');
+export const PUSH_UP = exercise('push-up');
+/** The catalogue a workout may use: every exercise above (any one can go into a slot). */
+export const CATALOG: ReadonlyMap<string, ExerciseInfo> = new Map(
+  [PULL_UP, DIP, LEG_PRESS, SQUAT, PUSH_UP].map((e) => [e.id, e]),
+);
 
 const straight: ProgressionRule = { type: 'straight', sets: 3, reps: 5 };
 

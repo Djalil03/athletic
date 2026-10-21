@@ -161,6 +161,15 @@
             }
           },
           {
+            "name": "query",
+            "required": false,
+            "in": "query",
+            "description": "Part of the name (the user language, Russian as a fallback); up to 20 results",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "name": "locale",
             "required": false,
             "in": "query",
@@ -1039,6 +1048,41 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/AdvanceWeekResultDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/me/exercises/{exerciseId}/last": {
+      "get": {
+        "operationId": "getLastTime",
+        "parameters": [
+          {
+            "name": "exerciseId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "\"В прошлый раз\": the last workout with the exercise; null if never done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LastTimeDto"
                 }
               }
             }
@@ -3015,6 +3059,44 @@
           "stalled"
         ]
       },
+      "LastSetDto": {
+        "type": "object",
+        "properties": {
+          "load": {
+            "type": "number",
+            "description": "kg on the bar / belt"
+          },
+          "reps": {
+            "type": "number"
+          },
+          "restSeconds": {
+            "type": "number",
+            "nullable": true
+          }
+        },
+        "required": [
+          "load",
+          "reps"
+        ]
+      },
+      "LastTimeDto": {
+        "type": "object",
+        "properties": {
+          "performedOn": {
+            "type": "string"
+          },
+          "sets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LastSetDto"
+            }
+          }
+        },
+        "required": [
+          "performedOn",
+          "sets"
+        ]
+      },
       "PlannedExerciseDto": {
         "type": "object",
         "properties": {
@@ -3091,6 +3173,15 @@
             "type": "number",
             "nullable": true,
             "description": "Main lift: this week at the 1RM before the last increment (the lowering hint); null without one"
+          },
+          "lastTime": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LastTimeDto"
+              }
+            ]
           }
         },
         "required": [
@@ -3198,25 +3289,47 @@
           "skipped"
         ]
       },
+      "LoggedSetDto": {
+        "type": "object",
+        "properties": {
+          "load": {
+            "type": "number",
+            "description": "Weight on the bar / belt, kg (added weight for pull-ups and dips)"
+          },
+          "reps": {
+            "type": "number"
+          },
+          "restSeconds": {
+            "type": "number",
+            "nullable": true,
+            "description": "Rest before the set, seconds; kept only within 15–900"
+          }
+        },
+        "required": [
+          "load",
+          "reps"
+        ]
+      },
       "LoggedExerciseDto": {
         "type": "object",
         "properties": {
           "sessionExerciseId": {
-            "type": "string"
+            "type": "string",
+            "description": "The slot it was done in; absent for an exercise added during the workout"
           },
           "exerciseId": {
             "type": "string",
-            "description": "The exercise actually done (may be an alternative)"
+            "description": "The exercise actually done: any exercise of the catalogue"
           },
           "sets": {
+            "description": "0–20 sets",
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/SetInputDto"
+              "$ref": "#/components/schemas/LoggedSetDto"
             }
           }
         },
         "required": [
-          "sessionExerciseId",
           "exerciseId",
           "sets"
         ]
@@ -3228,11 +3341,22 @@
             "type": "string",
             "description": "Idempotency key: made once when the workout is opened, sent again on retries"
           },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "program",
+              "free"
+            ],
+            "default": "program",
+            "description": "free: outside any programme, no userProgramId / sessionId, no week, no 1RM"
+          },
           "userProgramId": {
-            "type": "string"
+            "type": "string",
+            "description": "Required for a programme workout"
           },
           "sessionId": {
-            "type": "string"
+            "type": "string",
+            "description": "Required for a programme workout"
           },
           "readiness": {
             "type": "string",
@@ -3240,7 +3364,8 @@
               "green",
               "orange",
               "red"
-            ]
+            ],
+            "description": "Required for a programme workout"
           },
           "performedOn": {
             "type": "string",
@@ -3254,6 +3379,7 @@
             "type": "string"
           },
           "exercises": {
+            "description": "In the order done; a slot left out was not done",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/LoggedExerciseDto"
@@ -3262,9 +3388,6 @@
         },
         "required": [
           "clientId",
-          "userProgramId",
-          "sessionId",
-          "readiness",
           "performedOn",
           "exercises"
         ]
@@ -3274,6 +3397,10 @@
         "properties": {
           "exerciseId": {
             "type": "string"
+          },
+          "position": {
+            "type": "number",
+            "description": "Place of the exercise in the workout"
           },
           "outcome": {
             "type": "string",
@@ -3298,6 +3425,7 @@
         },
         "required": [
           "exerciseId",
+          "position",
           "outcome",
           "missedReps"
         ]
@@ -3309,19 +3437,26 @@
             "type": "string"
           },
           "results": {
+            "description": "Per slot done; added exercises and free workouts have none",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ExerciseResultDto"
             }
           },
           "userProgram": {
-            "$ref": "#/components/schemas/UserProgramDto"
+            "nullable": true,
+            "description": "Null for a free workout",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserProgramDto"
+              }
+            ]
           }
         },
         "required": [
           "workoutId",
-          "results",
-          "userProgram"
+          "results"
         ]
       },
       "ChangeDto": {
@@ -3513,6 +3648,11 @@
           },
           "reps": {
             "type": "number"
+          },
+          "restSeconds": {
+            "type": "number",
+            "nullable": true,
+            "description": "Rest before the set, s"
           }
         },
         "required": [
@@ -3545,7 +3685,7 @@
               "firstSession"
             ],
             "nullable": true,
-            "description": "Null for workouts logged before results were stored"
+            "description": "Null for an exercise added during the workout, a free workout, and workouts logged before results were stored"
           },
           "missedReps": {
             "type": "number",
@@ -3572,8 +3712,19 @@
           "id": {
             "type": "string"
           },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "program",
+              "free"
+            ]
+          },
           "performedOn": {
             "type": "string"
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true
           },
           "sessionName": {
             "type": "string",
@@ -3614,6 +3765,7 @@
         },
         "required": [
           "id",
+          "kind",
           "performedOn",
           "readiness",
           "exercises"

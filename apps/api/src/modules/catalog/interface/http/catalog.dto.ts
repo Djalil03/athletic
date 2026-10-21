@@ -5,7 +5,7 @@ import {
   type ProgressionMethodType,
 } from '@athletic/core';
 import { ApiExtraModels, ApiProperty, ApiPropertyOptional, getSchemaPath } from '@nestjs/swagger';
-import { IsIn, IsOptional, IsString } from 'class-validator';
+import { IsIn, IsOptional, IsString, MaxLength } from 'class-validator';
 
 export class ExerciseDto {
   @ApiProperty() id: string;
@@ -28,6 +28,13 @@ export class ExerciseQueryDto {
   @ApiPropertyOptional() @IsOptional() @IsString() muscle?: string;
   @ApiPropertyOptional() @IsOptional() @IsString() movement?: string;
   @ApiPropertyOptional() @IsOptional() @IsString() equipment?: string;
+  @ApiPropertyOptional({
+    description: 'Part of the name (the user language, Russian as a fallback); up to 20 results',
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(60)
+  query?: string;
   @ApiPropertyOptional({ enum: ['ru', 'kk', 'en'] })
   @IsOptional()
   @IsIn(['ru', 'kk', 'en'])

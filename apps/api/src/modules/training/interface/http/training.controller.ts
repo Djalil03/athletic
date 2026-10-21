@@ -1,15 +1,26 @@
 import type { Locale } from '@athletic/core';
-import { Body, Controller, Get, HttpCode, Param, Post, Put, Res } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  Put,
+  Res,
+} from '@nestjs/common';
 import { ApiBearerAuth, ApiCreatedResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { CurrentUser, type AuthUser } from '../../../../shared/http/auth.js';
 import { RequestLocale } from '../../../../shared/http/locale.js';
 import { AddBodyMetric } from '../../application/add-body-metric.use-case.js';
 import { AdvanceWeek } from '../../application/advance-week.use-case.js';
 import { GetActiveProgram } from '../../application/get-active-program.use-case.js';
+import { GetLastTime } from '../../application/get-last-time.use-case.js';
 import { GetTodayPlan } from '../../application/get-today-plan.use-case.js';
 import { GetUserProgram } from '../../application/get-user-program.use-case.js';
 import { ListOneRepMaxes } from '../../application/list-one-rep-maxes.use-case.js';
-import { LogWorkout } from '../../application/log-workout.use-case.js';
+import { LogWorkout, type LogWorkoutInput } from '../../application/log-workout.use-case.js';
 import { SetOneRepMaxes } from '../../application/set-one-rep-maxes.use-case.js';
 import { StartProgram } from '../../application/start-program.use-case.js';
 import {
@@ -23,6 +34,7 @@ import {
   AdvanceWeekDto,
   AdvanceWeekResultDto,
   BodyMetricInputDto,
+  LastTimeDto,
   LogWorkoutDto,
   OneRepMaxDto,
   OneRepMaxInputDto,
@@ -46,6 +58,7 @@ export class TrainingController {
     private readonly today: GetTodayPlan,
     private readonly log: LogWorkout,
     private readonly advance: AdvanceWeek,
+    private readonly lastTime: GetLastTime,
   ) {}
 
   @Post('body-metrics')
@@ -135,6 +148,18 @@ export class TrainingController {
     return toAdvanceWeekResultDto(await this.advance.execute(user.id, dto, locale));
   }
 
+  @Get('exercises/:exerciseId/last')
+  @ApiOkResponse({
+    type: LastTimeDto,
+    description: '"В прошлый раз": the last workout with the exercise; null if never done',
+  })
+  getLastTime(
+    @CurrentUser() user: AuthUser,
+    @Param('exerciseId', ParseUUIDPipe) exerciseId: string,
+  ): Promise<LastTimeDto | null> {
+    return this.lastTime.execute(user.id, exerciseId);
+  }
+
   @Post('workouts')
   @ApiCreatedResponse({ type: WorkoutResultDto, description: 'Recorded' })
   @ApiOkResponse({
@@ -147,7 +172,18 @@ export class TrainingController {
     @RequestLocale() locale: Locale,
     @Res({ passthrough: true }) res: { status(code: number): unknown },
   ): Promise<WorkoutResultDto> {
-    const { view, replayed } = await this.log.execute(user.id, dto, locale);
+    // The DTO checks that a programme workout names its programme, session and readiness.
+    const input: LogWorkoutInput =
+      dto.kind === 'free'
+        ? { ...dto, kind: 'free' }
+        : {
+            ...dto,
+            kind: 'program',
+            userProgramId: dto.userProgramId!,
+            sessionId: dto.sessionId!,
+            readiness: dto.readiness!,
+          };
+    const { view, replayed } = await this.log.execute(user.id, input, locale);
     if (replayed) res.status(200);
     return toWorkoutResultDto(view);
   }

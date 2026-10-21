@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, asc, desc, eq, inArray } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm';
 import type { Db, DbOrTx } from '../../../shared/db/client.js';
 import { DB } from '../../../shared/db/db.module.js';
 import {
@@ -21,6 +21,7 @@ import type {
   OneRepMaxOrigin,
   OneRepMaxRecord,
   OneRepMaxRepository,
+  LastTime,
   RecordedWorkout,
   SessionSkipRepository,
   TrainingRepositories,
@@ -160,11 +161,62 @@ class DrizzleBodyMetricRepository implements BodyMetricRepository {
 class DrizzleWorkoutRepository implements WorkoutRepository {
   constructor(private readonly db: DbOrTx) {}
 
+  async lockForUser(userId: Id): Promise<void> {
+    // Released with the transaction; keyed by the user (hashtext of the id).
+    await this.db.execute(sql`select pg_advisory_xact_lock(hashtext(${'workouts:' + userId}))`);
+  }
+
+  async lastSets(userId: Id, exerciseIds: readonly Id[]): Promise<Map<Id, LastTime>> {
+    const ids = [...new Set(exerciseIds)];
+    if (ids.length === 0) return new Map();
+    // The latest workout with each exercise, then its sets of that exercise in order.
+    const latest = await this.db
+      .selectDistinctOn([setLogs.exerciseId], {
+        exerciseId: setLogs.exerciseId,
+        workoutId: workouts.id,
+        performedOn: workouts.performedOn,
+      })
+      .from(setLogs)
+      .innerJoin(workouts, eq(workouts.id, setLogs.workoutId))
+      .where(and(eq(workouts.userId, userId), inArray(setLogs.exerciseId, ids)))
+      .orderBy(setLogs.exerciseId, desc(workouts.performedOn), desc(workouts.createdAt));
+    if (latest.length === 0) return new Map();
+    const sets = await this.db
+      .select()
+      .from(setLogs)
+      .where(
+        inArray(
+          setLogs.workoutId,
+          latest.map((l) => l.workoutId),
+        ),
+      )
+      .orderBy(asc(setLogs.position), asc(setLogs.setIndex));
+    return new Map(
+      latest.map((l) => {
+        const own = sets.filter(
+          (s) => s.workoutId === l.workoutId && s.exerciseId === l.exerciseId,
+        );
+        // Logged twice in that workout: the first entry, as history shows it.
+        const first = own[0]?.position;
+        return [
+          l.exerciseId,
+          {
+            performedOn: l.performedOn,
+            sets: own
+              .filter((s) => s.position === first)
+              .map((s) => ({ load: s.load, reps: s.reps, restSeconds: s.restSeconds })),
+          },
+        ];
+      }),
+    );
+  }
+
   async add(userId: Id, log: WorkoutLog): Promise<Id> {
     const [workout] = await this.db
       .insert(workouts)
       .values({
         userId,
+        kind: log.kind,
         clientId: log.clientId,
         userProgramId: log.userProgramId,
         sessionId: log.sessionId,
@@ -191,7 +243,7 @@ class DrizzleWorkoutRepository implements WorkoutRepository {
     if (log.results.length) {
       await this.db
         .insert(workoutExerciseResults)
-        .values(log.results.map((r, position) => ({ ...r, position, workoutId: workout.id })));
+        .values(log.results.map((r) => ({ ...r, workoutId: workout.id })));
     }
     return workout.id;
   }
@@ -220,6 +272,7 @@ class DrizzleWorkoutRepository implements WorkoutRepository {
         .filter((s) => s.workoutId === w.id)
         .map((s) => ({
           exerciseId: s.exerciseId,
+          sessionExerciseId: s.sessionExerciseId,
           load: s.load,
           reps: s.reps,
           plannedLoad: s.plannedLoad,
@@ -253,9 +306,11 @@ class DrizzleWorkoutRepository implements WorkoutRepository {
       .orderBy(asc(workoutExerciseResults.position));
     return {
       workoutId: workout.id,
+      kind: workout.kind,
       sessionId: workout.sessionId,
       results: results.map((r) => ({
         exerciseId: r.exerciseId,
+        position: r.position,
         outcome: r.outcome,
         missedReps: r.missedReps,
         oneRepMaxBefore: r.oneRepMaxBefore,

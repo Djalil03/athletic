@@ -13,7 +13,7 @@ export interface HistoryExerciseDto {
   name: string;
   sets: HistorySetDto[];
   /**
-     * Null for workouts logged before results were stored
+     * Null for an exercise added during the workout, a free workout, and workouts logged before results were stored
      * @nullable
      */
   outcome?: HistoryExerciseDtoOutcome;

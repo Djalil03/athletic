@@ -50,10 +50,15 @@ export function toTodayDto(view: TodayView): TodayDto {
   };
 }
 
-export const toWorkoutResultDto = (view: WorkoutResultView): WorkoutResultDto => ({
-  workoutId: view.workoutId,
-  results: [...view.results],
-  userProgram: toUserProgramDto(view),
+export const toWorkoutResultDto = ({
+  workoutId,
+  results,
+  userProgram,
+  template,
+}: WorkoutResultView): WorkoutResultDto => ({
+  workoutId,
+  results: [...results],
+  userProgram: userProgram && template ? toUserProgramDto({ userProgram, template }) : null,
 });
 
 export const toAdvanceWeekResultDto = (view: AdvanceWeekView): AdvanceWeekResultDto => ({

@@ -50,9 +50,22 @@ export interface BodyMetricRepository {
   latest(userId: Id): Promise<number | null>;
 }
 
+/** "В прошлый раз": the sets of the last workout (any kind) with an exercise (task 016). */
+export interface LastTime {
+  performedOn: string;
+  sets: { load: number; reps: number; restSeconds: number | null }[];
+}
+
 export interface WorkoutRepository {
+  /**
+   * Serialises the user's workouts until the transaction ends (a free workout has no programme
+   * row to lock): the same clientId twice at once is recorded once.
+   */
+  lockForUser(userId: Id): Promise<void>;
   /** The workout with its sets and per-exercise results; returns the workout id. */
   add(userId: Id, log: WorkoutLog): Promise<Id>;
+  /** Per exercise, the sets of the last workout that has it. */
+  lastSets(userId: Id, exerciseIds: readonly Id[]): Promise<Map<Id, LastTime>>;
   /** A workout already recorded under this idempotency key, with its stored results. */
   findByClientId(userId: Id, clientId: Id): Promise<RecordedWorkout | null>;
   /** The workouts of one block of a programme, with their sets (for the wave review). */
@@ -78,6 +91,7 @@ export interface CycleReviewRepository {
 
 export interface RecordedWorkout {
   workoutId: Id;
+  kind: 'program' | 'free';
   sessionId: Id | null;
   /** In the order they were logged. */
   results: ExerciseResult[];
@@ -126,6 +140,7 @@ export interface BodyMetricPoint {
 
 export interface WorkoutHistoryEntry {
   id: Id;
+  kind: 'program' | 'free';
   performedOn: string;
   createdAt: Date;
   userProgramId: Id | null;
@@ -133,10 +148,11 @@ export interface WorkoutHistoryEntry {
   readiness: Readiness;
   block: number | null;
   week: number | null;
-  /** In the order they were logged. */
+  notes: string | null;
+  /** In the order they were done. */
   exercises: {
     exerciseId: Id;
-    sets: { load: number; totalLoad: number; reps: number }[];
+    sets: { load: number; totalLoad: number; reps: number; restSeconds: number | null }[];
     /** Null for workouts logged before results were stored. */
     result: {
       outcome: ResultOutcome;

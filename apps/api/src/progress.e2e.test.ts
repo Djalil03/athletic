@@ -299,6 +299,7 @@ describe.skipIf(!hasDb)('progress', () => {
       load: expect.any(Number),
       totalLoad: expect.any(Number),
       reps: expect.any(Number),
+      restSeconds: null,
     });
 
     const bad = await http

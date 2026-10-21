@@ -53,11 +53,12 @@ export class SessionPlanner {
     if (!session) throw new ProgramHasNoSessionsError();
 
     const ids = SessionPlan.exerciseIds(session);
-    const [exercises, oneRepMaxes, bodyweight, decided] = await Promise.all([
+    const [exercises, oneRepMaxes, bodyweight, decided, lastTimes] = await Promise.all([
       this.catalog.exercisesByIds(ids, locale),
       repos.oneRepMaxes.forExercises(userProgram.userId, ids),
       repos.bodyMetrics.latest(userProgram.userId),
       repos.reviews.decided(userProgram.id),
+      repos.workouts.lastSets(userProgram.userId, ids),
     ]);
     // A variant without a method (should not happen: programmes are validated) changes nothing.
     const method = template.progression[userProgram.variant] ?? { type: 'none' };
@@ -69,6 +70,7 @@ export class SessionPlanner {
       bodyweight,
       method,
       previousOneRepMaxes: previousOneRepMaxes(decided),
+      lastTimes,
     });
   }
 }

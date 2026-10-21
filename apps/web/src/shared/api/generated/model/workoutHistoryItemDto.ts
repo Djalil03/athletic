@@ -6,12 +6,16 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { HistoryExerciseDto } from './historyExerciseDto';
+import type { WorkoutHistoryItemDtoKind } from './workoutHistoryItemDtoKind';
 import type { WorkoutHistoryItemDtoPhase } from './workoutHistoryItemDtoPhase';
 import type { WorkoutHistoryItemDtoReadiness } from './workoutHistoryItemDtoReadiness';
 
 export interface WorkoutHistoryItemDto {
   id: string;
+  kind: WorkoutHistoryItemDtoKind;
   performedOn: string;
+  /** @nullable */
+  notes?: string | null;
   /** @nullable */
   sessionName?: string | null;
   readiness: WorkoutHistoryItemDtoReadiness;

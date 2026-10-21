@@ -12,4 +12,9 @@ export interface HistorySetDto {
   /** Body weight included for weighted pull-ups / dips */
   totalLoad: number;
   reps: number;
+  /**
+     * Rest before the set, s
+     * @nullable
+     */
+  restSeconds?: number | null;
 }

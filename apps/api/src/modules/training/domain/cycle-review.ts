@@ -61,7 +61,14 @@ export interface BlockWorkout {
   sessionId: Id | null;
   week: number | null;
   readiness: Readiness;
-  sets: { exerciseId: Id; load: number; reps: number; plannedLoad: number | null }[];
+  sets: {
+    exerciseId: Id;
+    /** The slot the set was done in; null for added exercises and sets logged before task 016. */
+    sessionExerciseId: Id | null;
+    load: number;
+    reps: number;
+    plannedLoad: number | null;
+  }[];
 }
 
 /** A main lift of the variant to review: the first main slot of each exercise. */
@@ -118,7 +125,14 @@ export function blockSessions(
       },
     );
     const workout = workouts.find((w) => w.sessionId === reviewed.sessionId && w.week === week);
-    const sets = workout?.sets.filter((s) => options.has(s.exerciseId)) ?? [];
+    // The slot's sets, whatever exercise was done in it (task 016); sets logged before the slot
+    // was stored are matched by the slot's exercise and alternatives.
+    const sets =
+      workout?.sets.filter((s) =>
+        s.sessionExerciseId !== null
+          ? s.sessionExerciseId === reviewed.slot.id
+          : options.has(s.exerciseId),
+      ) ?? [];
     return {
       deload: shape.deload,
       modified: false,

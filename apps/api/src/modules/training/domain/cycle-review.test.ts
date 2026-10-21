@@ -51,8 +51,8 @@ describe('blockSessions', () => {
         week: 1,
         readiness: 'orange',
         sets: [
-          { exerciseId: 'pull-up', load: 20, reps: 5, plannedLoad: 20 },
-          { exerciseId: 'dip', load: 30, reps: 5, plannedLoad: null },
+          { exerciseId: 'pull-up', sessionExerciseId: 'a1', load: 20, reps: 5, plannedLoad: 20 },
+          { exerciseId: 'dip', sessionExerciseId: 'a2', load: 30, reps: 5, plannedLoad: null },
         ],
       },
       { sessionId: 'session-b', week: 0, readiness: 'green', sets: [] },

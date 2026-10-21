@@ -13,6 +13,7 @@ import type {
   TemplateSlot,
 } from './catalog-reader.port.js';
 import { NoRuleError } from './errors.js';
+import type { LastTime } from './repositories.js';
 import type { UserProgram } from './user-program.js';
 
 /** One slot of today's plan (field order = the API response). */
@@ -41,6 +42,8 @@ export interface PlannedSlot {
    * lowering hint offers after a clear miss (task 010, SPEC R11); null without an increment.
    */
   previousLoad: number | null;
+  /** "В прошлый раз": the sets of the last workout (any kind) with this exercise (task 016). */
+  lastTime: LastTime | null;
 }
 
 export interface SessionPlanInput {
@@ -54,6 +57,8 @@ export interface SessionPlanInput {
   method: ProgressionMethod;
   /** The 1RM before the last wave-review increment, per exercise. */
   previousOneRepMaxes?: ReadonlyMap<Id, number>;
+  /** "В прошлый раз" per exercise. */
+  lastTimes?: ReadonlyMap<Id, LastTime>;
 }
 
 /** Sets/reps of a rule without a 1RM (so the UI can still show "3 × 6–8"). */
@@ -92,6 +97,7 @@ export class SessionPlan {
     bodyweight,
     method,
     previousOneRepMaxes = new Map(),
+    lastTimes = new Map(),
   }: SessionPlanInput): SessionPlan {
     const position = userProgram.position;
     const planned = session.exercises.map((se): PlannedSlot => {
@@ -135,6 +141,7 @@ export class SessionPlan {
         belowBodyweight: plan?.load.belowBodyweight ?? false,
         oneRepMax,
         previousLoad,
+        lastTime: lastTimes.get(exercise.id) ?? null,
       };
     });
     return new SessionPlan(session, planned, bodyweight, oneRepMaxes, method);

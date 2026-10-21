@@ -6,6 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { ExerciseDto } from './exerciseDto';
+import type { LastTimeDto } from './lastTimeDto';
 import type { PlannedExerciseDtoRole } from './plannedExerciseDtoRole';
 import type { SetModifiersDto } from './setModifiersDto';
 
@@ -44,4 +45,6 @@ export interface PlannedExerciseDto {
      * @nullable
      */
   previousLoad?: number | null;
+  /** @nullable */
+  lastTime?: LastTimeDto | null;
 }

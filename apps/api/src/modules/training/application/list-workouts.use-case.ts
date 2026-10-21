@@ -78,7 +78,9 @@ export class ListWorkouts {
         const context = w.userProgramId ? contexts.get(w.userProgramId) : undefined;
         return {
           id: w.id,
+          kind: w.kind,
           performedOn: w.performedOn,
+          notes: w.notes,
           sessionName: context?.sessionName(w.sessionId) ?? null,
           readiness: w.readiness,
           block: w.block,

@@ -6,6 +6,7 @@ import { Clock } from './application/clock.js';
 import { DecideCycleReview, GetCycleReview } from './application/cycle-review.use-cases.js';
 import { CycleReviewer } from './application/cycle-reviewer.js';
 import { GetActiveProgram } from './application/get-active-program.use-case.js';
+import { GetLastTime } from './application/get-last-time.use-case.js';
 import { GetOneRepMaxHistory } from './application/get-one-rep-max-history.use-case.js';
 import { GetTodayPlan } from './application/get-today-plan.use-case.js';
 import { GetUserProgram } from './application/get-user-program.use-case.js';
@@ -51,6 +52,7 @@ import { TrainingController } from './interface/http/training.controller.js';
     GetUserProgram,
     GetTodayPlan,
     LogWorkout,
+    GetLastTime,
     GetOneRepMaxHistory,
     ListProgressExercises,
     ListBodyMetrics,

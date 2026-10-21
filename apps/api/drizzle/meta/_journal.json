@@ -43,6 +43,13 @@
       "when": 1792593831297,
       "tag": "0005_flexible_week",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1792595046824,
+      "tag": "0006_editable_workout",
+      "breakpoints": true
     }
   ]
 }

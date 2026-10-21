@@ -93,14 +93,6 @@ export class UnknownSessionExerciseError extends DomainError {
   }
 }
 
-/** Logged an exercise that is neither the slot's exercise nor one of its alternatives. */
-export class ExerciseNotAllowedError extends DomainError {
-  readonly kind = 'invalid';
-  constructor() {
-    super('exercise_not_allowed_here');
-  }
-}
-
 /** GET /me/workouts got a cursor this API did not hand out. */
 export class InvalidCursorError extends DomainError {
   readonly kind = 'invalid';

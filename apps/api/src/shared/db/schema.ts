@@ -48,6 +48,8 @@ export const oneRepMaxSourceEnum = pgEnum('one_rep_max_source', [
   'review',
 ]);
 export const reviewDecidedByEnum = pgEnum('review_decided_by', ['user', 'auto']);
+/** A session of a programme, or a free workout outside any programme (task 016). */
+export const workoutKindEnum = pgEnum('workout_kind', ['program', 'free']);
 export const exerciseOutcomeEnum = pgEnum('exercise_outcome', [
   'complete',
   'nearMiss',
@@ -303,6 +305,8 @@ export const workouts = pgTable(
       .references(() => users.id, { onDelete: 'cascade' }),
     userProgramId: uuid().references(() => userPrograms.id, { onDelete: 'set null' }),
     sessionId: uuid().references(() => programSessions.id, { onDelete: 'set null' }),
+    /** Free workouts have no programme, session, block or week (task 016). */
+    kind: workoutKindEnum().notNull().default('program'),
     /** Idempotency key made by the client when the workout is opened (task 007). */
     clientId: uuid().notNull(),
     /** The athlete's local date, sent by the client. */
@@ -330,7 +334,13 @@ export const setLogs = pgTable(
     exerciseId: uuid()
       .notNull()
       .references(() => exercises.id),
+    /** The slot it was done in; null for an exercise added during the workout or a free one. */
+    sessionExerciseId: uuid().references(() => sessionExercises.id, { onDelete: 'set null' }),
+    /** Place of the exercise in the workout, as it was done (task 016). */
+    position: integer().notNull().default(0),
     setIndex: integer().notNull(),
+    /** Rest before this set, seconds (15–900, else not kept). */
+    restSeconds: integer(),
     /** What was on the bar / belt. */
     load: real().notNull(),
     /** load + body weight for weighted body-weight lifts. */

@@ -10,6 +10,11 @@ import type { UserProgramDto } from './userProgramDto';
 
 export interface WorkoutResultDto {
   workoutId: string;
+  /** Per slot done; added exercises and free workouts have none */
   results: ExerciseResultDto[];
-  userProgram: UserProgramDto;
+  /**
+     * Null for a free workout
+     * @nullable
+     */
+  userProgram?: UserProgramDto | null;
 }

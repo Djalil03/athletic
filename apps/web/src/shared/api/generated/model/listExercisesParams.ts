@@ -11,5 +11,9 @@ export type ListExercisesParams = {
 muscle?: string;
 movement?: string;
 equipment?: string;
+/**
+ * Part of the name (the user language, Russian as a fallback); up to 20 results
+ */
+query?: string;
 locale?: ListExercisesLocale;
 };

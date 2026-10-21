@@ -9,6 +9,8 @@ import type { ExerciseResultDtoOutcome } from './exerciseResultDtoOutcome';
 
 export interface ExerciseResultDto {
   exerciseId: string;
+  /** Place of the exercise in the workout */
+  position: number;
   outcome: ExerciseResultDtoOutcome;
   missedReps: number;
   /** @nullable */

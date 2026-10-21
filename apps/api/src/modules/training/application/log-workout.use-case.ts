@@ -8,18 +8,21 @@ import {
   UserProgramNotFoundError,
 } from '../domain/errors.js';
 import { assertLocalDate } from '../domain/local-date.js';
-import { TRAINING_UNIT_OF_WORK, type TrainingUnitOfWork } from '../domain/repositories.js';
-import { WorkoutLog, type WorkoutInput } from '../domain/workout-log.js';
+import {
+  TRAINING_UNIT_OF_WORK,
+  type TrainingRepositories,
+  type TrainingUnitOfWork,
+} from '../domain/repositories.js';
+import { WorkoutLog, type FreeWorkoutInput, type WorkoutInput } from '../domain/workout-log.js';
 import { Clock } from './clock.js';
 import { CycleReviewer } from './cycle-reviewer.js';
 import { SessionPlanner } from './session-planner.js';
 import type { WorkoutResultView } from './views.js';
 import { WeekCloser } from './week-closer.js';
 
-export interface LogWorkoutInput extends WorkoutInput {
-  userProgramId: Id;
-  bodyweightKg?: number;
-}
+export type LogWorkoutInput =
+  | (WorkoutInput & { kind?: 'program'; userProgramId: Id; bodyweightKg?: number })
+  | (FreeWorkoutInput & { kind: 'free'; bodyweightKg?: number });
 
 export interface LogWorkoutOutcome {
   view: WorkoutResultView;
@@ -30,9 +33,11 @@ export interface LogWorkoutOutcome {
 /**
  * Records the workout against a plan recomputed here (the client never decides the weights),
  * updates 1RMs and closes the week when nothing is left of it. Any session still open this week
- * can be logged, in any order (task 015). All or nothing, and exactly once per clientId: the
- * programme row is locked for the whole transaction, so a repeat (bad gym Wi-Fi, a double tap)
- * waits for the first one and then gets the same answer back instead of a second workout.
+ * can be logged, in any order (task 015), as it was really done: other exercises, added ones,
+ * any sets, another order, rest (task 016). Or a free workout outside the programme.
+ * All or nothing, and exactly once per clientId: the programme row (or, for a free workout, the
+ * user) is locked for the whole transaction, so a repeat (bad gym Wi-Fi, a double tap) waits for
+ * the first one and then gets the same answer back instead of a second workout.
  */
 @Injectable()
 export class LogWorkout {
@@ -48,7 +53,25 @@ export class LogWorkout {
   async execute(userId: Id, input: LogWorkoutInput, locale: Locale): Promise<LogWorkoutOutcome> {
     const today = this.clock.utcToday();
     assertLocalDate(input.performedOn, today);
+    return input.kind === 'free'
+      ? this.free(userId, input, locale)
+      : this.program(userId, input, locale, today);
+  }
 
+  /** Every exercise the workout names, from the catalogue (an unknown id is refused later). */
+  private exercisesOf(input: { exercises: { exerciseId: Id }[] }, locale: Locale) {
+    return this.catalog.exercisesByIds(
+      [...new Set(input.exercises.map((e) => e.exerciseId))],
+      locale,
+    );
+  }
+
+  private async program(
+    userId: Id,
+    input: Extract<LogWorkoutInput, { userProgramId: Id }>,
+    locale: Locale,
+    today: string,
+  ): Promise<LogWorkoutOutcome> {
     return this.uow.transaction(async (repos) => {
       const userProgram = await repos.userPrograms.lockOwned(userId, input.userProgramId);
       if (!userProgram) throw new UserProgramNotFoundError();
@@ -58,7 +81,7 @@ export class LogWorkout {
       if (earlier) {
         if (earlier.sessionId !== input.sessionId) throw new ClientIdReusedError();
         // Templates in use are never deleted (user_programs references them).
-        const template = (await this.catalog.programTemplate(userProgram.programId, locale))!;
+        const template = await this.catalog.programTemplate(userProgram.programId, locale);
         const view = {
           workoutId: earlier.workoutId,
           results: earlier.results,
@@ -77,11 +100,14 @@ export class LogWorkout {
 
       // The first session of a new block: a review still open is closed as keep (SPEC R9).
       await this.reviewer.closePending(repos, userProgram.id);
-      if (input.bodyweightKg) {
-        await repos.bodyMetrics.add(userId, input.bodyweightKg, input.performedOn);
-      }
+      await this.bodyweight(repos, userId, input);
       const plan = await this.planner.plan(userProgram, template, input.sessionId, locale, repos);
-      const log = WorkoutLog.record(userProgram, plan, input);
+      const log = WorkoutLog.record(
+        userProgram,
+        plan,
+        input,
+        await this.exercisesOf(input, locale),
+      );
 
       const workoutId = await repos.workouts.add(userId, log);
       for (const [exerciseId, value] of log.oneRepMaxUpdates) {
@@ -95,5 +121,47 @@ export class LogWorkout {
       else await repos.userPrograms.save(userProgram);
       return { view: { workoutId, results: log.results, userProgram, template }, replayed: false };
     });
+  }
+
+  /** A free workout (SPEC F1): history and "в прошлый раз" only — no week, never a 1RM. */
+  private async free(
+    userId: Id,
+    input: Extract<LogWorkoutInput, { kind: 'free' }>,
+    locale: Locale,
+  ): Promise<LogWorkoutOutcome> {
+    return this.uow.transaction(async (repos) => {
+      await repos.workouts.lockForUser(userId);
+      const earlier = await repos.workouts.findByClientId(userId, input.clientId);
+      if (earlier) {
+        if (earlier.kind !== 'free') throw new ClientIdReusedError();
+        const view = {
+          workoutId: earlier.workoutId,
+          results: [],
+          userProgram: null,
+          template: null,
+        };
+        return { view, replayed: true };
+      }
+      await this.bodyweight(repos, userId, input);
+      const log = WorkoutLog.recordFree(
+        input,
+        await this.exercisesOf(input, locale),
+        await repos.bodyMetrics.latest(userId),
+      );
+      const workoutId = await repos.workouts.add(userId, log);
+      return {
+        view: { workoutId, results: [], userProgram: null, template: null },
+        replayed: false,
+      };
+    });
+  }
+
+  private async bodyweight(
+    repos: TrainingRepositories,
+    userId: Id,
+    input: { bodyweightKg?: number; performedOn: string },
+  ): Promise<void> {
+    if (input.bodyweightKg)
+      await repos.bodyMetrics.add(userId, input.bodyweightKg, input.performedOn);
   }
 }

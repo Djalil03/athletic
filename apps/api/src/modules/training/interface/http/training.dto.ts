@@ -15,6 +15,7 @@ import {
   Matches,
   Max,
   Min,
+  ValidateIf,
   ValidateNested,
 } from 'class-validator';
 import { CycleWeekDto, ExerciseDto, SetModifiersDto } from '../../../catalog/index.js';
@@ -92,18 +93,37 @@ export class BodyMetricInputDto {
   measuredOn: string;
 }
 
+/** A set as the notebook logged it (task 016). */
+export class LoggedSetDto extends SetInputDto {
+  @ApiPropertyOptional({
+    type: Number,
+    nullable: true,
+    description: 'Rest before the set, seconds; kept only within 15–900',
+  })
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(86_400)
+  restSeconds?: number | null;
+}
+
 export class LoggedExerciseDto {
-  @ApiProperty() @IsUUID() sessionExerciseId: string;
-  @ApiProperty({ description: 'The exercise actually done (may be an alternative)' })
+  @ApiPropertyOptional({
+    description: 'The slot it was done in; absent for an exercise added during the workout',
+  })
+  @IsOptional()
+  @IsUUID()
+  sessionExerciseId?: string;
+  @ApiProperty({ description: 'The exercise actually done: any exercise of the catalogue' })
   @IsUUID()
   exerciseId: string;
 
-  @ApiProperty({ type: [SetInputDto] })
+  @ApiProperty({ type: [LoggedSetDto], description: '0–20 sets' })
   @IsArray()
-  @ArrayMaxSize(30)
+  @ArrayMaxSize(20)
   @ValidateNested({ each: true })
-  @Type(() => SetInputDto)
-  sets: SetInputDto[];
+  @Type(() => LoggedSetDto)
+  sets: LoggedSetDto[];
 }
 
 export class LogWorkoutDto {
@@ -113,9 +133,29 @@ export class LogWorkoutDto {
   @IsUUID()
   clientId: string;
 
-  @ApiProperty() @IsUUID() userProgramId: string;
-  @ApiProperty() @IsUUID() sessionId: string;
-  @ApiProperty({ enum: READINESS_VALUES }) @IsIn(READINESS_VALUES) readiness: Readiness;
+  @ApiPropertyOptional({
+    enum: ['program', 'free'],
+    default: 'program',
+    description: 'free: outside any programme, no userProgramId / sessionId, no week, no 1RM',
+  })
+  @IsOptional()
+  @IsIn(['program', 'free'])
+  kind?: 'program' | 'free';
+
+  @ApiPropertyOptional({ description: 'Required for a programme workout' })
+  @ValidateIf((o: LogWorkoutDto) => o.kind !== 'free')
+  @IsUUID()
+  userProgramId?: string;
+
+  @ApiPropertyOptional({ description: 'Required for a programme workout' })
+  @ValidateIf((o: LogWorkoutDto) => o.kind !== 'free')
+  @IsUUID()
+  sessionId?: string;
+
+  @ApiPropertyOptional({ enum: READINESS_VALUES, description: 'Required for a programme workout' })
+  @ValidateIf((o: LogWorkoutDto) => o.kind !== 'free' || o.readiness !== undefined)
+  @IsIn(READINESS_VALUES)
+  readiness?: Readiness;
   @ApiProperty({ example: '2026-10-21', description: LOCAL_DATE_HINT })
   @Matches(LOCAL_DATE)
   @IsDateString()
@@ -123,7 +163,10 @@ export class LogWorkoutDto {
   @ApiPropertyOptional() @IsOptional() @IsNumber() @Min(20) @Max(300) bodyweightKg?: number;
   @ApiPropertyOptional() @IsOptional() @IsString() notes?: string;
 
-  @ApiProperty({ type: [LoggedExerciseDto] })
+  @ApiProperty({
+    type: [LoggedExerciseDto],
+    description: 'In the order done; a slot left out was not done',
+  })
   @IsArray()
   @ArrayMaxSize(30)
   @ValidateNested({ each: true })
@@ -165,6 +208,18 @@ export class UserProgramDto {
   @ApiProperty({ type: CyclePositionDto }) position: CyclePositionDto;
 }
 
+export class LastSetDto {
+  @ApiProperty({ description: 'kg on the bar / belt' }) load: number;
+  @ApiProperty() reps: number;
+  @ApiPropertyOptional({ type: Number, nullable: true }) restSeconds: number | null;
+}
+
+/** "В прошлый раз": the last workout (any kind) with the exercise (task 016). */
+export class LastTimeDto {
+  @ApiProperty() performedOn: string;
+  @ApiProperty({ type: [LastSetDto] }) sets: LastSetDto[];
+}
+
 export class PlannedExerciseDto {
   @ApiProperty() sessionExerciseId: string;
   @ApiProperty({ type: ExerciseDto }) exercise: ExerciseDto;
@@ -194,6 +249,7 @@ export class PlannedExerciseDto {
       'Main lift: this week at the 1RM before the last increment (the lowering hint); null without one',
   })
   previousLoad: number | null;
+  @ApiPropertyOptional({ type: LastTimeDto, nullable: true }) lastTime: LastTimeDto | null;
 }
 
 export class WeekSessionDto {
@@ -239,6 +295,7 @@ export class TodayDto {
 
 export class ExerciseResultDto {
   @ApiProperty() exerciseId: string;
+  @ApiProperty({ description: 'Place of the exercise in the workout' }) position: number;
   @ApiProperty({ enum: ['complete', 'nearMiss', 'miss', 'firstSession'] }) outcome: string;
   @ApiProperty() missedReps: number;
   @ApiPropertyOptional({ type: Number, nullable: true }) oneRepMaxBefore: number | null;
@@ -247,8 +304,17 @@ export class ExerciseResultDto {
 
 export class WorkoutResultDto {
   @ApiProperty() workoutId: string;
-  @ApiProperty({ type: [ExerciseResultDto] }) results: ExerciseResultDto[];
-  @ApiProperty({ type: UserProgramDto }) userProgram: UserProgramDto;
+  @ApiProperty({
+    type: [ExerciseResultDto],
+    description: 'Per slot done; added exercises and free workouts have none',
+  })
+  results: ExerciseResultDto[];
+  @ApiPropertyOptional({
+    type: UserProgramDto,
+    nullable: true,
+    description: 'Null for a free workout',
+  })
+  userProgram: UserProgramDto | null;
 }
 
 export class AdvanceWeekResultDto {

@@ -32,9 +32,12 @@ export interface TodayView extends UserProgramView {
   hasPendingReview: boolean;
 }
 
-export interface WorkoutResultView extends UserProgramView {
+export interface WorkoutResultView {
   workoutId: Id;
   results: readonly ExerciseResult[];
+  /** Null for a free workout. */
+  userProgram: UserProgram | null;
+  template: ProgramTemplate | null;
 }
 
 // Progress (task 003)
@@ -68,7 +71,9 @@ export interface ProgressExerciseView {
 
 export interface WorkoutHistoryItemView {
   id: Id;
+  kind: 'program' | 'free';
   performedOn: string;
+  notes: string | null;
   sessionName: string | null;
   readiness: Readiness;
   block: number | null;
@@ -77,7 +82,7 @@ export interface WorkoutHistoryItemView {
   exercises: {
     exerciseId: Id;
     name: string;
-    sets: { load: number; totalLoad: number; reps: number }[];
+    sets: { load: number; totalLoad: number; reps: number; restSeconds: number | null }[];
     outcome: ResultOutcome | null;
     missedReps: number | null;
     oneRepMaxBefore: number | null;

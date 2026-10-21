@@ -36,6 +36,8 @@ export interface ExerciseFilter {
   muscle?: string;
   movement?: string;
   equipment?: string;
+  /** Part of the name in the user's language or in Russian (the search of the notebook). */
+  query?: string;
 }
 
 /** An exercise as the admin submits it (the slug is fixed after creation). */

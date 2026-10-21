@@ -6,17 +6,24 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { LoggedExerciseDto } from './loggedExerciseDto';
+import type { LogWorkoutDtoKind } from './logWorkoutDtoKind';
 import type { LogWorkoutDtoReadiness } from './logWorkoutDtoReadiness';
 
 export interface LogWorkoutDto {
   /** Idempotency key: made once when the workout is opened, sent again on retries */
   clientId: string;
-  userProgramId: string;
-  sessionId: string;
-  readiness: LogWorkoutDtoReadiness;
+  /** free: outside any programme, no userProgramId / sessionId, no week, no 1RM */
+  kind?: LogWorkoutDtoKind;
+  /** Required for a programme workout */
+  userProgramId?: string;
+  /** Required for a programme workout */
+  sessionId?: string;
+  /** Required for a programme workout */
+  readiness?: LogWorkoutDtoReadiness;
   /** The athlete's local date, YYYY-MM-DD, within UTC today −2 / +1 days */
   performedOn: string;
   bodyweightKg?: number;
   notes?: string;
+  /** In the order done; a slot left out was not done */
   exercises: LoggedExerciseDto[];
 }

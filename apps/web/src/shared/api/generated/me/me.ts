@@ -33,6 +33,7 @@ import type {
   CycleReviewResultDto,
   DecideCycleReviewDto,
   GetOneRepMaxHistoryParams,
+  LastTimeDto,
   ListBodyMetricsParams,
   ListWorkoutsParams,
   LogWorkoutDto,
@@ -1141,7 +1142,101 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       > => {
       return useMutation(getAdvanceWeekMutationOptions(options), queryClient);
     }
-    export const getLogWorkoutUrl = () => {
+    export const getGetLastTimeUrl = (exerciseId: string,) => {
+
+
+
+
+  return `/api/me/exercises/${exerciseId}/last`
+}
+
+export const getLastTime = async (exerciseId: string, options?: Parameters<typeof http>[1]): Promise<LastTimeDto> => {
+
+  return http<LastTimeDto>(getGetLastTimeUrl(exerciseId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetLastTimeQueryKey = (exerciseId: string,) => {
+    return [
+    `/api/me/exercises/${exerciseId}/last`
+    ] as const;
+    }
+
+
+export const getGetLastTimeQueryOptions = <TData = Awaited<ReturnType<typeof getLastTime>>, TError = unknown>(exerciseId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLastTime>>, TError, TData>>, request?: SecondParameter<typeof http>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetLastTimeQueryKey(exerciseId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getLastTime>>> = ({ signal }) => getLastTime(exerciseId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: exerciseId !== null && exerciseId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getLastTime>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetLastTimeQueryResult = NonNullable<Awaited<ReturnType<typeof getLastTime>>>
+export type GetLastTimeQueryError = unknown
+
+
+export function useGetLastTime<TData = Awaited<ReturnType<typeof getLastTime>>, TError = unknown>(
+ exerciseId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLastTime>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getLastTime>>,
+          TError,
+          Awaited<ReturnType<typeof getLastTime>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetLastTime<TData = Awaited<ReturnType<typeof getLastTime>>, TError = unknown>(
+ exerciseId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLastTime>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getLastTime>>,
+          TError,
+          Awaited<ReturnType<typeof getLastTime>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetLastTime<TData = Awaited<ReturnType<typeof getLastTime>>, TError = unknown>(
+ exerciseId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLastTime>>, TError, TData>>, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetLastTime<TData = Awaited<ReturnType<typeof getLastTime>>, TError = unknown>(
+ exerciseId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLastTime>>, TError, TData>>, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetLastTimeQueryOptions(exerciseId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getLogWorkoutUrl = () => {
 
 
 

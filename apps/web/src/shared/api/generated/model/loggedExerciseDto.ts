@@ -5,11 +5,13 @@
  * Training periodisation, logs and nutrition. Clients are generated from this spec.
  * OpenAPI spec version: 0.1.0
  */
-import type { SetInputDto } from './setInputDto';
+import type { LoggedSetDto } from './loggedSetDto';
 
 export interface LoggedExerciseDto {
-  sessionExerciseId: string;
-  /** The exercise actually done (may be an alternative) */
+  /** The slot it was done in; absent for an exercise added during the workout */
+  sessionExerciseId?: string;
+  /** The exercise actually done: any exercise of the catalogue */
   exerciseId: string;
-  sets: SetInputDto[];
+  /** 0–20 sets */
+  sets: LoggedSetDto[];
 }
