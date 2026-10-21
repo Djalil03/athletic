@@ -196,6 +196,7 @@ describe.skipIf(!hasDb)('wave review', () => {
     // The +5 preview: the heaviest week exactly 5 kg heavier.
     const plus5 = of(r, 'weighted-pull-up').previews.find((p) => p.increment === 5)!;
     expect(plus5.topWeekLoadAfter! - plus5.topWeekLoadBefore!).toBe(5);
+    expect(plus5.week).toBe(2); // the 2–3 week
     expect((await today(auth)).hasPendingReview).toBe(true);
   });
 

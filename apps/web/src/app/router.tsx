@@ -9,6 +9,7 @@ import { isAdmin, sessionStore } from '@/entities/session';
 import { AdminExercisesPage, ExerciseEditPage, ExercisePlaceholder } from '@/pages/admin-exercises';
 import { AdminProgramsPage, ProgramEditPage, ProgramPlaceholder } from '@/pages/admin-programs';
 import { AuthPage } from '@/pages/auth';
+import { CycleReviewPage } from '@/pages/cycle-review';
 import { ProgramsPage } from '@/pages/programs';
 import { ProgressPage } from '@/pages/progress';
 import { StartProgramPage } from '@/pages/start-program';
@@ -49,6 +50,11 @@ const app = createRoute({
   component: AppShell,
 });
 const today = createRoute({ getParentRoute: () => app, path: '/', component: TodayPage });
+const review = createRoute({
+  getParentRoute: () => app,
+  path: '/review',
+  component: CycleReviewPage,
+});
 const progress = createRoute({
   getParentRoute: () => app,
   path: '/progress',
@@ -122,7 +128,7 @@ const adminProgram = createRoute({
 const routeTree = root.addChildren([
   login,
   register,
-  app.addChildren([today, progress, programs, startProgram]),
+  app.addChildren([today, review, progress, programs, startProgram]),
   admin.addChildren([
     adminIndex,
     adminExercises.addChildren([adminExercisesIndex, adminExercise]),

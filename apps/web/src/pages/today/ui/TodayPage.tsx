@@ -1,9 +1,10 @@
 import type { Readiness } from '@athletic/core';
 import { Link } from '@tanstack/react-router';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { phaseAt, weekIndex } from '@/entities/cycle';
 import { initialEntry, type ExerciseEntry } from '@/entities/workout';
+import { isReviewPostponed, postponeReview, ReviewInvite } from '@/features/decide-review';
 import { LogWorkoutBar, type LoggedExercises } from '@/features/log-workout';
 import { ReadinessLights } from '@/features/rate-readiness';
 import { useGetToday, type TodayDto, type WorkoutResultDto } from '@/shared/api';
@@ -25,6 +26,8 @@ export function TodayPage() {
   const { t } = useTranslation();
   const today = useGetToday();
   const [logged, setLogged] = useState<Logged | null>(null);
+  // Re-renders after "later" (the choice itself lives in localStorage until the end of the day).
+  const [later, setLater] = useState(0);
 
   if (today.error) return <ErrorNote>{errorText(t, today.error)}</ErrorNote>;
   if (today.isPending) return <Spinner />;
@@ -50,10 +53,24 @@ export function TodayPage() {
     );
   }
   const plan = today.data;
+  const { id: userProgramId, position } = plan.userProgram;
+  // A block ended and its review waits: show it instead of the session, unless put off today.
+  if (plan.hasPendingReview && !isReviewPostponed(userProgramId, position.block)) {
+    return (
+      <ReviewInvite
+        block={position.block}
+        onLater={() => {
+          postponeReview(userProgramId, position.block);
+          setLater((n) => n + 1);
+        }}
+      />
+    );
+  }
   return (
     <SessionView
       key={plan.sessionId}
       plan={plan}
+      focusTitle={later > 0}
       onLogged={(result, exercises) =>
         setLogged({
           result,
@@ -68,12 +85,19 @@ export function TodayPage() {
 
 function SessionView({
   plan,
+  focusTitle = false,
   onLogged,
 }: {
   plan: TodayDto;
+  /** After "later" the invite and its focused button are gone: focus moves to the session. */
+  focusTitle?: boolean;
   onLogged: (result: WorkoutResultDto, exercises: LoggedExercises) => void;
 }) {
   const { t } = useTranslation();
+  const title = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (focusTitle) title.current?.focus();
+  }, [focusTitle]);
   const { position, variant, programName } = plan.userProgram;
   const phase = phaseAt(plan.cycle, position);
   const [readiness, setReadiness] = useState<Readiness | null>(null);
@@ -115,7 +139,9 @@ function SessionView({
             variant: variantName.toLocaleLowerCase(currentLocale()),
           })}
         </p>
-        <h1 className="display m-0">{plan.sessionName}</h1>
+        <h1 ref={title} tabIndex={-1} className="display m-0 outline-none">
+          {plan.sessionName}
+        </h1>
       </header>
 
       <Card tone="flat" id="readiness">

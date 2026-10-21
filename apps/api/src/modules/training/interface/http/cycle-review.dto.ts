@@ -73,6 +73,8 @@ export class ReviewFactsDto {
 
 export class ReviewPreviewDto {
   @ApiProperty() increment: number;
+  @ApiPropertyOptional({ type: Number, nullable: true, description: 'The heaviest week, 0-based' })
+  week: number | null;
   @ApiPropertyOptional({
     type: Number,
     nullable: true,

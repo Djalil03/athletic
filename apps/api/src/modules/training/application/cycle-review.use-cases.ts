@@ -105,7 +105,7 @@ export class GetCycleReview {
                   bodyweight,
                   previousOneRepMax,
                 })
-              : { increment, topWeekLoadBefore: null, topWeekLoadAfter: null },
+              : { increment, week: null, topWeekLoadBefore: null, topWeekLoadAfter: null },
           ),
         };
       }),

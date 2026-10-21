@@ -3530,6 +3530,11 @@
           "increment": {
             "type": "number"
           },
+          "week": {
+            "type": "number",
+            "nullable": true,
+            "description": "The heaviest week, 0-based"
+          },
           "topWeekLoadBefore": {
             "type": "number",
             "nullable": true,

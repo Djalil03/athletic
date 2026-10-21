@@ -6,7 +6,7 @@ import { useId, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { OneRepMaxPointDto } from '@/shared/api';
 import { currentLocale } from '@/shared/i18n';
-import { formatDay, formatKg, formatMonth } from '@/shared/lib';
+import { formatDay, formatKg, formatMonth, formatSignedKg } from '@/shared/lib';
 import { READINESS_COLOR } from '../config/readiness';
 
 interface Props {
@@ -39,12 +39,19 @@ export function OneRepMaxChart({ points, name, height = 220 }: Props) {
     min: formatKg(min, locale),
     max: formatKg(max, locale),
   });
-  const describe = (p: OneRepMaxPointDto) =>
-    p.outcome
-      ? t(`progress.outcome.${p.outcome}`)
-      : p.source === 'workout'
-        ? ''
-        : t(`progress.source.${p.source}`);
+  const kgOrKeep = (v: number) =>
+    v === 0 ? t('progress.keep') : `${formatSignedKg(v, locale)} ${t('today.kg')}`;
+  const describe = (p: OneRepMaxPointDto) => {
+    // A step between blocks: what the athlete chose and what was advised (task 011).
+    if (p.source === 'review' && p.review) {
+      return t('progress.reviewPoint', {
+        chosen: kgOrKeep(p.review.chosen),
+        recommended: kgOrKeep(p.review.recommended),
+      });
+    }
+    if (p.outcome) return t(`progress.outcome.${p.outcome}`);
+    return p.source === 'workout' || p.source === 'review' ? '' : t(`progress.source.${p.source}`);
+  };
 
   return (
     <figure className="m-0 flex flex-col gap-3">
@@ -282,7 +289,8 @@ function Plot({
                 cy={py(i)}
                 r={r}
                 strokeWidth={dense && !last && i !== active ? 1.5 : 2.5}
-                className="stroke-surface-raised"
+                // Review points (steps between blocks) are ringed in accent.
+                className={p.source === 'review' ? 'stroke-accent' : 'stroke-surface-raised'}
                 style={{ fill: p.readiness ? READINESS_COLOR[p.readiness] : 'var(--ink-muted)' }}
               />
             );

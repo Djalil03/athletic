@@ -231,15 +231,22 @@ export function previewDecision(input: {
   exercise: ExerciseLoadProfile;
   bodyweight: number | null;
   previousOneRepMax: number | null;
-}): { increment: number; topWeekLoadBefore: number | null; topWeekLoadAfter: number | null } {
+}): {
+  increment: number;
+  /** The heaviest week, 0-based (null when there is nothing to plan). */
+  week: number | null;
+  topWeekLoadBefore: number | null;
+  topWeekLoadAfter: number | null;
+} {
   const { rule, oneRepMax, increment, exercise, bodyweight } = input;
-  const none = { increment, topWeekLoadBefore: null, topWeekLoadAfter: null };
+  const none = { increment, week: null, topWeekLoadBefore: null, topWeekLoadAfter: null };
   if (oneRepMax === null || (exercise.bodyweightLoaded && bodyweight === null)) return none;
   const ctx = { exercise, bodyweight: bodyweight ?? undefined };
   const { position } = topWeek(rule, oneRepMax, ctx);
   const after = oneRepMaxAfterDecision(input) ?? oneRepMax;
   return {
     increment,
+    week: position.week,
     topWeekLoadBefore: planExercise(rule, position, { ...ctx, oneRepMax }).load.prescribedLoad,
     topWeekLoadAfter: planExercise(rule, position, { ...ctx, oneRepMax: after }).load
       .prescribedLoad,

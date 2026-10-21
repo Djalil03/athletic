@@ -102,6 +102,8 @@ export interface CycleReviewView {
     oneRepMax: number | null;
     previews: {
       increment: number;
+      /** The heaviest week, 0-based (null when there is nothing to plan). */
+      week: number | null;
       topWeekLoadBefore: number | null;
       topWeekLoadAfter: number | null;
     }[];

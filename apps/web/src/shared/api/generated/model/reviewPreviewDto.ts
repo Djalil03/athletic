@@ -9,6 +9,11 @@
 export interface ReviewPreviewDto {
   increment: number;
   /**
+     * The heaviest week, 0-based
+     * @nullable
+     */
+  week?: number | null;
+  /**
      * The heaviest week as Today shows it (added weight for pull-ups / dips)
      * @nullable
      */
