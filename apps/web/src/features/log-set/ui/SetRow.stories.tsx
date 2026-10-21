@@ -49,3 +49,13 @@ export const Done: Story = { args: { set: { load: '21,25', reps: 5, done: true }
 export const Deload: Story = {
   args: { phase: 'deload', set: { load: '12,5', reps: 6, done: true } },
 };
+
+/** Lighter than the plan: a quiet caption, not an error. */
+export const BelowPlan: Story = {
+  args: { planned: 25, set: { load: '22,5', reps: 6, done: false } },
+};
+
+/** Just lowered from the hint: the weight drops into place. */
+export const Lowered: Story = {
+  args: { planned: 25, lowered: true, set: { load: '22,5', reps: 6, done: false } },
+};

@@ -91,6 +91,14 @@
   }
 }
 
+/* A set's weight after "lower" on the hint: it drops into place. */
+@keyframes load-drop {
+  from {
+    opacity: 0.3;
+    transform: translateY(-6px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

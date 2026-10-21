@@ -12,6 +12,7 @@
     "lint": "eslint . && steiger ./src",
     "storybook": "storybook dev -p 6006 --no-open",
     "build-storybook": "storybook build -o storybook-static --quiet",
+    "test": "vitest run",
     "icons": "node scripts/build-icons.mjs"
   },
   "dependencies": {
@@ -46,14 +47,18 @@
     "@storybook/addon-themes": "10.6.1",
     "@storybook/react-vite": "10.6.1",
     "@tailwindcss/vite": "^4.3.3",
+    "@testing-library/react": "16.3.0",
+    "@testing-library/user-event": "14.6.1",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^5.2.0",
+    "jsdom": "26.1.0",
     "orval": "^8.43.0",
     "steiger": "0.7.0",
     "storybook": "10.6.1",
     "tailwindcss": "^4.3.3",
     "typescript": "~5.9.3",
-    "vite": "^7.3.7"
+    "vite": "^7.3.7",
+    "vitest": "3.2.7"
   }
 }

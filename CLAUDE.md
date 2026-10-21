@@ -53,7 +53,7 @@ pages/      auth, today, programs, start-program, progress (график 1ПМ, 
 widgets/    app-shell (шапка, меню профиля, BottomNav), admin-shell, cycle-wave, exercise-card,
             workout-result, program-editor (переиспользуемый редактор шаблона: админка, потом конструктор)
 features/   auth, select-language, select-theme, start-program, rate-readiness (ReadinessLights),
-            log-set (SetRow), swap-exercise, log-workout
+            log-set (SetRow, LowerHint — подсказка снижения), swap-exercise, log-workout
 entities/   session (пользователь и токены), cycle (цвет фазы, позиция в волне), one-rep-max (шкала),
             workout (ввод подходов), program (модель черновика для редактора), exercise (форма, справочники)
 shared/     api (http.ts + generated), ui (кит 006 + формы 002), lib (cn, formatKg, parseDecimal,
@@ -111,6 +111,7 @@ pnpm --filter @athletic/web icons         # favicon, PWA-иконки и manifes
 - DTO — классы с `class-validator` + `@ApiProperty`; ответы тоже описывать DTO, иначе клиенты будут без типов. `operationId` = имя метода контроллера, поэтому имена методов должны быть понятными (`getToday`, `logWorkout`).
 - `apps/web/src/shared/api/generated` — сгенерированный код, руками не править. Запросы идут через `shared/api/http.ts` (токен, refresh, язык). Токены хранит `entities/session`, к клиенту она подключается через `bindAuth` в `app/main.tsx`.
 - Ошибки API — коды-строки (`email_taken`, `not_the_current_session`). Ошибки форм — `400 { message, details: [{ path, code }] }`, путь — до поля (`sessions.1.exercises.0.rules.strength.weeks.0.reps`); веб показывает их у поля (`fieldErrorsOf`, `fieldErrors.*` в i18n). В API это доменные ошибки (см. выше), на вебе они переводятся в `shared/lib/errors.ts` + `errors.*` в i18n.
+- Компонентные тесты веба — vitest + Testing Library + jsdom: `*.test.tsx` рядом с компонентом, setup — `apps/web/src/app/test-setup.ts` (русские строки). Входят в `pnpm test`.
 - Форматирование — Prettier (`pnpm format`).
 
 ## Языки

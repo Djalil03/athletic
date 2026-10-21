@@ -1,8 +1,9 @@
 import { ChevronDown } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Phase } from '@/entities/cycle';
 import { initialEntry, type ExerciseEntry, type SetEntry } from '@/entities/workout';
-import { SetRow } from '@/features/log-set';
+import { LowerHint, loweringFor, SetRow } from '@/features/log-set';
 import { SwapExercise } from '@/features/swap-exercise';
 import type { PlannedExerciseDto } from '@/shared/api';
 import { currentLocale } from '@/shared/i18n';
@@ -44,6 +45,25 @@ export function ExerciseCard({ planned, entry, phase, expanded, onExpand, onChan
     ? `${current.bodyweightLoaded ? '+' : ''}${formatKg(planned.prescribedLoad!, locale)}`
     : null;
   const done = entry.sets.filter((s) => s.done).length;
+
+  // The lowering hint: once per exercise per workout; "lower" or "no, thanks" closes it for good.
+  const [hintClosed, setHintClosed] = useState(false);
+  const [lowered, setLowered] = useState<ReadonlySet<number>>(new Set());
+  const lowerTo = hintClosed ? null : loweringFor(planned, entry);
+  const sets = useRef<HTMLOListElement>(null);
+  const closeHint = () => setHintClosed(true);
+  // The hint's buttons are gone: focus goes on to the next set's disc.
+  useEffect(() => {
+    if (!hintClosed) return;
+    sets.current?.querySelector<HTMLElement>('[role="checkbox"][aria-checked="false"]')?.focus();
+  }, [hintClosed]);
+  const lower = (kg: number) => {
+    setLowered(new Set(entry.sets.flatMap((s, i) => (s.done ? [] : [i]))));
+    // Only the sets not ticked yet: what was done stays as it was done.
+    const load = formatKg(kg, locale);
+    onChange((e) => ({ ...e, sets: e.sets.map((s) => (s.done ? s : { ...s, load })) }));
+    closeHint();
+  };
 
   const updateSet = (i: number) => (update: (s: SetEntry) => SetEntry) =>
     onChange((e) => ({ ...e, sets: e.sets.map((s, j) => (j === i ? update(s) : s)) }));
@@ -135,11 +155,33 @@ export function ExerciseCard({ planned, entry, phase, expanded, onExpand, onChan
         {swap}
       </header>
 
-      <ol className="m-0 flex list-none flex-col gap-2 p-0">
-        {entry.sets.map((s, i) => (
-          <SetRow key={i} index={i} set={s} phase={phase} onChange={updateSet(i)} />
-        ))}
-      </ol>
+      <div>
+        <ol ref={sets} className="m-0 flex list-none flex-col gap-2 p-0">
+          {entry.sets.map((s, i) => (
+            <SetRow
+              key={i}
+              index={i}
+              set={s}
+              phase={phase}
+              planned={showPlan && !unweighted ? planned.prescribedLoad : null}
+              lowered={lowered.has(i)}
+              onChange={updateSet(i)}
+            />
+          ))}
+        </ol>
+        {/* Always in the tree (and empty, without a gap), so the hint is announced when it appears. */}
+        <div aria-live="polite">
+          {lowerTo !== null && (
+            <div className="mt-4">
+              <LowerHint
+                kg={`${current.bodyweightLoaded ? '+' : ''}${formatKg(lowerTo, locale)}`}
+                onLower={() => lower(lowerTo)}
+                onDismiss={closeHint}
+              />
+            </div>
+          )}
+        </div>
+      </div>
     </Card>
   );
 }
