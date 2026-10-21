@@ -1,0 +1,152 @@
+{
+  "color": {
+    "bg": {
+      "$type": "color",
+      "$value": "#f2f4f7",
+      "$description": "Page background. Cool porcelain in light, deep graphite in dark — never pure white or pure black."
+    },
+    "surface": {
+      "$type": "color",
+      "$value": "#ffffff",
+      "$description": "Cards, sheets, the main working surface on bg."
+    },
+    "surface-raised": {
+      "$type": "color",
+      "$value": "#ffffff",
+      "$description": "Popovers, the sticky action bar, the active card. In light it separates by shadow-lg; in dark by a lighter fill plus shadow-lg."
+    },
+    "surface-sunken": {
+      "$type": "color",
+      "$value": "#e9ecf1",
+      "$description": "Inputs, set rows, segmented-control tracks — anything recessed into a card."
+    },
+    "glass": {
+      "$type": "color",
+      "$value": "rgba(255,255,255,0.72)",
+      "$description": "Translucent bars over scrolling content (top bar, bottom nav), always with backdrop blur glass-blur."
+    },
+    "line": {
+      "$type": "color",
+      "$value": "#d9dee6",
+      "$description": "Hairlines and dividers inside cards. Decorative only — never the sole boundary of a control."
+    },
+    "line-strong": {
+      "$type": "color",
+      "$value": "#7d8797",
+      "$description": "Input and control borders; 3:1 on surface, bg and surface-sunken in both themes."
+    },
+    "ink": {
+      "$type": "color",
+      "$value": "#0e1116",
+      "$description": "Primary text and numbers on bg, surface, surface-raised and surface-sunken."
+    },
+    "ink-muted": {
+      "$type": "color",
+      "$value": "#566070",
+      "$description": "Secondary text, units, metadata; 5.3:1+ on every surface in both themes."
+    },
+    "primary": {
+      "$type": "color",
+      "$value": "{color.ink}",
+      "$description": "Primary button fill: solid ink. One per view, for the action the screen is for."
+    },
+    "on-primary": {
+      "$type": "color",
+      "$value": "{color.surface}",
+      "$description": "Label on a primary fill."
+    },
+    "accent": {
+      "$type": "color",
+      "$value": "#ff5a1f",
+      "$description": "Ember — the heat of effort. Fills for highlights: a new PR, the live set, the progress arc. Never as small text."
+    },
+    "accent-ink": {
+      "$type": "color",
+      "$value": "#b83508",
+      "$description": "Accent as text and icons on surface, bg and surface-sunken (4.9:1+ light, 7.7:1+ dark)."
+    },
+    "accent-soft": {
+      "$type": "color",
+      "$value": "#ffe8de",
+      "$description": "Tinted ground behind accent-ink: PR badges, the selected chip."
+    },
+    "on-accent": {
+      "$type": "color",
+      "$value": "#0e1116",
+      "$description": "Text and icons on an accent fill — dark ink in both themes (6:1+)."
+    },
+    "phase-accumulation": {
+      "$type": "color",
+      "$value": "#2f6bff",
+      "$description": "Accumulation (6–8 reps, volume blocks of 10). Cool end of the intensity ramp. Marks and fills; label in ink beside it."
+    },
+    "phase-intensification": {
+      "$type": "color",
+      "$value": "#b87300",
+      "$description": "Intensification (4–5 reps, 9s). Marks and fills; 3.2:1+ on light grounds."
+    },
+    "phase-realization": {
+      "$type": "color",
+      "$value": "#ef3a52",
+      "$description": "Realisation (2–3 reps, 8s). Hot end of the ramp."
+    },
+    "phase-deload": {
+      "$type": "color",
+      "$value": "#0c8f6d",
+      "$description": "Deload week. Mint — the cooldown; reads apart from realisation by lightness, not only hue."
+    },
+    "ready-good": {
+      "$type": "color",
+      "$value": "{color.phase-deload}",
+      "$description": "Readiness: well recovered. Always paired with the word."
+    },
+    "ready-mid": {
+      "$type": "color",
+      "$value": "{color.phase-intensification}",
+      "$description": "Readiness: so-so. Always paired with the word."
+    },
+    "ready-low": {
+      "$type": "color",
+      "$value": "{color.phase-realization}",
+      "$description": "Readiness: poorly recovered. Always paired with the word."
+    },
+    "success": {
+      "$type": "color",
+      "$value": "{color.phase-deload}",
+      "$description": "Set completed, 1RM up. Paired with an icon or word."
+    },
+    "danger": {
+      "$type": "color",
+      "$value": "#c42737",
+      "$description": "Errors and destructive actions. Text on surface and danger-soft 4.8:1+."
+    },
+    "danger-soft": {
+      "$type": "color",
+      "$value": "#fde7e9",
+      "$description": "Ground for error notes."
+    },
+    "focus": {
+      "$type": "color",
+      "$value": "#2f6bff",
+      "$description": "Focus ring: 2px solid, 2px offset from the element; 3.8:1+ on every surface."
+    }
+  },
+  "shadow": {
+    "sm": {
+      "$value": "0 1px 2px rgba(14,17,22,0.06), 0 1px 1px rgba(14,17,22,0.04)",
+      "$description": "Cards resting on bg."
+    },
+    "md": {
+      "$value": "0 8px 24px -6px rgba(14,17,22,0.12), 0 2px 6px -2px rgba(14,17,22,0.06)",
+      "$description": "The active exercise card, hovered cards."
+    },
+    "lg": {
+      "$value": "0 24px 56px -16px rgba(14,17,22,0.24), 0 8px 16px -8px rgba(14,17,22,0.08)",
+      "$description": "Sticky action bar, popovers, sheets."
+    },
+    "glow": {
+      "$value": "0 10px 32px -6px rgba(255,90,31,0.45)",
+      "$description": "Only under an accent fill at a moment of achievement: new PR, completed session."
+    }
+  }
+}

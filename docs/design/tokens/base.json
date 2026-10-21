@@ -1,0 +1,216 @@
+{
+  "space": {
+    "1": {
+      "$type": "dimension",
+      "$value": "4px",
+      "$description": "Icon to label."
+    },
+    "2": {
+      "$type": "dimension",
+      "$value": "8px",
+      "$description": "Inside chips; between set rows."
+    },
+    "3": {
+      "$type": "dimension",
+      "$value": "12px",
+      "$description": "Between a label and its control."
+    },
+    "4": {
+      "$type": "dimension",
+      "$value": "16px",
+      "$description": "Page gutter on phones; card padding on phones."
+    },
+    "5": {
+      "$type": "dimension",
+      "$value": "20px",
+      "$description": "Card padding from 640px up."
+    },
+    "6": {
+      "$type": "dimension",
+      "$value": "24px",
+      "$description": "Between cards."
+    },
+    "8": {
+      "$type": "dimension",
+      "$value": "32px",
+      "$description": "Between sections of a screen."
+    },
+    "12": {
+      "$type": "dimension",
+      "$value": "48px",
+      "$description": "Before the screen title; hero breathing room."
+    }
+  },
+  "radius": {
+    "sm": {
+      "$type": "dimension",
+      "$value": "10px",
+      "$description": "Inputs inside rows, small chips."
+    },
+    "md": {
+      "$type": "dimension",
+      "$value": "14px",
+      "$description": "Set rows, inputs, segmented-control thumbs."
+    },
+    "lg": {
+      "$type": "dimension",
+      "$value": "20px",
+      "$description": "Segmented-control tracks, small cards."
+    },
+    "xl": {
+      "$type": "dimension",
+      "$value": "28px",
+      "$description": "Cards and sheets."
+    },
+    "pill": {
+      "$type": "dimension",
+      "$value": "999px",
+      "$description": "Buttons, badges, readiness lights, plate discs."
+    }
+  },
+  "duration": {
+    "fast": {
+      "$type": "duration",
+      "$value": "140ms",
+      "$description": "Presses, toggles."
+    },
+    "base": {
+      "$type": "duration",
+      "$value": "240ms",
+      "$description": "Cards expanding, theme changes."
+    },
+    "slow": {
+      "$type": "duration",
+      "$value": "900ms",
+      "$description": "Signature moments only: the 1RM gauge sweep, the result number roll."
+    }
+  },
+  "effect": {
+    "glass-blur": {
+      "$value": "saturate(1.6) blur(18px)",
+      "$description": "backdrop-filter for glass bars."
+    }
+  },
+  "font": {
+    "sans": {
+      "$type": "fontFamily",
+      "$value": "\"Onest\", \"Segoe UI\", system-ui, sans-serif"
+    },
+    "numeral": {
+      "$type": "fontFamily",
+      "$value": "\"Unbounded\", \"Arial Black\", system-ui, sans-serif"
+    }
+  },
+  "typography": {
+    "display": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.sans}",
+        "fontSize": "40px",
+        "lineHeight": "44px",
+        "fontWeight": 700,
+        "letterSpacing": "-0.025em"
+      },
+      "$description": "Screen title: the session name, the programme name."
+    },
+    "title": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.sans}",
+        "fontSize": "28px",
+        "lineHeight": "32px",
+        "fontWeight": 700,
+        "letterSpacing": "-0.02em"
+      },
+      "$description": "Sheet and section titles."
+    },
+    "heading": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.sans}",
+        "fontSize": "20px",
+        "lineHeight": "26px",
+        "fontWeight": 650,
+        "letterSpacing": "-0.01em"
+      },
+      "$description": "Card titles: exercise names."
+    },
+    "body": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.sans}",
+        "fontSize": "16px",
+        "lineHeight": "24px",
+        "fontWeight": 400,
+        "letterSpacing": "0"
+      },
+      "$description": "Running text, form values."
+    },
+    "body-sm": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.sans}",
+        "fontSize": "14px",
+        "lineHeight": "20px",
+        "fontWeight": 400,
+        "letterSpacing": "0"
+      },
+      "$description": "Hints, descriptions under titles."
+    },
+    "label": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.sans}",
+        "fontSize": "14px",
+        "lineHeight": "20px",
+        "fontWeight": 600,
+        "letterSpacing": "0"
+      },
+      "$description": "Buttons, chips, tabs, field labels."
+    },
+    "caption": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.sans}",
+        "fontSize": "12px",
+        "lineHeight": "16px",
+        "fontWeight": 500,
+        "letterSpacing": "0.01em"
+      },
+      "$description": "Axis labels, metadata, units under numbers."
+    },
+    "numeral-xl": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.numeral}",
+        "fontSize": "64px",
+        "lineHeight": "60px",
+        "fontWeight": 700,
+        "letterSpacing": "-0.04em"
+      },
+      "$description": "The one hero number of a screen: today's working weight, the new 1RM."
+    },
+    "numeral-lg": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.numeral}",
+        "fontSize": "40px",
+        "lineHeight": "40px",
+        "fontWeight": 700,
+        "letterSpacing": "-0.03em"
+      },
+      "$description": "Secondary hero numbers, stat tiles."
+    },
+    "numeral-md": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font.numeral}",
+        "fontSize": "22px",
+        "lineHeight": "26px",
+        "fontWeight": 600,
+        "letterSpacing": "-0.02em"
+      },
+      "$description": "Sets × reps, values in set rows and steppers."
+    }
+  }
+}
