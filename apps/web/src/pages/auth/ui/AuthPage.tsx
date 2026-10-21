@@ -38,7 +38,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
     <div className="mx-auto grid min-h-dvh max-w-5xl items-center gap-10 px-4 py-8 sm:px-6 md:grid-cols-[1.1fr_1fr]">
       <section className="flex flex-col gap-8">
         <div className="flex items-center justify-between">
-          <Logo />
+          <Logo variant="wordmark" />
           <span className="md:hidden">
             <LanguageSelect />
           </span>

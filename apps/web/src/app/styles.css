@@ -5,6 +5,9 @@
 @import './fonts.css';
 @import './legacy.css';
 
+/* dark: follows data-theme (set before paint), not only the OS preference. */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
 /* Everything visual comes from @athletic/tokens; see CLAUDE.md, "Дизайн". */
 
 @layer base {

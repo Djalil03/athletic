@@ -24,6 +24,8 @@ export const ru = {
     exercise_not_found: 'Упражнение не найдено',
     generic: 'Не получилось. Проверьте соединение и попробуйте ещё раз',
   },
+  theme: { label: 'Тема', system: 'Как в системе', light: 'Светлая', dark: 'Тёмная' },
+  profile: { menu: 'Профиль', language: 'Язык' },
   nav: { today: 'Сегодня', programs: 'Программы', admin: 'Админка', signOut: 'Выйти' },
   adminUi: {
     title: 'Админка',

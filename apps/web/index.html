@@ -1,10 +1,31 @@
 <!doctype html>
-<html lang="ru" data-theme="dark">
+<html lang="ru">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#1e2124" />
-    <link rel="icon" href="/plate.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="%ATHLETIC_BG_LIGHT%" />
+    <!-- The theme before the first paint, so there is no flash of the other one.
+         Same rules as src/shared/lib/theme.ts, which takes over once the app starts. -->
+    <script>
+      (function () {
+        var mode = 'system';
+        try {
+          mode = localStorage.getItem('athletic.theme') || 'system';
+        } catch (e) {}
+        var dark =
+          mode === 'dark' ||
+          (mode !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+        document
+          .querySelector('meta[name="theme-color"]')
+          .setAttribute('content', dark ? '%ATHLETIC_BG_DARK%' : '%ATHLETIC_BG_LIGHT%');
+      })();
+    </script>
+    <link rel="icon" href="/brand/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="icon" href="/brand/favicon-16.png" sizes="16x16" type="image/png" />
+    <link rel="icon" href="/brand/athletic-app-icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
     <title>Athletic</title>
   </head>
   <body>

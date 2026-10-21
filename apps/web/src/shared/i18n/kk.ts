@@ -29,6 +29,9 @@ export const kk: Messages = {
     generic: 'Болмады. Байланысты тексеріп, қайталап көріңіз',
   },
   // вычитка: admin
+  // вычитка: тема и профиль
+  theme: { label: 'Тақырып', system: 'Жүйедегідей', light: 'Ашық', dark: 'Қараңғы' },
+  profile: { menu: 'Профиль', language: 'Тіл' },
   nav: { today: 'Бүгін', programs: 'Бағдарламалар', admin: 'Басқару', signOut: 'Шығу' },
   // вычитка: весь блок
   // вычитка: adminUi, exerciseForm, programForm, fieldErrors, catalog — черновой перевод (002)

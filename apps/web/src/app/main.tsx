@@ -7,10 +7,12 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { sessionAuthBinding } from '@/entities/session';
 import { ApiError, bindAuth } from '@/shared/api';
+import { startTheme } from '@/shared/lib';
 import { router } from './router';
 
 // The API client takes its tokens from the session entity (shared/ cannot import entities/).
 bindAuth(sessionAuthBinding);
+startTheme();
 
 const queryClient = new QueryClient({
   defaultOptions: {

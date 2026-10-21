@@ -26,6 +26,8 @@ export const en: Messages = {
     exercise_not_found: 'Exercise not found',
     generic: "That didn't work. Check your connection and try again",
   },
+  theme: { label: 'Theme', system: 'System', light: 'Light', dark: 'Dark' },
+  profile: { menu: 'Profile', language: 'Language' },
   nav: { today: 'Today', programs: 'Programmes', admin: 'Admin', signOut: 'Sign out' },
   adminUi: {
     title: 'Admin',

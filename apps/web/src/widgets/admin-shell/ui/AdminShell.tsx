@@ -1,16 +1,15 @@
 import { Link, Outlet } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
-import { useSignOut } from '@/features/auth';
-import { LanguageSelect } from '@/features/select-language';
 import { Logo, Toaster } from '@/shared/ui';
+import { ProfileMenu } from './ProfileMenu';
 
 /**
  * The admin area frame: wider than the app (a laptop tool first), the same look but calmer.
- * Exercises and programmes as tabs, a way back to training, language, sign out.
+ * Exercises and programmes as tabs; the way back to training, theme, language and sign out
+ * are in the profile menu.
  */
 export function AdminShell() {
   const { t } = useTranslation();
-  const signOut = useSignOut();
   const tab = 'rounded-full px-4 py-2 text-sm text-dust hover:text-chalk';
   return (
     <div className="mx-auto flex min-h-dvh max-w-6xl flex-col px-4 pb-16 sm:px-6">
@@ -23,15 +22,7 @@ export function AdminShell() {
             {t('adminUi.title')}
           </span>
         </div>
-        <div className="flex items-center gap-3">
-          <Link to="/" className="text-sm text-dust hover:text-chalk">
-            {t('adminUi.backToApp')}
-          </Link>
-          <LanguageSelect />
-          <button onClick={signOut} className="text-sm text-dust hover:text-chalk">
-            {t('nav.signOut')}
-          </button>
-        </div>
+        <ProfileMenu />
       </header>
       <nav className="mb-6 flex gap-1 self-start rounded-full bg-mat p-1">
         <Link
