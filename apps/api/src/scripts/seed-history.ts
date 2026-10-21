@@ -187,7 +187,11 @@ for (const gap of gaps) {
           exerciseId: p.exercise.id,
           sets: Array.from({ length: p.sets }, (_, i) => ({
             load: p.prescribedLoad ?? 20,
-            reps: Math.max(1, p.repsMin - (i === p.sets - 1 ? short : 0)),
+            // An own slot has no reps: as last time, or 10.
+            reps: Math.max(
+              1,
+              (p.repsMin ?? p.lastTime?.sets[i]?.reps ?? 10) - (i === p.sets - 1 ? short : 0),
+            ),
           })),
         };
       }),

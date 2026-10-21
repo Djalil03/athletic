@@ -1,4 +1,4 @@
-import type { Readiness } from '@athletic/core';
+import type { PlannedSlotRef, Readiness } from '@athletic/core';
 import type { Id } from '../../../shared/kernel/index.js';
 import type { BlockWorkout, CycleReview, NewCycleReview } from './cycle-review.js';
 import type { ResultOutcome } from './one-rep-max.js';
@@ -70,8 +70,42 @@ export interface WorkoutRepository {
   findByClientId(userId: Id, clientId: Id): Promise<RecordedWorkout | null>;
   /** The workouts of one block of a programme, with their sets (for the wave review). */
   forBlock(userProgramId: Id, block: number): Promise<BlockWorkout[]>;
+  /** One of the user's workouts with its sets, in the order done; null when there is none. */
+  findLogged(userId: Id, workoutId: Id): Promise<LoggedWorkout | null>;
   /** Sessions logged in one week of a programme. */
   sessionsDone(userProgramId: Id, block: number, week: number): Promise<Id[]>;
+}
+
+/** A workout as stored, its exercises in the order done (tasks 017, 018). */
+export interface LoggedWorkout {
+  id: Id;
+  kind: 'program' | 'free';
+  userProgramId: Id | null;
+  sessionId: Id | null;
+  block: number | null;
+  week: number | null;
+  performedOn: string;
+  readiness: Readiness;
+  notes: string | null;
+  createdAt: Date;
+  /** The plan it was logged against; null for free workouts and those logged before task 017. */
+  plannedSlots: PlannedSlotRef[] | null;
+  exercises: {
+    position: number;
+    /** The slot: a template slot (sessionExerciseId) or an own one (addedSlotId); null = added. */
+    slotId: Id | null;
+    exerciseId: Id;
+    sets: {
+      id: Id;
+      setIndex: number;
+      load: number;
+      totalLoad: number;
+      reps: number;
+      restSeconds: number | null;
+      plannedLoad: number | null;
+      plannedRepsMin: number | null;
+    }[];
+  }[];
 }
 
 /** Wave reviews of a user programme (task 010). */

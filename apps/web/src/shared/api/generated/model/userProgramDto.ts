@@ -16,4 +16,6 @@ export interface UserProgramDto {
   startedOn: string;
   status: UserProgramDtoStatus;
   position: CyclePositionDto;
+  /** Edits of the athlete’s own version that apply (task 017) */
+  overridesCount: number;
 }

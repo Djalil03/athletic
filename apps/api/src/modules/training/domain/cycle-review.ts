@@ -87,18 +87,23 @@ export interface ReviewedSlot {
  */
 export function reviewedSlots(template: ProgramTemplate, userProgram: UserProgram): ReviewedSlot[] {
   const variant = userProgram.variant;
+  // The slots as the athlete does them (task 017): a replaced main lift is reviewed as main,
+  // with the sets of their version; their own slots are accessories and never reviewed.
   const sessions = template.sessions.map((session) =>
-    session.exercises.map((slot) => ({ slot, sessionId: session.id })),
+    userProgram
+      .slotsOf(session)
+      .filter((slot) => slot.source === 'template')
+      .map((slot) => ({ slot, sessionId: session.id })),
   );
   return selectReviewedSlots(sessions, {
     isMain: ({ slot }) => slot.role === 'main',
     hasModifiers: ({ slot }) => slot.modifiers !== null,
     hasRule: ({ slot }) => slot.rules[variant] !== undefined,
-    exercise: ({ slot }) => userProgram.exerciseFor(slot),
+    exercise: ({ slot }) => slot.exerciseId,
   }).map(({ slot, sessionId }) => ({
     slot,
     sessionId,
-    exerciseId: userProgram.exerciseFor(slot),
+    exerciseId: slot.exerciseId,
     rule: slot.rules[variant],
   }));
 }

@@ -86,7 +86,7 @@ export const userProgram = (state: Partial<UserProgramState> = {}): UserProgram 
     week: 0,
     nextSessionPosition: 0,
     weekStartedOn: null,
-    choices: {},
+    overrides: { slots: {}, added: [] },
     status: 'active',
     ...state,
   });

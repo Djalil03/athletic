@@ -8,7 +8,7 @@
 import type { LoggedSetDto } from './loggedSetDto';
 
 export interface LoggedExerciseDto {
-  /** The slot it was done in; absent for an exercise added during the workout */
+  /** The slot it was done in (a template slot or an own one of their version); absent for an exercise added during the workout */
   sessionExerciseId?: string;
   /** The exercise actually done: any exercise of the catalogue */
   exerciseId: string;

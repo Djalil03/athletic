@@ -15,16 +15,19 @@ export interface ExerciseEntry {
   sets: SetEntry[];
 }
 
-/** Sets prefilled from the plan: the prescribed load (only for the planned exercise), min reps. */
+/**
+ * Sets prefilled from the plan: the prescribed load (only for the planned exercise), min reps.
+ * An own slot has no reps in the plan: last time's, set by set, or none.
+ */
 export function initialEntry(p: PlannedExerciseDto, exerciseId = p.exercise.id): ExerciseEntry {
   const planned =
     exerciseId === p.exercise.id && p.prescribedLoad !== null && p.prescribedLoad !== undefined;
   return {
     exerciseId,
-    sets: Array.from({ length: p.sets }, () => ({
+    sets: Array.from({ length: p.sets }, (_, i) => ({
       // Shown as typed: a comma in ru / kk (parseDecimal reads both).
       load: planned ? formatKg(p.prescribedLoad!, currentLocale()) : '',
-      reps: p.repsMin,
+      reps: p.repsMin ?? p.lastTime?.sets[i]?.reps ?? p.lastTime?.sets.at(-1)?.reps ?? 0,
       done: false,
     })),
   };

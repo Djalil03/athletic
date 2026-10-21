@@ -8,10 +8,14 @@
 import type { ExerciseDto } from './exerciseDto';
 import type { LastTimeDto } from './lastTimeDto';
 import type { PlannedExerciseDtoRole } from './plannedExerciseDtoRole';
+import type { PlannedExerciseDtoSource } from './plannedExerciseDtoSource';
 import type { SetModifiersDto } from './setModifiersDto';
 
 export interface PlannedExerciseDto {
+  /** The slot id: a template slot, or an own slot of their version (source: added) */
   sessionExerciseId: string;
+  /** added: a slot of the athlete’s own — sets only, no reps or weight */
+  source: PlannedExerciseDtoSource;
   exercise: ExerciseDto;
   alternatives: ExerciseDto[];
   role: PlannedExerciseDtoRole;
@@ -20,8 +24,16 @@ export interface PlannedExerciseDto {
   /** @nullable */
   modifiers?: SetModifiersDto | null;
   sets: number;
-  repsMin: number;
-  repsMax: number;
+  /**
+     * Null for an own slot
+     * @nullable
+     */
+  repsMin?: number | null;
+  /**
+     * Null for an own slot
+     * @nullable
+     */
+  repsMax?: number | null;
   deload: boolean;
   /** No 1RM yet: the user picks a weight, the first session sets the 1RM */
   needsOneRepMax: boolean;

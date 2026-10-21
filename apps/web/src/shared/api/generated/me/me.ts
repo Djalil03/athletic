@@ -40,12 +40,16 @@ import type {
   OneRepMaxDto,
   OneRepMaxInputDto,
   OneRepMaxPointDto,
+  OverrideItemDto,
   ProgressExerciseDto,
+  RememberChangesDto,
+  ResetOverridesDto,
   StartProgramDto,
   TodayDto,
   UpdateMeDto,
   UserDto,
   UserProgramDto,
+  WorkoutChangeDto,
   WorkoutHistoryDto,
   WorkoutResultDto
 } from '../model';
@@ -1787,4 +1791,354 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
         TContext
       > => {
       return useMutation(getDecideCycleReviewMutationOptions(options), queryClient);
+    }
+    export const getGetWorkoutChangesUrl = (workoutId: string,) => {
+
+
+
+
+  return `/api/me/workouts/${workoutId}/changes`
+}
+
+export const getWorkoutChanges = async (workoutId: string, options?: Parameters<typeof http>[1]): Promise<WorkoutChangeDto[]> => {
+
+  return http<WorkoutChangeDto[]>(getGetWorkoutChangesUrl(workoutId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetWorkoutChangesQueryKey = (workoutId: string,) => {
+    return [
+    `/api/me/workouts/${workoutId}/changes`
+    ] as const;
+    }
+
+
+export const getGetWorkoutChangesQueryOptions = <TData = Awaited<ReturnType<typeof getWorkoutChanges>>, TError = unknown>(workoutId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkoutChanges>>, TError, TData>>, request?: SecondParameter<typeof http>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetWorkoutChangesQueryKey(workoutId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getWorkoutChanges>>> = ({ signal }) => getWorkoutChanges(workoutId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workoutId !== null && workoutId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getWorkoutChanges>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetWorkoutChangesQueryResult = NonNullable<Awaited<ReturnType<typeof getWorkoutChanges>>>
+export type GetWorkoutChangesQueryError = unknown
+
+
+export function useGetWorkoutChanges<TData = Awaited<ReturnType<typeof getWorkoutChanges>>, TError = unknown>(
+ workoutId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkoutChanges>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getWorkoutChanges>>,
+          TError,
+          Awaited<ReturnType<typeof getWorkoutChanges>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetWorkoutChanges<TData = Awaited<ReturnType<typeof getWorkoutChanges>>, TError = unknown>(
+ workoutId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkoutChanges>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getWorkoutChanges>>,
+          TError,
+          Awaited<ReturnType<typeof getWorkoutChanges>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetWorkoutChanges<TData = Awaited<ReturnType<typeof getWorkoutChanges>>, TError = unknown>(
+ workoutId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkoutChanges>>, TError, TData>>, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetWorkoutChanges<TData = Awaited<ReturnType<typeof getWorkoutChanges>>, TError = unknown>(
+ workoutId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkoutChanges>>, TError, TData>>, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetWorkoutChangesQueryOptions(workoutId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getListOverridesUrl = () => {
+
+
+
+
+  return `/api/me/program/overrides`
+}
+
+export const listOverrides = async ( options?: Parameters<typeof http>[1]): Promise<OverrideItemDto[]> => {
+
+  return http<OverrideItemDto[]>(getListOverridesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListOverridesQueryKey = () => {
+    return [
+    `/api/me/program/overrides`
+    ] as const;
+    }
+
+
+export const getListOverridesQueryOptions = <TData = Awaited<ReturnType<typeof listOverrides>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listOverrides>>, TError, TData>>, request?: SecondParameter<typeof http>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListOverridesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listOverrides>>> = ({ signal }) => listOverrides({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listOverrides>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListOverridesQueryResult = NonNullable<Awaited<ReturnType<typeof listOverrides>>>
+export type ListOverridesQueryError = unknown
+
+
+export function useListOverrides<TData = Awaited<ReturnType<typeof listOverrides>>, TError = unknown>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listOverrides>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listOverrides>>,
+          TError,
+          Awaited<ReturnType<typeof listOverrides>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListOverrides<TData = Awaited<ReturnType<typeof listOverrides>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listOverrides>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listOverrides>>,
+          TError,
+          Awaited<ReturnType<typeof listOverrides>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListOverrides<TData = Awaited<ReturnType<typeof listOverrides>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listOverrides>>, TError, TData>>, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useListOverrides<TData = Awaited<ReturnType<typeof listOverrides>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listOverrides>>, TError, TData>>, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListOverridesQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getRememberChangesUrl = () => {
+
+
+
+
+  return `/api/me/program/overrides`
+}
+
+export const rememberChanges = async (rememberChangesDto: RememberChangesDto, options?: Parameters<typeof http>[1]): Promise<OverrideItemDto[]> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return http<OverrideItemDto[]>(getRememberChangesUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(rememberChangesDto)
+  }
+);}
+
+
+
+
+
+export const getRememberChangesMutationKey = () => ['rememberChanges'] as const;
+
+export const getRememberChangesMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof rememberChanges>>, TError,RememberChangesMutationVariables, TContext>, request?: SecondParameter<typeof http>}
+): UseMutationOptions<Awaited<ReturnType<typeof rememberChanges>>, TError,RememberChangesMutationVariables, TContext> => {
+
+const mutationKey = getRememberChangesMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof rememberChanges>>, RememberChangesMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  rememberChanges(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RememberChangesMutationResult = NonNullable<Awaited<ReturnType<typeof rememberChanges>>>
+    export type RememberChangesMutationBody = RememberChangesDto
+    export type RememberChangesMutationError = unknown
+    export type RememberChangesMutationVariables = {data: RememberChangesDto}
+
+    export const useRememberChanges = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof rememberChanges>>, TError,RememberChangesMutationVariables, TContext>, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof rememberChanges>>,
+        TError,
+        RememberChangesMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRememberChangesMutationOptions(options), queryClient);
+    }
+    export const getResetOverridesUrl = () => {
+
+
+
+
+  return `/api/me/program/overrides/reset`
+}
+
+export const resetOverrides = async (resetOverridesDto: ResetOverridesDto, options?: Parameters<typeof http>[1]): Promise<OverrideItemDto[]> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return http<OverrideItemDto[]>(getResetOverridesUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(resetOverridesDto)
+  }
+);}
+
+
+
+
+
+export const getResetOverridesMutationKey = () => ['resetOverrides'] as const;
+
+export const getResetOverridesMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof resetOverrides>>, TError,ResetOverridesMutationVariables, TContext>, request?: SecondParameter<typeof http>}
+): UseMutationOptions<Awaited<ReturnType<typeof resetOverrides>>, TError,ResetOverridesMutationVariables, TContext> => {
+
+const mutationKey = getResetOverridesMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof resetOverrides>>, ResetOverridesMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  resetOverrides(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ResetOverridesMutationResult = NonNullable<Awaited<ReturnType<typeof resetOverrides>>>
+    export type ResetOverridesMutationBody = ResetOverridesDto
+    export type ResetOverridesMutationError = unknown
+    export type ResetOverridesMutationVariables = {data: ResetOverridesDto}
+
+    export const useResetOverrides = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof resetOverrides>>, TError,ResetOverridesMutationVariables, TContext>, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof resetOverrides>>,
+        TError,
+        ResetOverridesMutationVariables,
+        TContext
+      > => {
+      return useMutation(getResetOverridesMutationOptions(options), queryClient);
     }

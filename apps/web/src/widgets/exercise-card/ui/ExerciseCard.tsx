@@ -34,7 +34,11 @@ export function ExerciseCard({ planned, entry, phase, expanded, onExpand, onChan
     planned.repsMin === planned.repsMax
       ? `${planned.repsMin}`
       : `${planned.repsMin}–${planned.repsMax}`;
-  const scheme = `${planned.sets} × ${reps}`;
+  // An own slot of their version prescribes sets only.
+  const scheme =
+    planned.repsMin === null || planned.repsMin === undefined
+      ? `${planned.sets} ×`
+      : `${planned.sets} × ${reps}`;
   const showPlan =
     !swapped &&
     !planned.needsOneRepMax &&

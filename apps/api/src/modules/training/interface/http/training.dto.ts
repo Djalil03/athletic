@@ -14,6 +14,7 @@ import {
   IsUUID,
   Matches,
   Max,
+  MaxLength,
   Min,
   ValidateIf,
   ValidateNested,
@@ -109,10 +110,12 @@ export class LoggedSetDto extends SetInputDto {
 
 export class LoggedExerciseDto {
   @ApiPropertyOptional({
-    description: 'The slot it was done in; absent for an exercise added during the workout',
+    description:
+      'The slot it was done in (a template slot or an own one of their version); absent for an exercise added during the workout',
   })
   @IsOptional()
-  @IsUUID()
+  @IsString()
+  @MaxLength(80)
   sessionExerciseId?: string;
   @ApiProperty({ description: 'The exercise actually done: any exercise of the catalogue' })
   @IsUUID()
@@ -206,6 +209,8 @@ export class UserProgramDto {
   @ApiProperty() startedOn: string;
   @ApiProperty({ enum: ['active', 'finished', 'abandoned'] }) status: string;
   @ApiProperty({ type: CyclePositionDto }) position: CyclePositionDto;
+  @ApiProperty({ description: 'Edits of the athlete’s own version that apply (task 017)' })
+  overridesCount: number;
 }
 
 export class LastSetDto {
@@ -221,15 +226,25 @@ export class LastTimeDto {
 }
 
 export class PlannedExerciseDto {
-  @ApiProperty() sessionExerciseId: string;
+  @ApiProperty({
+    description: 'The slot id: a template slot, or an own slot of their version (source: added)',
+  })
+  sessionExerciseId: string;
+  @ApiProperty({
+    enum: ['template', 'added'],
+    description: 'added: a slot of the athlete’s own — sets only, no reps or weight',
+  })
+  source: 'template' | 'added';
   @ApiProperty({ type: ExerciseDto }) exercise: ExerciseDto;
   @ApiProperty({ type: [ExerciseDto] }) alternatives: ExerciseDto[];
   @ApiProperty({ enum: ['main', 'accessory'] }) role: 'main' | 'accessory';
   @ApiPropertyOptional({ type: String, nullable: true }) groupId: string | null;
   @ApiPropertyOptional({ type: SetModifiersDto, nullable: true }) modifiers: SetModifiersDto | null;
   @ApiProperty() sets: number;
-  @ApiProperty() repsMin: number;
-  @ApiProperty() repsMax: number;
+  @ApiPropertyOptional({ type: Number, nullable: true, description: 'Null for an own slot' })
+  repsMin: number | null;
+  @ApiPropertyOptional({ type: Number, nullable: true, description: 'Null for an own slot' })
+  repsMax: number | null;
   @ApiProperty() deload: boolean;
   @ApiProperty({
     description: 'No 1RM yet: the user picks a weight, the first session sets the 1RM',

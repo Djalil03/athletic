@@ -35,8 +35,8 @@ describe('reviewedSlots', () => {
     ]);
   });
 
-  it('the exercise chosen for an "of choice" slot', () => {
-    const chose = userProgram({ choices: { b1: 'squat' } });
+  it('the exercise of their version for a slot', () => {
+    const chose = userProgram({ overrides: { slots: { b1: { exerciseId: 'squat' } }, added: [] } });
     expect(reviewedSlots(TEMPLATE, chose).map((s) => s.exerciseId)).toContain('squat');
   });
 });

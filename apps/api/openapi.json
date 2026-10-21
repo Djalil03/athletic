@@ -1316,6 +1316,149 @@
         ]
       }
     },
+    "/api/me/workouts/{workoutId}/changes": {
+      "get": {
+        "operationId": "getWorkoutChanges",
+        "parameters": [
+          {
+            "name": "workoutId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "What the workout changed against its plan, for \"Запомнить в программе?\"",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WorkoutChangeDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/me/program/overrides": {
+      "get": {
+        "operationId": "listOverrides",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/OverrideItemDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "me"
+        ]
+      },
+      "post": {
+        "operationId": "rememberChanges",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RememberChangesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The version after remembering",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/OverrideItemDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/me/program/overrides/reset": {
+      "post": {
+        "operationId": "resetOverrides",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResetOverridesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The version after the reset",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/OverrideItemDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "me"
+        ]
+      }
+    },
     "/api/admin/ping": {
       "get": {
         "operationId": "pingAdmin",
@@ -2988,6 +3131,10 @@
           },
           "position": {
             "$ref": "#/components/schemas/CyclePositionDto"
+          },
+          "overridesCount": {
+            "type": "number",
+            "description": "Edits of the athlete’s own version that apply (task 017)"
           }
         },
         "required": [
@@ -2997,7 +3144,8 @@
           "variant",
           "startedOn",
           "status",
-          "position"
+          "position",
+          "overridesCount"
         ]
       },
       "WeekSessionDto": {
@@ -3101,7 +3249,16 @@
         "type": "object",
         "properties": {
           "sessionExerciseId": {
-            "type": "string"
+            "type": "string",
+            "description": "The slot id: a template slot, or an own slot of their version (source: added)"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "template",
+              "added"
+            ],
+            "description": "added: a slot of the athlete’s own — sets only, no reps or weight"
           },
           "exercise": {
             "$ref": "#/components/schemas/ExerciseDto"
@@ -3136,10 +3293,14 @@
             "type": "number"
           },
           "repsMin": {
-            "type": "number"
+            "type": "number",
+            "nullable": true,
+            "description": "Null for an own slot"
           },
           "repsMax": {
-            "type": "number"
+            "type": "number",
+            "nullable": true,
+            "description": "Null for an own slot"
           },
           "deload": {
             "type": "boolean"
@@ -3186,12 +3347,11 @@
         },
         "required": [
           "sessionExerciseId",
+          "source",
           "exercise",
           "alternatives",
           "role",
           "sets",
-          "repsMin",
-          "repsMax",
           "deload",
           "needsOneRepMax",
           "belowBodyweight"
@@ -3315,7 +3475,7 @@
         "properties": {
           "sessionExerciseId": {
             "type": "string",
-            "description": "The slot it was done in; absent for an exercise added during the workout"
+            "description": "The slot it was done in (a template slot or an own one of their version); absent for an exercise added during the workout"
           },
           "exerciseId": {
             "type": "string",
@@ -4049,6 +4209,181 @@
           "block",
           "exercises"
         ]
+      },
+      "NamedExerciseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "WorkoutChangeDto": {
+        "type": "object",
+        "properties": {
+          "index": {
+            "type": "number",
+            "description": "What POST /me/program/overrides takes"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "replace",
+              "hide",
+              "add",
+              "reorder",
+              "sets"
+            ]
+          },
+          "slotId": {
+            "type": "string",
+            "nullable": true,
+            "description": "The slot; for add, the own slot it would become; null for reorder"
+          },
+          "exercise": {
+            "nullable": true,
+            "description": "replace: the new one; hide: the one left out; sets: the slot’s; add: the added one",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NamedExerciseDto"
+              }
+            ]
+          },
+          "previous": {
+            "nullable": true,
+            "description": "replace: the one before",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NamedExerciseDto"
+              }
+            ]
+          },
+          "sets": {
+            "type": "number",
+            "nullable": true,
+            "description": "sets / add: from now on"
+          },
+          "previousSets": {
+            "type": "number",
+            "nullable": true,
+            "description": "sets: what the plan had"
+          },
+          "order": {
+            "nullable": true,
+            "description": "reorder: the exercises in the new order",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NamedExerciseDto"
+            }
+          }
+        },
+        "required": [
+          "index",
+          "kind"
+        ]
+      },
+      "OverrideItemDto": {
+        "type": "object",
+        "properties": {
+          "slotId": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "template",
+              "added"
+            ]
+          },
+          "sessionId": {
+            "type": "string"
+          },
+          "sessionName": {
+            "type": "string"
+          },
+          "exercise": {
+            "description": "Done in the slot now",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NamedExerciseDto"
+              }
+            ]
+          },
+          "authorExercise": {
+            "nullable": true,
+            "description": "The author’s (template slots only)",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NamedExerciseDto"
+              }
+            ]
+          },
+          "sets": {
+            "type": "number",
+            "nullable": true
+          },
+          "authorSets": {
+            "type": "number",
+            "nullable": true
+          },
+          "hidden": {
+            "type": "boolean"
+          },
+          "moved": {
+            "type": "boolean",
+            "description": "Another place in the session than the author’s"
+          }
+        },
+        "required": [
+          "slotId",
+          "source",
+          "sessionId",
+          "sessionName",
+          "exercise",
+          "hidden",
+          "moved"
+        ]
+      },
+      "RememberChangesDto": {
+        "type": "object",
+        "properties": {
+          "workoutId": {
+            "type": "string"
+          },
+          "changes": {
+            "description": "Indexes of the changes in GET /me/workouts/:id/changes to remember",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "required": [
+          "workoutId",
+          "changes"
+        ]
+      },
+      "ResetOverridesDto": {
+        "type": "object",
+        "properties": {
+          "slotIds": {
+            "description": "Slots (template or own) back as the author has them; all without a list",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
       },
       "AdminPingDto": {
         "type": "object",

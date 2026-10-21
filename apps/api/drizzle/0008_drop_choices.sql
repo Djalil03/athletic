@@ -1,0 +1,1 @@
+ALTER TABLE "user_programs" DROP COLUMN "choices";

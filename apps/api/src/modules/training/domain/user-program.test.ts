@@ -75,8 +75,8 @@ describe('UserProgram', () => {
     expect(userProgram().session(TEMPLATE, 'nope')).toBeNull();
   });
 
-  it('uses the chosen exercise for an "of choice" slot', () => {
-    const up = userProgram({ choices: { b1: 'squat' } });
+  it('uses the exercise of their version for a slot', () => {
+    const up = userProgram({ overrides: { slots: { b1: { exerciseId: 'squat' } }, added: [] } });
     expect(up.exerciseFor({ id: 'b1', exerciseId: 'leg-press' })).toBe('squat');
     expect(up.exerciseFor({ id: 'a1', exerciseId: 'pull-up' })).toBe('pull-up');
   });

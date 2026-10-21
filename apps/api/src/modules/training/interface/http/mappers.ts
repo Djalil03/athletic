@@ -20,6 +20,7 @@ export function toUserProgramDto({ userProgram, template }: UserProgramView): Us
     startedOn: userProgram.startedOn,
     status: userProgram.status,
     position: { block, week, weeksPerBlock: template.weeksPerBlock, blocks: template.blocks },
+    overridesCount: userProgram.editedSlots(template).length,
   };
 }
 

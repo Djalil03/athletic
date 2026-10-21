@@ -52,7 +52,7 @@ export class SessionPlanner {
     const session = userProgram.session(template, sessionId);
     if (!session) throw new ProgramHasNoSessionsError();
 
-    const ids = SessionPlan.exerciseIds(session);
+    const ids = SessionPlan.exerciseIds(session, userProgram);
     const [exercises, oneRepMaxes, bodyweight, decided, lastTimes] = await Promise.all([
       this.catalog.exercisesByIds(ids, locale),
       repos.oneRepMaxes.forExercises(userProgram.userId, ids),

@@ -10,6 +10,8 @@ import type { PlannedExerciseDto } from '@/shared/api';
 export function loweringFor(planned: PlannedExerciseDto, entry: ExerciseEntry): number | null {
   const load = planned.prescribedLoad;
   if (planned.role !== 'main' || entry.exerciseId !== planned.exercise.id) return null;
+  // An own slot of their version has no plan to lower from.
+  if (planned.repsMin === null || planned.repsMin === undefined) return null;
   if (planned.needsOneRepMax || typeof load !== 'number' || load <= 0) return null;
   if (!entry.sets.some((s) => !s.done)) return null;
   for (const s of entry.sets) {

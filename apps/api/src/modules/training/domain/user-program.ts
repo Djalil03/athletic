@@ -1,6 +1,16 @@
-import { weekStatus, type CyclePosition, type WeekStatus } from '@athletic/core';
+import {
+  applyOverrides,
+  mergeOverrides,
+  resetOverrides,
+  weekStatus,
+  type CyclePosition,
+  type EffectiveSlot,
+  type ProgramOverrides,
+  type WeekStatus,
+  type WorkoutChange,
+} from '@athletic/core';
 import type { Id } from '../../../shared/kernel/index.js';
-import type { ProgramTemplate } from './catalog-reader.port.js';
+import type { ProgramTemplate, TemplateSession, TemplateSlot } from './catalog-reader.port.js';
 import { ProgramNotFoundError, UnknownVariantError } from './errors.js';
 
 export type UserProgramStatus = 'active' | 'finished' | 'abandoned';
@@ -19,14 +29,14 @@ export interface UserProgramState {
   nextSessionPosition: number;
   /** Local date of the current week's first workout; null before it. */
   weekStartedOn: string | null;
-  /** Chosen exercise per "of choice" slot: sessionExerciseId → exerciseId. */
-  choices: Record<Id, Id>;
+  /** The athlete's own version of the programme: edits by slot id and own slots (task 017). */
+  overrides: ProgramOverrides;
   status: UserProgramStatus;
 }
 
 export type NewUserProgram = Pick<
   UserProgramState,
-  'userId' | 'programId' | 'variant' | 'startedOn' | 'choices'
+  'userId' | 'programId' | 'variant' | 'startedOn' | 'overrides'
 >;
 
 /** What is known about the current week besides the template: what was done and skipped. */
@@ -43,7 +53,7 @@ export class UserProgram {
   private constructor(private state: UserProgramState) {}
 
   static restore(state: UserProgramState): UserProgram {
-    return new UserProgram({ ...state, choices: { ...state.choices } });
+    return new UserProgram({ ...state, overrides: structuredClone(state.overrides) });
   }
 
   /**
@@ -89,12 +99,47 @@ export class UserProgram {
   }
 
   snapshot(): UserProgramState {
-    return { ...this.state, choices: { ...this.state.choices } };
+    return { ...this.state, overrides: structuredClone(this.state.overrides) };
   }
 
-  /** The exercise the user does in a slot: their choice, else the slot's default. */
+  get overrides(): ProgramOverrides {
+    return structuredClone(this.state.overrides);
+  }
+
+  /** The exercise the user does in a slot: their version's, else the slot's default. */
   exerciseFor(slot: { id: Id; exerciseId: Id }): Id {
-    return this.state.choices[slot.id] ?? slot.exerciseId;
+    return this.state.overrides.slots[slot.id]?.exerciseId ?? slot.exerciseId;
+  }
+
+  /** A session as the athlete does it: their version on top of the author's (core applyOverrides). */
+  slotsOf(session: TemplateSession): EffectiveSlot<TemplateSlot>[] {
+    return applyOverrides(session, this.state.overrides);
+  }
+
+  /** Remembers changes of a workout in their version (P1); the next sessions follow it. */
+  remember(changes: readonly WorkoutChange[]): void {
+    this.state.overrides = mergeOverrides(this.state.overrides, changes);
+  }
+
+  /**
+   * Edits of their version that still apply: template slots with an edit and own slots of
+   * sessions the template still has (an edit to a slot the author removed is gone, P2).
+   */
+  editedSlots(template: Pick<ProgramTemplate, 'sessions'>): Id[] {
+    const slots = new Set(template.sessions.flatMap((s) => s.exercises.map((e) => e.id)));
+    const sessions = new Set(template.sessions.map((s) => s.id));
+    const o = this.state.overrides;
+    return [
+      ...Object.entries(o.slots)
+        .filter(([id, edit]) => slots.has(id) && Object.keys(edit).length > 0)
+        .map(([id]) => id),
+      ...o.added.filter((a) => sessions.has(a.sessionId)).map((a) => a.id),
+    ];
+  }
+
+  /** Back to the author's version for these slots (all of them without a list). */
+  resetToAuthor(slotIds?: readonly Id[]): void {
+    this.state.overrides = resetOverrides(this.state.overrides, slotIds);
   }
 
   /** A session of the template by id; null when there is none. */

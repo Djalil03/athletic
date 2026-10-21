@@ -22,6 +22,7 @@ import type {
   OneRepMaxRecord,
   OneRepMaxRepository,
   LastTime,
+  LoggedWorkout,
   RecordedWorkout,
   SessionSkipRepository,
   TrainingRepositories,
@@ -44,7 +45,7 @@ const toUserProgram = (row: typeof userPrograms.$inferSelect): UserProgram =>
     week: row.currentWeek,
     nextSessionPosition: row.nextSessionPosition,
     weekStartedOn: row.weekStartedOn,
-    choices: row.choices,
+    overrides: row.overrides,
     status: row.status,
   });
 
@@ -94,6 +95,7 @@ class DrizzleUserProgramRepository implements UserProgramRepository {
       .set({
         nextSessionPosition: s.nextSessionPosition,
         weekStartedOn: s.weekStartedOn,
+        overrides: s.overrides,
         currentWeek: s.week,
         currentBlock: s.block,
         status: s.status,
@@ -226,6 +228,7 @@ class DrizzleWorkoutRepository implements WorkoutRepository {
         week: log.week,
         bodyweightKg: log.bodyweightKg,
         notes: log.notes,
+        plannedSlots: log.plannedSlots ? [...log.plannedSlots] : null,
       })
       .returning({ id: workouts.id })
       .catch((e: unknown) => {
@@ -278,6 +281,55 @@ class DrizzleWorkoutRepository implements WorkoutRepository {
           plannedLoad: s.plannedLoad,
         })),
     }));
+  }
+
+  async findLogged(userId: Id, workoutId: Id): Promise<LoggedWorkout | null> {
+    const w = await this.db.query.workouts.findFirst({
+      where: and(eq(workouts.id, workoutId), eq(workouts.userId, userId)),
+    });
+    if (!w) return null;
+    const sets = await this.db
+      .select()
+      .from(setLogs)
+      .where(eq(setLogs.workoutId, w.id))
+      .orderBy(asc(setLogs.position), asc(setLogs.setIndex));
+    const exercises: LoggedWorkout['exercises'] = [];
+    for (const s of sets) {
+      let entry = exercises.find((e) => e.position === s.position);
+      if (!entry) {
+        entry = {
+          position: s.position,
+          slotId: s.sessionExerciseId ?? s.addedSlotId,
+          exerciseId: s.exerciseId,
+          sets: [],
+        };
+        exercises.push(entry);
+      }
+      entry.sets.push({
+        id: s.id,
+        setIndex: s.setIndex,
+        load: s.load,
+        totalLoad: s.totalLoad,
+        reps: s.reps,
+        restSeconds: s.restSeconds,
+        plannedLoad: s.plannedLoad,
+        plannedRepsMin: s.plannedRepsMin,
+      });
+    }
+    return {
+      id: w.id,
+      kind: w.kind,
+      userProgramId: w.userProgramId,
+      sessionId: w.sessionId,
+      block: w.block,
+      week: w.week,
+      performedOn: w.performedOn,
+      readiness: w.readiness,
+      notes: w.notes,
+      createdAt: w.createdAt,
+      plannedSlots: w.plannedSlots,
+      exercises,
+    };
   }
 
   async sessionsDone(userProgramId: Id, block: number, week: number): Promise<Id[]> {

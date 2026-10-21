@@ -1,7 +1,9 @@
 import {
+  effectiveRule,
   planExercise,
   previousBlockLoad,
   type CyclePosition,
+  type PlannedSlotRef,
   type ProgressionMethod,
   type ProgressionRule,
 } from '@athletic/core';
@@ -16,9 +18,11 @@ import { NoRuleError } from './errors.js';
 import type { LastTime } from './repositories.js';
 import type { UserProgram } from './user-program.js';
 
-/** One slot of today's plan (field order = the API response). */
-export interface PlannedSlot {
+/** One slot of a template session in the plan (field order = the API response). */
+export interface PlannedTemplateSlot {
+  /** The template slot's id (session_exercises). */
   sessionExerciseId: Id;
+  source: 'template';
   exercise: ExerciseInfo;
   alternatives: ExerciseInfo[];
   role: TemplateSlot['role'];
@@ -46,10 +50,25 @@ export interface PlannedSlot {
   lastTime: LastTime | null;
 }
 
+/**
+ * A slot of the athlete's own (task 017): an accessory with sets only — no reps, no weight,
+ * "в прошлый раз" is the guide. Its id is the one in their version (overrides.added).
+ */
+export interface PlannedOwnSlot extends Omit<
+  PlannedTemplateSlot,
+  'source' | 'repsMin' | 'repsMax'
+> {
+  source: 'added';
+  repsMin: null;
+  repsMax: null;
+}
+
+export type PlannedSlot = PlannedTemplateSlot | PlannedOwnSlot;
+
 export interface SessionPlanInput {
   userProgram: UserProgram;
   session: TemplateSession;
-  /** Every exercise of the session, alternatives included (see exerciseIds). */
+  /** Every exercise of the session as the athlete does it (see exerciseIds). */
   exercises: ReadonlyMap<Id, ExerciseInfo>;
   oneRepMaxes: ReadonlyMap<Id, number>;
   bodyweight: number | null;
@@ -71,8 +90,9 @@ function planShape(rule: ProgressionRule, position: CyclePosition) {
 }
 
 /**
- * Today's session with weights, computed by core from the template, the user's 1RMs and body
- * weight. The server is the only one that computes it; logging a workout recomputes it.
+ * A session with weights, computed by core from the template, the athlete's version of it
+ * (task 017), their 1RMs and body weight. The server is the only one that computes it; logging
+ * a workout recomputes it.
  */
 export class SessionPlan {
   private constructor(
@@ -84,9 +104,14 @@ export class SessionPlan {
     readonly method: ProgressionMethod,
   ) {}
 
-  /** Exercises the plan needs to know about: every slot's default and alternatives. */
-  static exerciseIds(session: TemplateSession): Id[] {
-    return session.exercises.flatMap((e) => [e.exerciseId, ...e.alternativeIds]);
+  /** Exercises the plan needs: every slot's default, its exercise as the athlete does it, alternatives. */
+  static exerciseIds(session: TemplateSession, userProgram: UserProgram): Id[] {
+    return [
+      ...session.exercises.map((s) => s.exerciseId),
+      ...userProgram
+        .slotsOf(session)
+        .flatMap((s) => [s.exerciseId, ...(s.source === 'template' ? s.alternativeIds : [])]),
+    ];
   }
 
   static build({
@@ -100,11 +125,41 @@ export class SessionPlan {
     lastTimes = new Map(),
   }: SessionPlanInput): SessionPlan {
     const position = userProgram.position;
-    const planned = session.exercises.map((se): PlannedSlot => {
-      // A chosen exercise that is no longer among the slot's options falls back to the default.
-      const exercise = exercises.get(userProgram.exerciseFor(se)) ?? exercises.get(se.exerciseId)!;
-      const rule = se.rules[userProgram.variant] ?? Object.values(se.rules)[0];
-      if (!rule) throw new NoRuleError(se.id);
+    const defaults = new Map(session.exercises.map((s) => [s.id, s.exerciseId]));
+    const planned: PlannedSlot[] = [];
+    for (const slot of userProgram.slotsOf(session)) {
+      if (slot.source === 'added') {
+        // An exercise since removed from the catalogue drops out of the plan.
+        const exercise = exercises.get(slot.exerciseId);
+        if (!exercise) continue;
+        planned.push({
+          sessionExerciseId: slot.id,
+          source: 'added',
+          exercise,
+          alternatives: [],
+          role: 'accessory',
+          groupId: null,
+          modifiers: null,
+          sets: slot.rule.sets,
+          repsMin: null,
+          repsMax: null,
+          deload: false,
+          needsOneRepMax: false,
+          prescribedLoad: null,
+          totalLoad: null,
+          percent: null,
+          belowBodyweight: false,
+          oneRepMax: oneRepMaxes.get(exercise.id) ?? null,
+          previousLoad: null,
+          lastTime: lastTimes.get(exercise.id) ?? null,
+        });
+        continue;
+      }
+      // The exercise of their version, or the slot's default if that one has gone.
+      const exercise = exercises.get(slot.exerciseId) ?? exercises.get(defaults.get(slot.id)!)!;
+      const rule = (effectiveRule(slot, userProgram.variant) ?? Object.values(slot.rules)[0]) as
+        ProgressionRule | undefined;
+      if (!rule) throw new NoRuleError(slot.id);
       const oneRepMax = oneRepMaxes.get(exercise.id) ?? null;
       const canPlan = oneRepMax !== null && (!exercise.bodyweightLoaded || bodyweight !== null);
 
@@ -114,22 +169,23 @@ export class SessionPlan {
       const shape = plan ?? planShape(rule, position);
       const previous = previousOneRepMaxes.get(exercise.id) ?? null;
       const previousLoad =
-        plan && se.role === 'main'
+        plan && slot.role === 'main'
           ? previousBlockLoad(rule, previous, position, {
               exercise,
               bodyweight: bodyweight ?? undefined,
             })
           : null;
 
-      return {
-        sessionExerciseId: se.id,
+      planned.push({
+        sessionExerciseId: slot.id,
+        source: 'template',
         exercise,
-        alternatives: se.alternativeIds
+        alternatives: slot.alternativeIds
           .map((id) => exercises.get(id))
           .filter((x) => x !== undefined),
-        role: se.role,
-        groupId: se.groupId,
-        modifiers: se.modifiers ?? null,
+        role: slot.role,
+        groupId: slot.groupId,
+        modifiers: slot.modifiers ?? null,
         sets: shape.sets,
         repsMin: shape.repsMin,
         repsMax: shape.repsMax,
@@ -142,8 +198,8 @@ export class SessionPlan {
         oneRepMax,
         previousLoad,
         lastTime: lastTimes.get(exercise.id) ?? null,
-      };
-    });
+      });
+    }
     return new SessionPlan(session, planned, bodyweight, oneRepMaxes, method);
   }
 
@@ -152,10 +208,22 @@ export class SessionPlan {
   }
 
   get deloadWeek(): boolean {
-    return this.exercises.length > 0 && this.exercises.every((p) => p.deload);
+    const template = this.exercises.filter((p) => p.source === 'template');
+    return template.length > 0 && template.every((p) => p.deload);
   }
 
   slot(sessionExerciseId: Id): PlannedSlot | undefined {
     return this.exercises.find((p) => p.sessionExerciseId === sessionExerciseId);
+  }
+
+  /** The plan as core's diffWorkout reads it: kept with the workout (task 017). */
+  get slotRefs(): PlannedSlotRef[] {
+    return this.exercises.map((p) => ({
+      id: p.sessionExerciseId,
+      source: p.source,
+      exerciseId: p.exercise.id,
+      sets: p.sets,
+      deload: p.deload,
+    }));
   }
 }

@@ -93,6 +93,25 @@ export class UnknownSessionExerciseError extends DomainError {
   }
 }
 
+/** No such workout of this user (or not of the running programme). */
+export class WorkoutNotFoundError extends DomainError {
+  readonly kind = 'notFound';
+  constructor() {
+    super('workout_not_found');
+  }
+}
+
+/**
+ * "Remember in the programme" with a change this workout does not have, or a version that
+ * would not be valid. details: core validateOverrides errors (`path:code`), if any.
+ */
+export class InvalidOverridesError extends DomainError {
+  readonly kind = 'invalid';
+  constructor(errors: string[] = []) {
+    super('invalid_overrides', errors);
+  }
+}
+
 /** GET /me/workouts got a cursor this API did not hand out. */
 export class InvalidCursorError extends DomainError {
   readonly kind = 'invalid';

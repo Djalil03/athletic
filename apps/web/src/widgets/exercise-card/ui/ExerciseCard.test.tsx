@@ -9,6 +9,7 @@ import { ExerciseCard } from './ExerciseCard';
 /** Week 1 of a new block: weighted pull-ups +25 kg × 6–8, the last block's week 1 at +22,5. */
 const pullUps = (patch: Partial<PlannedExerciseDto> = {}): PlannedExerciseDto => ({
   sessionExerciseId: 'slot-1',
+  source: 'template',
   exercise: {
     id: 'pull-up',
     slug: 'weighted-pull-up',

@@ -1,4 +1,4 @@
-import { restToStore, totalLoadOf, type Readiness } from '@athletic/core';
+import { restToStore, totalLoadOf, type PlannedSlotRef, type Readiness } from '@athletic/core';
 import type { Id } from '../../../shared/kernel/index.js';
 import type { ExerciseInfo } from './catalog-reader.port.js';
 import {
@@ -45,8 +45,10 @@ export type FreeWorkoutInput = Omit<WorkoutInput, 'sessionId' | 'readiness'> & {
 
 export interface SetRecord {
   exerciseId: Id;
-  /** Null for an added exercise and in a free workout. */
+  /** The template slot; null for an own slot, an added exercise and in a free workout. */
   sessionExerciseId: Id | null;
+  /** The athlete's own slot (their version, task 017); null otherwise. */
+  addedSlotId: Id | null;
   /** Place of the exercise in the workout. */
   position: number;
   setIndex: number;
@@ -95,6 +97,8 @@ export class WorkoutLog {
     readonly results: readonly ExerciseResult[],
     /** New stored 1RM per exercise (only the ones that change). */
     readonly oneRepMaxUpdates: ReadonlyMap<Id, number>,
+    /** The plan it was logged against, for "remember in the programme" (task 017). */
+    readonly plannedSlots: readonly PlannedSlotRef[] | null,
   ) {}
 
   /** The exercise behind an id; any exercise of the catalogue can be done (task 016). */
@@ -114,11 +118,17 @@ export class WorkoutLog {
     exercise: ExerciseInfo,
     position: number,
     bodyweight: number | null,
-    planned: { sessionExerciseId: Id; plannedLoad: number | null; repsMin: number } | null,
+    planned: {
+      sessionExerciseId: Id | null;
+      addedSlotId?: Id;
+      plannedLoad: number | null;
+      repsMin: number | null;
+    } | null,
   ): SetRecord[] {
     return logged.sets.map((s, setIndex) => ({
       exerciseId: exercise.id,
       sessionExerciseId: planned?.sessionExerciseId ?? null,
+      addedSlotId: planned?.addedSlotId ?? null,
       position,
       setIndex,
       load: s.load,
@@ -155,6 +165,18 @@ export class WorkoutLog {
       }
       const planned = plan.slot(logged.sessionExerciseId);
       if (!planned) throw new UnknownSessionExerciseError(logged.sessionExerciseId);
+      if (planned.source === 'added') {
+        // An own slot: an accessory without a plan — kept like an added exercise (F2).
+        sets.push(
+          ...WorkoutLog.setsOf(logged, exercise, position, bodyweight, {
+            sessionExerciseId: null,
+            addedSlotId: planned.sessionExerciseId,
+            plannedLoad: null,
+            repsMin: null,
+          }),
+        );
+        return;
+      }
       const swapped = exercise.id !== planned.exercise.id;
       const recorded = WorkoutLog.setsOf(logged, exercise, position, bodyweight, {
         sessionExerciseId: planned.sessionExerciseId,
@@ -201,6 +223,7 @@ export class WorkoutLog {
       sets,
       results,
       updates,
+      plan.slotRefs,
     );
   }
 
@@ -236,6 +259,7 @@ export class WorkoutLog {
       sets,
       [],
       new Map(),
+      null,
     );
   }
 }

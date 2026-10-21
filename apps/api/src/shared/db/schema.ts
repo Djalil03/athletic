@@ -1,4 +1,10 @@
-import type { ProgramProgression, ProgressionRule, ReviewFacts } from '@athletic/core';
+import type {
+  PlannedSlotRef,
+  ProgramOverrides,
+  ProgramProgression,
+  ProgressionRule,
+  ReviewFacts,
+} from '@athletic/core';
 import { relations, sql } from 'drizzle-orm';
 import {
   boolean,
@@ -272,8 +278,14 @@ export const userPrograms = pgTable(
     nextSessionPosition: integer().notNull().default(0),
     /** Local date of the first workout of the current week (a stalled week, task 015). */
     weekStartedOn: date(),
-    /** Chosen exercise per "of choice" slot: sessionExerciseId → exerciseId. */
-    choices: jsonb().$type<Record<string, string>>().notNull().default({}),
+    /**
+     * The athlete's own version of the programme (task 017, core overrides.ts): edits by slot id
+     * plus slots of their own. The choice of an "of choice" slot at the start is one such edit.
+     */
+    overrides: jsonb()
+      .$type<ProgramOverrides>()
+      .notNull()
+      .default(sql`'{"slots":{},"added":[]}'::jsonb`),
     status: userProgramStatusEnum().notNull().default('active'),
     createdAt: createdAt(),
   },
@@ -316,6 +328,11 @@ export const workouts = pgTable(
     week: integer(),
     bodyweightKg: real(),
     notes: text(),
+    /**
+     * The plan the workout was logged against: its slots as core's diffWorkout reads them, so
+     * "remember in the programme" (task 017) compares with what was planned then.
+     */
+    plannedSlots: jsonb().$type<PlannedSlotRef[]>(),
     createdAt: createdAt(),
   },
   (t) => [
@@ -339,6 +356,8 @@ export const setLogs = pgTable(
     /** Place of the exercise in the workout, as it was done (task 016). */
     position: integer().notNull().default(0),
     setIndex: integer().notNull(),
+    /** The athlete's own slot it was done in (overrides.added[].id, task 017). */
+    addedSlotId: text(),
     /** Rest before this set, seconds (15–900, else not kept). */
     restSeconds: integer(),
     /** What was on the bar / belt. */

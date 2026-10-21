@@ -53,7 +53,16 @@ export class StartProgram {
         programId: input.programId,
         variant: input.variant,
         startedOn: input.startedOn,
-        choices: input.choices ?? {},
+        // A choice for an "of choice" slot is an edit of their version from the start.
+        overrides: {
+          slots: Object.fromEntries(
+            Object.entries(input.choices ?? {}).map(([slotId, exerciseId]) => [
+              slotId,
+              { exerciseId },
+            ]),
+          ),
+          added: [],
+        },
       });
       await this.setOneRepMaxes.execute(userId, input.oneRepMaxes ?? [], repos, {
         source: 'initial',

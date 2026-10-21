@@ -16,6 +16,12 @@ import { ListProgressExercises } from './application/list-progress-exercises.use
 import { ListWorkouts } from './application/list-workouts.use-case.js';
 import { LogWorkout } from './application/log-workout.use-case.js';
 import { ProgramContexts } from './application/program-contexts.js';
+import {
+  GetWorkoutChanges,
+  ListOverrides,
+  RememberChanges,
+  ResetOverrides,
+} from './application/program-version.use-cases.js';
 import { SessionPlanner } from './application/session-planner.js';
 import { SetOneRepMaxes } from './application/set-one-rep-maxes.use-case.js';
 import { StartProgram } from './application/start-program.use-case.js';
@@ -25,13 +31,19 @@ import { catalogReaderProvider } from './infrastructure/catalog-reader.binding.j
 import { DrizzleProgressReader } from './infrastructure/drizzle-progress.reader.js';
 import { DrizzleTrainingUnitOfWork } from './infrastructure/drizzle-training.repositories.js';
 import { CycleReviewController } from './interface/http/cycle-review.controller.js';
+import { ProgramVersionController } from './interface/http/program-version.controller.js';
 import { ProgressController } from './interface/http/progress.controller.js';
 import { TrainingController } from './interface/http/training.controller.js';
 
 /** The user's programme, today's plan, workouts, 1RMs, body weight and their history. */
 @Module({
   imports: [CatalogModule],
-  controllers: [TrainingController, ProgressController, CycleReviewController],
+  controllers: [
+    TrainingController,
+    ProgressController,
+    CycleReviewController,
+    ProgramVersionController,
+  ],
   providers: [
     { provide: TRAINING_UNIT_OF_WORK, useClass: DrizzleTrainingUnitOfWork },
     { provide: PROGRESS_READER, useClass: DrizzleProgressReader },
@@ -44,6 +56,10 @@ import { TrainingController } from './interface/http/training.controller.js';
     WeekCloser,
     AdvanceWeek,
     ProgramContexts,
+    GetWorkoutChanges,
+    RememberChanges,
+    ListOverrides,
+    ResetOverrides,
     AddBodyMetric,
     ListOneRepMaxes,
     SetOneRepMaxes,

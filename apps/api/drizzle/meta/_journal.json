@@ -50,6 +50,20 @@
       "when": 1792595046824,
       "tag": "0006_editable_workout",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1792595933747,
+      "tag": "0007_program_overrides",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1792595951273,
+      "tag": "0008_drop_choices",
+      "breakpoints": true
     }
   ]
 }
