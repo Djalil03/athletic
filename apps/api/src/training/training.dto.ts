@@ -16,7 +16,7 @@ import {
   Min,
   ValidateNested,
 } from 'class-validator';
-import { ExerciseDto, SetModifiersDto } from '../catalog/catalog.dto.js';
+import { ExerciseDto, SetModifiersDto } from '../modules/catalog/index.js';
 
 // ---------------------------------------------------------------------------
 // Inputs

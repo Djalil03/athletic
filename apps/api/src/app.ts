@@ -2,7 +2,7 @@ import 'reflect-metadata';
 import { Controller, Get, Module, ValidationPipe, type INestApplication } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule, type OpenAPIObject } from '@nestjs/swagger';
-import { CatalogModule } from './catalog/catalog.module.js';
+import { CatalogModule } from './modules/catalog/index.js';
 import { AdminModule, IdentityModule, ProfileModule } from './modules/identity/index.js';
 import { Public } from './shared/http/auth.js';
 import { CONFIG, loadConfig, type AppConfig } from './shared/config/config.js';

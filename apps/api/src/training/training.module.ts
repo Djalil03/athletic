@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { CatalogModule } from '../catalog/catalog.module.js';
+import { CatalogModule } from '../modules/catalog/index.js';
 import { TrainingController } from './training.controller.js';
 import { TrainingService } from './training.service.js';
 

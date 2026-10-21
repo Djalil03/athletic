@@ -1,21 +1,30 @@
 import type { Locale } from '@athletic/core';
 import { Controller, Get, Param, Post, Query } from '@nestjs/common';
 import { ApiBearerAuth, ApiOkResponse, ApiTags } from '@nestjs/swagger';
-import { CurrentUser, type AuthUser } from '../shared/http/auth.js';
-import { RequestLocale } from '../shared/http/locale.js';
+import { CurrentUser, type AuthUser } from '../../../../shared/http/auth.js';
+import { RequestLocale } from '../../../../shared/http/locale.js';
+import { CopyProgram } from '../../application/copy-program.use-case.js';
+import { GetProgram } from '../../application/get-program.use-case.js';
+import { ListExercises } from '../../application/list-exercises.use-case.js';
+import { ListPrograms } from '../../application/list-programs.use-case.js';
 import {
   ExerciseDto,
   ExerciseQueryDto,
   ProgramDetailDto,
   ProgramSummaryDto,
 } from './catalog.dto.js';
-import { CatalogService } from './catalog.service.js';
 
+// The application views have exactly the response DTO shapes, so no mapping step is needed.
 @ApiTags('catalog')
 @ApiBearerAuth()
 @Controller()
 export class CatalogController {
-  constructor(private readonly catalog: CatalogService) {}
+  constructor(
+    private readonly exercises: ListExercises,
+    private readonly programs: ListPrograms,
+    private readonly program: GetProgram,
+    private readonly copy: CopyProgram,
+  ) {}
 
   @Get('exercises')
   @ApiOkResponse({ type: [ExerciseDto] })
@@ -24,7 +33,7 @@ export class CatalogController {
     @Query() query: ExerciseQueryDto,
     @RequestLocale() locale: Locale,
   ): Promise<ExerciseDto[]> {
-    return this.catalog.listExercises(user.id, query, locale);
+    return this.exercises.execute(user.id, query, locale);
   }
 
   @Get('programs')
@@ -33,7 +42,7 @@ export class CatalogController {
     @CurrentUser() user: AuthUser,
     @RequestLocale() locale: Locale,
   ): Promise<ProgramSummaryDto[]> {
-    return this.catalog.listPrograms(user.id, locale);
+    return this.programs.execute(user.id, locale);
   }
 
   @Get('programs/:idOrSlug')
@@ -43,7 +52,7 @@ export class CatalogController {
     @Param('idOrSlug') idOrSlug: string,
     @RequestLocale() locale: Locale,
   ): Promise<ProgramDetailDto> {
-    return this.catalog.getProgram(user.id, idOrSlug, locale);
+    return this.program.execute(user.id, idOrSlug, locale);
   }
 
   @Post('programs/:idOrSlug/copy')
@@ -53,6 +62,6 @@ export class CatalogController {
     @Param('idOrSlug') idOrSlug: string,
     @RequestLocale() locale: Locale,
   ): Promise<ProgramDetailDto> {
-    return this.catalog.copyProgram(user.id, idOrSlug, locale);
+    return this.copy.execute(user.id, idOrSlug, locale);
   }
 }

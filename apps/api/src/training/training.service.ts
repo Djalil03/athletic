@@ -12,7 +12,7 @@ import {
 import { BadRequestException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { and, asc, desc, eq, inArray } from 'drizzle-orm';
 import { pickTranslation } from '../shared/kernel/index.js';
-import { CatalogService } from '../catalog/catalog.service.js';
+import { CatalogReaderService as CatalogService } from '../modules/catalog/index.js';
 import type { Db } from '../shared/db/client.js';
 import { DB } from '../shared/db/db.module.js';
 import {
