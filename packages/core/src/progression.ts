@@ -248,3 +248,83 @@ export function planCycle(
   }
   return rows;
 }
+
+// ---------------------------------------------------------------------------
+// The cycle wave: phase and intensity of every week (the app's CycleWave, the admin preview)
+// ---------------------------------------------------------------------------
+
+export type CyclePhase = 'accumulation' | 'intensification' | 'realization' | 'deload';
+export const CYCLE_PHASES = [
+  'accumulation',
+  'intensification',
+  'realization',
+  'deload',
+] as const satisfies readonly CyclePhase[];
+
+export interface CycleWeek {
+  phase: CyclePhase;
+  /** Share of 1RM the week prescribes (no repTolerance: the shape of the rule, not of a lift). */
+  percent: number;
+}
+
+const WORK_PHASES = ['accumulation', 'intensification', 'realization'] as const;
+const workPhase = (index: number): CyclePhase =>
+  WORK_PHASES[Math.min(Math.max(index, 0), WORK_PHASES.length - 1)] ?? 'realization';
+
+/** Which phase a week is in. The only place that decides it — the web gets phases from here. */
+function phaseOf(rule: ProgressionRule, { block, week }: CyclePosition): CyclePhase {
+  switch (rule.type) {
+    case 'repWave': {
+      // Deload weeks are deloads; the work weeks go accumulation → intensification → realization.
+      const index = ((week % rule.weeks.length) + rule.weeks.length) % rule.weeks.length;
+      if ('deload' in at(rule.weeks, index)) return 'deload';
+      return workPhase(rule.weeks.slice(0, index).filter((w) => !('deload' in w)).length);
+    }
+    case 'blockStep':
+      // A phase per block: 10s → 9s → 8s.
+      return workPhase(block % Math.max(rule.repsByBlock.length, 1));
+    case 'percentWeeks':
+      return workPhase(week % Math.max(rule.percents.length, 1));
+    case 'straight':
+      return 'accumulation';
+  }
+}
+
+const OUTLINE_CONTEXT: PlanContext = { oneRepMax: 100, exercise: { bodyweightLoaded: false } };
+
+/** One entry per week of the whole macrocycle, block by block. */
+export function cycleOutline(
+  rule: ProgressionRule,
+  weeksPerBlock: number,
+  blocks: number,
+): CycleWeek[] {
+  return planCycle(rule, { blocks, weeksPerBlock }, OUTLINE_CONTEXT).map((row) => ({
+    phase: phaseOf(rule, row),
+    percent: row.load.percent,
+  }));
+}
+
+/** The part of a programme template the wave needs. */
+export interface CycleSource {
+  weeksPerBlock: number;
+  blocks: number;
+  /** Sessions and their slots in position order. */
+  sessions: ReadonlyArray<{
+    exercises: ReadonlyArray<{
+      role: 'main' | 'accessory';
+      rules: Readonly<Record<string, ProgressionRule>>;
+    }>;
+  }>;
+}
+
+/**
+ * The programme's wave for a variant: the outline of its first main exercise (the first slot
+ * with a rule for that variant, if no main one has it). Empty when no slot has such a rule.
+ */
+export function programCycle(program: CycleSource, variant: string): CycleWeek[] {
+  const slots = program.sessions.flatMap((s) => s.exercises);
+  const lead =
+    slots.find((s) => s.role === 'main' && s.rules[variant]) ?? slots.find((s) => s.rules[variant]);
+  const rule = lead?.rules[variant];
+  return rule ? cycleOutline(rule, program.weeksPerBlock, program.blocks) : [];
+}

@@ -16,7 +16,7 @@ import {
   Min,
   ValidateNested,
 } from 'class-validator';
-import { ExerciseDto, SetModifiersDto } from '../../../catalog/index.js';
+import { CycleWeekDto, ExerciseDto, SetModifiersDto } from '../../../catalog/index.js';
 
 // ---------------------------------------------------------------------------
 // Inputs
@@ -162,6 +162,11 @@ export class TodayDto {
   @ApiProperty() deloadWeek: boolean;
   @ApiPropertyOptional({ type: Number, nullable: true }) bodyweightKg: number | null;
   @ApiProperty({ type: [PlannedExerciseDto] }) exercises: PlannedExerciseDto[];
+  @ApiProperty({
+    type: [CycleWeekDto],
+    description: 'Wave of the running variant, a week per entry; position marks the current week',
+  })
+  cycle: CycleWeekDto[];
 }
 
 export class ExerciseResultDto {

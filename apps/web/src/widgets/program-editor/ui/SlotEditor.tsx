@@ -203,7 +203,7 @@ export function SlotEditor({
               onChange={(r) => set('rules', { ...s.rules, [shown]: r })}
               errors={errorsUnder(errors, `rules.${shown}`)}
             />
-            <CyclePreview rule={rule} variant={shown} shape={shape} exercise={exercise} />
+            <CyclePreview rule={rule} shape={shape} exercise={exercise} />
           </div>
         )}
       </div>

@@ -1,21 +1,23 @@
 import { useTranslation } from 'react-i18next';
-import { PHASE_COLOR, phaseOf } from '@/entities/cycle';
+import { PHASE_COLOR, weekIndex } from '@/entities/cycle';
+import type { CycleWeekDto, CyclePositionDto } from '@/shared/api';
 
 interface Props {
-  variant: string;
-  block: number;
-  week: number;
-  blocks: number;
-  weeksPerBlock: number;
+  /** From the API: a week per entry, block by block. */
+  cycle: CycleWeekDto[];
+  position: CyclePositionDto;
 }
 
 /**
  * The whole macrocycle at a glance: one plate per week, coloured by phase,
  * filled when done, the current week enlarged.
  */
-export function CycleStrip({ variant, block, week, blocks, weeksPerBlock }: Props) {
+export function CycleStrip({ cycle, position }: Props) {
   const { t } = useTranslation();
-  const current = phaseOf(variant, block, week, weeksPerBlock);
+  const { block, week, blocks, weeksPerBlock } = position;
+  const phaseAt = (b: number, w: number) =>
+    cycle[weekIndex({ block: b, week: w, weeksPerBlock })]?.phase ?? 'accumulation';
+  const current = phaseAt(block, week);
 
   return (
     <section aria-label={t('today.block', { n: block + 1 })} className="flex flex-col gap-3">
@@ -26,7 +28,7 @@ export function CycleStrip({ variant, block, week, blocks, weeksPerBlock }: Prop
               {Array.from({ length: weeksPerBlock }, (_, w) => {
                 const done = b < block || (b === block && w < week);
                 const now = b === block && w === week;
-                const color = PHASE_COLOR[phaseOf(variant, b, w, weeksPerBlock)];
+                const color = PHASE_COLOR[phaseAt(b, w)];
                 return (
                   <span
                     key={w}

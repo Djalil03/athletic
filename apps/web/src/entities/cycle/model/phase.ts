@@ -1,26 +1,18 @@
-/** Cycle phases and the competition-plate colour that marks each one. */
-export type Phase = 'accumulation' | 'intensification' | 'realization' | 'deload';
-
-export const PHASE_COLOR: Record<Phase, string> = {
-  accumulation: 'var(--color-plate-blue)',
-  intensification: 'var(--color-plate-yellow)',
-  realization: 'var(--color-plate-red)',
-  deload: 'var(--color-plate-green)',
-};
-
-const ORDER: Phase[] = ['accumulation', 'intensification', 'realization'];
+import type { CyclePhase } from '@athletic/core';
 
 /**
- * Strength variant: the phase changes every week (6–8 → 4–5 → 2–3 → deload).
- * Volume variant: it changes every block (10s → 9s → 8s).
+ * Cycle phases come from the API (today, programme detail) or from core's cycleOutline (the
+ * admin preview); the web never works them out itself. Each has a colour token.
  */
-export function phaseOf(
-  variant: string,
-  block: number,
-  week: number,
-  weeksPerBlock: number,
-): Phase {
-  if (variant === 'volume') return ORDER[Math.min(block, ORDER.length - 1)];
-  if (weeksPerBlock >= 4 && week === weeksPerBlock - 1) return 'deload';
-  return ORDER[Math.min(week, ORDER.length - 1)];
-}
+export type Phase = CyclePhase;
+
+export const PHASE_COLOR: Record<Phase, string> = {
+  accumulation: 'var(--phase-accumulation)',
+  intensification: 'var(--phase-intensification)',
+  realization: 'var(--phase-realization)',
+  deload: 'var(--phase-deload)',
+};
+
+/** Index of a week in the cycle array (a week per entry, block by block). */
+export const weekIndex = (p: { block: number; week: number; weeksPerBlock: number }) =>
+  p.block * p.weeksPerBlock + p.week;

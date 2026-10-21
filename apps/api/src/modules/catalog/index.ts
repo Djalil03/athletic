@@ -6,4 +6,4 @@ export {
 export type { ExerciseView } from './application/views.js';
 export { CatalogModule } from './catalog.module.js';
 export type { SetModifiers, SlotRole } from './domain/program.js';
-export { ExerciseDto, SetModifiersDto } from './interface/http/catalog.dto.js';
+export { CycleWeekDto, ExerciseDto, SetModifiersDto } from './interface/http/catalog.dto.js';

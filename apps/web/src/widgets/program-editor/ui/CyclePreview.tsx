@@ -1,7 +1,7 @@
-import { planCycle, validateRule, type ProgressionRule } from '@athletic/core';
+import { cycleOutline, planCycle, validateRule, type ProgressionRule } from '@athletic/core';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { PHASE_COLOR, phaseOf } from '@/entities/cycle';
+import { PHASE_COLOR } from '@/entities/cycle';
 import { kg } from '@/shared/lib';
 import type { ExerciseOption } from './types';
 
@@ -14,12 +14,10 @@ const TEST_BODYWEIGHT = 80;
  */
 export function CyclePreview({
   rule,
-  variant,
   shape,
   exercise,
 }: {
   rule: ProgressionRule;
-  variant: string;
   shape: { blocks: number; weeksPerBlock: number };
   exercise: ExerciseOption | undefined;
 }) {
@@ -47,6 +45,8 @@ export function CyclePreview({
           bodyweight: exercise.bodyweightLoaded ? bodyweight : undefined,
         })
       : [];
+  // Phases from core, the same as the app shows (a week per entry, like the rows).
+  const outline = rows.length ? cycleOutline(rule, shape.weeksPerBlock, shape.blocks) : [];
 
   const input = (label: string, value: number, set: (v: number) => void) => (
     <label className="flex items-center gap-2 text-xs text-dust">
@@ -95,8 +95,8 @@ export function CyclePreview({
               </tr>
             </thead>
             <tbody>
-              {rows.map((r) => {
-                const phase = phaseOf(variant, r.block, r.week, shape.weeksPerBlock);
+              {rows.map((r, i) => {
+                const phase = outline[i]?.phase ?? 'accumulation';
                 const reps =
                   r.repsMin === r.repsMax ? r.repsMin : `${String(r.repsMin)}–${String(r.repsMax)}`;
                 const unweighted =

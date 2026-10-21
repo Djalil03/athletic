@@ -1,3 +1,4 @@
+import { CYCLE_PHASES, type CyclePhase } from '@athletic/core';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsIn, IsOptional, IsString } from 'class-validator';
 
@@ -79,6 +80,17 @@ export class ProgramSessionDto {
   @ApiProperty({ type: [SessionExerciseDto] }) exercises: SessionExerciseDto[];
 }
 
+/** One week of the cycle wave (see @athletic/core cycleOutline). */
+export class CycleWeekDto {
+  @ApiProperty({ enum: CYCLE_PHASES }) phase: CyclePhase;
+  @ApiProperty({ description: 'Share of 1RM the week prescribes' }) percent: number;
+}
+
 export class ProgramDetailDto extends ProgramSummaryDto {
   @ApiProperty({ type: [ProgramSessionDto] }) sessions: ProgramSessionDto[];
+  @ApiProperty({
+    type: [CycleWeekDto],
+    description: 'Wave of the first variant by its first main exercise, a week per entry',
+  })
+  cycle: CycleWeekDto[];
 }

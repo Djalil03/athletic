@@ -1,1 +1,1 @@
-export { PHASE_COLOR, phaseOf, type Phase } from './model/phase';
+export { PHASE_COLOR, weekIndex, type Phase } from './model/phase';

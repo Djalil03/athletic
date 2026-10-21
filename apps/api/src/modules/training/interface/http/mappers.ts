@@ -26,6 +26,7 @@ export function toTodayDto(view: TodayView): TodayDto {
     bodyweightKg: plan.bodyweight,
     // PlannedSlot has the PlannedExerciseDto shape and field order.
     exercises: [...plan.exercises],
+    cycle: [...view.cycle],
   };
 }
 

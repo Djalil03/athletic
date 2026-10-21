@@ -51,6 +51,17 @@ describe.skipIf(!hasDb)('training loop', () => {
     const street = programs.body.find((p: { slug: string }) => p.slug === 'streetlifting');
     expect(street).toBeDefined();
 
+    // The programme card shows the wave of the first variant: 3 blocks × 4 weeks, deload last.
+    const detail = (await http.get('/api/programs/streetlifting').set(auth).expect(200)).body;
+    expect(detail.variants[0]).toBe('strength');
+    expect(detail.cycle).toHaveLength(12);
+    expect(detail.cycle.slice(0, 4).map((w: { phase: string }) => w.phase)).toEqual([
+      'accumulation',
+      'intensification',
+      'realization',
+      'deload',
+    ]);
+
     await http
       .post('/api/me/programs')
       .set(auth)
@@ -67,6 +78,8 @@ describe.skipIf(!hasDb)('training loop', () => {
 
     const today = (await http.get('/api/me/today').set(auth).expect(200)).body;
     expect(today.sessionKey).toBe('A');
+    expect(today.cycle).toEqual(detail.cycle);
+    expect(today.userProgram.position).toMatchObject({ block: 0, week: 0 });
     const pull = today.exercises[0];
     expect(pull.exercise.slug).toBe('weighted-pull-up');
     expect([pull.sets, pull.repsMin, pull.repsMax]).toEqual([3, 6, 8]);

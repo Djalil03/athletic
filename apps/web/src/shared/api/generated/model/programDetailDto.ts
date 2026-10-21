@@ -5,6 +5,7 @@
  * Training periodisation, logs and nutrition. Clients are generated from this spec.
  * OpenAPI spec version: 0.1.0
  */
+import type { CycleWeekDto } from './cycleWeekDto';
 import type { ProgramDetailDtoTier } from './programDetailDtoTier';
 import type { ProgramSessionDto } from './programSessionDto';
 
@@ -21,4 +22,6 @@ export interface ProgramDetailDto {
   blocks: number;
   sessionsPerWeek: number;
   sessions: ProgramSessionDto[];
+  /** Wave of the first variant by its first main exercise, a week per entry */
+  cycle: CycleWeekDto[];
 }

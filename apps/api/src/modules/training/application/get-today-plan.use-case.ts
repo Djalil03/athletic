@@ -1,4 +1,4 @@
-import type { Locale } from '@athletic/core';
+import { programCycle, type Locale } from '@athletic/core';
 import { Inject, Injectable } from '@nestjs/common';
 import type { Id } from '../../../shared/kernel/index.js';
 import { TRAINING_UNIT_OF_WORK, type TrainingUnitOfWork } from '../domain/repositories.js';
@@ -17,6 +17,6 @@ export class GetTodayPlan {
     const userProgram = await this.uow.userPrograms.findActive(userId);
     if (!userProgram) return null;
     const { plan, template } = await this.planner.plan(userProgram, locale, this.uow);
-    return { userProgram, template, plan };
+    return { userProgram, template, plan, cycle: programCycle(template, userProgram.variant) };
   }
 }

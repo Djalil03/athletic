@@ -1357,6 +1357,28 @@
           "exercises"
         ]
       },
+      "CycleWeekDto": {
+        "type": "object",
+        "properties": {
+          "phase": {
+            "type": "string",
+            "enum": [
+              "accumulation",
+              "intensification",
+              "realization",
+              "deload"
+            ]
+          },
+          "percent": {
+            "type": "number",
+            "description": "Share of 1RM the week prescribes"
+          }
+        },
+        "required": [
+          "phase",
+          "percent"
+        ]
+      },
       "ProgramDetailDto": {
         "type": "object",
         "properties": {
@@ -1404,6 +1426,13 @@
             "items": {
               "$ref": "#/components/schemas/ProgramSessionDto"
             }
+          },
+          "cycle": {
+            "description": "Wave of the first variant by its first main exercise, a week per entry",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CycleWeekDto"
+            }
           }
         },
         "required": [
@@ -1416,7 +1445,8 @@
           "weeksPerBlock",
           "blocks",
           "sessionsPerWeek",
-          "sessions"
+          "sessions",
+          "cycle"
         ]
       },
       "ExerciseTranslationDto": {
@@ -2687,6 +2717,13 @@
             "items": {
               "$ref": "#/components/schemas/PlannedExerciseDto"
             }
+          },
+          "cycle": {
+            "description": "Wave of the running variant, a week per entry; position marks the current week",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CycleWeekDto"
+            }
           }
         },
         "required": [
@@ -2695,7 +2732,8 @@
           "sessionKey",
           "sessionName",
           "deloadWeek",
-          "exercises"
+          "exercises",
+          "cycle"
         ]
       },
       "LoggedExerciseDto": {

@@ -28,6 +28,8 @@ export * from './createExerciseDtoMovementsItem';
 export * from './createExerciseDtoPrimaryMusclesItem';
 export * from './createExerciseDtoSecondaryMusclesItem';
 export * from './cyclePositionDto';
+export * from './cycleWeekDto';
+export * from './cycleWeekDtoPhase';
 export * from './exerciseDto';
 export * from './exerciseInputDto';
 export * from './exerciseInputDtoEquipmentItem';

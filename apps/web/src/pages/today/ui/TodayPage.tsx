@@ -2,7 +2,7 @@ import type { Readiness } from '@athletic/core';
 import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { PHASE_COLOR, phaseOf } from '@/entities/cycle';
+import { PHASE_COLOR, weekIndex } from '@/entities/cycle';
 import { initialEntry, type ExerciseEntry } from '@/entities/workout';
 import { LogWorkoutBar } from '@/features/log-workout';
 import { ReadinessPicker } from '@/features/rate-readiness';
@@ -55,9 +55,8 @@ function SessionView({
   onLogged: (r: WorkoutResultDto, names: Record<string, string>) => void;
 }) {
   const { t } = useTranslation();
-  const { position, variant } = plan.userProgram;
-  const accent =
-    PHASE_COLOR[phaseOf(variant, position.block, position.week, position.weeksPerBlock)];
+  const { position } = plan.userProgram;
+  const accent = PHASE_COLOR[plan.cycle[weekIndex(position)]?.phase ?? 'accumulation'];
   const [readiness, setReadiness] = useState<Readiness | null>(null);
   const [entries, setEntries] = useState<ExerciseEntry[]>(() =>
     plan.exercises.map((p) => initialEntry(p)),
@@ -66,13 +65,7 @@ function SessionView({
 
   return (
     <div className="flex flex-col gap-8">
-      <CycleStrip
-        variant={variant}
-        block={position.block}
-        week={position.week}
-        blocks={position.blocks}
-        weeksPerBlock={position.weeksPerBlock}
-      />
+      <CycleStrip cycle={plan.cycle} position={position} />
 
       <header className="flex flex-col gap-1">
         <p className="text-sm text-dust">{plan.userProgram.programName}</p>

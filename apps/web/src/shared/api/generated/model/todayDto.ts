@@ -5,6 +5,7 @@
  * Training periodisation, logs and nutrition. Clients are generated from this spec.
  * OpenAPI spec version: 0.1.0
  */
+import type { CycleWeekDto } from './cycleWeekDto';
 import type { PlannedExerciseDto } from './plannedExerciseDto';
 import type { UserProgramDto } from './userProgramDto';
 
@@ -17,4 +18,6 @@ export interface TodayDto {
   /** @nullable */
   bodyweightKg?: number | null;
   exercises: PlannedExerciseDto[];
+  /** Wave of the running variant, a week per entry; position marks the current week */
+  cycle: CycleWeekDto[];
 }
