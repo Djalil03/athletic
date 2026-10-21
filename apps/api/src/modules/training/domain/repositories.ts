@@ -220,7 +220,13 @@ export interface WorkoutHistoryEntry {
   /** In the order they were done. */
   exercises: {
     exerciseId: Id;
-    sets: { load: number; totalLoad: number; reps: number; restSeconds: number | null }[];
+    sets: {
+      id: Id;
+      load: number;
+      totalLoad: number;
+      reps: number;
+      restSeconds: number | null;
+    }[];
     /** Null for workouts logged before results were stored. */
     result: {
       outcome: ResultOutcome;
@@ -247,6 +253,8 @@ export interface ProgressReader {
   bodyMetrics(userId: Id, range: { from?: string; to?: string }): Promise<BodyMetricPoint[]>;
   /** Newest first, strictly after the cursor. */
   workouts(userId: Id, after: WorkoutCursor | null, limit: number): Promise<WorkoutHistoryEntry[]>;
+  /** One workout as a line of the feed; null when the user has none with that id. */
+  workout(userId: Id, workoutId: Id): Promise<WorkoutHistoryEntry | null>;
 }
 
 export const PROGRESS_READER = Symbol('ProgressReader');

@@ -53,6 +53,7 @@ import type {
   UserProgramDto,
   WorkoutChangeDto,
   WorkoutHistoryDto,
+  WorkoutHistoryItemDto,
   WorkoutResultDto
 } from '../model';
 
@@ -1297,7 +1298,101 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       > => {
       return useMutation(getDeleteWorkoutMutationOptions(options), queryClient);
     }
-    export const getGetLastTimeUrl = (exerciseId: string,) => {
+    export const getGetWorkoutUrl = (workoutId: string,) => {
+
+
+
+
+  return `/api/me/workouts/${workoutId}`
+}
+
+export const getWorkout = async (workoutId: string, options?: Parameters<typeof http>[1]): Promise<WorkoutHistoryItemDto> => {
+
+  return http<WorkoutHistoryItemDto>(getGetWorkoutUrl(workoutId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetWorkoutQueryKey = (workoutId: string,) => {
+    return [
+    `/api/me/workouts/${workoutId}`
+    ] as const;
+    }
+
+
+export const getGetWorkoutQueryOptions = <TData = Awaited<ReturnType<typeof getWorkout>>, TError = unknown>(workoutId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkout>>, TError, TData>>, request?: SecondParameter<typeof http>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetWorkoutQueryKey(workoutId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getWorkout>>> = ({ signal }) => getWorkout(workoutId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workoutId !== null && workoutId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getWorkout>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetWorkoutQueryResult = NonNullable<Awaited<ReturnType<typeof getWorkout>>>
+export type GetWorkoutQueryError = unknown
+
+
+export function useGetWorkout<TData = Awaited<ReturnType<typeof getWorkout>>, TError = unknown>(
+ workoutId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkout>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getWorkout>>,
+          TError,
+          Awaited<ReturnType<typeof getWorkout>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetWorkout<TData = Awaited<ReturnType<typeof getWorkout>>, TError = unknown>(
+ workoutId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkout>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getWorkout>>,
+          TError,
+          Awaited<ReturnType<typeof getWorkout>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetWorkout<TData = Awaited<ReturnType<typeof getWorkout>>, TError = unknown>(
+ workoutId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkout>>, TError, TData>>, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetWorkout<TData = Awaited<ReturnType<typeof getWorkout>>, TError = unknown>(
+ workoutId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkout>>, TError, TData>>, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetWorkoutQueryOptions(workoutId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getGetLastTimeUrl = (exerciseId: string,) => {
 
 
 

@@ -296,11 +296,22 @@ describe.skipIf(!hasDb)('progress', () => {
     ]);
     expect(a.exercises[0].sets).toHaveLength(3);
     expect(a.exercises[0].sets[0]).toEqual({
+      id: expect.any(String),
       load: expect.any(Number),
       totalLoad: expect.any(Number),
       reps: expect.any(Number),
       restSeconds: null,
     });
+
+    // One workout, the same line as in the feed, to correct it (task 022).
+    expect((await http.get(`/api/me/workouts/${a.id}`).set(auth).expect(200)).body).toEqual(a);
+    const missing = await http
+      .get('/api/me/workouts/00000000-0000-4000-8000-000000000000')
+      .set(auth)
+      .expect(404);
+    expect(missing.body.message).toBe('workout_not_found');
+    const other = await register('other-feed');
+    await http.get(`/api/me/workouts/${a.id}`).set(other).expect(404);
 
     const bad = await http
       .get('/api/me/workouts')

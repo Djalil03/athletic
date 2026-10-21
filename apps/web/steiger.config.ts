@@ -44,6 +44,8 @@ export default defineConfig([
       // Task 021: the sheet after a workout and the athlete's version on the programmes page.
       './src/features/remember-changes/**',
       './src/features/program-version/**',
+      // Task 022: correcting and deleting a saved workout, from the feed and its notebook.
+      './src/features/correct-workout/**',
     ],
     rules: { 'fsd/insignificant-slice': 'off' },
   },

@@ -59,3 +59,8 @@ export const BelowPlan: Story = {
 export const Lowered: Story = {
   args: { planned: 25, lowered: true, set: { load: '22,5', reps: 6, done: false } },
 };
+
+/** Correcting a saved workout (task 022): no disc, every set was done; the rest stays under it. */
+export const Correcting: Story = {
+  args: { checkable: false, hint: 'отдых 2:10', set: { load: '21,25', reps: 5, done: true } },
+};

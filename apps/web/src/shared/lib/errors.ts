@@ -16,12 +16,16 @@ const KNOWN = [
   'invalid_cursor',
   'client_id_reused',
   'performed_on_out_of_range',
+  'workout_locked',
+  'workout_not_found',
+  'unknown_set',
 ] as const;
 
 /** API error codes → human text in the current language. */
 export function errorText(t: TFunction, error: unknown): string {
   if (error instanceof ApiError) {
-    const code = error.message;
+    // Some codes carry what they are about after a colon (unknown_set:<id>).
+    const code = error.message.split(':')[0];
     if ((KNOWN as readonly string[]).includes(code)) return t(`errors.${code}`);
     if (error.status === 400 && Array.isArray((error.body as { message?: unknown })?.message)) {
       return (error.body as { message: string[] }).message.join('. ');

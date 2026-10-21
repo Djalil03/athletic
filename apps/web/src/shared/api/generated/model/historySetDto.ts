@@ -7,6 +7,8 @@
  */
 
 export interface HistorySetDto {
+  /** The set, for PATCH /me/workouts/:id */
+  id: string;
   /** On the bar / belt */
   load: number;
   /** Body weight included for weighted pull-ups / dips */

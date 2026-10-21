@@ -26,6 +26,8 @@ interface Props {
   footer?: ReactNode;
   /** The tick, when the owner decides what it does (the notebook fills last time, times rest). */
   onToggle?: () => void;
+  /** Without the done disc: correcting a saved workout, every set of it was done (task 022). */
+  checkable?: boolean;
   /**
    * Gets an updater, not a new value: the owner applies it with a functional setState, so quick
    * taps on several sets in a row are never lost to a stale copy.
@@ -46,6 +48,7 @@ export function SetRow({
   hint = null,
   footer,
   onToggle,
+  checkable = true,
   onChange,
 }: Props) {
   const { t } = useTranslation();
@@ -139,21 +142,23 @@ export function SetRow({
             </span>
           </div>
         </div>
-        <button
-          type="button"
-          role="checkbox"
-          aria-checked={set.done}
-          aria-label={name}
-          onClick={onToggle ?? (() => onChange((s) => ({ ...s, done: !s.done })))}
-          className={cn(
-            'grid size-12 shrink-0 cursor-pointer place-items-center rounded-pill shadow-[inset_0_0_0_2.5px_var(--set-phase)] transition-colors duration-(--duration-fast)',
-            set.done
-              ? 'scale-[1.06] bg-(--set-phase) text-on-accent motion-safe:animate-[set-spring_var(--duration-base)_cubic-bezier(0.3,1.6,0.5,1)]'
-              : 'text-transparent',
-          )}
-        >
-          <Check size={22} strokeWidth={2.4} aria-hidden />
-        </button>
+        {checkable && (
+          <button
+            type="button"
+            role="checkbox"
+            aria-checked={set.done}
+            aria-label={name}
+            onClick={onToggle ?? (() => onChange((s) => ({ ...s, done: !s.done })))}
+            className={cn(
+              'grid size-12 shrink-0 cursor-pointer place-items-center rounded-pill shadow-[inset_0_0_0_2.5px_var(--set-phase)] transition-colors duration-(--duration-fast)',
+              set.done
+                ? 'scale-[1.06] bg-(--set-phase) text-on-accent motion-safe:animate-[set-spring_var(--duration-base)_cubic-bezier(0.3,1.6,0.5,1)]'
+                : 'text-transparent',
+            )}
+          >
+            <Check size={22} strokeWidth={2.4} aria-hidden />
+          </button>
+        )}
       </div>
       {(hint || footer) && (
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pl-[calc(1.4em+0.5rem)]">

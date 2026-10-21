@@ -101,6 +101,7 @@ export class BodyMetricDto {
 }
 
 export class HistorySetDto {
+  @ApiProperty({ description: 'The set, for PATCH /me/workouts/:id' }) id: string;
   @ApiProperty({ description: 'On the bar / belt' }) load: number;
   @ApiProperty({ description: 'Body weight included for weighted pull-ups / dips' })
   totalLoad: number;
@@ -112,6 +113,8 @@ export class HistorySetDto {
 export class HistoryExerciseDto {
   @ApiProperty() exerciseId: string;
   @ApiProperty() name: string;
+  @ApiProperty({ description: 'Pull-ups / dips: load is the added weight' })
+  bodyweightLoaded: boolean;
   @ApiProperty({ type: [HistorySetDto] }) sets: HistorySetDto[];
   @ApiPropertyOptional({
     enum: OUTCOMES,

@@ -11,6 +11,8 @@ import type { HistorySetDto } from './historySetDto';
 export interface HistoryExerciseDto {
   exerciseId: string;
   name: string;
+  /** Pull-ups / dips: load is the added weight */
+  bodyweightLoaded: boolean;
   sets: HistorySetDto[];
   /**
      * Null for an exercise added during the workout, a free workout, and workouts logged before results were stored

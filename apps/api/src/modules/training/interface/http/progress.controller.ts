@@ -1,12 +1,12 @@
 import type { Locale } from '@athletic/core';
-import { Controller, Get, Query } from '@nestjs/common';
+import { Controller, Get, Param, ParseUUIDPipe, Query } from '@nestjs/common';
 import { ApiBearerAuth, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { CurrentUser, type AuthUser } from '../../../../shared/http/auth.js';
 import { RequestLocale } from '../../../../shared/http/locale.js';
 import { GetOneRepMaxHistory } from '../../application/get-one-rep-max-history.use-case.js';
 import { ListBodyMetrics } from '../../application/list-body-metrics.use-case.js';
 import { ListProgressExercises } from '../../application/list-progress-exercises.use-case.js';
-import { ListWorkouts } from '../../application/list-workouts.use-case.js';
+import { GetWorkout, ListWorkouts } from '../../application/list-workouts.use-case.js';
 import {
   BodyMetricDto,
   BodyMetricsQueryDto,
@@ -14,6 +14,7 @@ import {
   OneRepMaxPointDto,
   ProgressExerciseDto,
   WorkoutHistoryDto,
+  WorkoutHistoryItemDto,
   WorkoutsQueryDto,
 } from './progress.dto.js';
 
@@ -30,6 +31,7 @@ export class ProgressController {
     private readonly progressExercises: ListProgressExercises,
     private readonly bodyMetrics: ListBodyMetrics,
     private readonly workouts: ListWorkouts,
+    private readonly workout: GetWorkout,
   ) {}
 
   @Get('progress/exercises')
@@ -58,6 +60,16 @@ export class ProgressController {
     @Query() query: BodyMetricsQueryDto,
   ): Promise<BodyMetricDto[]> {
     return this.bodyMetrics.execute(user.id, query);
+  }
+
+  @Get('workouts/:workoutId')
+  @ApiOkResponse({ type: WorkoutHistoryItemDto, description: 'One workout, to correct it' })
+  getWorkout(
+    @CurrentUser() user: AuthUser,
+    @Param('workoutId', ParseUUIDPipe) workoutId: string,
+    @RequestLocale() locale: Locale,
+  ): Promise<WorkoutHistoryItemDto> {
+    return this.workout.execute(user.id, workoutId, locale);
   }
 
   @Get('workouts')

@@ -1132,6 +1132,39 @@
         "tags": [
           "me"
         ]
+      },
+      "get": {
+        "operationId": "getWorkout",
+        "parameters": [
+          {
+            "name": "workoutId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One workout, to correct it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkoutHistoryItemDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "me"
+        ]
       }
     },
     "/api/me/exercises/{exerciseId}/last": {
@@ -3937,6 +3970,10 @@
       "HistorySetDto": {
         "type": "object",
         "properties": {
+          "id": {
+            "type": "string",
+            "description": "The set, for PATCH /me/workouts/:id"
+          },
           "load": {
             "type": "number",
             "description": "On the bar / belt"
@@ -3955,6 +3992,7 @@
           }
         },
         "required": [
+          "id",
           "load",
           "totalLoad",
           "reps"
@@ -3968,6 +4006,10 @@
           },
           "name": {
             "type": "string"
+          },
+          "bodyweightLoaded": {
+            "type": "boolean",
+            "description": "Pull-ups / dips: load is the added weight"
           },
           "sets": {
             "type": "array",
@@ -4002,6 +4044,7 @@
         "required": [
           "exerciseId",
           "name",
+          "bodyweightLoaded",
           "sets"
         ]
       },

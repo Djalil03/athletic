@@ -84,7 +84,15 @@ export interface WorkoutHistoryItemView {
   exercises: {
     exerciseId: Id;
     name: string;
-    sets: { load: number; totalLoad: number; reps: number; restSeconds: number | null }[];
+    /** For pull-ups / dips: the weight shown is the added one. */
+    bodyweightLoaded: boolean;
+    sets: {
+      id: Id;
+      load: number;
+      totalLoad: number;
+      reps: number;
+      restSeconds: number | null;
+    }[];
     outcome: ResultOutcome | null;
     missedReps: number | null;
     oneRepMaxBefore: number | null;

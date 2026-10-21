@@ -13,7 +13,8 @@ import { GetUserProgram } from './application/get-user-program.use-case.js';
 import { ListBodyMetrics } from './application/list-body-metrics.use-case.js';
 import { ListOneRepMaxes } from './application/list-one-rep-maxes.use-case.js';
 import { ListProgressExercises } from './application/list-progress-exercises.use-case.js';
-import { ListWorkouts } from './application/list-workouts.use-case.js';
+import { GetWorkout, ListWorkouts } from './application/list-workouts.use-case.js';
+import { WorkoutHistoryPresenter } from './application/workout-history.presenter.js';
 import { LogWorkout } from './application/log-workout.use-case.js';
 import { ProgramContexts } from './application/program-contexts.js';
 import {
@@ -76,6 +77,8 @@ import { TrainingController } from './interface/http/training.controller.js';
     ListProgressExercises,
     ListBodyMetrics,
     ListWorkouts,
+    GetWorkout,
+    WorkoutHistoryPresenter,
   ],
 })
 export class TrainingModule {}

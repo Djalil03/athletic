@@ -1,20 +1,14 @@
 import type { Locale } from '@athletic/core';
 import { Inject, Injectable } from '@nestjs/common';
 import type { Id } from '../../../shared/kernel/index.js';
-import { CATALOG_READER, type CatalogReader } from '../domain/catalog-reader.port.js';
-import { InvalidCursorError } from '../domain/errors.js';
+import { InvalidCursorError, WorkoutNotFoundError } from '../domain/errors.js';
 import {
   PROGRESS_READER,
-  TRAINING_UNIT_OF_WORK,
   type ProgressReader,
-  type TrainingUnitOfWork,
   type WorkoutCursor,
 } from '../domain/repositories.js';
-import { isEditable } from '../domain/workout-edit.js';
-import { Clock } from './clock.js';
-import { ProgramContexts } from './program-contexts.js';
-import type { WorkoutHistoryView } from './views.js';
-import { editContext } from './workout-edit.use-cases.js';
+import type { WorkoutHistoryItemView, WorkoutHistoryView } from './views.js';
+import { WorkoutHistoryPresenter } from './workout-history.presenter.js';
 
 /** The cursor is opaque to clients: base64url of the last item's sort key. */
 const encode = (c: WorkoutCursor) =>
@@ -53,10 +47,7 @@ function decode(cursor: string): WorkoutCursor {
 export class ListWorkouts {
   constructor(
     @Inject(PROGRESS_READER) private readonly progress: ProgressReader,
-    @Inject(CATALOG_READER) private readonly catalog: CatalogReader,
-    private readonly programs: ProgramContexts,
-    @Inject(TRAINING_UNIT_OF_WORK) private readonly uow: TrainingUnitOfWork,
-    private readonly clock: Clock,
+    private readonly presenter: WorkoutHistoryPresenter,
   ) {}
 
   async execute(
@@ -68,45 +59,26 @@ export class ListWorkouts {
     // One extra row says whether there is a next page.
     const rows = await this.progress.workouts(userId, after, page.limit + 1);
     const items = rows.slice(0, page.limit);
-    const editing = await editContext(this.uow, userId, this.clock.utcToday());
-    const [contexts, exercises] = await Promise.all([
-      this.programs.load(
-        userId,
-        items.map((w) => w.userProgramId),
-        locale,
-      ),
-      this.catalog.exercisesByIds(
-        items.flatMap((w) => w.exercises.map((e) => e.exerciseId)),
-        locale,
-      ),
-    ]);
     const last = items.at(-1);
     return {
-      items: items.map((w) => {
-        const context = w.userProgramId ? contexts.get(w.userProgramId) : undefined;
-        return {
-          id: w.id,
-          kind: w.kind,
-          performedOn: w.performedOn,
-          notes: w.notes,
-          editable: w.kind !== 'skip' && isEditable({ ...w, kind: w.kind }, editing),
-          sessionName: context?.sessionName(w.sessionId) ?? null,
-          readiness: w.readiness,
-          block: w.block,
-          week: w.week,
-          phase: context?.phaseAt(w.block, w.week) ?? null,
-          exercises: w.exercises.map((e) => ({
-            exerciseId: e.exerciseId,
-            name: exercises.get(e.exerciseId)?.name ?? '',
-            sets: e.sets,
-            outcome: e.result?.outcome ?? null,
-            missedReps: e.result?.missedReps ?? null,
-            oneRepMaxBefore: e.result?.oneRepMaxBefore ?? null,
-            oneRepMaxAfter: e.result?.oneRepMaxAfter ?? null,
-          })),
-        };
-      }),
+      items: await this.presenter.present(userId, items, locale),
       nextCursor: rows.length > page.limit && last ? encode(last) : null,
     };
+  }
+}
+
+/** One workout of the feed, to correct it (task 022). */
+@Injectable()
+export class GetWorkout {
+  constructor(
+    @Inject(PROGRESS_READER) private readonly progress: ProgressReader,
+    private readonly presenter: WorkoutHistoryPresenter,
+  ) {}
+
+  async execute(userId: Id, workoutId: Id, locale: Locale): Promise<WorkoutHistoryItemView> {
+    const entry = await this.progress.workout(userId, workoutId);
+    if (!entry) throw new WorkoutNotFoundError();
+    const [item] = await this.presenter.present(userId, [entry], locale);
+    return item;
   }
 }

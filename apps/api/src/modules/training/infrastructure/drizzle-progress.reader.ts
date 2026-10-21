@@ -180,6 +180,24 @@ export class DrizzleProgressReader implements ProgressReader {
     if (shown.length === 0)
       return merged.map((m) => (m.skip ? skipEntry(m.row) : null)).filter((e) => e !== null);
 
+    const entries = await this.entriesOf(shown);
+    return merged.map((m) => (m.skip ? skipEntry(m.row) : entries.get(m.row.id)!));
+  }
+
+  /** One of the user's workouts as a line of the feed (to correct it, task 022); null if none. */
+  async workout(userId: Id, workoutId: Id): Promise<WorkoutHistoryEntry | null> {
+    const rows = await this.db
+      .select()
+      .from(workouts)
+      .where(and(eq(workouts.userId, userId), eq(workouts.id, workoutId)));
+    if (rows.length === 0) return null;
+    return (await this.entriesOf(rows)).get(workoutId) ?? null;
+  }
+
+  /** Workouts with their sets and results, by id (the feed and the single workout). */
+  private async entriesOf(
+    shown: (typeof workouts.$inferSelect)[],
+  ): Promise<Map<Id, WorkoutHistoryEntry>> {
     const ids = shown.map((w) => w.id);
     const [sets, results] = await Promise.all([
       this.db
@@ -208,6 +226,7 @@ export class DrizzleProgressReader implements ProgressReader {
               result: null,
             };
             entry.sets.push({
+              id: s.id,
               load: s.load,
               totalLoad: s.totalLoad,
               reps: s.reps,
@@ -247,7 +266,7 @@ export class DrizzleProgressReader implements ProgressReader {
         })
         .map((e) => [e.id, e] as const),
     );
-    return merged.map((m) => (m.skip ? skipEntry(m.row) : entries.get(m.row.id)!));
+    return entries;
   }
 }
 
