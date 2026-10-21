@@ -7,11 +7,56 @@
 ## Структура
 
 ```
-apps/api      NestJS 12 (ESM) + Drizzle ORM + PostgreSQL 16, Swagger → openapi.json
-apps/web      React 19 + Vite 7 + Tailwind 4 + TanStack Router/Query + i18next
-packages/core чистые функции расчётов, без зависимостей; общий для API и клиентов
+apps/api      NestJS 12 (ESM) + Drizzle ORM + PostgreSQL 16, Swagger → openapi.json. DDD, см. ниже
+apps/web      React 19 + Vite 7 + Tailwind 4 + TanStack Router/Query + i18next. Feature-Sliced Design
+packages/core чистые функции расчётов, без зависимостей; общий для API, веба и Flutter
 docs/tasks    ТЗ: NNN-название.md
 ```
+
+### API — bounded contexts (`apps/api/src`)
+
+```
+modules/
+  identity/   пользователи, роли, пароли, токены; /auth, /me (профиль), /admin
+  catalog/    упражнения, шаблоны программ, переводы контента
+  training/   программа пользователя, план на день, тренировки, 1ПМ, вес тела; /me/*
+    domain/          агрегаты и value objects, доменные ошибки, порты (интерфейсы репозиториев)
+    application/     use cases — один класс на сценарий (StartProgram, LogWorkout, …)
+    infrastructure/  Drizzle-репозитории, scrypt, JWT, привязки портов
+    interface/http/  контроллеры, DTO, мапперы view → DTO
+    <module>.module.ts, index.ts — публичный API модуля для других модулей
+shared/
+  kernel/     DomainError, Id, pickTranslation, isoToday — единственное из shared, что можно домену
+  http/       AuthGuard, @Public / @Roles / @CurrentUser, RequestLocale, DomainErrorFilter
+  db/         Drizzle-клиент, schema.ts (один файл на все таблицы), migrate, seed
+  config/     переменные окружения
+app.ts        корневой модуль; порядок модулей = порядок путей в openapi.json
+```
+
+Правила (для `domain/` и `application/` их проверяет `no-restricted-imports` в ESLint):
+
+- `domain/` — чистый TypeScript: только `@athletic/core` и `shared/kernel`. Никаких `@nestjs/*`, `drizzle-orm`, `express`, DTO и других слоёв. Бизнес-правила живут здесь: `UserProgram` (позиция в цикле, `advance`), `SessionPlan` (план из core), `WorkoutLog` (проверка записи, итоги), `OneRepMax` (задать / повысить / оставить / понизить). Unit-тесты домена — рядом, без БД и Nest.
+- `application/` зависит от портов домена, а не от Drizzle. Реализации подставляются через DI-токены в `<module>.module.ts`. Транзакции в training — через `TrainingUnitOfWork.transaction()`.
+- Контроллеры тонкие: DTO → use case → маппер в ответный DTO. Запросов к БД в контроллерах нет.
+- Модули общаются через публичный `index.ts` и порты, не через чужие таблицы: `training` читает каталог через порт `CatalogReader`, его реализует `CatalogReaderService` из `catalog`.
+- Доменные ошибки — классы с `code` и `kind` (`invalid` → 400, `notFound` → 404, `conflict` → 409, `unauthorized` → 401). `DomainErrorFilter` отдаёт их с тем же телом, что отдавал бы Nest.
+- Новый модуль подключается в `app.ts` с оглядкой на порядок: от него зависят `openapi.json` и сгенерированные клиенты.
+
+### Веб — Feature-Sliced Design (`apps/web/src`)
+
+```
+app/        точка входа, провайдеры, роутер, глобальные стили, привязка сессии к API-клиенту
+pages/      auth, today, programs, start-program, admin
+widgets/    app-shell, cycle-strip, exercise-card, workout-result
+features/   auth, select-language, start-program, rate-readiness, log-set, swap-exercise, log-workout
+entities/   session (пользователь и токены), cycle (фазы и цвета), readiness, program, workout (ввод подходов)
+shared/     api (http.ts + generated), ui, lib (kg, errorText), i18n
+```
+
+- Импорт только вниз: `app → pages → widgets → features → entities → shared`. Между слайсами одного слоя импортов нет.
+- Снаружи слайса — только через его `index.ts` и алиасы `@/pages/…`, `@/entities/…`, `@/shared/…`. Внутри слайса — относительные пути.
+- Сегменты: `ui`, `model`, `api`, `lib`, `config` — только нужные, без пустых папок.
+- Границы проверяет `steiger` (часть `pnpm lint`, конфиг — `apps/web/steiger.config.ts`).
 
 ## Команды
 
@@ -44,21 +89,21 @@ pnpm --filter @athletic/api db:generate   # после изменения schema
 ## Код
 
 - API — ESM: относительные импорты с расширением `.js`. NestJS 12 только ESM.
-- ORM — **Drizzle**, не Prisma (бинарный движок Prisma недоступен в части окружений). Схема — `apps/api/src/db/schema.ts`, `casing: 'snake_case'`. Применённые миграции не редактировать — только генерировать новые.
+- ORM — **Drizzle**, не Prisma (бинарный движок Prisma недоступен в части окружений). Схема — `apps/api/src/shared/db/schema.ts`, `casing: 'snake_case'`. Применённые миграции не редактировать — только генерировать новые.
 - DTO — классы с `class-validator` + `@ApiProperty`; ответы тоже описывать DTO, иначе клиенты будут без типов. `operationId` = имя метода контроллера, поэтому имена методов должны быть понятными (`getToday`, `logWorkout`).
-- `apps/web/src/api/generated` — сгенерированный код, руками не править. Запросы идут через `apps/web/src/api/http.ts` (токен, refresh, язык).
-- Ошибки API — коды-строки (`email_taken`, `not_the_current_session`). На вебе переводятся в `lib/errors.ts` + `errors.*` в i18n.
+- `apps/web/src/shared/api/generated` — сгенерированный код, руками не править. Запросы идут через `shared/api/http.ts` (токен, refresh, язык). Токены хранит `entities/session`, к клиенту она подключается через `bindAuth` в `app/main.tsx`.
+- Ошибки API — коды-строки (`email_taken`, `not_the_current_session`). В API это доменные ошибки (см. выше), на вебе они переводятся в `shared/lib/errors.ts` + `errors.*` в i18n.
 - Форматирование — Prettier (`pnpm format`).
 
 ## Языки
 
-- Три языка: `ru` (основной), `kk`, `en`. Каждая строка интерфейса добавляется во все три файла `apps/web/src/i18n/*.ts`; тип берётся из `ru.ts`, поэтому пропуск ключа — ошибка компиляции.
+- Три языка: `ru` (основной), `kk`, `en`. Каждая строка интерфейса добавляется во все три файла `apps/web/src/shared/i18n/*.ts`; тип берётся из `ru.ts`, поэтому пропуск ключа — ошибка компиляции.
 - Казахский — черновой, помечать новые строки для вычитки.
 - Контент в БД (упражнения, программы, тренировки) — в таблицах `*_translations`. Если перевода нет, показывается русский (`pickTranslation`).
 
 ## Дизайн
 
-- Визуальный язык — пол зала и соревновательные блины. Токены — `apps/web/src/styles.css` (`@theme`).
+- Визуальный язык — пол зала и соревновательные блины. Токены — `apps/web/src/app/styles.css` (`@theme`).
 - Цвет несёт смысл, не украшает: синий — накопление, жёлтый — интенсификация, красный — реализация, зелёный — разгрузка (цвета блинов IWF). Светофор — зелёный, оранжевый, красный.
 - Шрифты: Unbounded — цифры и заголовки (класс `.numeral` для весов), Onest — текст. Оба с казахской кириллицей.
 - Mobile-first, проверять на ширине 400px: в зале телефон в одной руке. Крупные цели нажатия, вес читается с вытянутой руки.

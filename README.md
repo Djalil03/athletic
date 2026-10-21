@@ -4,14 +4,20 @@
 
 ```
 apps/
-  api/      NestJS 12 + Drizzle ORM + PostgreSQL — вся логика планирования на сервере
-  web/      React 19 + Vite + Tailwind 4 + TanStack Router/Query + i18next (ru / kk / en)
+  api/      NestJS 12 + Drizzle ORM + PostgreSQL — вся логика планирования на сервере (DDD)
+  web/      React 19 + Vite + Tailwind 4 + TanStack Router/Query + i18next, ru / kk / en (FSD)
   mobile/   (фаза 3) Flutter — клиент генерируется из того же openapi.json
 packages/
   core/     чистые расчёты: 1ПМ, рабочий вес, правила прогрессии, КБЖУ. Покрыты тестами
 ```
 
 Правила проекта для агента — [CLAUDE.md](CLAUDE.md). Задачи — ТЗ в [docs/tasks](docs/tasks) по [шаблону](docs/tasks/_template.md).
+
+### Архитектура
+
+- **API** — модули-контексты `identity`, `catalog`, `training` в `apps/api/src/modules`, внутри каждого слои `domain` → `application` → `infrastructure` / `interface/http`. Бизнес-правила — в агрегатах домена (`UserProgram`, `SessionPlan`, `WorkoutLog`, `OneRepMax`), они покрыты unit-тестами без базы. Общее — в `apps/api/src/shared` (`kernel`, `http`, `db`, `config`).
+- **Веб** — Feature-Sliced Design: `app → pages → widgets → features → entities → shared`, импорт только вниз, у каждого слайса публичный `index.ts`, алиасы `@/…`.
+- Правила импорта проверяются в `pnpm lint`: ESLint `no-restricted-imports` для домена и use cases API, [steiger](https://github.com/feature-sliced/steiger) для слоёв веба. Подробно — в [CLAUDE.md](CLAUDE.md).
 
 ## Запуск (Windows / macOS / Linux)
 
@@ -54,11 +60,11 @@ pnpm --filter @athletic/api user:role you@example.com admin   # вернуть �
 | `pnpm dev`                                | API (пересборка на лету) + веб + core в watch-режиме                                  |
 | `pnpm build`                              | Сборка всего                                                                          |
 | `pnpm test`                               | Тесты core и e2e-тесты API (нужна мигрированная и засиженная БД)                      |
-| `pnpm lint`                               | ESLint 9 по всем пакетам (typescript-eslint с типами, react-hooks)                    |
+| `pnpm lint`                               | ESLint 9 по всем пакетам (typescript-eslint с типами, react-hooks) + steiger для веба |
 | `pnpm format` / `pnpm format:check`       | Prettier: исправить / только проверить (так делает CI)                                |
 | `pnpm db:migrate` / `pnpm db:seed`        | Миграции / стартовые данные (сид можно запускать повторно)                            |
 | `pnpm api:client`                         | После изменений в API: заново собрать `openapi.json` и типизированный клиент для веба |
-| `pnpm --filter @athletic/api db:generate` | После изменения `apps/api/src/db/schema.ts`: создать новую миграцию                   |
+| `pnpm --filter @athletic/api db:generate` | После изменения `apps/api/src/shared/db/schema.ts`: создать новую миграцию            |
 | `pnpm --filter @athletic/api user:role`   | Назначить роль: `<email> admin` или `<email> user`                                    |
 
 ## Как устроено планирование
@@ -72,7 +78,7 @@ pnpm --filter @athletic/api user:role you@example.com admin   # вернуть �
 7. Светофор восстановления пока только записывается в тренировку и план не меняет.
 
 Все пороги — в `packages/core/src/load.ts` и `progression.ts` (`DEFAULT_*_SETTINGS`).
-Программа и её правила — `apps/api/src/db/seed/streetlifting.ts`; подсобка, ноги и арм там пока с черновыми схемами.
+Программа и её правила — `apps/api/src/shared/db/seed/streetlifting.ts`; подсобка, ноги и арм там пока с черновыми схемами.
 
 ## Что дальше по плану
 
