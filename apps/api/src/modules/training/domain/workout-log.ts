@@ -109,6 +109,9 @@ export class WorkoutLog {
       const change = OneRepMax.afterSession({
         current: oneRepMaxes.get(exercise.id) ?? null,
         planned,
+        role: planned.role,
+        modified: planned.modifiers !== null,
+        method: plan.method,
         swapped: exercise.id !== planned.exercise.id,
         performed,
       });

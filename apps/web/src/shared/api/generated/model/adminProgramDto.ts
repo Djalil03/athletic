@@ -6,6 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { AdminProgramDtoMissingLocalesItem } from './adminProgramDtoMissingLocalesItem';
+import type { AdminProgramDtoProgression } from './adminProgramDtoProgression';
 import type { AdminProgramDtoTier } from './adminProgramDtoTier';
 import type { AdminSessionDto } from './adminSessionDto';
 import type { ProgramTranslationDto } from './programTranslationDto';
@@ -18,6 +19,8 @@ export interface AdminProgramDto {
   variants: string[];
   weeksPerBlock: number;
   blocks: number;
+  /** How the 1RM changes, per variant */
+  progression: AdminProgramDtoProgression;
   translations: ProgramTranslationDto[];
   sessions: AdminSessionDto[];
   /** Users running it now */

@@ -1,5 +1,5 @@
 import { EQUIPMENT, LOCALES, MOVEMENTS, MUSCLES, type Locale } from '@athletic/core';
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiExtraModels, ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
   ArrayMaxSize,
@@ -15,7 +15,7 @@ import {
   MaxLength,
   ValidateNested,
 } from 'class-validator';
-import { SetModifiersDto } from './catalog.dto.js';
+import { PROGRESSION_SCHEMA, ProgressionMethodDto, SetModifiersDto } from './catalog.dto.js';
 
 // Vocabularies and ranges are checked by the domain, which reports them per field;
 // the DTOs only check shapes.
@@ -189,6 +189,15 @@ export class ProgramInputDto {
   @ApiProperty() @IsInt() weeksPerBlock: number;
   @ApiProperty() @IsInt() blocks: number;
 
+  @ApiPropertyOptional({
+    ...PROGRESSION_SCHEMA,
+    description:
+      'A method per variant, checked by validateProgression. Left out: the current methods stay, new variants get none',
+  })
+  @IsOptional()
+  @IsObject()
+  progression?: Record<string, unknown>;
+
   @ApiProperty({ type: [ProgramTranslationDto] })
   @IsArray()
   @ArrayMaxSize(LOCALES.length)
@@ -223,6 +232,7 @@ export class AdminSessionDto {
   @ApiProperty({ type: [AdminSlotDto] }) exercises: AdminSlotDto[];
 }
 
+@ApiExtraModels(ProgressionMethodDto)
 export class AdminProgramDto {
   @ApiProperty() id: string;
   @ApiProperty() slug: string;
@@ -231,6 +241,7 @@ export class AdminProgramDto {
   @ApiProperty({ type: [String] }) variants: string[];
   @ApiProperty() weeksPerBlock: number;
   @ApiProperty() blocks: number;
+  @ApiProperty(PROGRESSION_SCHEMA) progression: Record<string, ProgressionMethodDto>;
   @ApiProperty({ type: [ProgramTranslationDto] }) translations: ProgramTranslationDto[];
   @ApiProperty({ type: [AdminSessionDto] }) sessions: AdminSessionDto[];
   @ApiProperty({ description: 'Users running it now' }) activeUsers: number;

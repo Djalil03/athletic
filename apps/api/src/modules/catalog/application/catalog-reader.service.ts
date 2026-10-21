@@ -9,7 +9,7 @@ import type { ExerciseView } from './views.js';
 /** A programme template with names resolved for one language, as other modules read it. */
 export interface ProgramTemplateView extends Pick<
   ProgramHeader,
-  'id' | 'slug' | 'ownerId' | 'variants' | 'weeksPerBlock' | 'blocks'
+  'id' | 'slug' | 'ownerId' | 'variants' | 'weeksPerBlock' | 'blocks' | 'progression'
 > {
   name: string;
   sessions: { id: Id; key: string; position: number; name: string; exercises: SessionSlot[] }[];
@@ -42,6 +42,7 @@ export class CatalogReaderService {
       variants: p.variants,
       weeksPerBlock: p.weeksPerBlock,
       blocks: p.blocks,
+      progression: p.progression,
       sessions: p.sessions.map((s) => ({
         id: s.id,
         key: s.key,

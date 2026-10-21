@@ -15,7 +15,8 @@ import { DB } from './shared/db/db.module.js';
 import { users } from './shared/db/schema.js';
 
 const hasDb = Boolean(process.env.DATABASE_URL);
-const run = Date.now().toString(36);
+// Unique per file: e2e files run in parallel, Date.now() alone can repeat across them.
+const run = `${Date.now().toString(36)}-${randomUUID().slice(0, 6)}`;
 const day = (offset: number) =>
   new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
 
@@ -42,7 +43,7 @@ describe.skipIf(!hasDb)('reliable logging', () => {
     return { authorization: `Bearer ${reg.body.accessToken}` };
   };
 
-  const startUser = async (name: string) => {
+  const startUser = async (name: string, withOneRepMax = true) => {
     const auth = await register(name);
     const programs = await http.get('/api/programs').set(auth).expect(200);
     const street = programs.body.find((p: { slug: string }) => p.slug === 'streetlifting');
@@ -54,7 +55,9 @@ describe.skipIf(!hasDb)('reliable logging', () => {
         variant: 'strength',
         startedOn: day(0),
         bodyweightKg: 80,
-        oneRepMaxes: [{ exerciseId: ex['weighted-pull-up'], set: { load: 40, reps: 3 } }],
+        oneRepMaxes: withOneRepMax
+          ? [{ exerciseId: ex['weighted-pull-up'], set: { load: 40, reps: 3 } }]
+          : [],
       })
       .expect(201);
     return auth;
@@ -106,7 +109,8 @@ describe.skipIf(!hasDb)('reliable logging', () => {
   });
 
   it('records one workout when the same request arrives twice at once', async () => {
-    const auth = await startUser('twice');
+    // No pull-up 1RM yet: this session sets it — one history point, two if it were recorded twice.
+    const auth = await startUser('twice', false);
     const body = await workoutBody(auth);
     const [a, b] = await Promise.all([
       http.post('/api/me/workouts').set(auth).send(body),
@@ -118,7 +122,7 @@ describe.skipIf(!hasDb)('reliable logging', () => {
 
     const feed = (await http.get('/api/me/workouts').set(auth).expect(200)).body;
     expect(feed.items).toHaveLength(1);
-    expect(await pullUpHistory(auth)).toHaveLength(2); // initial + this session
+    expect(await pullUpHistory(auth)).toHaveLength(1); // set by this session, once
     const next = (await http.get('/api/me/today').set(auth).expect(200)).body;
     expect(next.sessionKey).toBe('B'); // moved on by one session
 

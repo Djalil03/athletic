@@ -1,3 +1,4 @@
+import type { ProgramProgression } from '@athletic/core';
 import { Inject, Injectable } from '@nestjs/common';
 import {
   and,
@@ -48,6 +49,7 @@ const toHeader = (p: ProgramRow): ProgramHeader => ({
   variants: p.variants,
   weeksPerBlock: p.weeksPerBlock,
   blocks: p.blocks,
+  progression: p.progression,
   ownerId: p.ownerId,
   translations: p.translations,
 });
@@ -126,6 +128,7 @@ export class DrizzleProgramRepository implements ProgramRepository {
           variants: copy.variants,
           weeksPerBlock: copy.weeksPerBlock,
           blocks: copy.blocks,
+          progression: copy.progression,
           ownerId: copy.ownerId,
           sourceProgramId: copy.sourceProgramId,
         })
@@ -246,6 +249,8 @@ const headerValues = (d: ProgramDraft) => ({
   variants: d.variants,
   weeksPerBlock: d.weeksPerBlock,
   blocks: d.blocks,
+  // Checked by validateProgramDraft (validateProgression) before any save.
+  progression: d.progression as ProgramProgression,
 });
 
 /**

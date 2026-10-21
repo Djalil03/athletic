@@ -1,4 +1,4 @@
-import type { Locale, ProgressionRule } from '@athletic/core';
+import type { Locale, ProgramProgression, ProgressionRule } from '@athletic/core';
 import type { Id } from '../../../shared/kernel/index.js';
 
 /** author = the owner's own programmes, base = proven programmes by sport, custom = built by a user. */
@@ -54,6 +54,8 @@ export interface ProgramHeader {
   variants: string[];
   weeksPerBlock: number;
   blocks: number;
+  /** How the 1RM changes, per variant (core progression methods). */
+  progression: ProgramProgression;
   /** null for author and base programmes. */
   ownerId: Id | null;
   translations: ProgramTranslation[];
@@ -71,6 +73,7 @@ export interface ProgramCopy {
   variants: string[];
   weeksPerBlock: number;
   blocks: number;
+  progression: ProgramProgression;
   ownerId: Id;
   sourceProgramId: Id;
   sessions: {

@@ -34,7 +34,7 @@ import {
   ListAdminPrograms,
   ReplaceProgram,
 } from '../../application/admin/program-admin.use-cases.js';
-import type { ProgramDraft } from '../../domain/program-draft.js';
+import type { ProgramDraftInput } from '../../domain/program-draft.js';
 import {
   AdminExerciseDto,
   AdminProgramDto,
@@ -60,13 +60,14 @@ const toExerciseDraft = (dto: ExerciseInputDto) => ({
   })),
 });
 
-const toProgramDraft = (dto: ProgramInputDto): ProgramDraft => ({
+const toProgramDraft = (dto: ProgramInputDto): ProgramDraftInput => ({
   slug: dto.slug,
   tier: dto.tier,
   sport: dto.sport,
   variants: dto.variants,
   weeksPerBlock: dto.weeksPerBlock,
   blocks: dto.blocks,
+  progression: dto.progression,
   translations: dto.translations.map((t) => ({
     locale: t.locale,
     name: t.name,
@@ -119,6 +120,7 @@ const toProgramDto = (p: AdminProgramView): AdminProgramDto => ({
   variants: p.variants,
   weeksPerBlock: p.weeksPerBlock,
   blocks: p.blocks,
+  progression: p.progression,
   translations: p.translations.map((t) => ({
     locale: t.locale,
     name: t.name,

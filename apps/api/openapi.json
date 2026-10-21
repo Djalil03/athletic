@@ -1416,6 +1416,28 @@
           "sessionsPerWeek"
         ]
       },
+      "ProgressionMethodDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "waveReview",
+              "none"
+            ]
+          },
+          "increments": {
+            "description": "waveReview: kg, ascending, multiples of 1,25 (e.g. [2.5, 5])",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
       "PauseDto": {
         "type": "object",
         "properties": {
@@ -1589,6 +1611,13 @@
           "sessionsPerWeek": {
             "type": "number"
           },
+          "progression": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ProgressionMethodDto"
+            },
+            "description": "How the 1RM changes, per variant"
+          },
           "sessions": {
             "type": "array",
             "items": {
@@ -1613,6 +1642,7 @@
           "weeksPerBlock",
           "blocks",
           "sessionsPerWeek",
+          "progression",
           "sessions",
           "cycle"
         ]
@@ -2337,6 +2367,13 @@
           "blocks": {
             "type": "number"
           },
+          "progression": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ProgressionMethodDto"
+            },
+            "description": "How the 1RM changes, per variant"
+          },
           "translations": {
             "type": "array",
             "items": {
@@ -2374,6 +2411,7 @@
           "variants",
           "weeksPerBlock",
           "blocks",
+          "progression",
           "translations",
           "sessions",
           "activeUsers",
@@ -2523,6 +2561,13 @@
           },
           "blocks": {
             "type": "number"
+          },
+          "progression": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ProgressionMethodDto"
+            },
+            "description": "A method per variant, checked by validateProgression. Left out: the current methods stay, new variants get none"
           },
           "translations": {
             "type": "array",

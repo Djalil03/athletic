@@ -1,4 +1,9 @@
-import { planExercise, type CyclePosition, type ProgressionRule } from '@athletic/core';
+import {
+  planExercise,
+  type CyclePosition,
+  type ProgressionMethod,
+  type ProgressionRule,
+} from '@athletic/core';
 import type { Id } from '../../../shared/kernel/index.js';
 import type {
   ExerciseInfo,
@@ -39,6 +44,8 @@ export interface SessionPlanInput {
   exercises: ReadonlyMap<Id, ExerciseInfo>;
   oneRepMaxes: ReadonlyMap<Id, number>;
   bodyweight: number | null;
+  /** The progression method of the running variant (decides what a workout does to 1RMs). */
+  method: ProgressionMethod;
 }
 
 /** Sets/reps of a rule without a 1RM (so the UI can still show "3 × 6–8"). */
@@ -61,6 +68,7 @@ export class SessionPlan {
     readonly bodyweight: number | null,
     /** The 1RMs the plan was made from — the "before" values of a workout. */
     readonly oneRepMaxes: ReadonlyMap<Id, number>,
+    readonly method: ProgressionMethod,
   ) {}
 
   /** Exercises the plan needs to know about: every slot's default and alternatives. */
@@ -74,6 +82,7 @@ export class SessionPlan {
     exercises,
     oneRepMaxes,
     bodyweight,
+    method,
   }: SessionPlanInput): SessionPlan {
     const position = userProgram.position;
     const planned = session.exercises.map((se): PlannedSlot => {
@@ -110,7 +119,7 @@ export class SessionPlan {
         oneRepMax,
       };
     });
-    return new SessionPlan(session, planned, bodyweight, oneRepMaxes);
+    return new SessionPlan(session, planned, bodyweight, oneRepMaxes, method);
   }
 
   get sessionId(): Id {

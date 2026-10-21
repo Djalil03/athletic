@@ -22,6 +22,7 @@ export class CopyProgram {
       sport: source.sport,
       variants: source.variants,
       weeksPerBlock: source.weeksPerBlock,
+      progression: source.progression,
       blocks: source.blocks,
       ownerId: userId,
       sourceProgramId: source.id,

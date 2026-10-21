@@ -4,7 +4,6 @@ import {
   dailyTargets,
   estimateOneRepMax,
   evaluateSession,
-  nextOneRepMax,
   percentOfOneRepMax,
   planExercise,
   workingLoad,
@@ -154,21 +153,6 @@ describe('after the session', () => {
     expect(evaluateSession(planned, [10, 10, 9, 8, 7]).outcome).toBe('miss');
     expect(evaluateSession(planned, [10, 10, 10]).missedReps).toBe(20);
   });
-
-  /* eslint-disable @typescript-eslint/no-deprecated -- the old per-session rule stays tested until 009 removes it */
-  it('moves the 1RM in the right direction', () => {
-    const sets = [{ load: 65, reps: 10 }];
-    expect(nextOneRepMax(100, { outcome: 'complete', missedReps: 0 }, sets)).toBeCloseTo(102);
-    expect(nextOneRepMax(100, { outcome: 'nearMiss', missedReps: 2 }, sets)).toBe(100);
-    const failed = [{ load: 75, reps: 6 }];
-    expect(nextOneRepMax(100, { outcome: 'miss', missedReps: 6 }, failed)).toBeCloseTo(
-      estimateOneRepMax(75, 6),
-    );
-    expect(nextOneRepMax(100, { outcome: 'miss', missedReps: 6 }, failed, { deload: true })).toBe(
-      100,
-    );
-  });
-  /* eslint-enable @typescript-eslint/no-deprecated */
 });
 
 describe('nutrition', () => {

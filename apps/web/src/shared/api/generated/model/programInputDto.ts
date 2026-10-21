@@ -5,6 +5,7 @@
  * Training periodisation, logs and nutrition. Clients are generated from this spec.
  * OpenAPI spec version: 0.1.0
  */
+import type { ProgramInputDtoProgression } from './programInputDtoProgression';
 import type { ProgramInputDtoTier } from './programInputDtoTier';
 import type { ProgramTranslationDto } from './programTranslationDto';
 import type { SessionInputDto } from './sessionInputDto';
@@ -16,6 +17,8 @@ export interface ProgramInputDto {
   variants: string[];
   weeksPerBlock: number;
   blocks: number;
+  /** A method per variant, checked by validateProgression. Left out: the current methods stay, new variants get none */
+  progression?: ProgramInputDtoProgression;
   translations: ProgramTranslationDto[];
   /** In order; existing ones keep their id */
   sessions: SessionInputDto[];

@@ -1,4 +1,4 @@
-import { programCycle, type CycleWeek, type Locale } from '@athletic/core';
+import { programCycle, type CycleWeek, type Locale, type ProgramProgression } from '@athletic/core';
 import { pickTranslation, type Id } from '../../../shared/kernel/index.js';
 import type { Exercise } from '../domain/exercise.js';
 import type { Program, ProgramHeader, SessionSlot } from '../domain/program.js';
@@ -49,6 +49,8 @@ export interface ProgramSessionView {
 
 export interface ProgramDetailView extends ProgramSummaryView {
   sessions: ProgramSessionView[];
+  /** How the 1RM changes, per variant. */
+  progression: ProgramProgression;
   /** The wave of the first variant (a user picks the variant when starting). */
   cycle: CycleWeek[];
 }
@@ -116,5 +118,10 @@ export function toDetailView(
     })),
   }));
   const cycle = p.variants[0] ? programCycle(p, p.variants[0]) : [];
-  return { ...toSummaryView(p, locale, sessions.length), sessions, cycle };
+  return {
+    ...toSummaryView(p, locale, sessions.length),
+    sessions,
+    progression: p.progression,
+    cycle,
+  };
 }

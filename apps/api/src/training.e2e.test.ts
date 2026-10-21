@@ -49,7 +49,7 @@ describe.skipIf(!hasDb)('training loop', () => {
     await http.post('/api/auth/refresh').send({ refreshToken: reg.body.refreshToken }).expect(401);
   });
 
-  it('plans from 1RM and adjusts it after the session', async () => {
+  it('plans from 1RM; inside a block a session does not change it (task 009)', async () => {
     const programs = await http.get('/api/programs').set(auth).expect(200);
     const street = programs.body.find((p: { slug: string }) => p.slug === 'streetlifting');
     expect(street).toBeDefined();
@@ -117,9 +117,10 @@ describe.skipIf(!hasDb)('training loop', () => {
         ),
       })
       .expect(201);
+    // Streetlifting strength is a wave review: everything done, the 1RM stays until the review.
     for (const r of done.body.results) {
       expect(r.outcome).toBe('complete');
-      expect(r.oneRepMaxAfter).toBeGreaterThan(r.oneRepMaxBefore);
+      expect(r.oneRepMaxAfter).toBe(r.oneRepMaxBefore);
     }
 
     // Same session can't be logged twice.
@@ -161,10 +162,9 @@ describe.skipIf(!hasDb)('training loop', () => {
         ],
       })
       .expect(201);
+    // A miss is recorded as a fact for the review, the 1RM is not lowered.
     expect(missed.body.results[0].outcome).toBe('miss');
-    expect(missed.body.results[0].oneRepMaxAfter).toBeLessThan(
-      missed.body.results[0].oneRepMaxBefore,
-    );
+    expect(missed.body.results[0].oneRepMaxAfter).toBe(missed.body.results[0].oneRepMaxBefore);
   });
 
   it('lets the first session define the 1RM for an exercise of choice', async () => {

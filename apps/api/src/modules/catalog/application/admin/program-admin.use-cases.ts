@@ -11,7 +11,12 @@ import {
   type ExerciseRepository,
   type ProgramRepository,
 } from '../../domain/ports.js';
-import { validateProgramDraft, type ProgramDraft } from '../../domain/program-draft.js';
+import {
+  validateProgramDraft,
+  withProgression,
+  type ProgramDraft,
+  type ProgramDraftInput,
+} from '../../domain/program-draft.js';
 import type { Program } from '../../domain/program.js';
 import { draftExerciseIds, toAdminProgram, type AdminProgramView } from './admin-views.js';
 
@@ -64,7 +69,9 @@ export class CreateProgram {
     private readonly get: GetAdminProgram,
   ) {}
 
-  async execute(draft: ProgramDraft): Promise<AdminProgramView> {
+  /** Without a progression every variant gets 'none'. */
+  async execute(input: ProgramDraftInput): Promise<AdminProgramView> {
+    const draft = withProgression(input, null);
     await check(draft, this.exercises, this.programs, null);
     return this.get.execute(await this.programs.create(draft));
   }
@@ -82,9 +89,11 @@ export class ReplaceProgram {
     private readonly get: GetAdminProgram,
   ) {}
 
-  async execute(id: Id, draft: ProgramDraft): Promise<AdminProgramView> {
+  /** Without a progression the current methods stay (new variants get 'none'). */
+  async execute(id: Id, input: ProgramDraftInput): Promise<AdminProgramView> {
     const current = await this.programs.findShared(id);
     if (!current) throw new ProgramNotFoundError();
+    const draft = withProgression(input, current.progression);
     await check(draft, this.exercises, this.programs, current);
     await this.programs.replace(id, draft);
     return this.get.execute(id);

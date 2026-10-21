@@ -17,7 +17,8 @@ import { users } from './shared/db/schema.js';
 const hasDb = Boolean(process.env.DATABASE_URL);
 /** Local dates are checked against UTC today (−2 / +1 days); UTC today is always inside. */
 const localDate = new Date().toISOString().slice(0, 10);
-const run = Date.now().toString(36);
+// Unique per file: e2e files run in parallel, Date.now() alone can repeat across them.
+const run = `${Date.now().toString(36)}-${randomUUID().slice(0, 6)}`;
 
 interface Planned {
   sessionExerciseId: string;
@@ -42,8 +43,8 @@ describe.skipIf(!hasDb)('progress', () => {
     return { authorization: `Bearer ${reg.body.accessToken}` };
   };
 
-  /** A new user running streetlifting (strength) with a known pull-up and dip 1RM. */
-  const startUser = async (name: string) => {
+  /** A new user running streetlifting (strength), by default with a known pull-up and dip 1RM. */
+  const startUser = async (name: string, withOneRepMaxes = true) => {
     const auth = await register(name);
     const programs = await http.get('/api/programs').set(auth).expect(200);
     const street = programs.body.find((p: { slug: string }) => p.slug === 'streetlifting');
@@ -55,10 +56,12 @@ describe.skipIf(!hasDb)('progress', () => {
         programId: street.id,
         variant: 'strength',
         bodyweightKg: 80,
-        oneRepMaxes: [
-          { exerciseId: ex['weighted-pull-up'], set: { load: 40, reps: 3 } },
-          { exerciseId: ex['weighted-dip'], set: { load: 60, reps: 3 } },
-        ],
+        oneRepMaxes: withOneRepMaxes
+          ? [
+              { exerciseId: ex['weighted-pull-up'], set: { load: 40, reps: 3 } },
+              { exerciseId: ex['weighted-dip'], set: { load: 60, reps: 3 } },
+            ]
+          : [],
       })
       .expect(201);
     return auth;
@@ -73,6 +76,8 @@ describe.skipIf(!hasDb)('progress', () => {
     opts: {
       readiness?: string;
       reps?: Record<string, number>;
+      /** Reps of each set, by slug (overrides reps). */
+      repsBySet?: Record<string, number[]>;
       skip?: (sessionKey: string) => string[];
     } = {},
   ) => {
@@ -92,9 +97,10 @@ describe.skipIf(!hasDb)('progress', () => {
           .map((e) => ({
             sessionExerciseId: e.sessionExerciseId,
             exerciseId: e.exercise.id,
-            sets: Array.from({ length: e.sets }, () => ({
+            sets: Array.from({ length: e.sets }, (_, i) => ({
               load: e.prescribedLoad ?? 20,
-              reps: opts.reps?.[e.exercise.slug] ?? e.repsMin,
+              reps:
+                opts.repsBySet?.[e.exercise.slug]?.[i] ?? opts.reps?.[e.exercise.slug] ?? e.repsMin,
             })),
           })),
       })
@@ -136,65 +142,84 @@ describe.skipIf(!hasDb)('progress', () => {
     await app?.close();
   });
 
-  it('keeps every 1RM change: the initial value plus one point per A session done', async () => {
-    const auth = await startUser('three-a');
-    const start = await history(auth, 'weighted-pull-up');
-    expect(start).toHaveLength(1);
-    expect(start[0]).toMatchObject({ source: 'initial', readiness: null, outcome: null });
+  /** The pull-up / dip 1RM as GET /me/one-rep-maxes has it (null when there is none). */
+  const oneRepMaxOf = async (auth: { authorization: string }, slug: string) =>
+    (
+      (await http.get('/api/me/one-rep-maxes').set(auth).expect(200)).body as {
+        exerciseId: string;
+        value: number;
+      }[]
+    ).find((r) => r.exerciseId === ex[slug])?.value ?? null;
 
-    // Three weeks of five sessions: A is the pull-up day; the 4th week (deload) is not reached.
-    let aSessions = 0;
-    // Pull-ups are also B's paused accessory, and any logged lift moves its 1RM: B is logged
-    // without them so that only the A sessions count.
-    for (let i = 0; i < 15; i++) {
-      const done = await logToday(auth, {
-        readiness: i % 5 === 0 ? 'orange' : 'green',
-        skip: (key) => (key === 'B' ? ['weighted-pull-up'] : []),
-      });
-      if (done.sessionKey === 'A') aSessions++;
+  it('inside a block the 1RM stays: four weeks of A and B to plan add no points (task 009)', async () => {
+    const auth = await startUser('block');
+    const [pull, dip] = [
+      await oneRepMaxOf(auth, 'weighted-pull-up'),
+      await oneRepMaxOf(auth, 'weighted-dip'),
+    ];
+    // Four weeks × five sessions: A and B four times each, the last week a deload.
+    const keys: string[] = [];
+    for (let i = 0; i < 20; i++) keys.push((await logToday(auth)).sessionKey);
+    expect(keys.filter((k) => k === 'A')).toHaveLength(4);
+    expect(keys.filter((k) => k === 'B')).toHaveLength(4);
+
+    expect(await oneRepMaxOf(auth, 'weighted-pull-up')).toBe(pull);
+    expect(await oneRepMaxOf(auth, 'weighted-dip')).toBe(dip);
+    for (const slug of ['weighted-pull-up', 'weighted-dip']) {
+      expect((await history(auth, slug)).map((p) => p.source)).toEqual(['initial']);
     }
-    expect(aSessions).toBe(3);
-
-    const points = await history(auth, 'weighted-pull-up');
-    expect(points.map((p) => p.source)).toEqual(['initial', 'workout', 'workout', 'workout']);
-    expect(points.slice(1).map((p) => p.outcome)).toEqual(['complete', 'complete', 'complete']);
-    expect(points.slice(1).every((p) => p.readiness === 'orange')).toBe(true);
-    // Weeks 1–3 of the strength wave.
-    expect(points.slice(1).map((p) => p.phase)).toEqual([
-      'accumulation',
-      'intensification',
-      'realization',
-    ]);
-    for (let i = 1; i < points.length; i++) {
-      expect(points[i].value).toBeGreaterThan(points[i - 1].value);
-    }
-
-    // The screen shows the same value as GET /me/one-rep-maxes.
-    const current = (await http.get('/api/me/one-rep-maxes').set(auth).expect(200)).body.find(
-      (r: { exerciseId: string }) => r.exerciseId === ex['weighted-pull-up'],
-    );
-    expect(points.at(-1)!.value).toBe(current.value);
 
     const lifts = (await http.get('/api/me/progress/exercises').set(auth).expect(200)).body;
-    const pull = lifts.find((l: { exerciseId: string }) => l.exerciseId === ex['weighted-pull-up']);
-    expect(pull).toMatchObject({
-      oneRepMax: current.value,
+    const pullUp = lifts.find(
+      (l: { exerciseId: string }) => l.exerciseId === ex['weighted-pull-up'],
+    );
+    expect(pullUp).toMatchObject({
+      oneRepMax: pull,
       bodyweightLoaded: true,
       main: true,
-      points: 4,
+      points: 1,
     });
-    expect(pull.addedOneRepMax).toBeCloseTo(current.value - 80, 1);
-    expect(pull.change.kg).toBeCloseTo(current.value - points[0].value, 1);
+    expect(pullUp.addedOneRepMax).toBeCloseTo(pull! - 80, 1);
+    expect(pullUp.change).toBeNull();
     expect(lifts[0].main).toBe(true);
   });
 
-  it('shows a miss as a lower point with the "miss" outcome', async () => {
+  it('a 5-rep miss on a main lift is recorded as a fact, the 1RM stays', async () => {
     const auth = await startUser('miss');
-    await logToday(auth, { readiness: 'red', reps: { 'weighted-pull-up': 1 } });
-    const points = await history(auth, 'weighted-pull-up');
-    expect(points).toHaveLength(2);
-    expect(points[1]).toMatchObject({ source: 'workout', outcome: 'miss', readiness: 'red' });
-    expect(points[1].value).toBeLessThan(points[0].value);
+    const before = await oneRepMaxOf(auth, 'weighted-pull-up');
+    // Pull-ups 3 × 6–8: 6, 4, 3 → 5 reps short.
+    await logToday(auth, { readiness: 'red', repsBySet: { 'weighted-pull-up': [6, 4, 3] } });
+    expect(await oneRepMaxOf(auth, 'weighted-pull-up')).toBe(before);
+    expect(await history(auth, 'weighted-pull-up')).toHaveLength(1);
+    const feed = (await http.get('/api/me/workouts').set(auth).expect(200)).body;
+    expect(feed.items[0].exercises[0]).toMatchObject({
+      exerciseId: ex['weighted-pull-up'],
+      outcome: 'miss',
+      missedReps: 5,
+      oneRepMaxBefore: before,
+      oneRepMaxAfter: before,
+    });
+  });
+
+  it('a miss on the paused dips in A leaves the dip 1RM', async () => {
+    const auth = await startUser('paused');
+    const before = await oneRepMaxOf(auth, 'weighted-dip');
+    await logToday(auth, { reps: { 'weighted-dip': 1 } });
+    expect(await oneRepMaxOf(auth, 'weighted-dip')).toBe(before);
+    const feed = (await http.get('/api/me/workouts').set(auth).expect(200)).body;
+    const dips = feed.items[0].exercises.find(
+      (e: { exerciseId: string }) => e.exerciseId === ex['weighted-dip'],
+    );
+    expect(dips).toMatchObject({ outcome: 'miss', oneRepMaxAfter: before });
+  });
+
+  it('a first session sets the 1RM of a main lift, not of an accessory', async () => {
+    const auth = await startUser('first', false);
+    await logToday(auth); // A: pull-ups main, dips a paused accessory, no 1RMs yet
+    expect(await oneRepMaxOf(auth, 'weighted-pull-up')).toBeGreaterThan(0);
+    expect((await history(auth, 'weighted-pull-up')).map((p) => p.source)).toEqual(['workout']);
+    expect(await oneRepMaxOf(auth, 'weighted-dip')).toBeNull();
+    expect(await history(auth, 'weighted-dip')).toEqual([]);
   });
 
   it('returns body weight by day and uses the new one for today at once', async () => {

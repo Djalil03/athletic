@@ -30,7 +30,16 @@ export class SessionPlanner {
       repos.oneRepMaxes.forExercises(userProgram.userId, ids),
       repos.bodyMetrics.latest(userProgram.userId),
     ]);
-    const plan = SessionPlan.build({ userProgram, session, exercises, oneRepMaxes, bodyweight });
+    // A variant without a method (should not happen: programmes are validated) changes nothing.
+    const method = template.progression[userProgram.variant] ?? { type: 'none' };
+    const plan = SessionPlan.build({
+      userProgram,
+      session,
+      exercises,
+      oneRepMaxes,
+      bodyweight,
+      method,
+    });
     return { plan, template };
   }
 }

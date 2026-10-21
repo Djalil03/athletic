@@ -3,8 +3,10 @@
 // Goes through the real use cases — StartProgram, LogWorkout, AddBodyMetric — so 1RMs, their
 // history and the per-exercise results are what the app itself would have written. Sessions are
 // dated back from today, one every 1–2 days; mostly done, some near misses and misses, readiness
-// varies. A finished programme is started again (keeping the 1RMs). Repeatable: same email →
-// same pattern (a seeded generator), appended after the user's existing history.
+// varies. A finished programme is started again (keeping the 1RMs). Recreates the history: the
+// user's workouts, programmes, 1RMs and body weight are wiped first, so a re-run after a rule
+// change (task 009) gives data made by the current rules. Same email → same pattern (a seeded
+// generator).
 import { randomUUID } from 'node:crypto';
 import { NestFactory } from '@nestjs/core';
 import { and, eq, gte, sql } from 'drizzle-orm';
@@ -17,7 +19,16 @@ import { StartProgram } from '../modules/training/application/start-program.use-
 import { loadConfig } from '../shared/config/config.js';
 import type { Db } from '../shared/db/client.js';
 import { DB } from '../shared/db/db.module.js';
-import { exercises, oneRepMaxHistory, programs, users } from '../shared/db/schema.js';
+import {
+  bodyMetrics,
+  exercises,
+  oneRepMaxes,
+  oneRepMaxHistory,
+  programs,
+  userPrograms,
+  users,
+  workouts,
+} from '../shared/db/schema.js';
 
 const [email, countArg] = process.argv.slice(2);
 const count = Number(countArg ?? 120);
@@ -114,7 +125,15 @@ const startProgram = async (withOneRepMaxes: boolean) => {
     );
 };
 
-if (!(await today.execute(user.id, 'ru'))) await startProgram(true);
+// A fresh start: whatever older rules left behind goes (sets and results go with the workouts).
+await db.transaction(async (tx) => {
+  await tx.delete(workouts).where(eq(workouts.userId, user.id));
+  await tx.delete(oneRepMaxHistory).where(eq(oneRepMaxHistory.userId, user.id));
+  await tx.delete(oneRepMaxes).where(eq(oneRepMaxes.userId, user.id));
+  await tx.delete(bodyMetrics).where(eq(bodyMetrics.userId, user.id));
+  await tx.delete(userPrograms).where(eq(userPrograms.userId, user.id));
+});
+await startProgram(true);
 
 let logged = 0;
 for (const gap of gaps) {

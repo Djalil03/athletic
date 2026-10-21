@@ -2,11 +2,11 @@ import {
   bestOneRepMax,
   estimateOneRepMax,
   evaluateSession,
-  nextOneRepMax,
   totalLoadOf,
   type ExerciseLoadProfile,
   type PerformedSet,
   type PlannedExercise,
+  type ProgressionMethod,
   type SessionOutcome,
 } from '@athletic/core';
 import { BodyweightRequiredError, RepsOutOfRangeError } from './errors.js';
@@ -45,20 +45,36 @@ export const OneRepMax = {
   },
 
   /**
-   * After a session. No 1RM yet: the performed sets define it — "see what the person can do".
-   * Swapped, or the plan had no 1RM: the weight was picked by eye, not prescribed, so an existing
-   * 1RM only goes up (to what the sets showed), never down. Otherwise core's rules: all done →
-   * +2 %, near miss → same, bigger miss → what was shown; a deload never changes it.
+   * After a session (task 009, SPEC R2–R3): the 1RM follows the programme's progression method,
+   * not each session.
+   * - Accessory slots never change it.
+   * - Sets of a slot with modifiers (a pause) say nothing about the 1RM.
+   * - Main lift, no 1RM yet: the sets define it. Swapped, or the plan had no 1RM: the weight was
+   *   picked by eye, so an existing 1RM only goes up (to what the sets showed), never down.
+   * - Main lift otherwise: waveReview changes it only through the wave review after the block;
+   *   none never. The outcome is still worked out — it is a fact for the review.
    */
   afterSession(args: {
     current: number | null;
-    planned: Pick<PlannedExercise, 'sets' | 'repsMin' | 'deload'> & { needsOneRepMax: boolean };
+    planned: Pick<PlannedExercise, 'sets' | 'repsMin'> & { needsOneRepMax: boolean };
+    role: 'main' | 'accessory';
+    /** The slot has modifiers (a pause). */
+    modified: boolean;
+    method: ProgressionMethod;
     swapped: boolean;
     performed: readonly PerformedSet[];
   }): OneRepMaxChange {
-    const { current, planned, swapped, performed } = args;
+    const { current, planned, role, modified, method, swapped, performed } = args;
+    const keep = (outcome: ResultOutcome, missedReps: number): OneRepMaxChange => ({
+      outcome,
+      missedReps,
+      before: current,
+      after: current,
+      changed: false,
+    });
 
     if (current === null || planned.needsOneRepMax || swapped) {
+      if (role === 'accessory' || modified) return keep('firstSession', 0);
       const shown = OneRepMax.round(bestOneRepMax(performed));
       const after = current === null ? (shown > 0 ? shown : null) : Math.max(current, shown);
       return {
@@ -70,19 +86,15 @@ export const OneRepMax = {
       };
     }
 
-    const evaluation = evaluateSession(
+    const { outcome, missedReps } = evaluateSession(
       planned,
       performed.map((s) => s.reps),
     );
-    const after = OneRepMax.round(
-      nextOneRepMax(current, evaluation, performed, { deload: planned.deload }),
-    );
-    return {
-      outcome: evaluation.outcome,
-      missedReps: evaluation.missedReps,
-      before: current,
-      after,
-      changed: after !== current,
-    };
+    if (role === 'accessory') return keep(outcome, missedReps);
+    switch (method.type) {
+      case 'waveReview':
+      case 'none':
+        return keep(outcome, missedReps);
+    }
   },
 };

@@ -16,7 +16,8 @@ import { exercises, programs, users } from './shared/db/schema.js';
 const hasDb = Boolean(process.env.DATABASE_URL);
 /** Local dates are checked against UTC today (−2 / +1 days); UTC today is always inside. */
 const localDate = new Date().toISOString().slice(0, 10);
-const run = Date.now().toString(36);
+// Unique per file: e2e files run in parallel, Date.now() alone can repeat across them.
+const run = `${Date.now().toString(36)}-${randomUUID().slice(0, 6)}`;
 
 describe.skipIf(!hasDb)('admin catalogue', () => {
   let app: INestApplication;
@@ -359,6 +360,84 @@ describe.skipIf(!hasDb)('admin catalogue', () => {
     expect(running.body).toMatchObject({
       message: 'program_in_use',
       details: { activeUsers: 1, users: 1 },
+    });
+  });
+
+  it('keeps a progression method per variant (task 009)', async () => {
+    const lift = await createExercise(exercise('method'));
+    const body = {
+      slug: `e2e-method-${run}`,
+      tier: 'author',
+      sport: 'test',
+      variants: ['strength', 'volume'],
+      weeksPerBlock: 1,
+      blocks: 1,
+      translations: [{ locale: 'ru', name: 'Метод', description: null }],
+      sessions: [
+        session('A', [
+          {
+            ...slot(lift.id, straight(3, 5)),
+            rules: { strength: straight(3, 5), volume: straight(5, 10) },
+          },
+        ]),
+      ],
+    };
+    // Without a progression every variant gets none.
+    const created1 = await http.post('/api/admin/programs').set(admin).send(body).expect(201);
+    created.programs.push(created1.body.id);
+    expect(created1.body.progression).toEqual({
+      strength: { type: 'none' },
+      volume: { type: 'none' },
+    });
+
+    const url = `/api/admin/programs/${created1.body.id}`;
+    const wave = { type: 'waveReview', increments: [2.5, 5] };
+    const saved = await http
+      .put(url)
+      .set(admin)
+      .send({ ...body, progression: { strength: wave, volume: { type: 'none' } } })
+      .expect(200);
+    expect(saved.body.progression.strength).toEqual(wave);
+    // The public detail shows it too.
+    const detail = await http.get(`/api/programs/${created1.body.id}`).set(admin).expect(200);
+    expect(detail.body.progression.strength).toEqual(wave);
+
+    // Saved again without one (the old editor): the methods stay; a removed variant's goes.
+    const kept = await http
+      .put(url)
+      .set(admin)
+      .send({
+        ...body,
+        variants: ['strength'],
+        sessions: [session('A', [slot(lift.id, straight(3, 5))])],
+      })
+      .expect(200);
+    expect(kept.body.progression).toEqual({ strength: wave });
+
+    const bad = await http
+      .put(url)
+      .set(admin)
+      .send({
+        ...body,
+        progression: {
+          strength: { type: 'waveReview', increments: [3] },
+          volume: { type: 'none' },
+        },
+      })
+      .expect(400);
+    expect(bad.body.message).toBe('invalid_program');
+    expect(bad.body.details).toContainEqual({
+      path: 'progression.strength.increments.0',
+      code: 'not_a_multiple',
+    });
+    const missing = await http
+      .put(url)
+      .set(admin)
+      .send({ ...body, progression: { strength: wave } })
+      .expect(400);
+    expect(missing.body.details).toContainEqual({
+      path: 'progression.volume',
+      code: 'missing_method',
     });
   });
 

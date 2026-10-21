@@ -1,4 +1,4 @@
-import type { ProgressionRule } from '@athletic/core';
+import type { ProgramProgression, ProgressionRule } from '@athletic/core';
 import { relations, sql } from 'drizzle-orm';
 import {
   boolean,
@@ -163,6 +163,8 @@ export const programs = pgTable('programs', {
   variants: text().array().notNull(),
   weeksPerBlock: integer().notNull().default(4),
   blocks: integer().notNull().default(3),
+  /** How the 1RM changes, per variant (core ProgramProgression, task 009). */
+  progression: jsonb().$type<ProgramProgression>().notNull(),
   ownerId: uuid().references(() => users.id, { onDelete: 'cascade' }),
   /** For custom programmes copied from another one. */
   sourceProgramId: uuid(),

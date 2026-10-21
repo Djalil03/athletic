@@ -1,5 +1,10 @@
-import { CYCLE_PHASES, type CyclePhase } from '@athletic/core';
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import {
+  CYCLE_PHASES,
+  PROGRESSION_METHOD_TYPES,
+  type CyclePhase,
+  type ProgressionMethodType,
+} from '@athletic/core';
+import { ApiExtraModels, ApiProperty, ApiPropertyOptional, getSchemaPath } from '@nestjs/swagger';
 import { IsIn, IsOptional, IsString } from 'class-validator';
 
 export class ExerciseDto {
@@ -86,7 +91,26 @@ export class CycleWeekDto {
   @ApiProperty({ description: 'Share of 1RM the week prescribes' }) percent: number;
 }
 
+/** A progression method (see @athletic/core ProgressionMethod). */
+export class ProgressionMethodDto {
+  @ApiProperty({ enum: PROGRESSION_METHOD_TYPES }) type: ProgressionMethodType;
+  @ApiPropertyOptional({
+    type: [Number],
+    description: 'waveReview: kg, ascending, multiples of 1,25 (e.g. [2.5, 5])',
+  })
+  increments?: number[];
+}
+
+/** OpenAPI for a method per variant: { strength: ProgressionMethodDto, … }. */
+export const PROGRESSION_SCHEMA = {
+  type: 'object',
+  additionalProperties: { $ref: getSchemaPath(ProgressionMethodDto) },
+  description: 'How the 1RM changes, per variant',
+} as const;
+
+@ApiExtraModels(ProgressionMethodDto)
 export class ProgramDetailDto extends ProgramSummaryDto {
+  @ApiProperty(PROGRESSION_SCHEMA) progression: Record<string, ProgressionMethodDto>;
   @ApiProperty({ type: [ProgramSessionDto] }) sessions: ProgramSessionDto[];
   @ApiProperty({
     type: [CycleWeekDto],

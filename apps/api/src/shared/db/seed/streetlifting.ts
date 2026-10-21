@@ -1,4 +1,4 @@
-import type { ProgressionRule } from '@athletic/core';
+import type { ProgramProgression, ProgressionRule } from '@athletic/core';
 import type { SetModifiers } from '../schema.js';
 
 /**
@@ -49,6 +49,8 @@ export interface SeedProgram {
   variants: string[];
   weeksPerBlock: number;
   blocks: number;
+  /** How the 1RM changes, per variant (task 009). */
+  progression: ProgramProgression;
   ru: { name: string; description: string };
   en: { name: string; description: string };
   sessions: { key: string; ru: string; en: string; exercises: SeedSessionExercise[] }[];
@@ -61,6 +63,12 @@ export const STREETLIFTING: SeedProgram = {
   variants: ['strength', 'volume'],
   weeksPerBlock: 4,
   blocks: 3,
+  // Strength: the 1RM changes only through the wave review after a block; volume: never by
+  // kilograms — fewer reps per block raise the weight by themselves (SPEC R10).
+  progression: {
+    strength: { type: 'waveReview', increments: [2.5, 5] },
+    volume: { type: 'none' },
+  },
   ru: {
     name: 'Стритлифтинг',
     description:

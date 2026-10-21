@@ -76,6 +76,7 @@ async function seedProgram(p: SeedProgram) {
         variants: p.variants,
         weeksPerBlock: p.weeksPerBlock,
         blocks: p.blocks,
+        progression: p.progression,
       })
       .returning({ id: programs.id });
     await tx.insert(programTranslations).values([

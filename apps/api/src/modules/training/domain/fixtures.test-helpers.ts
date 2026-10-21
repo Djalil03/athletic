@@ -1,5 +1,5 @@
 // Plain objects for domain unit tests: no database, no Nest.
-import type { ProgressionRule } from '@athletic/core';
+import type { ProgressionMethod, ProgressionRule } from '@athletic/core';
 import type { ExerciseInfo, ProgramTemplate, TemplateSlot } from './catalog-reader.port.js';
 import { SessionPlan } from './session-plan.js';
 import { UserProgram, type UserProgramState } from './user-program.js';
@@ -25,7 +25,12 @@ export const SQUAT = exercise('squat');
 
 const straight: ProgressionRule = { type: 'straight', sets: 3, reps: 5 };
 
-const slot = (id: string, exerciseId: string, alternativeIds: string[] = []): TemplateSlot => ({
+const slot = (
+  id: string,
+  exerciseId: string,
+  alternativeIds: string[] = [],
+  extra: Partial<TemplateSlot> = {},
+): TemplateSlot => ({
   id,
   role: 'main',
   exerciseId,
@@ -33,9 +38,15 @@ const slot = (id: string, exerciseId: string, alternativeIds: string[] = []): Te
   groupId: null,
   rules: { strength: straight },
   modifiers: null,
+  ...extra,
 });
 
-/** Two sessions a week, two weeks a block, two blocks. */
+export const WAVE_REVIEW: ProgressionMethod = { type: 'waveReview', increments: [2.5, 5] };
+
+/**
+ * Two sessions a week, two weeks a block, two blocks. A: pull-ups main, dips a paused accessory
+ * (like streetlifting); B: leg press of choice (squat).
+ */
 export const TEMPLATE: ProgramTemplate = {
   id: 'program',
   slug: 'test',
@@ -44,8 +55,17 @@ export const TEMPLATE: ProgramTemplate = {
   variants: ['strength'],
   weeksPerBlock: 2,
   blocks: 2,
+  progression: { strength: WAVE_REVIEW },
   sessions: [
-    { id: 'session-a', key: 'A', name: 'A', exercises: [slot('a1', 'pull-up'), slot('a2', 'dip')] },
+    {
+      id: 'session-a',
+      key: 'A',
+      name: 'A',
+      exercises: [
+        slot('a1', 'pull-up'),
+        slot('a2', 'dip', [], { role: 'accessory', modifiers: { pause: { seconds: 2 } } }),
+      ],
+    },
     { id: 'session-b', key: 'B', name: 'B', exercises: [slot('b1', 'leg-press', ['squat'])] },
   ],
 };
@@ -69,8 +89,10 @@ export function planFor(
   up: UserProgram,
   oneRepMaxes: Record<string, number>,
   bodyweight: number | null,
+  method: ProgressionMethod = WAVE_REVIEW,
 ): SessionPlan {
   return SessionPlan.build({
+    method,
     userProgram: up,
     session: up.currentSession(TEMPLATE),
     exercises: new Map([PULL_UP, DIP, LEG_PRESS, SQUAT].map((e) => [e.id, e])),

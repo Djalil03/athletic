@@ -1,4 +1,4 @@
-import type { Locale, ProgressionRule } from '@athletic/core';
+import type { Locale, ProgramProgression, ProgressionRule } from '@athletic/core';
 import type { Id } from '../../../shared/kernel/index.js';
 
 /** What training needs from the catalogue. The catalog module implements it. */
@@ -47,6 +47,8 @@ export interface ProgramTemplate {
   variants: string[];
   weeksPerBlock: number;
   blocks: number;
+  /** How the 1RM changes, per variant. */
+  progression: ProgramProgression;
   /** Ordered by position; one week = one pass through them. */
   sessions: TemplateSession[];
 }

@@ -1,4 +1,11 @@
-import { SLUG_PATTERN, parseRuleError, validateRule, type Locale } from '@athletic/core';
+import {
+  SLUG_PATTERN,
+  parseRuleError,
+  validateProgression,
+  validateRule,
+  type Locale,
+  type ProgramProgression,
+} from '@athletic/core';
 import type { FieldError, Id } from '../../../shared/kernel/index.js';
 import type { ProgramTier, SessionSlot, SetModifiers } from './program.js';
 import { checkTranslations } from './translations.js';
@@ -15,9 +22,16 @@ export interface ProgramDraft {
   variants: string[];
   weeksPerBlock: number;
   blocks: number;
+  /** Validated with core's validateProgression; a method per variant (see withProgression). */
+  progression: Record<string, unknown>;
   translations: { locale: Locale; name: string; description: string | null }[];
   sessions: DraftSession[];
 }
+
+/** What the editor sends: the progression may be left out (the server fills it in). */
+export type ProgramDraftInput = Omit<ProgramDraft, 'progression'> & {
+  progression?: Record<string, unknown>;
+};
 
 export interface DraftSession {
   id: Id | null;
@@ -62,6 +76,10 @@ export function validateProgramDraft(d: ProgramDraft, ctx: ProgramDraftContext):
   });
   if (!intIn(d.weeksPerBlock, BLOCK_LIMITS.weeksPerBlock)) add('weeksPerBlock', 'out_of_range');
   if (!intIn(d.blocks, BLOCK_LIMITS.blocks)) add('blocks', 'out_of_range');
+  for (const err of validateProgression(d.progression, d.variants)) {
+    const { path, code } = parseRuleError(err);
+    add(path ? `progression.${path}` : 'progression', code);
+  }
   errors.push(...checkTranslations(d.translations));
 
   if (d.sessions.length === 0) add('sessions', 'empty');
@@ -111,6 +129,21 @@ export function validateProgramDraft(d: ProgramDraft, ctx: ProgramDraftContext):
     });
   });
   return errors;
+}
+
+/**
+ * The draft's progression, or — when the editor did not send one — the current methods for the
+ * variants that stay and 'none' for new ones; methods of removed variants are dropped.
+ */
+export function withProgression(
+  draft: ProgramDraftInput,
+  current: ProgramProgression | null,
+): ProgramDraft {
+  if (draft.progression !== undefined) return { ...draft, progression: draft.progression };
+  const progression = Object.fromEntries(
+    draft.variants.map((v) => [v, current?.[v] ?? { type: 'none' }]),
+  );
+  return { ...draft, progression };
 }
 
 function checkModifiers(m: SetModifiers | null, path: string): FieldError[] {
