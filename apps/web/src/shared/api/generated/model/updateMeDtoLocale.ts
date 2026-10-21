@@ -6,7 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type UpdateMeDtoLocale = (typeof UpdateMeDtoLocale)[keyof typeof UpdateMeDtoLocale];
+export type UpdateMeDtoLocale = typeof UpdateMeDtoLocale[keyof typeof UpdateMeDtoLocale];
+
 
 export const UpdateMeDtoLocale = {
   ru: 'ru',

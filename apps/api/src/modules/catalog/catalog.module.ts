@@ -1,4 +1,17 @@
 import { Module } from '@nestjs/common';
+import {
+  CreateExercise,
+  DeleteExercise,
+  ListAdminExercises,
+  ReplaceExercise,
+} from './application/admin/exercise-admin.use-cases.js';
+import {
+  CreateProgram,
+  DeleteProgram,
+  GetAdminProgram,
+  ListAdminPrograms,
+  ReplaceProgram,
+} from './application/admin/program-admin.use-cases.js';
 import { CatalogReaderService } from './application/catalog-reader.service.js';
 import { CopyProgram } from './application/copy-program.use-case.js';
 import { ExerciseLookup } from './application/exercise-lookup.js';
@@ -8,11 +21,15 @@ import { ListPrograms } from './application/list-programs.use-case.js';
 import { EXERCISE_REPOSITORY, PROGRAM_REPOSITORY } from './domain/ports.js';
 import { DrizzleExerciseRepository } from './infrastructure/drizzle-exercise.repository.js';
 import { DrizzleProgramRepository } from './infrastructure/drizzle-program.repository.js';
+import {
+  AdminExercisesController,
+  AdminProgramsController,
+} from './interface/http/admin-catalog.controller.js';
 import { CatalogController } from './interface/http/catalog.controller.js';
 
-/** Exercises, programme templates and their translations. */
+/** Exercises, programme templates and their translations; editing them under /admin. */
 @Module({
-  controllers: [CatalogController],
+  controllers: [CatalogController, AdminExercisesController, AdminProgramsController],
   providers: [
     { provide: EXERCISE_REPOSITORY, useClass: DrizzleExerciseRepository },
     { provide: PROGRAM_REPOSITORY, useClass: DrizzleProgramRepository },
@@ -22,6 +39,15 @@ import { CatalogController } from './interface/http/catalog.controller.js';
     GetProgram,
     CopyProgram,
     CatalogReaderService,
+    ListAdminExercises,
+    CreateExercise,
+    ReplaceExercise,
+    DeleteExercise,
+    ListAdminPrograms,
+    GetAdminProgram,
+    CreateProgram,
+    ReplaceProgram,
+    DeleteProgram,
   ],
   exports: [CatalogReaderService],
 })

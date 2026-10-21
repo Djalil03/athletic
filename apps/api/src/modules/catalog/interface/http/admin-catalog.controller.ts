@@ -1,0 +1,245 @@
+import type { Locale } from '@athletic/core';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  Put,
+} from '@nestjs/common';
+import {
+  ApiBadRequestResponse,
+  ApiBearerAuth,
+  ApiConflictResponse,
+  ApiNoContentResponse,
+  ApiOkResponse,
+  ApiTags,
+} from '@nestjs/swagger';
+import { Roles } from '../../../../shared/http/auth.js';
+import { RequestLocale } from '../../../../shared/http/locale.js';
+import type { AdminExerciseView, AdminProgramView } from '../../application/admin/admin-views.js';
+import {
+  CreateExercise,
+  DeleteExercise,
+  ListAdminExercises,
+  ReplaceExercise,
+} from '../../application/admin/exercise-admin.use-cases.js';
+import {
+  CreateProgram,
+  DeleteProgram,
+  GetAdminProgram,
+  ListAdminPrograms,
+  ReplaceProgram,
+} from '../../application/admin/program-admin.use-cases.js';
+import type { ProgramDraft } from '../../domain/program-draft.js';
+import {
+  AdminExerciseDto,
+  AdminProgramDto,
+  CreateExerciseDto,
+  ExerciseInUseDto,
+  ExerciseInputDto,
+  InvalidDraftDto,
+  ProgramInUseDto,
+  ProgramInputDto,
+} from './admin-catalog.dto.js';
+
+const toExerciseDraft = (dto: ExerciseInputDto) => ({
+  equipment: dto.equipment,
+  primaryMuscles: dto.primaryMuscles,
+  secondaryMuscles: dto.secondaryMuscles,
+  movements: dto.movements,
+  bodyweightLoaded: dto.bodyweightLoaded,
+  repTolerance: dto.repTolerance,
+  translations: dto.translations.map((t) => ({
+    locale: t.locale,
+    name: t.name,
+    technique: t.technique ?? null,
+  })),
+});
+
+const toProgramDraft = (dto: ProgramInputDto): ProgramDraft => ({
+  slug: dto.slug,
+  tier: dto.tier,
+  sport: dto.sport,
+  variants: dto.variants,
+  weeksPerBlock: dto.weeksPerBlock,
+  blocks: dto.blocks,
+  translations: dto.translations.map((t) => ({
+    locale: t.locale,
+    name: t.name,
+    description: t.description ?? null,
+  })),
+  sessions: dto.sessions.map((s) => ({
+    id: s.id ?? null,
+    key: s.key,
+    translations: s.translations.map((t) => ({ locale: t.locale, name: t.name })),
+    exercises: s.exercises.map((e) => ({
+      id: e.id ?? null,
+      exerciseId: e.exerciseId,
+      role: e.role,
+      alternativeIds: e.alternativeIds,
+      groupId: e.groupId ?? null,
+      rules: e.rules,
+      modifiers: e.modifiers
+        ? {
+            ...(e.modifiers.pause && { pause: { ...e.modifiers.pause } }),
+            ...(e.modifiers.tempo !== undefined && { tempo: e.modifiers.tempo }),
+          }
+        : null,
+    })),
+  })),
+});
+
+const toExerciseDto = (e: AdminExerciseView): AdminExerciseDto => ({
+  id: e.id,
+  slug: e.slug,
+  equipment: e.equipment,
+  primaryMuscles: e.primaryMuscles,
+  secondaryMuscles: e.secondaryMuscles,
+  movements: e.movements,
+  bodyweightLoaded: e.bodyweightLoaded,
+  repTolerance: e.repTolerance,
+  translations: e.translations.map((t) => ({
+    locale: t.locale,
+    name: t.name,
+    technique: t.technique,
+  })),
+  missingLocales: e.missingLocales,
+});
+
+const toProgramDto = (p: AdminProgramView): AdminProgramDto => ({
+  id: p.id,
+  slug: p.slug,
+  // Admin lists and edits author and base programmes only.
+  tier: p.tier as AdminProgramDto['tier'],
+  sport: p.sport,
+  variants: p.variants,
+  weeksPerBlock: p.weeksPerBlock,
+  blocks: p.blocks,
+  translations: p.translations.map((t) => ({
+    locale: t.locale,
+    name: t.name,
+    description: t.description,
+  })),
+  sessions: p.sessions.map((s) => ({
+    id: s.id,
+    key: s.key,
+    position: s.position,
+    translations: s.translations.map((t) => ({ locale: t.locale, name: t.name })),
+    exercises: s.exercises.map((e) => ({
+      id: e.id,
+      position: e.position,
+      exerciseId: e.exerciseId,
+      role: e.role,
+      alternativeIds: e.alternativeIds,
+      groupId: e.groupId,
+      rules: e.rules,
+      modifiers: e.modifiers,
+    })),
+  })),
+  activeUsers: p.activeUsers,
+  missingLocales: p.missingLocales,
+});
+
+/** Editing the shared exercise library (all languages at once). */
+@ApiTags('admin')
+@ApiBearerAuth()
+@Roles('admin')
+@Controller('admin/exercises')
+export class AdminExercisesController {
+  constructor(
+    private readonly list: ListAdminExercises,
+    private readonly create: CreateExercise,
+    private readonly replace: ReplaceExercise,
+    private readonly remove: DeleteExercise,
+  ) {}
+
+  @Get()
+  @ApiOkResponse({ type: [AdminExerciseDto] })
+  async listAdminExercises(): Promise<AdminExerciseDto[]> {
+    return (await this.list.execute()).map(toExerciseDto);
+  }
+
+  @Post()
+  @ApiOkResponse({ type: AdminExerciseDto })
+  @ApiBadRequestResponse({ type: InvalidDraftDto })
+  async createExercise(@Body() dto: CreateExerciseDto): Promise<AdminExerciseDto> {
+    return toExerciseDto(await this.create.execute({ slug: dto.slug, ...toExerciseDraft(dto) }));
+  }
+
+  @Put(':id')
+  @ApiOkResponse({ type: AdminExerciseDto })
+  @ApiBadRequestResponse({ type: InvalidDraftDto })
+  async replaceExercise(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: ExerciseInputDto,
+  ): Promise<AdminExerciseDto> {
+    return toExerciseDto(await this.replace.execute(id, toExerciseDraft(dto)));
+  }
+
+  @Delete(':id')
+  @HttpCode(204)
+  @ApiNoContentResponse()
+  @ApiConflictResponse({ type: ExerciseInUseDto })
+  deleteExercise(
+    @Param('id', ParseUUIDPipe) id: string,
+    @RequestLocale() locale: Locale,
+  ): Promise<void> {
+    return this.remove.execute(id, locale);
+  }
+}
+
+/** Editing author and base programme templates. */
+@ApiTags('admin')
+@ApiBearerAuth()
+@Roles('admin')
+@Controller('admin/programs')
+export class AdminProgramsController {
+  constructor(
+    private readonly list: ListAdminPrograms,
+    private readonly get: GetAdminProgram,
+    private readonly create: CreateProgram,
+    private readonly replace: ReplaceProgram,
+    private readonly remove: DeleteProgram,
+  ) {}
+
+  @Get()
+  @ApiOkResponse({ type: [AdminProgramDto] })
+  async listAdminPrograms(): Promise<AdminProgramDto[]> {
+    return (await this.list.execute()).map(toProgramDto);
+  }
+
+  @Get(':id')
+  @ApiOkResponse({ type: AdminProgramDto })
+  async getAdminProgram(@Param('id', ParseUUIDPipe) id: string): Promise<AdminProgramDto> {
+    return toProgramDto(await this.get.execute(id));
+  }
+
+  @Post()
+  @ApiOkResponse({ type: AdminProgramDto })
+  @ApiBadRequestResponse({ type: InvalidDraftDto })
+  async createProgram(@Body() dto: ProgramInputDto): Promise<AdminProgramDto> {
+    return toProgramDto(await this.create.execute(toProgramDraft(dto)));
+  }
+
+  @Put(':id')
+  @ApiOkResponse({ type: AdminProgramDto })
+  @ApiBadRequestResponse({ type: InvalidDraftDto })
+  async replaceProgram(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: ProgramInputDto,
+  ): Promise<AdminProgramDto> {
+    return toProgramDto(await this.replace.execute(id, toProgramDraft(dto)));
+  }
+
+  @Delete(':id')
+  @HttpCode(204)
+  @ApiNoContentResponse()
+  @ApiConflictResponse({ type: ProgramInUseDto })
+  deleteProgram(@Param('id', ParseUUIDPipe) id: string): Promise<void> {
+    return this.remove.execute(id);
+  }
+}

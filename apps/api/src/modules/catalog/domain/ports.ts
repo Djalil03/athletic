@@ -1,11 +1,27 @@
+import type { Locale } from '@athletic/core';
 import type { Id } from '../../../shared/kernel/index.js';
-import type { Exercise, ExerciseFilter } from './exercise.js';
+import type { Exercise, ExerciseDraft, ExerciseFilter, ExerciseUsage } from './exercise.js';
+import type { ProgramDraft, ProgramUsage } from './program-draft.js';
 import type { Program, ProgramCopy, ProgramHeader } from './program.js';
 
 export interface ExerciseRepository {
   /** Shared exercises plus the user's own, ordered by slug. */
   listVisible(userId: Id, filter: ExerciseFilter): Promise<Exercise[]>;
   byIds(ids: readonly Id[]): Promise<Exercise[]>;
+
+  // Editing the shared catalogue (admin)
+  /** Shared exercises (no owner), ordered by slug. */
+  listShared(): Promise<Exercise[]>;
+  findShared(id: Id): Promise<Exercise | null>;
+  slugTaken(slug: string): Promise<boolean>;
+  /** Which of these ids exist (any owner). */
+  existing(ids: readonly Id[]): Promise<Set<Id>>;
+  create(draft: ExerciseDraft): Promise<Id>;
+  /** Fields and translations replaced; the slug stays. */
+  replace(id: Id, draft: Omit<ExerciseDraft, 'slug'>): Promise<void>;
+  /** Program names in `locale`. */
+  usage(id: Id, locale: Locale): Promise<ExerciseUsage>;
+  delete(id: Id): Promise<void>;
 }
 
 export interface ProgramRepository {
@@ -16,6 +32,23 @@ export interface ProgramRepository {
   /** Regardless of owner (for programmes a user already runs). */
   findById(id: Id): Promise<Program | null>;
   insertCopy(copy: ProgramCopy): Promise<Id>;
+
+  // Editing author and base programmes (admin)
+  /** Author and base programmes with sessions, by tier then slug. */
+  listShared(): Promise<Program[]>;
+  findShared(id: Id): Promise<Program | null>;
+  /** Taken by any programme other than `exceptId`. */
+  slugTaken(slug: string, exceptId?: Id): Promise<boolean>;
+  usage(id: Id): Promise<ProgramUsage>;
+  /** Active users per programme id. */
+  activeUsers(ids: readonly Id[]): Promise<Map<Id, number>>;
+  create(draft: ProgramDraft): Promise<Id>;
+  /**
+   * Replaces the template in one transaction: existing sessions and slots updated by id, new ones
+   * inserted, missing ones deleted.
+   */
+  replace(id: Id, draft: ProgramDraft): Promise<void>;
+  delete(id: Id): Promise<void>;
 }
 
 export const EXERCISE_REPOSITORY = Symbol('ExerciseRepository');

@@ -6,8 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type SessionExerciseDtoRole =
-  (typeof SessionExerciseDtoRole)[keyof typeof SessionExerciseDtoRole];
+export type SessionExerciseDtoRole = typeof SessionExerciseDtoRole[keyof typeof SessionExerciseDtoRole];
+
 
 export const SessionExerciseDtoRole = {
   main: 'main',

@@ -1,10 +1,19 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, arrayContains, asc, eq, inArray, isNull, or, type SQL } from 'drizzle-orm';
+import type { Locale } from '@athletic/core';
+import { and, arrayContains, asc, count, eq, inArray, isNull, or, type SQL } from 'drizzle-orm';
 import type { Db } from '../../../shared/db/client.js';
 import { DB } from '../../../shared/db/db.module.js';
-import { exercises } from '../../../shared/db/schema.js';
-import type { Id } from '../../../shared/kernel/index.js';
-import type { Exercise, ExerciseFilter } from '../domain/exercise.js';
+import {
+  exercises,
+  exerciseTranslations,
+  programSessions,
+  programs,
+  sessionExercises,
+  setLogs,
+} from '../../../shared/db/schema.js';
+import { pickTranslation, type Id } from '../../../shared/kernel/index.js';
+import type { Exercise, ExerciseDraft, ExerciseFilter, ExerciseUsage } from '../domain/exercise.js';
+import { cleanTranslations } from '../domain/translations.js';
 import type { ExerciseRepository } from '../domain/ports.js';
 
 type Row = typeof exercises.$inferSelect & { translations: Exercise['translations'] };
@@ -51,5 +60,102 @@ export class DrizzleExerciseRepository implements ExerciseRepository {
       with: { translations: true },
     });
     return rows.map(toExercise);
+  }
+
+  async listShared(): Promise<Exercise[]> {
+    const rows = await this.db.query.exercises.findMany({
+      where: isNull(exercises.ownerId),
+      with: { translations: true },
+      orderBy: asc(exercises.slug),
+    });
+    return rows.map(toExercise);
+  }
+
+  async findShared(id: Id): Promise<Exercise | null> {
+    const row = await this.db.query.exercises.findFirst({
+      where: and(eq(exercises.id, id), isNull(exercises.ownerId)),
+      with: { translations: true },
+    });
+    return row ? toExercise(row) : null;
+  }
+
+  async slugTaken(slug: string): Promise<boolean> {
+    const row = await this.db.query.exercises.findFirst({
+      where: eq(exercises.slug, slug),
+      columns: { id: true },
+    });
+    return row !== undefined;
+  }
+
+  async existing(ids: readonly Id[]): Promise<Set<Id>> {
+    if (ids.length === 0) return new Set();
+    const rows = await this.db
+      .select({ id: exercises.id })
+      .from(exercises)
+      .where(inArray(exercises.id, [...new Set(ids)]));
+    return new Set(rows.map((r) => r.id));
+  }
+
+  create(draft: ExerciseDraft): Promise<Id> {
+    return this.db.transaction(async (tx) => {
+      const { translations, ...fields } = draft;
+      const [row] = await tx.insert(exercises).values(fields).returning({ id: exercises.id });
+      const rows = cleanTranslations(translations);
+      if (rows.length)
+        await tx
+          .insert(exerciseTranslations)
+          .values(rows.map((t) => ({ ...t, exerciseId: row.id })));
+      return row.id;
+    });
+  }
+
+  async replace(id: Id, draft: Omit<ExerciseDraft, 'slug'>): Promise<void> {
+    await this.db.transaction(async (tx) => {
+      const { translations, ...fields } = draft;
+      await tx.update(exercises).set(fields).where(eq(exercises.id, id));
+      await tx.delete(exerciseTranslations).where(eq(exerciseTranslations.exerciseId, id));
+      const rows = cleanTranslations(translations);
+      if (rows.length)
+        await tx.insert(exerciseTranslations).values(rows.map((t) => ({ ...t, exerciseId: id })));
+    });
+  }
+
+  async usage(id: Id, locale: Locale): Promise<ExerciseUsage> {
+    const slots = await this.db
+      .selectDistinct({ programId: programSessions.programId })
+      .from(sessionExercises)
+      .innerJoin(programSessions, eq(programSessions.id, sessionExercises.sessionId))
+      .where(
+        or(
+          eq(sessionExercises.exerciseId, id),
+          arrayContains(sessionExercises.alternativeIds, [id]),
+        ),
+      );
+    const used = slots.length
+      ? await this.db.query.programs.findMany({
+          where: inArray(
+            programs.id,
+            slots.map((s) => s.programId),
+          ),
+          with: { translations: true },
+          orderBy: asc(programs.slug),
+        })
+      : [];
+    const [logged] = await this.db
+      .select({ n: count() })
+      .from(setLogs)
+      .where(eq(setLogs.exerciseId, id));
+    return {
+      programs: used.map((p) => ({
+        id: p.id,
+        slug: p.slug,
+        name: pickTranslation(p.translations, locale)?.name ?? p.slug,
+      })),
+      loggedSets: logged.n,
+    };
+  }
+
+  async delete(id: Id): Promise<void> {
+    await this.db.delete(exercises).where(eq(exercises.id, id));
   }
 }

@@ -1,4 +1,4 @@
-import type { ProgressionRule } from '@athletic/core';
+import type { Locale, ProgressionRule } from '@athletic/core';
 import type { Id } from '../../../shared/kernel/index.js';
 
 /** author = the owner's own programmes, base = proven programmes by sport, custom = built by a user. */
@@ -13,7 +13,7 @@ export interface SetModifiers {
 }
 
 export interface ProgramTranslation {
-  locale: string;
+  locale: Locale;
   name: string;
   description: string | null;
 }
@@ -38,7 +38,7 @@ export interface ProgramSession {
   id: Id;
   key: string;
   position: number;
-  translations: { locale: string; name: string }[];
+  translations: { locale: Locale; name: string }[];
   /** Ordered by position. */
   exercises: SessionSlot[];
 }

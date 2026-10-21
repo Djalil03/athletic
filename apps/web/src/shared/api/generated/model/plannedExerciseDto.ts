@@ -25,16 +25,16 @@ export interface PlannedExerciseDto {
   /** No 1RM yet: the user picks a weight, the first session sets the 1RM */
   needsOneRepMax: boolean;
   /**
-   * kg on the bar / belt
-   * @nullable
-   */
+     * kg on the bar / belt
+     * @nullable
+     */
   prescribedLoad?: number | null;
   /** @nullable */
   totalLoad?: number | null;
   /**
-   * Share of 1RM, 0..1
-   * @nullable
-   */
+     * Share of 1RM, 0..1
+     * @nullable
+     */
   percent?: number | null;
   belowBodyweight: boolean;
   /** @nullable */

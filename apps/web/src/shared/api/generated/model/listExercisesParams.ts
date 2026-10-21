@@ -8,8 +8,8 @@
 import type { ListExercisesLocale } from './listExercisesLocale';
 
 export type ListExercisesParams = {
-  muscle?: string;
-  movement?: string;
-  equipment?: string;
-  locale?: ListExercisesLocale;
+muscle?: string;
+movement?: string;
+equipment?: string;
+locale?: ListExercisesLocale;
 };

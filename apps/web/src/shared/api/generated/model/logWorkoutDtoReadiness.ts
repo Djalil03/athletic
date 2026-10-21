@@ -6,8 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type LogWorkoutDtoReadiness =
-  (typeof LogWorkoutDtoReadiness)[keyof typeof LogWorkoutDtoReadiness];
+export type LogWorkoutDtoReadiness = typeof LogWorkoutDtoReadiness[keyof typeof LogWorkoutDtoReadiness];
+
 
 export const LogWorkoutDtoReadiness = {
   green: 'green',

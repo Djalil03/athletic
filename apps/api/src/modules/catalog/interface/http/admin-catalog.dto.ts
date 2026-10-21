@@ -1,0 +1,282 @@
+import { EQUIPMENT, LOCALES, MOVEMENTS, MUSCLES, type Locale } from '@athletic/core';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
+import {
+  ArrayMaxSize,
+  IsArray,
+  IsBoolean,
+  IsIn,
+  IsInt,
+  IsNumber,
+  IsObject,
+  IsOptional,
+  IsString,
+  IsUUID,
+  MaxLength,
+  ValidateNested,
+} from 'class-validator';
+import { SetModifiersDto } from './catalog.dto.js';
+
+// Vocabularies and ranges are checked by the domain, which reports them per field;
+// the DTOs only check shapes.
+
+// ---------------------------------------------------------------------------
+// Exercises
+// ---------------------------------------------------------------------------
+
+export class ExerciseTranslationDto {
+  @ApiProperty({ enum: LOCALES }) @IsIn(LOCALES) locale: Locale;
+  @ApiProperty() @IsString() @MaxLength(120) name: string;
+  @ApiPropertyOptional({ type: String, nullable: true })
+  @IsOptional()
+  @IsString()
+  @MaxLength(4000)
+  technique: string | null;
+}
+
+export class ExerciseInputDto {
+  @ApiProperty({ enum: EQUIPMENT, isArray: true })
+  @IsArray()
+  @IsString({ each: true })
+  equipment: string[];
+
+  @ApiProperty({ enum: MUSCLES, isArray: true })
+  @IsArray()
+  @IsString({ each: true })
+  primaryMuscles: string[];
+
+  @ApiProperty({ enum: MUSCLES, isArray: true })
+  @IsArray()
+  @IsString({ each: true })
+  secondaryMuscles: string[];
+
+  @ApiProperty({ enum: MOVEMENTS, isArray: true })
+  @IsArray()
+  @IsString({ each: true })
+  movements: string[];
+
+  @ApiProperty() @IsBoolean() bodyweightLoaded: boolean;
+
+  @ApiProperty({ description: '0.5–1.2: share of the formula load kept for 6+ reps' })
+  @IsNumber()
+  repTolerance: number;
+
+  @ApiProperty({ type: [ExerciseTranslationDto] })
+  @IsArray()
+  @ArrayMaxSize(LOCALES.length)
+  @ValidateNested({ each: true })
+  @Type(() => ExerciseTranslationDto)
+  translations: ExerciseTranslationDto[];
+}
+
+export class CreateExerciseDto extends ExerciseInputDto {
+  @ApiProperty({ example: 'one-arm-cable-row', description: 'a-z0-9-, fixed after creation' })
+  @IsString()
+  @MaxLength(60)
+  slug: string;
+}
+
+export class AdminExerciseDto extends CreateExerciseDto {
+  @ApiProperty() id: string;
+  @ApiProperty({ enum: LOCALES, isArray: true, description: 'Languages without a name' })
+  missingLocales: Locale[];
+}
+
+// ---------------------------------------------------------------------------
+// Programmes
+// ---------------------------------------------------------------------------
+
+export class ProgramTranslationDto {
+  @ApiProperty({ enum: LOCALES }) @IsIn(LOCALES) locale: Locale;
+  @ApiProperty() @IsString() @MaxLength(120) name: string;
+  @ApiPropertyOptional({ type: String, nullable: true })
+  @IsOptional()
+  @IsString()
+  @MaxLength(4000)
+  description: string | null;
+}
+
+export class SessionTranslationDto {
+  @ApiProperty({ enum: LOCALES }) @IsIn(LOCALES) locale: Locale;
+  @ApiProperty() @IsString() @MaxLength(120) name: string;
+}
+
+export class PauseInputDto {
+  @ApiProperty() @IsInt() seconds: number;
+  @ApiPropertyOptional({ example: 'bottom' }) @IsOptional() @IsString() @MaxLength(40) at?: string;
+}
+
+export class SetModifiersInputDto {
+  @ApiPropertyOptional({ type: PauseInputDto })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => PauseInputDto)
+  pause?: PauseInputDto;
+
+  @ApiPropertyOptional({ example: '3-1-1-0' }) @IsOptional() @IsString() tempo?: string;
+}
+
+export class SlotInputDto {
+  @ApiPropertyOptional({ type: String, nullable: true, description: 'null for a new slot' })
+  @IsOptional()
+  @IsUUID()
+  id: string | null;
+
+  @ApiProperty() @IsUUID() exerciseId: string;
+  @ApiProperty({ enum: ['main', 'accessory'] }) @IsIn(['main', 'accessory']) role:
+    'main' | 'accessory';
+
+  @ApiProperty({ type: [String], description: '"Exercise of choice" swaps' })
+  @IsArray()
+  @ArrayMaxSize(20)
+  @IsUUID('all', { each: true })
+  alternativeIds: string[];
+
+  @ApiPropertyOptional({ type: String, nullable: true, description: 'Same value = superset' })
+  @IsOptional()
+  @IsString()
+  groupId: string | null;
+
+  @ApiProperty({
+    type: 'object',
+    additionalProperties: true,
+    description: 'variant → ProgressionRule (checked with core validateRule)',
+  })
+  @IsObject()
+  rules: Record<string, unknown>;
+
+  @ApiPropertyOptional({ type: SetModifiersInputDto, nullable: true })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => SetModifiersInputDto)
+  modifiers: SetModifiersInputDto | null;
+}
+
+export class SessionInputDto {
+  @ApiPropertyOptional({ type: String, nullable: true, description: 'null for a new session' })
+  @IsOptional()
+  @IsUUID()
+  id: string | null;
+
+  @ApiProperty({ example: 'A' }) @IsString() key: string;
+
+  @ApiProperty({ type: [SessionTranslationDto] })
+  @IsArray()
+  @ArrayMaxSize(LOCALES.length)
+  @ValidateNested({ each: true })
+  @Type(() => SessionTranslationDto)
+  translations: SessionTranslationDto[];
+
+  @ApiProperty({ type: [SlotInputDto] })
+  @IsArray()
+  @ArrayMaxSize(30)
+  @ValidateNested({ each: true })
+  @Type(() => SlotInputDto)
+  exercises: SlotInputDto[];
+}
+
+export class ProgramInputDto {
+  @ApiProperty({ example: 'streetlifting' }) @IsString() @MaxLength(60) slug: string;
+  @ApiProperty({ enum: ['author', 'base'] }) @IsIn(['author', 'base']) tier: 'author' | 'base';
+  @ApiProperty({ example: 'streetlifting' }) @IsString() @MaxLength(40) sport: string;
+
+  @ApiProperty({ type: [String], example: ['strength', 'volume'] })
+  @IsArray()
+  @ArrayMaxSize(10)
+  @IsString({ each: true })
+  variants: string[];
+
+  @ApiProperty() @IsInt() weeksPerBlock: number;
+  @ApiProperty() @IsInt() blocks: number;
+
+  @ApiProperty({ type: [ProgramTranslationDto] })
+  @IsArray()
+  @ArrayMaxSize(LOCALES.length)
+  @ValidateNested({ each: true })
+  @Type(() => ProgramTranslationDto)
+  translations: ProgramTranslationDto[];
+
+  @ApiProperty({ type: [SessionInputDto], description: 'In order; existing ones keep their id' })
+  @IsArray()
+  @ArrayMaxSize(14)
+  @ValidateNested({ each: true })
+  @Type(() => SessionInputDto)
+  sessions: SessionInputDto[];
+}
+
+export class AdminSlotDto {
+  @ApiProperty() id: string;
+  @ApiProperty() position: number;
+  @ApiProperty() exerciseId: string;
+  @ApiProperty({ enum: ['main', 'accessory'] }) role: 'main' | 'accessory';
+  @ApiProperty({ type: [String] }) alternativeIds: string[];
+  @ApiPropertyOptional({ type: String, nullable: true }) groupId: string | null;
+  @ApiProperty({ type: 'object', additionalProperties: true }) rules: Record<string, unknown>;
+  @ApiPropertyOptional({ type: SetModifiersDto, nullable: true }) modifiers: SetModifiersDto | null;
+}
+
+export class AdminSessionDto {
+  @ApiProperty() id: string;
+  @ApiProperty() key: string;
+  @ApiProperty() position: number;
+  @ApiProperty({ type: [SessionTranslationDto] }) translations: SessionTranslationDto[];
+  @ApiProperty({ type: [AdminSlotDto] }) exercises: AdminSlotDto[];
+}
+
+export class AdminProgramDto {
+  @ApiProperty() id: string;
+  @ApiProperty() slug: string;
+  @ApiProperty({ enum: ['author', 'base'] }) tier: 'author' | 'base';
+  @ApiProperty() sport: string;
+  @ApiProperty({ type: [String] }) variants: string[];
+  @ApiProperty() weeksPerBlock: number;
+  @ApiProperty() blocks: number;
+  @ApiProperty({ type: [ProgramTranslationDto] }) translations: ProgramTranslationDto[];
+  @ApiProperty({ type: [AdminSessionDto] }) sessions: AdminSessionDto[];
+  @ApiProperty({ description: 'Users running it now' }) activeUsers: number;
+  @ApiProperty({ enum: LOCALES, isArray: true, description: 'Languages missing some name' })
+  missingLocales: Locale[];
+}
+
+// ---------------------------------------------------------------------------
+// Errors (bodies of 400 / 409, for typed clients)
+// ---------------------------------------------------------------------------
+
+export class FieldErrorDto {
+  @ApiProperty({ example: 'sessions.1.exercises.0.rules.strength.weeks.0.reps' }) path: string;
+  @ApiProperty({ example: 'min_greater_than_max' }) code: string;
+}
+
+export class InvalidDraftDto {
+  @ApiProperty({ example: 400 }) statusCode: number;
+  @ApiProperty({ enum: ['invalid_exercise', 'invalid_program'] }) message: string;
+  @ApiProperty({ type: [FieldErrorDto] }) details: FieldErrorDto[];
+}
+
+export class UsedInProgramDto {
+  @ApiProperty() id: string;
+  @ApiProperty() slug: string;
+  @ApiProperty() name: string;
+}
+
+export class ExerciseUsageDto {
+  @ApiProperty({ type: [UsedInProgramDto] }) programs: UsedInProgramDto[];
+  @ApiProperty({ description: 'Logged sets of this exercise' }) loggedSets: number;
+}
+
+export class ExerciseInUseDto {
+  @ApiProperty({ example: 409 }) statusCode: number;
+  @ApiProperty({ enum: ['exercise_in_use'] }) message: string;
+  @ApiProperty({ type: ExerciseUsageDto }) details: ExerciseUsageDto;
+}
+
+export class ProgramUsageDto {
+  @ApiProperty() activeUsers: number;
+  @ApiProperty({ description: 'Users who ever started it' }) users: number;
+}
+
+export class ProgramInUseDto {
+  @ApiProperty({ example: 409 }) statusCode: number;
+  @ApiProperty({ enum: ['program_in_use'] }) message: string;
+  @ApiProperty({ type: ProgramUsageDto }) details: ProgramUsageDto;
+}

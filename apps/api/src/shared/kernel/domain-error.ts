@@ -7,8 +7,14 @@ export type DomainErrorKind = 'invalid' | 'notFound' | 'conflict' | 'unauthorize
 export abstract class DomainError extends Error {
   abstract readonly kind: DomainErrorKind;
 
-  /** `code` is the string clients translate; null → the bare HTTP status text. */
-  constructor(readonly code: string | null) {
+  /**
+   * `code` is the string clients translate; null → the bare HTTP status text.
+   * `details` (field errors, where a thing is used, …) is sent along as `details`.
+   */
+  constructor(
+    readonly code: string | null,
+    readonly details?: unknown,
+  ) {
     super(code ?? 'domain error');
     this.name = new.target.name;
   }

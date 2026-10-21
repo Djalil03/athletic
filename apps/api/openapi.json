@@ -298,6 +298,367 @@
         ]
       }
     },
+    "/api/admin/exercises": {
+      "get": {
+        "operationId": "listAdminExercises",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AdminExerciseDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      },
+      "post": {
+        "operationId": "createExercise",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateExerciseDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminExerciseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidDraftDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/admin/exercises/{id}": {
+      "put": {
+        "operationId": "replaceExercise",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExerciseInputDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminExerciseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidDraftDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      },
+      "delete": {
+        "operationId": "deleteExercise",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExerciseInUseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/admin/programs": {
+      "get": {
+        "operationId": "listAdminPrograms",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AdminProgramDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      },
+      "post": {
+        "operationId": "createProgram",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProgramInputDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminProgramDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidDraftDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/admin/programs/{id}": {
+      "get": {
+        "operationId": "getAdminProgram",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminProgramDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      },
+      "put": {
+        "operationId": "replaceProgram",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProgramInputDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminProgramDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidDraftDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      },
+      "delete": {
+        "operationId": "deleteProgram",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "409": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgramInUseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      }
+    },
     "/api/me": {
       "get": {
         "operationId": "getMe",
@@ -1056,6 +1417,977 @@
           "blocks",
           "sessionsPerWeek",
           "sessions"
+        ]
+      },
+      "ExerciseTranslationDto": {
+        "type": "object",
+        "properties": {
+          "locale": {
+            "type": "string",
+            "enum": [
+              "ru",
+              "kk",
+              "en"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "technique": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "locale",
+          "name"
+        ]
+      },
+      "AdminExerciseDto": {
+        "type": "object",
+        "properties": {
+          "equipment": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "barbell",
+                "dumbbells",
+                "kettlebell",
+                "machine",
+                "cable",
+                "handle",
+                "loading-pin",
+                "bench",
+                "rack",
+                "pull-up-bar",
+                "dip-bars",
+                "dip-belt",
+                "gripper",
+                "bands"
+              ]
+            }
+          },
+          "primaryMuscles": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "chest",
+                "front-delts",
+                "side-delts",
+                "rear-delts",
+                "triceps",
+                "biceps",
+                "brachioradialis",
+                "forearm-flexors",
+                "forearm-extensors",
+                "fingers",
+                "lats",
+                "upper-back",
+                "traps",
+                "lower-back",
+                "core",
+                "glutes",
+                "quads",
+                "hamstrings",
+                "adductors",
+                "calves"
+              ]
+            }
+          },
+          "secondaryMuscles": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "chest",
+                "front-delts",
+                "side-delts",
+                "rear-delts",
+                "triceps",
+                "biceps",
+                "brachioradialis",
+                "forearm-flexors",
+                "forearm-extensors",
+                "fingers",
+                "lats",
+                "upper-back",
+                "traps",
+                "lower-back",
+                "core",
+                "glutes",
+                "quads",
+                "hamstrings",
+                "adductors",
+                "calves"
+              ]
+            }
+          },
+          "movements": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "vertical-pull",
+                "vertical-push",
+                "horizontal-pull",
+                "horizontal-push",
+                "squat",
+                "hinge",
+                "single-leg",
+                "knee-extension",
+                "knee-flexion",
+                "calf-raise",
+                "carry",
+                "trunk",
+                "angle",
+                "pronation",
+                "supination",
+                "side-pressure",
+                "radial-deviation",
+                "ulnar-deviation",
+                "wrist-flexion",
+                "wrist-extension",
+                "fingers"
+              ]
+            }
+          },
+          "bodyweightLoaded": {
+            "type": "boolean"
+          },
+          "repTolerance": {
+            "type": "number",
+            "description": "0.5–1.2: share of the formula load kept for 6+ reps"
+          },
+          "translations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExerciseTranslationDto"
+            }
+          },
+          "slug": {
+            "type": "string",
+            "example": "one-arm-cable-row",
+            "description": "a-z0-9-, fixed after creation"
+          },
+          "id": {
+            "type": "string"
+          },
+          "missingLocales": {
+            "type": "array",
+            "description": "Languages without a name",
+            "items": {
+              "type": "string",
+              "enum": [
+                "ru",
+                "kk",
+                "en"
+              ]
+            }
+          }
+        },
+        "required": [
+          "equipment",
+          "primaryMuscles",
+          "secondaryMuscles",
+          "movements",
+          "bodyweightLoaded",
+          "repTolerance",
+          "translations",
+          "slug",
+          "id",
+          "missingLocales"
+        ]
+      },
+      "CreateExerciseDto": {
+        "type": "object",
+        "properties": {
+          "equipment": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "barbell",
+                "dumbbells",
+                "kettlebell",
+                "machine",
+                "cable",
+                "handle",
+                "loading-pin",
+                "bench",
+                "rack",
+                "pull-up-bar",
+                "dip-bars",
+                "dip-belt",
+                "gripper",
+                "bands"
+              ]
+            }
+          },
+          "primaryMuscles": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "chest",
+                "front-delts",
+                "side-delts",
+                "rear-delts",
+                "triceps",
+                "biceps",
+                "brachioradialis",
+                "forearm-flexors",
+                "forearm-extensors",
+                "fingers",
+                "lats",
+                "upper-back",
+                "traps",
+                "lower-back",
+                "core",
+                "glutes",
+                "quads",
+                "hamstrings",
+                "adductors",
+                "calves"
+              ]
+            }
+          },
+          "secondaryMuscles": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "chest",
+                "front-delts",
+                "side-delts",
+                "rear-delts",
+                "triceps",
+                "biceps",
+                "brachioradialis",
+                "forearm-flexors",
+                "forearm-extensors",
+                "fingers",
+                "lats",
+                "upper-back",
+                "traps",
+                "lower-back",
+                "core",
+                "glutes",
+                "quads",
+                "hamstrings",
+                "adductors",
+                "calves"
+              ]
+            }
+          },
+          "movements": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "vertical-pull",
+                "vertical-push",
+                "horizontal-pull",
+                "horizontal-push",
+                "squat",
+                "hinge",
+                "single-leg",
+                "knee-extension",
+                "knee-flexion",
+                "calf-raise",
+                "carry",
+                "trunk",
+                "angle",
+                "pronation",
+                "supination",
+                "side-pressure",
+                "radial-deviation",
+                "ulnar-deviation",
+                "wrist-flexion",
+                "wrist-extension",
+                "fingers"
+              ]
+            }
+          },
+          "bodyweightLoaded": {
+            "type": "boolean"
+          },
+          "repTolerance": {
+            "type": "number",
+            "description": "0.5–1.2: share of the formula load kept for 6+ reps"
+          },
+          "translations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExerciseTranslationDto"
+            }
+          },
+          "slug": {
+            "type": "string",
+            "example": "one-arm-cable-row",
+            "description": "a-z0-9-, fixed after creation"
+          }
+        },
+        "required": [
+          "equipment",
+          "primaryMuscles",
+          "secondaryMuscles",
+          "movements",
+          "bodyweightLoaded",
+          "repTolerance",
+          "translations",
+          "slug"
+        ]
+      },
+      "FieldErrorDto": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "example": "sessions.1.exercises.0.rules.strength.weeks.0.reps"
+          },
+          "code": {
+            "type": "string",
+            "example": "min_greater_than_max"
+          }
+        },
+        "required": [
+          "path",
+          "code"
+        ]
+      },
+      "InvalidDraftDto": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "example": 400
+          },
+          "message": {
+            "type": "string",
+            "enum": [
+              "invalid_exercise",
+              "invalid_program"
+            ]
+          },
+          "details": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldErrorDto"
+            }
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "details"
+        ]
+      },
+      "ExerciseInputDto": {
+        "type": "object",
+        "properties": {
+          "equipment": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "barbell",
+                "dumbbells",
+                "kettlebell",
+                "machine",
+                "cable",
+                "handle",
+                "loading-pin",
+                "bench",
+                "rack",
+                "pull-up-bar",
+                "dip-bars",
+                "dip-belt",
+                "gripper",
+                "bands"
+              ]
+            }
+          },
+          "primaryMuscles": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "chest",
+                "front-delts",
+                "side-delts",
+                "rear-delts",
+                "triceps",
+                "biceps",
+                "brachioradialis",
+                "forearm-flexors",
+                "forearm-extensors",
+                "fingers",
+                "lats",
+                "upper-back",
+                "traps",
+                "lower-back",
+                "core",
+                "glutes",
+                "quads",
+                "hamstrings",
+                "adductors",
+                "calves"
+              ]
+            }
+          },
+          "secondaryMuscles": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "chest",
+                "front-delts",
+                "side-delts",
+                "rear-delts",
+                "triceps",
+                "biceps",
+                "brachioradialis",
+                "forearm-flexors",
+                "forearm-extensors",
+                "fingers",
+                "lats",
+                "upper-back",
+                "traps",
+                "lower-back",
+                "core",
+                "glutes",
+                "quads",
+                "hamstrings",
+                "adductors",
+                "calves"
+              ]
+            }
+          },
+          "movements": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "vertical-pull",
+                "vertical-push",
+                "horizontal-pull",
+                "horizontal-push",
+                "squat",
+                "hinge",
+                "single-leg",
+                "knee-extension",
+                "knee-flexion",
+                "calf-raise",
+                "carry",
+                "trunk",
+                "angle",
+                "pronation",
+                "supination",
+                "side-pressure",
+                "radial-deviation",
+                "ulnar-deviation",
+                "wrist-flexion",
+                "wrist-extension",
+                "fingers"
+              ]
+            }
+          },
+          "bodyweightLoaded": {
+            "type": "boolean"
+          },
+          "repTolerance": {
+            "type": "number",
+            "description": "0.5–1.2: share of the formula load kept for 6+ reps"
+          },
+          "translations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExerciseTranslationDto"
+            }
+          }
+        },
+        "required": [
+          "equipment",
+          "primaryMuscles",
+          "secondaryMuscles",
+          "movements",
+          "bodyweightLoaded",
+          "repTolerance",
+          "translations"
+        ]
+      },
+      "UsedInProgramDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "name"
+        ]
+      },
+      "ExerciseUsageDto": {
+        "type": "object",
+        "properties": {
+          "programs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UsedInProgramDto"
+            }
+          },
+          "loggedSets": {
+            "type": "number",
+            "description": "Logged sets of this exercise"
+          }
+        },
+        "required": [
+          "programs",
+          "loggedSets"
+        ]
+      },
+      "ExerciseInUseDto": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "example": 409
+          },
+          "message": {
+            "type": "string",
+            "enum": [
+              "exercise_in_use"
+            ]
+          },
+          "details": {
+            "$ref": "#/components/schemas/ExerciseUsageDto"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "details"
+        ]
+      },
+      "ProgramTranslationDto": {
+        "type": "object",
+        "properties": {
+          "locale": {
+            "type": "string",
+            "enum": [
+              "ru",
+              "kk",
+              "en"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "locale",
+          "name"
+        ]
+      },
+      "SessionTranslationDto": {
+        "type": "object",
+        "properties": {
+          "locale": {
+            "type": "string",
+            "enum": [
+              "ru",
+              "kk",
+              "en"
+            ]
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "locale",
+          "name"
+        ]
+      },
+      "AdminSlotDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "position": {
+            "type": "number"
+          },
+          "exerciseId": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "main",
+              "accessory"
+            ]
+          },
+          "alternativeIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "groupId": {
+            "type": "string",
+            "nullable": true
+          },
+          "rules": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "modifiers": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SetModifiersDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "position",
+          "exerciseId",
+          "role",
+          "alternativeIds",
+          "rules"
+        ]
+      },
+      "AdminSessionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "position": {
+            "type": "number"
+          },
+          "translations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SessionTranslationDto"
+            }
+          },
+          "exercises": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminSlotDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "key",
+          "position",
+          "translations",
+          "exercises"
+        ]
+      },
+      "AdminProgramDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "tier": {
+            "type": "string",
+            "enum": [
+              "author",
+              "base"
+            ]
+          },
+          "sport": {
+            "type": "string"
+          },
+          "variants": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "weeksPerBlock": {
+            "type": "number"
+          },
+          "blocks": {
+            "type": "number"
+          },
+          "translations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProgramTranslationDto"
+            }
+          },
+          "sessions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminSessionDto"
+            }
+          },
+          "activeUsers": {
+            "type": "number",
+            "description": "Users running it now"
+          },
+          "missingLocales": {
+            "type": "array",
+            "description": "Languages missing some name",
+            "items": {
+              "type": "string",
+              "enum": [
+                "ru",
+                "kk",
+                "en"
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "tier",
+          "sport",
+          "variants",
+          "weeksPerBlock",
+          "blocks",
+          "translations",
+          "sessions",
+          "activeUsers",
+          "missingLocales"
+        ]
+      },
+      "PauseInputDto": {
+        "type": "object",
+        "properties": {
+          "seconds": {
+            "type": "number"
+          },
+          "at": {
+            "type": "string",
+            "example": "bottom"
+          }
+        },
+        "required": [
+          "seconds"
+        ]
+      },
+      "SetModifiersInputDto": {
+        "type": "object",
+        "properties": {
+          "pause": {
+            "$ref": "#/components/schemas/PauseInputDto"
+          },
+          "tempo": {
+            "type": "string",
+            "example": "3-1-1-0"
+          }
+        }
+      },
+      "SlotInputDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "nullable": true,
+            "description": "null for a new slot"
+          },
+          "exerciseId": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "main",
+              "accessory"
+            ]
+          },
+          "alternativeIds": {
+            "description": "\"Exercise of choice\" swaps",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "groupId": {
+            "type": "string",
+            "nullable": true,
+            "description": "Same value = superset"
+          },
+          "rules": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "variant → ProgressionRule (checked with core validateRule)"
+          },
+          "modifiers": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SetModifiersInputDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "exerciseId",
+          "role",
+          "alternativeIds",
+          "rules"
+        ]
+      },
+      "SessionInputDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "nullable": true,
+            "description": "null for a new session"
+          },
+          "key": {
+            "type": "string",
+            "example": "A"
+          },
+          "translations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SessionTranslationDto"
+            }
+          },
+          "exercises": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SlotInputDto"
+            }
+          }
+        },
+        "required": [
+          "key",
+          "translations",
+          "exercises"
+        ]
+      },
+      "ProgramInputDto": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "example": "streetlifting"
+          },
+          "tier": {
+            "type": "string",
+            "enum": [
+              "author",
+              "base"
+            ]
+          },
+          "sport": {
+            "type": "string",
+            "example": "streetlifting"
+          },
+          "variants": {
+            "example": [
+              "strength",
+              "volume"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "weeksPerBlock": {
+            "type": "number"
+          },
+          "blocks": {
+            "type": "number"
+          },
+          "translations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProgramTranslationDto"
+            }
+          },
+          "sessions": {
+            "description": "In order; existing ones keep their id",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SessionInputDto"
+            }
+          }
+        },
+        "required": [
+          "slug",
+          "tier",
+          "sport",
+          "variants",
+          "weeksPerBlock",
+          "blocks",
+          "translations",
+          "sessions"
+        ]
+      },
+      "ProgramUsageDto": {
+        "type": "object",
+        "properties": {
+          "activeUsers": {
+            "type": "number"
+          },
+          "users": {
+            "type": "number",
+            "description": "Users who ever started it"
+          }
+        },
+        "required": [
+          "activeUsers",
+          "users"
+        ]
+      },
+      "ProgramInUseDto": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "example": 409
+          },
+          "message": {
+            "type": "string",
+            "enum": [
+              "program_in_use"
+            ]
+          },
+          "details": {
+            "$ref": "#/components/schemas/ProgramUsageDto"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "details"
         ]
       },
       "UpdateMeDto": {

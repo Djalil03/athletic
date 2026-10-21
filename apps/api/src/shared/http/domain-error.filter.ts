@@ -24,6 +24,11 @@ export class DomainErrorFilter implements ExceptionFilter<DomainError> {
   catch(error: DomainError, host: ArgumentsHost): void {
     const Exception = EXCEPTION[error.kind];
     const http = error.code === null ? new Exception() : new Exception(error.code);
-    host.switchToHttp().getResponse<Response>().status(http.getStatus()).json(http.getResponse());
+    const body = http.getResponse() as Record<string, unknown>;
+    host
+      .switchToHttp()
+      .getResponse<Response>()
+      .status(http.getStatus())
+      .json(error.details === undefined ? body : { ...body, details: error.details });
   }
 }

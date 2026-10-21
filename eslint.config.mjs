@@ -19,7 +19,14 @@ export default defineConfig(
 
   { files: ['**/*.{js,mjs,cjs,ts,tsx}'], extends: [js.configs.recommended] },
   // Config files and scripts outside any tsconfig: syntax-level TS rules only.
-  { files: ['**/*.{ts,tsx}'], extends: [tseslint.configs.recommended] },
+  {
+    files: ['**/*.{ts,tsx}'],
+    extends: [tseslint.configs.recommended],
+    rules: {
+      // `const { id: _id, ...rest } = x` is how a field is dropped.
+      '@typescript-eslint/no-unused-vars': ['error', { ignoreRestSiblings: true }],
+    },
+  },
   {
     files: ['packages/core/src/**/*.ts'],
     extends: [tseslint.configs.strictTypeChecked],
