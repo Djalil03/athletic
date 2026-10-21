@@ -1,8 +1,7 @@
-import type { CyclePhase, CycleWeek, Readiness } from '@athletic/core';
+import type { Change, CyclePhase, CycleWeek, Readiness } from '@athletic/core';
 import type { Id } from '../../../shared/kernel/index.js';
 import type { ProgramTemplate } from '../domain/catalog-reader.port.js';
 import type { ResultOutcome } from '../domain/one-rep-max.js';
-import type { Change } from '../domain/progress.js';
 import type { SessionPlan } from '../domain/session-plan.js';
 import type { UserProgram } from '../domain/user-program.js';
 import type { ExerciseResult } from '../domain/workout-log.js';

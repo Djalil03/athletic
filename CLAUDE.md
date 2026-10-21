@@ -48,7 +48,8 @@ app.ts        корневой модуль; порядок модулей = п�
 
 ```
 app/        точка входа, провайдеры, роутер, глобальные стили, привязка сессии к API-клиенту
-pages/      auth, today, programs, start-program, admin-exercises, admin-programs
+pages/      auth, today, programs, start-program, progress (график 1ПМ, вес тела, история),
+            admin-exercises, admin-programs
 widgets/    app-shell (шапка, меню профиля, BottomNav), admin-shell, cycle-wave, exercise-card,
             workout-result, program-editor (переиспользуемый редактор шаблона: админка, потом конструктор)
 features/   auth, select-language, select-theme, start-program, rate-readiness (ReadinessLights),
@@ -71,6 +72,7 @@ pnpm install
 pnpm db:up            # Postgres в Docker
 pnpm db:migrate       # применить миграции
 pnpm db:seed          # упражнения + «Стритлифтинг»: только недостающее, правки из админки не трогает
+pnpm --filter @athletic/api db:seed:history <email> [n]   # dev: n тренировок назад от сегодня через настоящие use cases
 pnpm dev              # API :3000 (+ /api/docs) и веб :5173 (прокси /api)
 pnpm lint && pnpm build && pnpm test   # обязательно перед тем, как считать задачу сделанной
 pnpm --filter @athletic/api user:role <email> admin   # назначить админа (действует после refresh токена)
@@ -93,6 +95,8 @@ pnpm --filter @athletic/web icons         # favicon, PWA-иконки и manifes
 - **Турник и брусья** (`bodyweightLoaded`): 1ПМ и расчёт — от веса тела + отягощение; пользователю показывается только отягощение.
 - **После тренировки:** всё выполнено → 1ПМ +2%; недобор до 2 повторений → без изменений; больше → 1ПМ по факту; разгрузка 1ПМ не меняет. Нет 1ПМ → первая тренировка задаёт 1ПМ. Упражнение заменено (или в плане не было 1ПМ), а у сделанного 1ПМ уже есть → вес подбирался на глаз, поэтому 1ПМ только повышается до показанного, но не понижается.
 - **Светофор восстановления** (`green/orange/red`) пока только сохраняется в `workouts.readiness` и план НЕ меняет.
+- **История 1ПМ** — `one_rep_max_history`. Каждое изменение идёт через `OneRepMaxRepository.upsert` с источником (`initial` — старт программы, `manual` — ввод вручную, `workout` — после тренировки). `one_rep_maxes` хранит текущее значение. Исход по упражнению — `workout_exercise_results`. Задним числом из `set_logs` ничего не пересчитывать.
+- **Прогресс** читается через порт `ProgressReader` (`/me/progress/*`, `GET /me/body-metrics`, `GET /me/workouts` с курсором). Агрегации — на сервере или в core (`changeOver` — изменение за 30 дней), не в компонентах: те же числа нужны Flutter.
 - Пороги и коэффициенты — в `DEFAULT_*_SETTINGS` в core. Менять их только по ТЗ. Коэффициенты упражнений (`repTolerance`) и правила программ правит владелец в админке (`/admin`); сид их больше не перезаписывает.
 - Справочники мышц, движений, оборудования — `packages/core/src/catalog.ts` (ключи; подписи — `catalog.*` в i18n веба). Проверка правил прогрессии — `validateRule` в core, её вызывают и редактор, и API.
 

@@ -139,7 +139,7 @@ export class DrizzleProgressReader implements ProgressReader {
         .select()
         .from(setLogs)
         .where(inArray(setLogs.workoutId, ids))
-        .orderBy(asc(setLogs.workoutId), asc(setLogs.setIndex)),
+        .orderBy(asc(setLogs.setIndex)),
       this.db
         .select()
         .from(workoutExerciseResults)
@@ -148,28 +148,34 @@ export class DrizzleProgressReader implements ProgressReader {
     ]);
 
     return page.map((w) => {
-      // Sets in logged order, grouped by exercise; set_index restarts for each exercise entry.
-      const exercises: WorkoutHistoryEntry['exercises'] = [];
+      // set_logs keep no order between exercises (set_index restarts for each one), so sets are
+      // grouped by exercise and the order comes from the results' position. Workouts logged
+      // before results were stored keep the grouping order.
+      const setsOf = new Map<Id, WorkoutHistoryEntry['exercises'][number]['sets']>();
       for (const s of sets.filter((x) => x.workoutId === w.id)) {
-        const last = exercises.at(-1);
-        const sameEntry = last && last.exerciseId === s.exerciseId && s.setIndex > 0;
-        const entry = sameEntry ? last : { exerciseId: s.exerciseId, sets: [], result: null };
-        if (!sameEntry) exercises.push(entry);
-        entry.sets.push({ load: s.load, totalLoad: s.totalLoad, reps: s.reps });
+        const list = setsOf.get(s.exerciseId) ?? [];
+        list.push({ load: s.load, totalLoad: s.totalLoad, reps: s.reps });
+        setsOf.set(s.exerciseId, list);
       }
+      const exercises: WorkoutHistoryEntry['exercises'] = [];
       for (const r of results.filter((x) => x.workoutId === w.id)) {
-        let entry = exercises.find((e) => e.exerciseId === r.exerciseId && e.result === null);
-        if (!entry) {
-          // A result without sets (nothing marked done): still shown.
-          entry = { exerciseId: r.exerciseId, sets: [], result: null };
-          exercises.push(entry);
+        // An exercise logged twice in one session: its sets go with the first entry.
+        const taken = exercises.some((e) => e.exerciseId === r.exerciseId);
+        exercises.push({
+          exerciseId: r.exerciseId,
+          sets: taken ? [] : (setsOf.get(r.exerciseId) ?? []),
+          result: {
+            outcome: r.outcome,
+            missedReps: r.missedReps,
+            oneRepMaxBefore: r.oneRepMaxBefore,
+            oneRepMaxAfter: r.oneRepMaxAfter,
+          },
+        });
+      }
+      for (const [exerciseId, list] of setsOf) {
+        if (!exercises.some((e) => e.exerciseId === exerciseId)) {
+          exercises.push({ exerciseId, sets: list, result: null });
         }
-        entry.result = {
-          outcome: r.outcome,
-          missedReps: r.missedReps,
-          oneRepMaxBefore: r.oneRepMaxBefore,
-          oneRepMaxAfter: r.oneRepMaxAfter,
-        };
       }
       return {
         id: w.id,

@@ -1,8 +1,7 @@
-import type { Locale } from '@athletic/core';
+import { changeOver, type Locale } from '@athletic/core';
 import { Inject, Injectable } from '@nestjs/common';
 import { isoToday, type Id } from '../../../shared/kernel/index.js';
 import { CATALOG_READER, type CatalogReader } from '../domain/catalog-reader.port.js';
-import { changeOver } from '../domain/progress.js';
 import {
   PROGRESS_READER,
   TRAINING_UNIT_OF_WORK,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { changeOver } from './progress.js';
+import { changeOver } from './index';
 
 describe('changeOver', () => {
   const today = '2026-10-21';

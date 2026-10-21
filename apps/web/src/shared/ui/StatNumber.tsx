@@ -56,7 +56,8 @@ export function StatNumber({ value, unit, label, delta, tone, size, className }:
             <ArrowDown size={14} strokeWidth={2.4} className="text-danger" aria-hidden />
           )}
           {delta.value}
-          {delta.label && <span className="font-medium"> {delta.label}</span>}
+          {/* A margin, not a space: leading spaces collapse inside the inline-flex pill. */}
+          {delta.label && <span className="ml-1 font-medium">{delta.label}</span>}
         </span>
       )}
     </div>

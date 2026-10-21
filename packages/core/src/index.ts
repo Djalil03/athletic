@@ -4,6 +4,7 @@ export * from './progression';
 export * from './rule-validation';
 export * from './catalog';
 export * from './nutrition';
+export * from './change';
 
 /** Self-rated recovery before a workout. Recorded only in the MVP; it does not change the plan yet. */
 export type Readiness = 'green' | 'orange' | 'red';

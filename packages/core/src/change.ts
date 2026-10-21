@@ -1,4 +1,4 @@
-/** Progress figures the screen shows; computed here so web and Flutter get the same numbers. */
+/** How a value moved over a period (1RM, body weight): the same numbers for API, web and Flutter. */
 
 export interface DatedValue {
   /** ISO date, YYYY-MM-DD. */
@@ -33,12 +33,11 @@ export function changeOver(
   today: string,
   days = 30,
 ): Change | null {
-  if (points.length < 2) return null;
   const start = addDays(today, -days);
   const sorted = [...points].sort((a, b) => a.date.localeCompare(b.date));
   const before = sorted.filter((p) => p.date <= start);
   const base = before.at(-1) ?? sorted[0];
-  if (base.value <= 0) return null;
+  if (points.length < 2 || !base || base.value <= 0) return null;
   return {
     since: base.date,
     kg: round1(current - base.value),

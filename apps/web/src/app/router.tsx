@@ -10,6 +10,7 @@ import { AdminExercisesPage, ExerciseEditPage, ExercisePlaceholder } from '@/pag
 import { AdminProgramsPage, ProgramEditPage, ProgramPlaceholder } from '@/pages/admin-programs';
 import { AuthPage } from '@/pages/auth';
 import { ProgramsPage } from '@/pages/programs';
+import { ProgressPage } from '@/pages/progress';
 import { StartProgramPage } from '@/pages/start-program';
 import { TodayPage } from '@/pages/today';
 import { AdminShell } from '@/widgets/admin-shell';
@@ -48,6 +49,11 @@ const app = createRoute({
   component: AppShell,
 });
 const today = createRoute({ getParentRoute: () => app, path: '/', component: TodayPage });
+const progress = createRoute({
+  getParentRoute: () => app,
+  path: '/progress',
+  component: ProgressPage,
+});
 const programs = createRoute({
   getParentRoute: () => app,
   path: '/programs',
@@ -116,7 +122,7 @@ const adminProgram = createRoute({
 const routeTree = root.addChildren([
   login,
   register,
-  app.addChildren([today, programs, startProgram]),
+  app.addChildren([today, progress, programs, startProgram]),
   admin.addChildren([
     adminIndex,
     adminExercises.addChildren([adminExercisesIndex, adminExercise]),

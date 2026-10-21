@@ -253,6 +253,12 @@ describe.skipIf(!hasDb)('progress', () => {
     const a = seen.at(-1);
     expect(a.sessionName).toEqual(expect.any(String));
     expect(a.exercises[0]).toMatchObject({ name: expect.any(String), outcome: 'complete' });
+    // In the order logged, each with its own sets: A is pull-ups (3 sets), then paused dips.
+    expect(a.exercises.slice(0, 2).map((e: { exerciseId: string }) => e.exerciseId)).toEqual([
+      ex['weighted-pull-up'],
+      ex['weighted-dip'],
+    ]);
+    expect(a.exercises[0].sets).toHaveLength(3);
     expect(a.exercises[0].sets[0]).toEqual({
       load: expect.any(Number),
       totalLoad: expect.any(Number),

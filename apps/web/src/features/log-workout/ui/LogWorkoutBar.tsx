@@ -1,7 +1,15 @@
 import type { Readiness } from '@athletic/core';
+import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import type { ExerciseEntry } from '@/entities/workout';
-import { useLogWorkout, type TodayDto, type WorkoutResultDto } from '@/shared/api';
+import {
+  getGetOneRepMaxHistoryQueryKey,
+  getListProgressExercisesQueryKey,
+  getListWorkoutsQueryKey,
+  useLogWorkout,
+  type TodayDto,
+  type WorkoutResultDto,
+} from '@/shared/api';
 import { errorText, parseDecimal } from '@/shared/lib';
 import { Button, ErrorNote } from '@/shared/ui';
 
@@ -33,6 +41,7 @@ export function LogWorkoutBar({
 }: Props) {
   const { t } = useTranslation();
   const log = useLogWorkout();
+  const qc = useQueryClient();
 
   const submit = async () => {
     if (!readiness) {
@@ -60,6 +69,14 @@ export function LogWorkoutBar({
       })
       .catch(() => null);
     if (!res) return;
+    // The progress screen is stale now: new 1RM points and a new row in the feed.
+    for (const queryKey of [
+      getListWorkoutsQueryKey(),
+      getListProgressExercisesQueryKey(),
+      getGetOneRepMaxHistoryQueryKey(),
+    ]) {
+      void qc.invalidateQueries({ queryKey });
+    }
     const exercisesById: LoggedExercises = {};
     for (const p of plan.exercises) {
       for (const e of [p.exercise, ...p.alternatives])
