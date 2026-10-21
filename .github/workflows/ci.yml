@@ -32,7 +32,11 @@ jobs:
       - run: cp apps/api/.env.example apps/api/.env
       - run: pnpm format:check
       - run: pnpm lint
+      # Colours only from @athletic/tokens (task 006).
+      - run: pnpm check:design
       - run: pnpm build
+      # Every component has stories in both themes; a broken story fails the build.
+      - run: pnpm --filter @athletic/web build-storybook
       - run: pnpm db:migrate
       - run: pnpm db:seed
       - run: pnpm test

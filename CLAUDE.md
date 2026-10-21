@@ -10,6 +10,8 @@
 apps/api      NestJS 12 (ESM) + Drizzle ORM + PostgreSQL 16, Swagger → openapi.json. DDD, см. ниже
 apps/web      React 19 + Vite 7 + Tailwind 4 + TanStack Router/Query + i18next. Feature-Sliced Design
 packages/core чистые функции расчётов, без зависимостей; общий для API, веба и Flutter
+packages/tokens дизайн-токены (W3C DTCG) → Style Dictionary → CSS, Tailwind, TS, Dart
+docs/design   утверждённые исходники дизайна: токены, эталонные компоненты, лого, макеты экранов
 docs/tasks    ТЗ: NNN-название.md
 ```
 
@@ -47,13 +49,14 @@ app.ts        корневой модуль; порядок модулей = п�
 ```
 app/        точка входа, провайдеры, роутер, глобальные стили, привязка сессии к API-клиенту
 pages/      auth, today, programs, start-program, admin-exercises, admin-programs
-widgets/    app-shell, admin-shell, cycle-strip, exercise-card, workout-result,
-            program-editor (переиспользуемый редактор шаблона: админка, потом конструктор)
-features/   auth, select-language, start-program, rate-readiness, log-set, swap-exercise, log-workout
-entities/   session (пользователь и токены), cycle (фазы и цвета), readiness, workout (ввод подходов),
-            program (карточка + модель черновика для редактора), exercise (форма, справочники, имена)
-shared/     api (http.ts + generated), ui (в т.ч. TranslatedField, ChipSelect, Tabs, toast,
-            UnsavedChangesGuard), lib (kg, errorText, FieldErrors, LocalizedText), i18n
+widgets/    app-shell (шапка, меню профиля, BottomNav), admin-shell, cycle-wave, exercise-card,
+            workout-result, program-editor (переиспользуемый редактор шаблона: админка, потом конструктор)
+features/   auth, select-language, select-theme, start-program, rate-readiness (ReadinessLights),
+            log-set (SetRow), swap-exercise, log-workout
+entities/   session (пользователь и токены), cycle (цвет фазы, позиция в волне), one-rep-max (шкала),
+            workout (ввод подходов), program (модель черновика для редактора), exercise (форма, справочники)
+shared/     api (http.ts + generated), ui (кит 006 + формы 002), lib (cn, formatKg, parseDecimal,
+            theme, errorText, FieldErrors, LocalizedText), i18n
 ```
 
 - Импорт только вниз: `app → pages → widgets → features → entities → shared`. Между слайсами одного слоя импортов нет.
@@ -73,6 +76,9 @@ pnpm lint && pnpm build && pnpm test   # обязательно перед те�
 pnpm --filter @athletic/api user:role <email> admin   # назначить админа (действует после refresh токена)
 pnpm api:client       # после ЛЮБОГО изменения API: openapi.json + клиент для веба
 pnpm --filter @athletic/api db:generate   # после изменения schema.ts → новая миграция
+pnpm check:design     # нет ручных цветов в apps/web/src (в CI)
+pnpm --filter @athletic/web storybook     # :6006, все компоненты в обеих темах; build-storybook — в CI
+pnpm --filter @athletic/web icons         # favicon, PWA-иконки и manifest из public/brand/athletic-app-icon.svg
 ```
 
 `apps/api/.env` создаётся из `.env.example`. E2E-тесты API требуют мигрированную и засиженную БД.
@@ -107,12 +113,20 @@ pnpm --filter @athletic/api db:generate   # после изменения schema
 
 ## Дизайн
 
-- Визуальный язык — пол зала и соревновательные блины. Токены — `apps/web/src/app/styles.css` (`@theme`).
-- Цвет несёт смысл, не украшает: синий — накопление, жёлтый — интенсификация, красный — реализация, зелёный — разгрузка (цвета блинов IWF). Светофор — зелёный, оранжевый, красный.
-- Шрифты: Unbounded — цифры и заголовки (класс `.numeral` для весов), Onest — текст. Оба с казахской кириллицей.
-- Mobile-first, проверять на ширине 400px: в зале телефон в одной руке. Крупные цели нажатия, вес читается с вытянутой руки.
-- Анимация — только там, где она что-то сообщает (результат тренировки, смена фазы). Учитывать `prefers-reduced-motion`.
-- Не использовать: КАПС-надписи над заголовками, моноширинные подписи, «→» в кнопках, одинаковые карточки на всё подряд.
+Исходники — `docs/design` (токены, эталон `reference/components.tsx`, лого, макеты `screens/*.png`). Если макет и токен расходятся, прав токен.
+
+- **Токены — только из `@athletic/tokens`.** Исходник — `packages/tokens/src/{base,light,dark}.json`. Сборка даёт `tokens.css` (переменные, темы через `[data-theme]`), `typography.css` (`.display`, `.title`, `.heading`, `.body`, `.body-sm`, `.label`, `.caption`, `.numeral-xl/lg/md`), `tailwind.css` (`bg-surface`, `text-ink-muted`, `rounded-xl`, `shadow-md`… меняются с темой), `tokens.js` (значения для JS: `tokens.color.dark.bg`), `athletic_tokens.dart`. Стандартной палитры Tailwind нет.
+- **Никаких ручных цветов** в `apps/web/src`: hex, `rgb()`, `hsl()`, `bg-[#…]` и старые токены ловит `pnpm check:design` (в CI). Исключение — комментарий `design-exception: причина` на строке или над ней (сейчас только блик ламп светофора).
+- **Новый токен:** добавить в `packages/tokens/src` (цвет — и в `light.json`, и в `dark.json`), в копии `docs/design/tokens` и в `docs/design/reference/tokens.css` (снапшот-тест сверяет с ним). Для цвета текста — ещё пары в `packages/tokens/lib/contrast.mjs`. Затем `pnpm --filter @athletic/tokens build && pnpm --filter @athletic/tokens test`: тест контраста (WCAG 4.5 для текста, 3.0 для меток) падает при недоборе. Утилита Tailwind появляется сама.
+- **Компоненты.** Примитивы — `shared/ui`: Button, IconButton, TextField, Stepper, SegmentedControl, Card (`flat` / `raised` / `glass`), Badge, StatNumber, Select, Sheet, Menu, toast. Варианты — через CVA, поведение и доступность — Radix, классы склеивает `cn`. Доменные — по слоям: `CycleWave` (widgets), `OneRepMaxGauge` (entities), `SetRow` и `ReadinessLights` (features), `BottomNav` (app-shell). Новый компонент — с историей `*.stories.tsx` во всех вариантах; a11y в Storybook без serious/critical.
+- **Цвет несёт смысл.** Фазы — `phase-accumulation`, `phase-intensification`, `phase-realization`, `phase-deload`. Фазу недели считает только core (`cycleOutline`), веб берёт её из API (`cycle` в `TodayDto` и `ProgramDetailDto`). Светофор — `ready-good/mid/low`. `accent` — главный акцент экрана; `shadow-glow` — только у кнопки «Готово». Мелкий текст в цвете фазы не проходит 4.5:1, поэтому цвет — на точке или стрелке, текст — `ink`.
+- **Темы:** светлая, тёмная, системная (по умолчанию). `data-theme` на `<html>` ставит инлайн-скрипт в `index.html` до отрисовки, дальше — `shared/lib/theme.ts`. Вариант `dark:` в Tailwind привязан к `data-theme`. Проверять обе темы.
+- **Шрифты:** Onest — текст, Unbounded — цифры (`numeral-*`, `font-numeral`); оба с казахской кириллицей. Веса — через `formatKg(value, locale)`: запятая в ru/kk.
+- **Лого** — `public/brand`, не перекрашивать: знак 28px в шапке, вордмарк 20px на входе, `-inverse` в тёмной теме (`<Logo />`).
+- Mobile-first, проверять на 360–430px (макеты — 390): телефон в одной руке. Цели нажатия от 40px, диск подхода и главная кнопка — 48–56px. Колонка до 640px; на мобиле снизу — стеклянная `BottomNav`, над ней стеклянная панель действия (`bottom-(--nav-h)`).
+- Фокус — кольцо 2px `focus` с отступом 2px (глобально, `:focus-visible`). Всё проходится Tab, переключатели — стрелками.
+- Анимация — только там, где она что-то сообщает (шкала 1ПМ, пружина диска, пульс текущей недели); длительности — `--duration-*`. При `prefers-reduced-motion` сразу показывается итог.
+- Не использовать: КАПС-надписи над заголовками, моноширинные подписи, «→» в кнопках, одинаковые карточки на всё подряд, эмодзи и другие наборы иконок (только lucide, stroke 2.2–2.4).
 
 ## Работа по ТЗ
 
