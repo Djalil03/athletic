@@ -2,7 +2,8 @@ import { cycleOutline, planCycle, validateRule, type ProgressionRule } from '@at
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PHASE_COLOR } from '@/entities/cycle';
-import { kg } from '@/shared/lib';
+import { currentLocale } from '@/shared/i18n';
+import { formatKg } from '@/shared/lib';
 import type { ExerciseOption } from './types';
 
 const TEST_ONE_REP_MAX = 100;
@@ -49,21 +50,21 @@ export function CyclePreview({
   const outline = rows.length ? cycleOutline(rule, shape.weeksPerBlock, shape.blocks) : [];
 
   const input = (label: string, value: number, set: (v: number) => void) => (
-    <label className="flex items-center gap-2 text-xs text-dust">
+    <label className="flex items-center gap-2 text-xs text-ink-muted">
       {label}
       <input
         type="number"
         inputMode="decimal"
         value={String(value)}
         onChange={(e) => set(Number(e.target.value))}
-        className="numeral h-9 w-20 rounded-lg border border-rail bg-floor px-2 text-center text-sm text-chalk focus:border-chalk focus:outline-none"
+        className="font-numeral tabular-nums h-9 w-20 rounded-lg border border-line bg-surface-sunken px-2 text-center text-sm text-ink focus:border-ink focus:outline-none"
       />
     </label>
   );
 
   return (
     <section
-      className="flex flex-col gap-3 rounded-2xl bg-floor/60 p-4"
+      className="flex flex-col gap-3 rounded-2xl bg-surface-sunken p-4"
       aria-label={t('programForm.preview')}
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -81,13 +82,13 @@ export function CyclePreview({
         </div>
       </div>
       {!exercise ? (
-        <p className="text-sm text-dust">{t('programForm.previewPick')}</p>
+        <p className="text-sm text-ink-muted">{t('programForm.previewPick')}</p>
       ) : rows.length === 0 ? (
-        <p className="text-sm text-dust">{t('programForm.previewInvalid')}</p>
+        <p className="text-sm text-ink-muted">{t('programForm.previewInvalid')}</p>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[18rem] text-sm">
-            <thead className="text-left text-xs text-dust">
+            <thead className="text-left text-xs text-ink-muted">
               <tr>
                 <th className="py-1.5 font-normal">{t('programForm.previewWhen')}</th>
                 <th className="py-1.5 font-normal">{t('programForm.previewSets')}</th>
@@ -103,13 +104,10 @@ export function CyclePreview({
                   exercise.bodyweightLoaded &&
                   (r.load.belowBodyweight || r.load.prescribedLoad === 0);
                 const load = exercise.bodyweightLoaded
-                  ? `+${kg(r.load.prescribedLoad)}`
-                  : kg(r.load.prescribedLoad);
+                  ? `+${formatKg(r.load.prescribedLoad, currentLocale())}`
+                  : formatKg(r.load.prescribedLoad, currentLocale());
                 return (
-                  <tr
-                    key={`${String(r.block)}-${String(r.week)}`}
-                    className="border-t border-rail/60"
-                  >
+                  <tr key={`${String(r.block)}-${String(r.week)}`} className="border-t border-line">
                     <td className="py-1.5">
                       <span className="flex items-center gap-2">
                         <span
@@ -121,15 +119,15 @@ export function CyclePreview({
                         <span className="sr-only">{t(`phase.${phase}`)}</span>
                       </span>
                     </td>
-                    <td className="numeral py-1.5">
+                    <td className="font-numeral tabular-nums py-1.5">
                       {r.sets} × {reps}
                     </td>
-                    <td className="numeral py-1.5 text-right" style={{ color: PHASE_COLOR[phase] }}>
+                    <td className="font-numeral tabular-nums py-1.5 text-right">
                       {unweighted ? (
                         t('today.unweighted')
                       ) : (
                         <>
-                          {load} <span className="text-xs text-dust">{t('today.kg')}</span>
+                          {load} <span className="text-xs text-ink-muted">{t('today.kg')}</span>
                         </>
                       )}
                     </td>
@@ -140,7 +138,7 @@ export function CyclePreview({
           </table>
         </div>
       )}
-      <p className="text-xs text-dust">{t('programForm.previewHint')}</p>
+      <p className="text-xs text-ink-muted">{t('programForm.previewHint')}</p>
     </section>
   );
 }

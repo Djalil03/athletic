@@ -10,22 +10,22 @@ export function Field({
   const id = useId();
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-sm text-dust">
+      <label htmlFor={id} className="text-sm text-ink-muted">
         {label}
       </label>
       <input
         id={id}
         aria-describedby={hint ? `${id}-hint` : undefined}
         aria-invalid={error ? true : undefined}
-        className="h-12 rounded-xl bg-mat px-4 text-chalk border border-rail placeholder:text-dust/60 focus:border-chalk focus:outline-none"
+        className="h-12 rounded-xl bg-surface px-4 text-ink border border-line placeholder:text-ink-muted focus:border-ink focus:outline-none"
         {...props}
       />
       {hint && !error && (
-        <p id={`${id}-hint`} className="text-xs text-dust">
+        <p id={`${id}-hint`} className="text-xs text-ink-muted">
           {hint}
         </p>
       )}
-      {error && <p className="text-xs text-plate-red">{error}</p>}
+      {error && <p className="text-xs text-danger">{error}</p>}
     </div>
   );
 }

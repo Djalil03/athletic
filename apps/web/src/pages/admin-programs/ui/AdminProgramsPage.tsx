@@ -17,7 +17,7 @@ import {
 } from '@/shared/api';
 import { currentLocale } from '@/shared/i18n';
 import { errorText, pickText, textOf, type FieldErrors } from '@/shared/lib';
-import { LegacyButton, ErrorNote, Spinner, UnsavedChangesGuard } from '@/shared/ui';
+import { Button, ErrorNote, Spinner, UnsavedChangesGuard } from '@/shared/ui';
 import { ProgramEditor, type ExerciseOption } from '@/widgets/program-editor';
 
 /** Author and base programmes: list on the left, the template editor on the right. */
@@ -33,26 +33,28 @@ export function AdminProgramsPage() {
   return (
     <div className="grid gap-6 md:grid-cols-[18rem_minmax(0,1fr)]">
       <aside className={`flex-col gap-3 ${programId ? 'hidden md:flex' : 'flex'}`}>
-        <Link to="/admin/programs/$programId" params={{ programId: 'new' }}>
-          <LegacyButton className="w-full">{t('adminUi.newProgram')}</LegacyButton>
-        </Link>
+        <Button asChild variant="primary" block>
+          <Link to="/admin/programs/$programId" params={{ programId: 'new' }}>
+            {t('adminUi.newProgram')}
+          </Link>
+        </Button>
         <ul className="flex flex-col gap-1">
           {list.data.map((p) => (
             <li key={p.id}>
               <Link
                 to="/admin/programs/$programId"
                 params={{ programId: p.id }}
-                className="flex flex-col gap-0.5 rounded-xl px-3 py-2.5 hover:bg-mat"
-                activeProps={{ className: 'bg-mat-raised hover:bg-mat-raised' }}
+                className="flex flex-col gap-0.5 rounded-xl px-3 py-2.5 hover:bg-surface"
+                activeProps={{ className: 'bg-surface-sunken hover:bg-surface-sunken' }}
               >
                 <span>{pickText(textOf(p.translations, 'name'), locale) || p.slug}</span>
-                <span className="flex flex-wrap gap-x-3 text-xs text-dust">
+                <span className="flex flex-wrap gap-x-3 text-xs text-ink-muted">
                   {t(`programs.tier.${p.tier}`)} · {p.slug}
                   {p.activeUsers > 0 && (
                     <span>{t('adminUi.activeUsers', { n: p.activeUsers })}</span>
                   )}
                   {p.missingLocales.length > 0 && (
-                    <span className="text-plate-yellow">
+                    <span className="text-accent-ink">
                       {t('adminUi.missing', { langs: p.missingLocales.join(', ') })}
                     </span>
                   )}
@@ -66,7 +68,7 @@ export function AdminProgramsPage() {
         className={programId ? 'flex min-w-0 flex-col gap-4' : 'hidden min-w-0 md:flex md:flex-col'}
       >
         {programId && (
-          <Link to="/admin/programs" className="text-sm text-dust hover:text-chalk md:hidden">
+          <Link to="/admin/programs" className="text-sm text-ink-muted hover:text-ink md:hidden">
             {t('adminUi.backToList')}
           </Link>
         )}
@@ -78,7 +80,7 @@ export function AdminProgramsPage() {
 
 export function ProgramPlaceholder() {
   const { t } = useTranslation();
-  return <p className="rounded-3xl bg-mat p-8 text-dust">{t('adminUi.pickProgram')}</p>;
+  return <p className="rounded-3xl bg-surface p-8 text-ink-muted">{t('adminUi.pickProgram')}</p>;
 }
 
 /** The template editor for `/admin/programs/:id` (`new` = create). */

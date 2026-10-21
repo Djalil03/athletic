@@ -12,7 +12,7 @@ import {
   type ProgramUsageDto,
 } from '@/shared/api';
 import { errorDetails, errorText, fieldErrorsOf, type FieldErrors } from '@/shared/lib';
-import { LegacyButton, ErrorNote, toast } from '@/shared/ui';
+import { Button, ErrorNote, toast } from '@/shared/ui';
 
 interface Props {
   /** null = a new programme. */
@@ -84,9 +84,9 @@ export function ProgramActions({
   const saveError = create.error ?? replace.error;
 
   return (
-    <div className="sticky bottom-4 z-10 flex flex-col gap-3 rounded-2xl bg-mat-raised/95 p-3 backdrop-blur">
+    <div className="sticky bottom-4 z-10 flex flex-col gap-3 rounded-2xl bg-glass shadow-lg p-3 [-webkit-backdrop-filter:var(--glass-blur)] [backdrop-filter:var(--glass-blur)]">
       {program && program.activeUsers > 0 && dirty && (
-        <p className="text-sm text-plate-yellow">
+        <p className="text-sm text-accent-ink">
           {t('adminUi.activeWarning', { n: program.activeUsers })}
         </p>
       )}
@@ -101,32 +101,33 @@ export function ProgramActions({
         {program &&
           (confirmDelete ? (
             <span className="flex gap-2">
-              <LegacyButton type="button" variant="quiet" onClick={() => setConfirmDelete(false)}>
+              <Button type="button" variant="secondary" onClick={() => setConfirmDelete(false)}>
                 {t('adminUi.cancel')}
-              </LegacyButton>
-              <LegacyButton
+              </Button>
+              <Button
                 type="button"
-                variant="quiet"
-                className="!border-plate-red !text-plate-red"
+                variant="secondary"
+                className="text-danger"
                 disabled={remove.isPending}
                 onClick={destroy}
               >
                 {t('adminUi.confirmDelete')}
-              </LegacyButton>
+              </Button>
             </span>
           ) : (
-            <LegacyButton type="button" variant="quiet" onClick={() => setConfirmDelete(true)}>
+            <Button type="button" variant="secondary" onClick={() => setConfirmDelete(true)}>
               {t('adminUi.delete')}
-            </LegacyButton>
+            </Button>
           ))}
-        <LegacyButton
+        <Button
+          variant="primary"
           type="button"
           onClick={save}
           disabled={saving || (!dirty && program !== null)}
           className="ml-auto"
         >
           {saving ? t('adminUi.saving') : t('adminUi.save')}
-        </LegacyButton>
+        </Button>
       </div>
     </div>
   );

@@ -9,7 +9,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { defaultRule, RULE_TYPES, type RuleType } from '@/entities/program';
 import type { FieldErrors } from '@/shared/lib';
-import { LegacyButton, FieldError, SelectField } from '@/shared/ui';
+import { Button, FieldError, SelectField } from '@/shared/ui';
 import { useFieldMessages } from '../lib/errors';
 
 interface Props {
@@ -38,7 +38,7 @@ function NumberBox({
 }) {
   return (
     <label className="flex flex-col gap-1">
-      <span className={hideLabel ? 'sr-only' : 'text-xs text-dust'}>{label}</span>
+      <span className={hideLabel ? 'sr-only' : 'text-xs text-ink-muted'}>{label}</span>
       <input
         type="number"
         inputMode="decimal"
@@ -46,7 +46,7 @@ function NumberBox({
         value={value === undefined || Number.isNaN(value) ? '' : String(value)}
         onChange={(e) => onChange(num(e.target.value))}
         aria-invalid={error ? true : undefined}
-        className="numeral h-10 w-20 rounded-xl border border-rail bg-floor px-2 text-center text-chalk focus:border-chalk focus:outline-none aria-[invalid=true]:border-plate-red"
+        className="font-numeral tabular-nums h-10 w-20 rounded-xl border border-line bg-surface-sunken px-2 text-center text-ink focus:border-ink focus:outline-none aria-[invalid=true]:border-danger"
       />
     </label>
   );
@@ -134,7 +134,7 @@ export function RuleEditor({ rule, onChange, errors }: Props) {
         <FieldError key={m}>{m}</FieldError>
       ))}
       {rule.type !== 'percentWeeks' && (
-        <p className="-mt-2 text-xs text-dust">{t('programForm.intensityHint')}</p>
+        <p className="-mt-2 text-xs text-ink-muted">{t('programForm.intensityHint')}</p>
       )}
 
       {rule.type === 'repWave' && <Weeks rule={rule} onChange={onChange} errors={errors} />}
@@ -171,7 +171,7 @@ function Weeks({
             key={i}
             error={msg(`${p}.reps`) ?? msg(`${p}.percent`) ?? msg(`${p}.sets`) ?? msg(p)}
           >
-            <span className="w-16 pb-2.5 text-sm text-dust">
+            <span className="w-16 pb-2.5 text-sm text-ink-muted">
               {t('programForm.week', { n: i + 1 })}
             </span>
             <label className="flex items-center gap-2 pb-2.5 text-sm">
@@ -181,7 +181,7 @@ function Weeks({
                 onChange={(e) =>
                   setWeek(i, e.target.checked ? { deload: true, percent: 0.6 } : { reps: range(w) })
                 }
-                className="size-4 accent-plate-green"
+                className="size-4 accent-success"
               />
               {t('programForm.deload')}
             </label>
@@ -194,7 +194,7 @@ function Weeks({
                   onChange={(v) => setWeek(i, { ...w, deload: true, percent: v })}
                   error={msg(`${p}.percent`)}
                 />
-                <span className="pb-2.5 text-sm text-dust">%</span>
+                <span className="pb-2.5 text-sm text-ink-muted">%</span>
               </>
             ) : (
               <>
@@ -205,7 +205,7 @@ function Weeks({
                   onChange={(v) => setWeek(i, { reps: [v, range(w)[1]] })}
                   error={msg(`${p}.reps`)}
                 />
-                <span aria-hidden className="pb-2.5 text-dust">
+                <span aria-hidden className="pb-2.5 text-ink-muted">
                   –
                 </span>
                 <NumberBox
@@ -221,7 +221,7 @@ function Weeks({
               type="button"
               aria-label={t('programForm.removeWeek', { n: i + 1 })}
               onClick={() => onChange({ ...rule, weeks: rule.weeks.filter((_, j) => j !== i) })}
-              className="mb-1 grid size-9 place-items-center rounded-full text-dust hover:bg-mat-raised hover:text-chalk"
+              className="mb-1 grid size-9 place-items-center rounded-full text-ink-muted hover:bg-surface-sunken hover:text-ink"
             >
               ×
             </button>
@@ -229,14 +229,14 @@ function Weeks({
         );
       })}
       <FieldError>{msg('weeks')}</FieldError>
-      <LegacyButton
+      <Button
         type="button"
-        variant="quiet"
-        className="!h-10 self-start"
+        variant="secondary"
+        className="self-start"
         onClick={() => onChange({ ...rule, weeks: [...rule.weeks, { reps: [5, 5] }] })}
       >
         {t('programForm.addWeek')}
-      </LegacyButton>
+      </Button>
     </div>
   );
 }
@@ -269,7 +269,7 @@ function NumberList({
   const firstError = values.map((_, i) => msg(`${path}.${String(i)}`)).find(Boolean) ?? msg(path);
   return (
     <fieldset className="flex flex-col gap-2">
-      <legend className="mb-1 text-sm text-dust">{label}</legend>
+      <legend className="mb-1 text-sm text-ink-muted">{label}</legend>
       <div className="flex flex-wrap items-end gap-2">
         {values.map((v, i) => (
           <div key={i} className="flex items-end gap-0.5">
@@ -283,20 +283,19 @@ function NumberList({
               type="button"
               aria-label={removeLabel(i + 1)}
               onClick={() => onChange(values.filter((_, j) => j !== i))}
-              className="mb-0.5 grid size-9 place-items-center rounded-full text-dust hover:bg-mat-raised hover:text-chalk"
+              className="mb-0.5 grid size-9 place-items-center rounded-full text-ink-muted hover:bg-surface-sunken hover:text-ink"
             >
               ×
             </button>
           </div>
         ))}
-        <LegacyButton
+        <Button
           type="button"
-          variant="quiet"
-          className="!h-10"
+          variant="secondary"
           onClick={() => onChange([...values, values.at(-1) ?? fresh])}
         >
           {addLabel}
-        </LegacyButton>
+        </Button>
       </div>
       <FieldError>{firstError}</FieldError>
     </fieldset>

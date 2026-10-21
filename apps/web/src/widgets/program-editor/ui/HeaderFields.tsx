@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { withVariants, type ProgramForm } from '@/entities/program';
 import type { FieldErrors } from '@/shared/lib';
-import { LegacyButton, Field, FieldError, SelectField, TranslatedField } from '@/shared/ui';
+import { Button, Field, FieldError, SelectField, TranslatedField } from '@/shared/ui';
 import { useFieldMessages } from '../lib/errors';
 
 interface Props {
@@ -19,8 +19,8 @@ export function HeaderFields({ value: f, onChange, errors }: Props) {
   const variants = f.variants.map((name) => ({ name, from: name }));
 
   return (
-    <section className="flex flex-col gap-5 rounded-3xl bg-mat p-5 sm:p-6">
-      <h3 className="font-display text-lg font-semibold">{t('programForm.header')}</h3>
+    <section className="flex flex-col gap-5 rounded-3xl bg-surface p-5 sm:p-6">
+      <h3 className="heading">{t('programForm.header')}</h3>
       <div className="grid gap-4 sm:grid-cols-3">
         <Field
           label={t('programForm.slug')}
@@ -65,12 +65,12 @@ export function HeaderFields({ value: f, onChange, errors }: Props) {
       />
 
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1 text-sm text-dust">{t('programForm.variants')}</legend>
-        <p className="text-xs text-dust">{t('programForm.variantsHint')}</p>
+        <legend className="mb-1 text-sm text-ink-muted">{t('programForm.variants')}</legend>
+        <p className="text-xs text-ink-muted">{t('programForm.variantsHint')}</p>
         <div className="flex flex-wrap items-start gap-2">
           {f.variants.map((v, i) => (
             <div key={i} className="flex flex-col gap-1">
-              <div className="flex items-center gap-1 rounded-xl border border-rail bg-floor pl-3">
+              <div className="flex items-center gap-1 rounded-xl border border-line bg-surface-sunken pl-3">
                 <input
                   aria-label={`${t('programForm.variants')} ${String(i + 1)}`}
                   value={v}
@@ -83,7 +83,7 @@ export function HeaderFields({ value: f, onChange, errors }: Props) {
                       ),
                     )
                   }
-                  className="h-10 w-32 bg-transparent text-chalk focus:outline-none"
+                  className="h-10 w-32 bg-transparent text-ink focus:outline-none"
                 />
                 {f.variants.length > 1 && (
                   <button
@@ -97,7 +97,7 @@ export function HeaderFields({ value: f, onChange, errors }: Props) {
                         ),
                       )
                     }
-                    className="grid size-10 place-items-center rounded-xl text-dust hover:text-chalk"
+                    className="grid size-10 place-items-center rounded-xl text-ink-muted hover:text-ink"
                   >
                     ×
                   </button>
@@ -106,10 +106,9 @@ export function HeaderFields({ value: f, onChange, errors }: Props) {
               <FieldError>{msg(`variants.${String(i)}`)}</FieldError>
             </div>
           ))}
-          <LegacyButton
+          <Button
             type="button"
-            variant="quiet"
-            className="!h-10"
+            variant="secondary"
             onClick={() =>
               onChange(
                 withVariants(f, [
@@ -120,7 +119,7 @@ export function HeaderFields({ value: f, onChange, errors }: Props) {
             }
           >
             {t('programForm.addVariant')}
-          </LegacyButton>
+          </Button>
         </div>
         <FieldError>{msg('variants')}</FieldError>
       </fieldset>

@@ -18,9 +18,10 @@ import {
   type AdminExerciseDto,
   type ExerciseUsageDto,
 } from '@/shared/api';
-import { errorDetails, errorText, fieldErrorsOf, kg, type FieldErrors } from '@/shared/lib';
+import { currentLocale } from '@/shared/i18n';
+import { errorDetails, errorText, fieldErrorsOf, formatKg, type FieldErrors } from '@/shared/lib';
 import {
-  LegacyButton,
+  Button,
   ChipSelect,
   ErrorNote,
   Field,
@@ -114,8 +115,8 @@ export function ExerciseEditor({ exercise, onSaved, onDeleted }: Props) {
 
       {exercise ? (
         <header className="flex flex-col gap-1">
-          <h2 className="font-display text-2xl font-bold">{form.name.ru || exercise.slug}</h2>
-          <p className="text-sm text-dust">{exercise.slug}</p>
+          <h2 className="title">{form.name.ru || exercise.slug}</h2>
+          <p className="text-sm text-ink-muted">{exercise.slug}</p>
         </header>
       ) : (
         <Field
@@ -193,8 +194,8 @@ export function ExerciseEditor({ exercise, onSaved, onDeleted }: Props) {
           onChange={(e) => set('repTolerance', Number(e.target.value))}
           error={msg('repTolerance')}
         />
-        <p className="text-sm text-dust sm:pt-9">
-          {t('exerciseForm.repToleranceHint', { kg: kg(sample) })}
+        <p className="text-sm text-ink-muted sm:pt-9">
+          {t('exerciseForm.repToleranceHint', { kg: formatKg(sample, currentLocale()) })}
         </p>
       </div>
 
@@ -212,35 +213,36 @@ export function ExerciseEditor({ exercise, onSaved, onDeleted }: Props) {
       ) : null}
       {Object.keys(errors).length > 0 && <ErrorNote>{t('adminUi.fixErrors')}</ErrorNote>}
 
-      <div className="sticky bottom-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-mat-raised/95 p-3 backdrop-blur">
+      <div className="sticky bottom-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-glass shadow-lg p-3 [-webkit-backdrop-filter:var(--glass-blur)] [backdrop-filter:var(--glass-blur)]">
         {exercise &&
           (confirmDelete ? (
             <span className="flex gap-2">
-              <LegacyButton type="button" variant="quiet" onClick={() => setConfirmDelete(false)}>
+              <Button type="button" variant="secondary" onClick={() => setConfirmDelete(false)}>
                 {t('adminUi.cancel')}
-              </LegacyButton>
-              <LegacyButton
+              </Button>
+              <Button
                 type="button"
-                variant="quiet"
-                className="!border-plate-red !text-plate-red"
+                variant="secondary"
+                className="text-danger"
                 disabled={remove.isPending}
                 onClick={destroy}
               >
                 {t('adminUi.confirmDelete')}
-              </LegacyButton>
+              </Button>
             </span>
           ) : (
-            <LegacyButton type="button" variant="quiet" onClick={() => setConfirmDelete(true)}>
+            <Button type="button" variant="secondary" onClick={() => setConfirmDelete(true)}>
               {t('adminUi.delete')}
-            </LegacyButton>
+            </Button>
           ))}
-        <LegacyButton
+        <Button
+          variant="primary"
           type="submit"
           disabled={saving || (!dirty && exercise !== null)}
           className="ml-auto"
         >
           {saving ? t('adminUi.saving') : t('adminUi.save')}
-        </LegacyButton>
+        </Button>
       </div>
     </form>
   );

@@ -1,7 +1,7 @@
 export { cn } from './cn';
 export { errorText } from './errors';
 export { errorDetails, fieldErrorsOf, type FieldErrors } from './field-errors';
-export { formatKg, kg, parseDecimal } from './format';
+export { formatKg, parseDecimal } from './format';
 export { emptyText, pickText, textOf, type LocalizedText } from './localized';
 export {
   resolveTheme,

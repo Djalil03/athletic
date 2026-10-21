@@ -2,11 +2,11 @@ import type { ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from 're
 import { useId } from 'react';
 
 const control =
-  'rounded-xl bg-mat px-4 text-chalk border border-rail placeholder:text-dust/60 focus:border-chalk focus:outline-none aria-[invalid=true]:border-plate-red';
+  'rounded-xl bg-surface px-4 text-ink border border-line placeholder:text-ink-muted focus:border-ink focus:outline-none aria-[invalid=true]:border-danger';
 
 export function FieldError({ children }: { children?: ReactNode }) {
   if (!children) return null;
-  return <p className="text-xs text-plate-red">{children}</p>;
+  return <p className="text-xs text-danger">{children}</p>;
 }
 
 export function TextArea({
@@ -17,7 +17,7 @@ export function TextArea({
   const id = useId();
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-sm text-dust">
+      <label htmlFor={id} className="text-sm text-ink-muted">
         {label}
       </label>
       <textarea
@@ -41,7 +41,7 @@ export function SelectField({
   const id = useId();
   return (
     <div className="flex min-w-0 flex-col gap-1.5">
-      <label htmlFor={id} className="text-sm text-dust">
+      <label htmlFor={id} className="text-sm text-ink-muted">
         {label}
       </label>
       <select
@@ -70,10 +70,10 @@ export function Toggle({
   onChange: (checked: boolean) => void;
 }) {
   return (
-    <label className="flex cursor-pointer items-center justify-between gap-4 rounded-xl bg-mat px-4 py-3 has-focus-visible:outline-2 has-focus-visible:outline-chalk">
+    <label className="flex cursor-pointer items-center justify-between gap-4 rounded-xl bg-surface px-4 py-3 has-focus-visible:outline-2 has-focus-visible:outline-focus">
       <span className="flex flex-col">
         <span>{label}</span>
-        {hint && <span className="text-xs text-dust">{hint}</span>}
+        {hint && <span className="text-xs text-ink-muted">{hint}</span>}
       </span>
       <input
         type="checkbox"
@@ -84,7 +84,7 @@ export function Toggle({
       />
       <span
         aria-hidden
-        className="relative h-7 w-12 shrink-0 rounded-full bg-rail transition-colors peer-checked:bg-plate-green after:absolute after:top-1 after:left-1 after:size-5 after:rounded-full after:bg-chalk after:transition-transform peer-checked:after:translate-x-5 motion-reduce:transition-none motion-reduce:after:transition-none"
+        className="relative h-7 w-12 shrink-0 rounded-full bg-line-strong transition-colors peer-checked:bg-success after:absolute after:top-1 after:left-1 after:size-5 after:rounded-full after:bg-primary after:transition-transform peer-checked:after:translate-x-5 motion-reduce:transition-none motion-reduce:after:transition-none"
       />
     </label>
   );
@@ -113,10 +113,10 @@ export function ChipSelect<T extends string>({
     onChange(value.includes(v) ? value.filter((x) => x !== v) : [...value, v]);
   return (
     <fieldset className="flex flex-col gap-2">
-      <legend className="mb-1.5 text-sm text-dust">{label}</legend>
+      <legend className="mb-1.5 text-sm text-ink-muted">{label}</legend>
       {groups.map((g, i) => (
         <div key={g.label ?? i} className="flex flex-col gap-1.5">
-          {g.label && <p className="text-xs text-dust">{g.label}</p>}
+          {g.label && <p className="text-xs text-ink-muted">{g.label}</p>}
           <div className="flex flex-wrap gap-1.5">
             {g.options.map((o) => {
               const on = value.includes(o.value);
@@ -128,8 +128,8 @@ export function ChipSelect<T extends string>({
                   onClick={() => toggle(o.value)}
                   className={`rounded-full border px-3 py-1.5 text-sm transition-colors ${
                     on
-                      ? 'border-chalk bg-chalk text-floor'
-                      : 'border-rail text-dust hover:border-dust hover:text-chalk'
+                      ? 'border-ink bg-primary text-on-primary'
+                      : 'border-line text-ink-muted hover:border-line-strong hover:text-ink'
                   }`}
                 >
                   {o.label}
@@ -165,7 +165,11 @@ export function Tabs<T extends string>({
   onChange: (value: T) => void;
 }) {
   return (
-    <div role="tablist" aria-label={label} className="flex flex-wrap gap-1 rounded-xl bg-floor p-1">
+    <div
+      role="tablist"
+      aria-label={label}
+      className="flex flex-wrap gap-1 rounded-xl bg-surface-sunken p-1"
+    >
       {items.map((item) => {
         const selected = item.value === value;
         return (
@@ -176,7 +180,7 @@ export function Tabs<T extends string>({
             aria-selected={selected}
             onClick={() => onChange(item.value)}
             className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm transition-colors ${
-              selected ? 'bg-mat-raised text-chalk' : 'text-dust hover:text-chalk'
+              selected ? 'bg-surface-sunken text-ink' : 'text-ink-muted hover:text-ink'
             }`}
           >
             {item.label}
@@ -184,7 +188,7 @@ export function Tabs<T extends string>({
               <span
                 title={item.markLabel}
                 className={`block size-1.5 rounded-full ${
-                  item.mark === 'error' ? 'bg-plate-red' : 'border border-dust'
+                  item.mark === 'error' ? 'bg-danger' : 'border border-line-strong'
                 }`}
               >
                 <span className="sr-only">{item.markLabel}</span>

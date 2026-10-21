@@ -46,12 +46,12 @@ export function SlotEditor({
   const exercise = exercises.find((e) => e.id === s.exerciseId);
   const rule = s.rules[shown];
   const iconButton =
-    'grid size-9 place-items-center rounded-full text-dust hover:bg-mat-raised hover:text-chalk disabled:opacity-30';
+    'grid size-9 place-items-center rounded-full text-ink-muted hover:bg-surface-sunken hover:text-ink disabled:opacity-30';
 
   return (
-    <article className="flex flex-col gap-4 rounded-2xl border border-rail p-4">
+    <article className="flex flex-col gap-4 rounded-2xl border border-line p-4">
       <div className="flex items-start gap-2">
-        <span className="numeral pt-9 text-sm text-dust">{index + 1}</span>
+        <span className="font-numeral tabular-nums pt-9 text-sm text-ink-muted">{index + 1}</span>
         <div className="grid flex-1 gap-3 sm:grid-cols-[1fr_11rem]">
           <SelectField
             label={t('programForm.exercise')}
@@ -114,10 +114,10 @@ export function SlotEditor({
       </div>
 
       <details
-        className="group rounded-xl bg-floor/60 px-4 py-3"
+        className="group rounded-xl bg-surface-sunken px-4 py-3"
         open={s.alternativeIds.length > 0}
       >
-        <summary className="cursor-pointer text-sm text-dust">
+        <summary className="cursor-pointer text-sm text-ink-muted">
           {t('programForm.alternatives')}: {s.alternativeIds.length}
           <span className="ml-2 text-xs">{t('programForm.alternativesHint')}</span>
         </summary>

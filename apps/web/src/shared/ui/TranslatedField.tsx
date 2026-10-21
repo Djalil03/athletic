@@ -5,7 +5,7 @@ import type { LocalizedText } from '../lib';
 import { FieldError, Tabs } from './form';
 
 const control =
-  'rounded-xl bg-mat px-4 text-chalk border border-rail placeholder:text-dust/60 focus:border-chalk focus:outline-none aria-[invalid=true]:border-plate-red';
+  'rounded-xl bg-surface px-4 text-ink border border-line placeholder:text-ink-muted focus:border-ink focus:outline-none aria-[invalid=true]:border-danger';
 
 /**
  * A content text in ru / kk / en: one input, language tabs above it. Tabs mark a missing
@@ -43,7 +43,7 @@ export function TranslatedField({
   return (
     <div className="flex flex-col gap-1.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <label htmlFor={id} className="text-sm text-dust">
+        <label htmlFor={id} className="text-sm text-ink-muted">
           {label}
         </label>
         <Tabs

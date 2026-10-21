@@ -12,7 +12,7 @@ export { Stepper } from './Stepper';
 export { TextField, type TextFieldProps } from './TextField';
 export { toast, Toaster } from './toast';
 
-// Forms and pieces from 002 (restyled on tokens in 006 stage 6).
+// Form pieces from 002, on tokens since 006.
 export { ErrorNote } from './ErrorNote';
 export { Field } from './Field';
 export {
@@ -29,5 +29,3 @@ export { Logo } from './Logo';
 export { Spinner } from './Spinner';
 export { TranslatedField } from './TranslatedField';
 export { UnsavedChangesGuard } from './UnsavedChangesGuard';
-/** @deprecated pre-006 screens only; removed when they are redesigned. */
-export { LegacyButton } from './legacy/LegacyButton';

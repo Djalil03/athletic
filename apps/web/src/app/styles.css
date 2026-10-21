@@ -3,7 +3,6 @@
 @import '@athletic/tokens/typography.css';
 @import '@athletic/tokens/tailwind.css';
 @import './fonts.css';
-@import './legacy.css';
 
 /* dark: follows data-theme (set before paint), not only the OS preference. */
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));

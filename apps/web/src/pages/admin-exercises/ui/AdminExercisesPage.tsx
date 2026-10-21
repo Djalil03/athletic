@@ -7,10 +7,10 @@ import { ExerciseEditor } from './ExerciseEditor';
 import { useListAdminExercises, type AdminExerciseDto } from '@/shared/api';
 import { currentLocale } from '@/shared/i18n';
 import { errorText } from '@/shared/lib';
-import { LegacyButton, ErrorNote, Spinner } from '@/shared/ui';
+import { Button, ErrorNote, Spinner } from '@/shared/ui';
 
 const select =
-  'h-10 min-w-0 rounded-xl border border-rail bg-mat px-3 text-sm text-chalk focus:border-chalk focus:outline-none';
+  'h-10 min-w-0 rounded-xl border border-line bg-surface px-3 text-sm text-ink focus:border-ink focus:outline-none';
 
 /** Exercise library: list with search and filters on the left, the form on the right. */
 export function AdminExercisesPage() {
@@ -46,9 +46,11 @@ export function AdminExercisesPage() {
   return (
     <div className="grid gap-6 md:grid-cols-[20rem_minmax(0,1fr)] lg:grid-cols-[22rem_minmax(0,1fr)]">
       <aside className={`flex-col gap-3 ${exerciseId ? 'hidden md:flex' : 'flex'}`}>
-        <Link to="/admin/exercises/$exerciseId" params={{ exerciseId: 'new' }}>
-          <LegacyButton className="w-full">{t('adminUi.newExercise')}</LegacyButton>
-        </Link>
+        <Button asChild variant="primary" block>
+          <Link to="/admin/exercises/$exerciseId" params={{ exerciseId: 'new' }}>
+            {t('adminUi.newExercise')}
+          </Link>
+        </Button>
         <input
           type="search"
           value={query}
@@ -103,7 +105,7 @@ export function AdminExercisesPage() {
             <ExerciseRow key={e.id} exercise={e} locale={locale} />
           ))}
           {shown.length === 0 && (
-            <li className="py-6 text-center text-sm text-dust">{t('adminUi.nothingFound')}</li>
+            <li className="py-6 text-center text-sm text-ink-muted">{t('adminUi.nothingFound')}</li>
           )}
         </ul>
       </aside>
@@ -113,7 +115,7 @@ export function AdminExercisesPage() {
         }
       >
         {exerciseId && (
-          <Link to="/admin/exercises" className="text-sm text-dust hover:text-chalk md:hidden">
+          <Link to="/admin/exercises" className="text-sm text-ink-muted hover:text-ink md:hidden">
             {t('adminUi.backToList')}
           </Link>
         )}
@@ -130,14 +132,14 @@ function ExerciseRow({ exercise: e, locale }: { exercise: AdminExerciseDto; loca
       <Link
         to="/admin/exercises/$exerciseId"
         params={{ exerciseId: e.id }}
-        className="flex flex-col gap-0.5 rounded-xl px-3 py-2.5 hover:bg-mat"
-        activeProps={{ className: 'bg-mat-raised hover:bg-mat-raised' }}
+        className="flex flex-col gap-0.5 rounded-xl px-3 py-2.5 hover:bg-surface"
+        activeProps={{ className: 'bg-surface-sunken hover:bg-surface-sunken' }}
       >
         <span className="leading-snug">{exerciseName(e, locale)}</span>
-        <span className="flex flex-wrap items-center gap-x-3 text-xs text-dust">
+        <span className="flex flex-wrap items-center gap-x-3 text-xs text-ink-muted">
           {e.slug}
           {e.missingLocales.length > 0 && (
-            <span className="text-plate-yellow">
+            <span className="text-accent-ink">
               {t('adminUi.missing', { langs: e.missingLocales.join(', ') })}
             </span>
           )}
@@ -149,7 +151,7 @@ function ExerciseRow({ exercise: e, locale }: { exercise: AdminExerciseDto; loca
 
 export function ExercisePlaceholder() {
   const { t } = useTranslation();
-  return <p className="rounded-3xl bg-mat p-8 text-dust">{t('adminUi.pickExercise')}</p>;
+  return <p className="rounded-3xl bg-surface p-8 text-ink-muted">{t('adminUi.pickExercise')}</p>;
 }
 
 /** The form for `/admin/exercises/:id` (`new` = create). */

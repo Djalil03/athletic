@@ -1,6 +1,6 @@
 import { useBlocker } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
-import { LegacyButton } from './legacy/LegacyButton';
+import { Button } from './Button';
 
 /**
  * While `when` is true: leaving the page in the app asks first, closing or reloading the tab
@@ -16,21 +16,23 @@ export function UnsavedChangesGuard({ when }: { when: boolean }) {
   if (blocker.status !== 'blocked') return null;
 
   return (
-    <div className="fixed inset-0 z-50 grid place-items-end bg-floor/70 p-4 sm:place-items-center">
+    <div className="fixed inset-0 z-50 grid place-items-end bg-surface-sunken p-4 sm:place-items-center">
       <div
         role="alertdialog"
         aria-labelledby="unsaved-title"
-        className="flex w-full max-w-sm flex-col gap-4 rounded-3xl bg-mat-raised p-6"
+        className="flex w-full max-w-sm flex-col gap-4 rounded-3xl bg-surface-sunken p-6"
       >
-        <p id="unsaved-title" className="font-display text-lg font-semibold">
+        <p id="unsaved-title" className="heading">
           {t('adminUi.unsavedTitle')}
         </p>
-        <p className="text-sm text-dust">{t('adminUi.unsavedHint')}</p>
+        <p className="text-sm text-ink-muted">{t('adminUi.unsavedHint')}</p>
         <div className="flex flex-wrap justify-end gap-2">
-          <LegacyButton variant="quiet" onClick={blocker.reset} autoFocus>
+          <Button variant="secondary" onClick={blocker.reset} autoFocus>
             {t('adminUi.stay')}
-          </LegacyButton>
-          <LegacyButton onClick={blocker.proceed}>{t('adminUi.leave')}</LegacyButton>
+          </Button>
+          <Button variant="primary" onClick={blocker.proceed}>
+            {t('adminUi.leave')}
+          </Button>
         </div>
       </div>
     </div>

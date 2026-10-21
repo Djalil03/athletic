@@ -25,7 +25,7 @@ import {
   type SessionForm,
 } from '@/entities/program';
 import type { FieldErrors } from '@/shared/lib';
-import { LegacyButton, Field, FieldError, TranslatedField } from '@/shared/ui';
+import { Button, Field, FieldError, TranslatedField } from '@/shared/ui';
 import { useFieldMessages } from '../lib/errors';
 import { ChevronDown, ChevronUp, Cross, Grip } from './icons';
 import { SlotEditor } from './SlotEditor';
@@ -77,7 +77,7 @@ export function SessionList({ value: f, onChange, errors, exercises }: Props) {
 
   return (
     <section className="flex flex-col gap-4">
-      <h3 className="font-display text-lg font-semibold">{t('programForm.sessions')}</h3>
+      <h3 className="heading">{t('programForm.sessions')}</h3>
       <FieldError>{msg('sessions')}</FieldError>
       <DndContext
         sensors={sensors}
@@ -108,14 +108,14 @@ export function SessionList({ value: f, onChange, errors, exercises }: Props) {
           </ol>
         </SortableContext>
       </DndContext>
-      <LegacyButton
+      <Button
         type="button"
-        variant="quiet"
+        variant="secondary"
         className="self-start"
         onClick={() => setSessions([...f.sessions, newSession(freeKey())])}
       >
         {t('programForm.addSession')}
-      </LegacyButton>
+      </Button>
     </section>
   );
 }
@@ -158,7 +158,7 @@ function SessionCard({
     onChange({ ...s, exercises: exercisesNext });
   const shape = { blocks: program.blocks, weeksPerBlock: program.weeksPerBlock };
   const iconButton =
-    'grid size-10 place-items-center rounded-xl text-dust hover:bg-mat-raised hover:text-chalk disabled:opacity-30';
+    'grid size-10 place-items-center rounded-xl text-ink-muted hover:bg-surface-sunken hover:text-ink disabled:opacity-30';
 
   return (
     <li
@@ -167,14 +167,14 @@ function SessionCard({
         transform: CSS.Translate.toString(transform),
         transition: reducedMotion() ? undefined : transition,
       }}
-      className={`flex flex-col gap-4 rounded-3xl bg-mat p-4 sm:p-5 ${isDragging ? 'relative z-10 shadow-[0_12px_40px_rgba(0,0,0,0.5)]' : ''}`}
+      className={`flex flex-col gap-4 rounded-3xl bg-surface p-4 sm:p-5 ${isDragging ? 'relative z-10 shadow-lg' : ''}`}
     >
       <div className="flex items-start gap-3">
         <button
           type="button"
           ref={setActivatorNodeRef}
           aria-label={t('programForm.dragSession')}
-          className="mt-8 grid size-10 shrink-0 cursor-grab touch-none place-items-center rounded-xl text-dust hover:bg-mat-raised hover:text-chalk active:cursor-grabbing"
+          className="mt-8 grid size-10 shrink-0 cursor-grab touch-none place-items-center rounded-xl text-ink-muted hover:bg-surface-sunken hover:text-ink active:cursor-grabbing"
           {...attributes}
           {...listeners}
           // Pointer and touch only; the keyboard way is the up / down buttons.
@@ -247,14 +247,14 @@ function SessionCard({
           />
         ))}
         <FieldError>{msg('exercises')}</FieldError>
-        <LegacyButton
+        <Button
           type="button"
-          variant="quiet"
-          className="!h-10 self-start"
+          variant="secondary"
+          className="self-start"
           onClick={() => setSlots([...s.exercises, newSlot(program.variants, '')])}
         >
           {t('programForm.addExercise')}
-        </LegacyButton>
+        </Button>
       </div>
     </li>
   );
