@@ -16,6 +16,7 @@
     "db:seed": "pnpm --filter @athletic/api db:seed",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "check:design": "node scripts/check-design.mjs",
     "api:client": "pnpm --filter @athletic/api openapi && pnpm --filter @athletic/web api:generate"
   },
   "devDependencies": {

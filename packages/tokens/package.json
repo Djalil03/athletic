@@ -1,0 +1,29 @@
+{
+  "name": "@athletic/tokens",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Design tokens (W3C DTCG) → CSS, Tailwind theme, TS and a Flutter ThemeExtension",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/tokens.d.ts",
+      "import": "./dist/tokens.js"
+    },
+    "./tokens.css": "./dist/tokens.css",
+    "./typography.css": "./dist/typography.css",
+    "./tailwind.css": "./dist/tailwind.css"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "node lib/build.mjs",
+    "test": "vitest run",
+    "lint": "eslint ."
+  },
+  "devDependencies": {
+    "style-dictionary": "5.6.0",
+    "typescript": "~5.9.3",
+    "vitest": "^3.2.7"
+  }
+}
