@@ -1,0 +1,54 @@
+import { Module } from '@nestjs/common';
+import { APP_GUARD } from '@nestjs/core';
+import { JwtModule } from '@nestjs/jwt';
+import { CONFIG, type AppConfig } from '../../shared/config/config.js';
+import { AuthGuard } from '../../shared/http/auth.js';
+import { GetMe } from './application/get-me.use-case.js';
+import { Login } from './application/login.use-case.js';
+import { Logout } from './application/logout.use-case.js';
+import { RefreshSession } from './application/refresh-session.use-case.js';
+import { Register } from './application/register.use-case.js';
+import { SessionIssuer } from './application/session-issuer.js';
+import { UpdateMe } from './application/update-me.use-case.js';
+import {
+  PASSWORD_HASHER,
+  REFRESH_TOKEN_REPOSITORY,
+  TOKEN_SERVICE,
+  USER_REPOSITORY,
+} from './domain/ports.js';
+import { DrizzleRefreshTokenRepository } from './infrastructure/drizzle-refresh-token.repository.js';
+import { DrizzleUserRepository } from './infrastructure/drizzle-user.repository.js';
+import { JwtTokenService } from './infrastructure/jwt-token.service.js';
+import { ScryptPasswordHasher } from './infrastructure/scrypt-password-hasher.js';
+import { AuthController } from './interface/http/auth.controller.js';
+
+/** Users, roles, passwords, access/refresh tokens; the global auth guard. */
+@Module({
+  imports: [
+    JwtModule.registerAsync({
+      global: true,
+      inject: [CONFIG],
+      useFactory: (config: AppConfig) => ({
+        secret: config.jwtAccessSecret,
+        signOptions: { expiresIn: config.accessTtlSeconds },
+      }),
+    }),
+  ],
+  controllers: [AuthController],
+  providers: [
+    { provide: APP_GUARD, useClass: AuthGuard },
+    { provide: USER_REPOSITORY, useClass: DrizzleUserRepository },
+    { provide: REFRESH_TOKEN_REPOSITORY, useClass: DrizzleRefreshTokenRepository },
+    { provide: PASSWORD_HASHER, useClass: ScryptPasswordHasher },
+    { provide: TOKEN_SERVICE, useClass: JwtTokenService },
+    SessionIssuer,
+    Register,
+    Login,
+    RefreshSession,
+    Logout,
+    GetMe,
+    UpdateMe,
+  ],
+  exports: [GetMe, UpdateMe],
+})
+export class IdentityModule {}

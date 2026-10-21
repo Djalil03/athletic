@@ -1,17 +1,8 @@
 import type { Locale } from '@athletic/core';
-import { Body, Controller, Get, HttpCode, Inject, Param, Patch, Post, Put } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Param, Post, Put } from '@nestjs/common';
 import { ApiBearerAuth, ApiOkResponse, ApiTags } from '@nestjs/swagger';
-import { eq } from 'drizzle-orm';
-import { IsIn, IsOptional, IsString, MaxLength } from 'class-validator';
-import { ApiPropertyOptional } from '@nestjs/swagger';
-import { LOCALES } from '@athletic/core';
-import { UserDto } from '../auth/auth.dto.js';
-import { toUserDto } from '../auth/auth.service.js';
 import { CurrentUser, type AuthUser } from '../shared/http/auth.js';
 import { RequestLocale } from '../shared/http/locale.js';
-import type { Db } from '../shared/db/client.js';
-import { DB } from '../shared/db/db.module.js';
-import { users } from '../shared/db/schema.js';
 import {
   BodyMetricInputDto,
   LogWorkoutDto,
@@ -24,33 +15,11 @@ import {
 } from './training.dto.js';
 import { TrainingService } from './training.service.js';
 
-class UpdateMeDto {
-  @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(60) displayName?: string;
-  @ApiPropertyOptional({ enum: LOCALES }) @IsOptional() @IsIn(LOCALES) locale?: Locale;
-}
-
 @ApiTags('me')
 @ApiBearerAuth()
 @Controller('me')
 export class TrainingController {
-  constructor(
-    private readonly training: TrainingService,
-    @Inject(DB) private readonly db: Db,
-  ) {}
-
-  @Get()
-  @ApiOkResponse({ type: UserDto })
-  async getMe(@CurrentUser() user: AuthUser): Promise<UserDto> {
-    const row = await this.db.query.users.findFirst({ where: eq(users.id, user.id) });
-    return toUserDto(row!);
-  }
-
-  @Patch()
-  @ApiOkResponse({ type: UserDto })
-  async updateMe(@CurrentUser() user: AuthUser, @Body() dto: UpdateMeDto): Promise<UserDto> {
-    const [row] = await this.db.update(users).set(dto).where(eq(users.id, user.id)).returning();
-    return toUserDto(row);
-  }
+  constructor(private readonly training: TrainingService) {}
 
   @Post('body-metrics')
   @HttpCode(204)
