@@ -1,3 +1,5 @@
+import type { Equipment, Movement, Muscle } from '@athletic/core';
+
 /**
  * Starter exercise library. Kazakh names are left empty on purpose — the API falls back to
  * Russian until they are filled in the admin panel.
@@ -9,10 +11,10 @@ export interface SeedExercise {
   slug: string;
   ru: string;
   en: string;
-  equipment: string[];
-  primary: string[];
-  secondary?: string[];
-  movements: string[];
+  equipment: Equipment[];
+  primary: Muscle[];
+  secondary?: Muscle[];
+  movements: Movement[];
   bodyweightLoaded?: boolean;
   repTolerance?: number;
 }

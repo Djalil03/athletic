@@ -227,3 +227,24 @@ export function nextOneRepMax(
       return shown > 0 ? Math.min(current, shown) : current;
   }
 }
+
+// ---------------------------------------------------------------------------
+// The whole macrocycle at once (admin preview of a rule)
+// ---------------------------------------------------------------------------
+
+export interface CycleRow extends PlannedExercise, CyclePosition {}
+
+/** Every week of every block planned with the same 1RM — what the rule prescribes over a cycle. */
+export function planCycle(
+  rule: ProgressionRule,
+  shape: { blocks: number; weeksPerBlock: number },
+  ctx: PlanContext,
+): CycleRow[] {
+  const rows: CycleRow[] = [];
+  for (let block = 0; block < shape.blocks; block++) {
+    for (let week = 0; week < shape.weeksPerBlock; week++) {
+      rows.push({ block, week, ...planExercise(rule, { block, week }, ctx) });
+    }
+  }
+  return rows;
+}

@@ -1,6 +1,8 @@
 export * from './strength';
 export * from './load';
 export * from './progression';
+export * from './rule-validation';
+export * from './catalog';
 export * from './nutrition';
 
 /** Self-rated recovery before a workout. Recorded only in the MVP; it does not change the plan yet. */
