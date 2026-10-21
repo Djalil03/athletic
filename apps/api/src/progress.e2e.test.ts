@@ -4,6 +4,7 @@
  * creates are removed in afterAll. Needs a migrated + seeded database (DATABASE_URL); skipped
  * otherwise.
  */
+import { randomUUID } from 'node:crypto';
 import type { INestApplication } from '@nestjs/common';
 import { inArray } from 'drizzle-orm';
 import request from 'supertest';
@@ -14,6 +15,8 @@ import { DB } from './shared/db/db.module.js';
 import { users } from './shared/db/schema.js';
 
 const hasDb = Boolean(process.env.DATABASE_URL);
+/** Local dates are checked against UTC today (−2 / +1 days); UTC today is always inside. */
+const localDate = new Date().toISOString().slice(0, 10);
 const run = Date.now().toString(36);
 
 interface Planned {
@@ -48,6 +51,7 @@ describe.skipIf(!hasDb)('progress', () => {
       .post('/api/me/programs')
       .set(auth)
       .send({
+        startedOn: localDate,
         programId: street.id,
         variant: 'strength',
         bodyweightKg: 80,
@@ -78,6 +82,8 @@ describe.skipIf(!hasDb)('progress', () => {
       .post('/api/me/workouts')
       .set(auth)
       .send({
+        clientId: randomUUID(),
+        performedOn: localDate,
         userProgramId: today.userProgram.id,
         sessionId: today.sessionId,
         readiness: opts.readiness ?? 'green',
@@ -195,24 +201,29 @@ describe.skipIf(!hasDb)('progress', () => {
     const auth = await startUser('weight');
     const pullBefore = (await http.get('/api/me/today').set(auth).expect(200)).body.exercises[0];
 
+    const yesterday = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
     await http
       .post('/api/me/body-metrics')
       .set(auth)
-      .send({ weightKg: 81, measuredOn: '2026-10-01' })
+      .send({ weightKg: 81, measuredOn: yesterday })
       .expect(204);
-    await http.post('/api/me/body-metrics').set(auth).send({ weightKg: 79.5 }).expect(204);
+    // Today's entry replaces the 80 from the start (one value per day, the last one).
+    await http
+      .post('/api/me/body-metrics')
+      .set(auth)
+      .send({ weightKg: 79.5, measuredOn: localDate })
+      .expect(204);
     const all = (await http.get('/api/me/body-metrics').set(auth).expect(200)).body;
     expect(all.map((m: { weightKg: number }) => m.weightKg)).toEqual([81, 79.5]);
-    const october = (
+    const oneDay = (
       await http
         .get('/api/me/body-metrics')
-        .query({ from: '2026-10-01', to: '2026-10-01' })
+        .query({ from: yesterday, to: yesterday })
         .set(auth)
         .expect(200)
     ).body;
-    expect(october).toEqual([{ measuredOn: '2026-10-01', weightKg: 81 }]);
+    expect(oneDay).toEqual([{ measuredOn: yesterday, weightKg: 81 }]);
 
-    // The total load stays, so the added weight grows by what the body lost (80 → 79,5).
     const pullAfter = (await http.get('/api/me/today').set(auth).expect(200)).body.exercises[0];
     // Today is planned on the new body weight: added weight = total − 79,5 (rounded to 1,25 kg,
     // so a 0,5 kg change may leave the added weight itself the same).

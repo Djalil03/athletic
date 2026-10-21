@@ -8,7 +8,7 @@ import {
   useAddBodyMetric,
 } from '@/shared/api';
 import { currentLocale } from '@/shared/i18n';
-import { errorText, formatKg, parseDecimal } from '@/shared/lib';
+import { errorText, formatKg, localIsoDate, parseDecimal } from '@/shared/lib';
 import { Button, TextField, toast } from '@/shared/ui';
 
 /**
@@ -31,7 +31,7 @@ export function LogBodyWeight({ latest }: { latest: number | null }) {
     }
     setInvalid(false);
     const ok = await add
-      .mutateAsync({ data: { weightKg } })
+      .mutateAsync({ data: { weightKg, measuredOn: localIsoDate() } })
       .then(() => true)
       .catch(() => false);
     if (!ok) return;

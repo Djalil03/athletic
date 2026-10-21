@@ -8,5 +8,6 @@
 
 export interface BodyMetricInputDto {
   weightKg: number;
-  measuredOn?: string;
+  /** The athlete's local date, YYYY-MM-DD, within UTC today −2 / +1 days */
+  measuredOn: string;
 }

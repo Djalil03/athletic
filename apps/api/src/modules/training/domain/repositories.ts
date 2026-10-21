@@ -2,12 +2,14 @@ import type { Readiness } from '@athletic/core';
 import type { Id } from '../../../shared/kernel/index.js';
 import type { ResultOutcome } from './one-rep-max.js';
 import type { NewUserProgram, UserProgram } from './user-program.js';
-import type { WorkoutLog } from './workout-log.js';
+import type { ExerciseResult, WorkoutLog } from './workout-log.js';
 
 export interface UserProgramRepository {
   /** The most recently started active programme. */
   findActive(userId: Id): Promise<UserProgram | null>;
   findOwned(userId: Id, id: Id): Promise<UserProgram | null>;
+  /** findOwned with the row locked until the transaction ends (SELECT … FOR UPDATE). */
+  lockOwned(userId: Id, id: Id): Promise<UserProgram | null>;
   listActive(userId: Id): Promise<UserProgram[]>;
   create(program: NewUserProgram): Promise<UserProgram>;
   /** Persists position and status. */
@@ -40,6 +42,15 @@ export interface BodyMetricRepository {
 export interface WorkoutRepository {
   /** The workout with its sets and per-exercise results; returns the workout id. */
   add(userId: Id, log: WorkoutLog): Promise<Id>;
+  /** A workout already recorded under this idempotency key, with its stored results. */
+  findByClientId(userId: Id, clientId: Id): Promise<RecordedWorkout | null>;
+}
+
+export interface RecordedWorkout {
+  workoutId: Id;
+  sessionId: Id | null;
+  /** In the order they were logged. */
+  results: ExerciseResult[];
 }
 
 export interface TrainingRepositories {

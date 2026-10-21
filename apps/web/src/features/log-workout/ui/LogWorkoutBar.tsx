@@ -1,5 +1,6 @@
 import type { Readiness } from '@athletic/core';
 import { useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ExerciseEntry } from '@/entities/workout';
 import {
@@ -10,7 +11,7 @@ import {
   type TodayDto,
   type WorkoutResultDto,
 } from '@/shared/api';
-import { errorText, parseDecimal } from '@/shared/lib';
+import { errorText, localIsoDate, parseDecimal } from '@/shared/lib';
 import { Button, ErrorNote } from '@/shared/ui';
 
 /** What the result screen needs to know about each exercise of the session. */
@@ -29,7 +30,8 @@ interface Props {
 
 /**
  * Sends the sets marked done. The server recomputes the plan and checks the session;
- * exercises with no done sets are left out.
+ * exercises with no done sets are left out. The clientId is made once per opened workout, so a
+ * retry after a dropped connection is recognised and recorded only once (task 007).
  */
 export function LogWorkoutBar({
   plan,
@@ -42,6 +44,7 @@ export function LogWorkoutBar({
   const { t } = useTranslation();
   const log = useLogWorkout();
   const qc = useQueryClient();
+  const [clientId] = useState(() => crypto.randomUUID());
 
   const submit = async () => {
     if (!readiness) {
@@ -61,6 +64,8 @@ export function LogWorkoutBar({
     const res = await log
       .mutateAsync({
         data: {
+          clientId,
+          performedOn: localIsoDate(),
           userProgramId: plan.userProgram.id,
           sessionId: plan.sessionId,
           readiness,

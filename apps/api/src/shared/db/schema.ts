@@ -290,6 +290,9 @@ export const workouts = pgTable(
       .references(() => users.id, { onDelete: 'cascade' }),
     userProgramId: uuid().references(() => userPrograms.id, { onDelete: 'set null' }),
     sessionId: uuid().references(() => programSessions.id, { onDelete: 'set null' }),
+    /** Idempotency key made by the client when the workout is opened (task 007). */
+    clientId: uuid().notNull(),
+    /** The athlete's local date, sent by the client. */
     performedOn: date().notNull(),
     readiness: readinessEnum().notNull(),
     block: integer(),
@@ -298,7 +301,10 @@ export const workouts = pgTable(
     notes: text(),
     createdAt: createdAt(),
   },
-  (t) => [index('workouts_user_date_idx').on(t.userId, t.performedOn)],
+  (t) => [
+    index('workouts_user_date_idx').on(t.userId, t.performedOn),
+    uniqueIndex('workouts_user_client_unique').on(t.userId, t.clientId),
+  ],
 );
 
 export const setLogs = pgTable(

@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { CatalogModule } from '../catalog/index.js';
 import { AddBodyMetric } from './application/add-body-metric.use-case.js';
+import { Clock } from './application/clock.js';
 import { GetActiveProgram } from './application/get-active-program.use-case.js';
 import { GetOneRepMaxHistory } from './application/get-one-rep-max-history.use-case.js';
 import { GetTodayPlan } from './application/get-today-plan.use-case.js';
@@ -29,6 +30,7 @@ import { TrainingController } from './interface/http/training.controller.js';
     { provide: TRAINING_UNIT_OF_WORK, useClass: DrizzleTrainingUnitOfWork },
     { provide: PROGRESS_READER, useClass: DrizzleProgressReader },
     catalogReaderProvider,
+    Clock,
     SessionPlanner,
     ProgramContexts,
     AddBodyMetric,

@@ -11,6 +11,8 @@ import type { StartProgramDtoChoices } from './startProgramDtoChoices';
 export interface StartProgramDto {
   programId: string;
   variant: string;
+  /** The athlete's local date, YYYY-MM-DD, within UTC today −2 / +1 days */
+  startedOn: string;
   /** Needed for weighted pull-ups / dips */
   bodyweightKg?: number;
   oneRepMaxes?: OneRepMaxInputDto[];

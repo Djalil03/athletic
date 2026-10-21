@@ -12,6 +12,7 @@ import {
   IsOptional,
   IsString,
   IsUUID,
+  Matches,
   Max,
   Min,
   ValidateNested,
@@ -21,6 +22,10 @@ import { CycleWeekDto, ExerciseDto, SetModifiersDto } from '../../../catalog/ind
 // ---------------------------------------------------------------------------
 // Inputs
 // ---------------------------------------------------------------------------
+
+/** YYYY-MM-DD only: a calendar date, not a moment (the athlete's local date, task 007). */
+const LOCAL_DATE = /^\d{4}-\d{2}-\d{2}$/;
+const LOCAL_DATE_HINT = "The athlete's local date, YYYY-MM-DD, within UTC today −2 / +1 days";
 
 export class SetInputDto {
   @ApiProperty({ description: 'Weight on the bar / belt, kg (added weight for pull-ups and dips)' })
@@ -49,6 +54,11 @@ export class StartProgramDto {
   @ApiProperty() @IsUUID() programId: string;
   @ApiProperty({ example: 'strength' }) @IsString() variant: string;
 
+  @ApiProperty({ example: '2026-10-21', description: LOCAL_DATE_HINT })
+  @Matches(LOCAL_DATE)
+  @IsDateString()
+  startedOn: string;
+
   @ApiPropertyOptional({ description: 'Needed for weighted pull-ups / dips' })
   @IsOptional()
   @IsNumber()
@@ -76,7 +86,10 @@ export class StartProgramDto {
 
 export class BodyMetricInputDto {
   @ApiProperty() @IsNumber() @Min(20) @Max(300) weightKg: number;
-  @ApiPropertyOptional({ example: '2026-10-21' }) @IsOptional() @IsDateString() measuredOn?: string;
+  @ApiProperty({ example: '2026-10-21', description: LOCAL_DATE_HINT })
+  @Matches(LOCAL_DATE)
+  @IsDateString()
+  measuredOn: string;
 }
 
 export class LoggedExerciseDto {
@@ -94,10 +107,19 @@ export class LoggedExerciseDto {
 }
 
 export class LogWorkoutDto {
+  @ApiProperty({
+    description: 'Idempotency key: made once when the workout is opened, sent again on retries',
+  })
+  @IsUUID()
+  clientId: string;
+
   @ApiProperty() @IsUUID() userProgramId: string;
   @ApiProperty() @IsUUID() sessionId: string;
   @ApiProperty({ enum: READINESS_VALUES }) @IsIn(READINESS_VALUES) readiness: Readiness;
-  @ApiPropertyOptional() @IsOptional() @IsDateString() performedOn?: string;
+  @ApiProperty({ example: '2026-10-21', description: LOCAL_DATE_HINT })
+  @Matches(LOCAL_DATE)
+  @IsDateString()
+  performedOn: string;
   @ApiPropertyOptional() @IsOptional() @IsNumber() @Min(20) @Max(300) bodyweightKg?: number;
   @ApiPropertyOptional() @IsOptional() @IsString() notes?: string;
 

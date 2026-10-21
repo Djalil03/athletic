@@ -28,6 +28,9 @@ export const en: Messages = {
     program_in_use: 'People run this programme — it can’t be deleted',
     program_not_found: 'Programme not found',
     exercise_not_found: 'Exercise not found',
+    client_id_reused: 'This workout was already recorded by another send. Refresh the page',
+    performed_on_out_of_range:
+      'Check the date and time on your device: the date is too far from today',
     invalid_cursor: "Couldn't load the history. Refresh the page",
     generic: "That didn't work. Check your connection and try again",
   },

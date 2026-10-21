@@ -12,6 +12,9 @@ const KNOWN = [
   'program_in_use',
   'program_not_found',
   'exercise_not_found',
+  'invalid_cursor',
+  'client_id_reused',
+  'performed_on_out_of_range',
 ] as const;
 
 /** API error codes → human text in the current language. */

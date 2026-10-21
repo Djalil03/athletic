@@ -2,12 +2,15 @@
  * End-to-end: register → start the streetlifting programme → today's plan → log workouts.
  * Needs a migrated + seeded database (DATABASE_URL); skipped otherwise.
  */
+import { randomUUID } from 'node:crypto';
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from './app.js';
 
 const hasDb = Boolean(process.env.DATABASE_URL);
+/** Local dates are checked against UTC today (−2 / +1 days); UTC today is always inside. */
+const localDate = new Date().toISOString().slice(0, 10);
 
 describe.skipIf(!hasDb)('training loop', () => {
   let app: INestApplication;
@@ -66,6 +69,7 @@ describe.skipIf(!hasDb)('training loop', () => {
       .post('/api/me/programs')
       .set(auth)
       .send({
+        startedOn: localDate,
         programId: street.id,
         variant: 'strength',
         bodyweightKg: 80,
@@ -90,6 +94,8 @@ describe.skipIf(!hasDb)('training loop', () => {
       .post('/api/me/workouts')
       .set(auth)
       .send({
+        clientId: randomUUID(),
+        performedOn: localDate,
         userProgramId: today.userProgram.id,
         sessionId: today.sessionId,
         readiness: 'green',
@@ -121,6 +127,8 @@ describe.skipIf(!hasDb)('training loop', () => {
       .post('/api/me/workouts')
       .set(auth)
       .send({
+        clientId: randomUUID(),
+        performedOn: localDate,
         userProgramId: today.userProgram.id,
         sessionId: today.sessionId,
         readiness: 'green',
@@ -135,6 +143,8 @@ describe.skipIf(!hasDb)('training loop', () => {
       .post('/api/me/workouts')
       .set(auth)
       .send({
+        clientId: randomUUID(),
+        performedOn: localDate,
         userProgramId: dayB.userProgram.id,
         sessionId: dayB.sessionId,
         readiness: 'red',
@@ -168,6 +178,8 @@ describe.skipIf(!hasDb)('training loop', () => {
       .post('/api/me/workouts')
       .set(auth)
       .send({
+        clientId: randomUUID(),
+        performedOn: localDate,
         userProgramId: legs.userProgram.id,
         sessionId: legs.sessionId,
         readiness: 'orange',

@@ -3,6 +3,7 @@
  * on their next session without losing their choices. Everything this test creates is removed
  * in afterAll. Needs a migrated + seeded database (DATABASE_URL); skipped otherwise.
  */
+import { randomUUID } from 'node:crypto';
 import type { INestApplication } from '@nestjs/common';
 import { eq, inArray } from 'drizzle-orm';
 import request from 'supertest';
@@ -13,6 +14,8 @@ import { DB } from './shared/db/db.module.js';
 import { exercises, programs, users } from './shared/db/schema.js';
 
 const hasDb = Boolean(process.env.DATABASE_URL);
+/** Local dates are checked against UTC today (−2 / +1 days); UTC today is always inside. */
+const localDate = new Date().toISOString().slice(0, 10);
 const run = Date.now().toString(36);
 
 describe.skipIf(!hasDb)('admin catalogue', () => {
@@ -237,6 +240,7 @@ describe.skipIf(!hasDb)('admin catalogue', () => {
       .post('/api/me/programs')
       .set(user)
       .send({
+        startedOn: localDate,
         programId,
         variant: 'strength',
         bodyweightKg: 80,
@@ -290,6 +294,8 @@ describe.skipIf(!hasDb)('admin catalogue', () => {
         .post('/api/me/workouts')
         .set(user)
         .send({
+          clientId: randomUUID(),
+          performedOn: localDate,
           userProgramId: t.userProgram.id,
           sessionId: t.sessionId,
           readiness: 'green',
@@ -318,6 +324,8 @@ describe.skipIf(!hasDb)('admin catalogue', () => {
       .post('/api/me/workouts')
       .set(user)
       .send({
+        clientId: randomUUID(),
+        performedOn: localDate,
         userProgramId: legs.userProgram.id,
         sessionId: legs.sessionId,
         readiness: 'green',

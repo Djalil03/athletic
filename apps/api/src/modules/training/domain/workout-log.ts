@@ -19,6 +19,8 @@ export interface LoggedExercise {
 }
 
 export interface WorkoutInput {
+  /** Idempotency key from the client: one key, one workout (task 007). */
+  clientId: Id;
   sessionId: Id;
   readiness: Readiness;
   performedOn: string;
@@ -52,6 +54,7 @@ export interface ExerciseResult {
  */
 export class WorkoutLog {
   private constructor(
+    readonly clientId: Id,
     readonly userProgramId: Id,
     readonly sessionId: Id,
     readonly performedOn: string,
@@ -124,6 +127,7 @@ export class WorkoutLog {
 
     const { block, week } = userProgram.position;
     return new WorkoutLog(
+      input.clientId,
       userProgram.id,
       input.sessionId,
       input.performedOn,

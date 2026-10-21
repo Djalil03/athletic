@@ -9,10 +9,13 @@ import type { LoggedExerciseDto } from './loggedExerciseDto';
 import type { LogWorkoutDtoReadiness } from './logWorkoutDtoReadiness';
 
 export interface LogWorkoutDto {
+  /** Idempotency key: made once when the workout is opened, sent again on retries */
+  clientId: string;
   userProgramId: string;
   sessionId: string;
   readiness: LogWorkoutDtoReadiness;
-  performedOn?: string;
+  /** The athlete's local date, YYYY-MM-DD, within UTC today −2 / +1 days */
+  performedOn: string;
   bodyweightKg?: number;
   notes?: string;
   exercises: LoggedExerciseDto[];

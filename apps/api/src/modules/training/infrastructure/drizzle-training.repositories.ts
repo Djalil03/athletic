@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, desc, eq, inArray } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray } from 'drizzle-orm';
 import type { Db, DbOrTx } from '../../../shared/db/client.js';
 import { DB } from '../../../shared/db/db.module.js';
 import {
@@ -12,11 +12,13 @@ import {
   workouts,
 } from '../../../shared/db/schema.js';
 import type { Id } from '../../../shared/kernel/index.js';
+import { ClientIdReusedError } from '../domain/errors.js';
 import type {
   BodyMetricRepository,
   OneRepMaxOrigin,
   OneRepMaxRecord,
   OneRepMaxRepository,
+  RecordedWorkout,
   TrainingRepositories,
   TrainingUnitOfWork,
   UserProgramRepository,
@@ -54,6 +56,15 @@ class DrizzleUserProgramRepository implements UserProgramRepository {
     const row = await this.db.query.userPrograms.findFirst({
       where: and(eq(userPrograms.id, id), eq(userPrograms.userId, userId)),
     });
+    return row ? toUserProgram(row) : null;
+  }
+
+  async lockOwned(userId: Id, id: Id): Promise<UserProgram | null> {
+    const [row] = await this.db
+      .select()
+      .from(userPrograms)
+      .where(and(eq(userPrograms.id, id), eq(userPrograms.userId, userId)))
+      .for('update');
     return row ? toUserProgram(row) : null;
   }
 
@@ -146,6 +157,7 @@ class DrizzleWorkoutRepository implements WorkoutRepository {
       .insert(workouts)
       .values({
         userId,
+        clientId: log.clientId,
         userProgramId: log.userProgramId,
         sessionId: log.sessionId,
         performedOn: log.performedOn,
@@ -155,7 +167,16 @@ class DrizzleWorkoutRepository implements WorkoutRepository {
         bodyweightKg: log.bodyweightKg,
         notes: log.notes,
       })
-      .returning({ id: workouts.id });
+      .returning({ id: workouts.id })
+      .catch((e: unknown) => {
+        // The unique (user_id, client_id) index: the key was already used (for another programme;
+        // the same programme is caught earlier under its row lock).
+        const err = e as { code?: string; cause?: { code?: string } };
+        if ((err.cause?.code ?? err.code) === '23505') {
+          throw new ClientIdReusedError();
+        }
+        throw e;
+      });
     if (log.sets.length) {
       await this.db.insert(setLogs).values(log.sets.map((s) => ({ ...s, workoutId: workout.id })));
     }
@@ -165,6 +186,29 @@ class DrizzleWorkoutRepository implements WorkoutRepository {
         .values(log.results.map((r, position) => ({ ...r, position, workoutId: workout.id })));
     }
     return workout.id;
+  }
+
+  async findByClientId(userId: Id, clientId: Id): Promise<RecordedWorkout | null> {
+    const workout = await this.db.query.workouts.findFirst({
+      where: and(eq(workouts.userId, userId), eq(workouts.clientId, clientId)),
+    });
+    if (!workout) return null;
+    const results = await this.db
+      .select()
+      .from(workoutExerciseResults)
+      .where(eq(workoutExerciseResults.workoutId, workout.id))
+      .orderBy(asc(workoutExerciseResults.position));
+    return {
+      workoutId: workout.id,
+      sessionId: workout.sessionId,
+      results: results.map((r) => ({
+        exerciseId: r.exerciseId,
+        outcome: r.outcome,
+        missedReps: r.missedReps,
+        oneRepMaxBefore: r.oneRepMaxBefore,
+        oneRepMaxAfter: r.oneRepMaxAfter,
+      })),
+    };
   }
 }
 

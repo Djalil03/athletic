@@ -5,10 +5,12 @@
 // dated back from today, one every 1–2 days; mostly done, some near misses and misses, readiness
 // varies. A finished programme is started again (keeping the 1RMs). Repeatable: same email →
 // same pattern (a seeded generator), appended after the user's existing history.
+import { randomUUID } from 'node:crypto';
 import { NestFactory } from '@nestjs/core';
 import { and, eq, gte, sql } from 'drizzle-orm';
 import { buildAppModule } from '../app.js';
 import { AddBodyMetric } from '../modules/training/application/add-body-metric.use-case.js';
+import { Clock } from '../modules/training/application/clock.js';
 import { GetTodayPlan } from '../modules/training/application/get-today-plan.use-case.js';
 import { LogWorkout } from '../modules/training/application/log-workout.use-case.js';
 import { StartProgram } from '../modules/training/application/start-program.use-case.js';
@@ -50,6 +52,11 @@ const start = app.get(StartProgram);
 const today = app.get(GetTodayPlan);
 const log = app.get(LogWorkout);
 const bodyMetric = app.get(AddBodyMetric);
+// Client dates are checked against today (−2 / +1 days): the made-up history moves the clock
+// to the day of each workout instead.
+const clock = app.get(Clock);
+let clockDay = '';
+clock.utcToday = () => clockDay;
 
 const user = await db.query.users.findFirst({
   where: sql`lower(${users.email}) = ${email.trim().toLowerCase()}`,
@@ -72,6 +79,7 @@ const slugs = new Map(
 const gaps = Array.from({ length: count }, () => (rnd() < 0.5 ? 1 : 2));
 let day = gaps.reduce((a, b) => a + b, 0);
 const firstDay = isoDay(daysAgo(day + 1));
+clockDay = firstDay;
 let bodyweight = 81 + rnd() * 2;
 
 const startProgram = async (withOneRepMaxes: boolean) => {
@@ -81,6 +89,7 @@ const startProgram = async (withOneRepMaxes: boolean) => {
     {
       programId: street.id,
       variant: 'strength',
+      startedOn: clockDay,
       bodyweightKg: Math.round(bodyweight * 10) / 10,
       oneRepMaxes: withOneRepMaxes
         ? [
@@ -111,6 +120,7 @@ let logged = 0;
 for (const gap of gaps) {
   day -= gap;
   const performedOn = isoDay(daysAgo(day + 1));
+  clockDay = performedOn;
   let view = await today.execute(user.id, 'ru');
   if (!view) {
     await startProgram(false);
@@ -126,6 +136,7 @@ for (const gap of gaps) {
   await log.execute(
     user.id,
     {
+      clientId: randomUUID(),
       userProgramId: view.userProgram.id,
       sessionId: view.plan.sessionId,
       readiness,

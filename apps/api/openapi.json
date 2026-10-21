@@ -999,7 +999,17 @@
         },
         "responses": {
           "200": {
-            "description": "",
+            "description": "Already recorded under this clientId: nothing written, the same answer again",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkoutResultDto"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Recorded",
             "content": {
               "application/json": {
                 "schema": {
@@ -2602,11 +2612,13 @@
           },
           "measuredOn": {
             "type": "string",
-            "example": "2026-10-21"
+            "example": "2026-10-21",
+            "description": "The athlete's local date, YYYY-MM-DD, within UTC today −2 / +1 days"
           }
         },
         "required": [
-          "weightKg"
+          "weightKg",
+          "measuredOn"
         ]
       },
       "OneRepMaxDto": {
@@ -2674,6 +2686,11 @@
             "type": "string",
             "example": "strength"
           },
+          "startedOn": {
+            "type": "string",
+            "example": "2026-10-21",
+            "description": "The athlete's local date, YYYY-MM-DD, within UTC today −2 / +1 days"
+          },
           "bodyweightKg": {
             "type": "number",
             "description": "Needed for weighted pull-ups / dips"
@@ -2694,7 +2711,8 @@
         },
         "required": [
           "programId",
-          "variant"
+          "variant",
+          "startedOn"
         ]
       },
       "CyclePositionDto": {
@@ -2920,6 +2938,10 @@
       "LogWorkoutDto": {
         "type": "object",
         "properties": {
+          "clientId": {
+            "type": "string",
+            "description": "Idempotency key: made once when the workout is opened, sent again on retries"
+          },
           "userProgramId": {
             "type": "string"
           },
@@ -2935,7 +2957,9 @@
             ]
           },
           "performedOn": {
-            "type": "string"
+            "type": "string",
+            "example": "2026-10-21",
+            "description": "The athlete's local date, YYYY-MM-DD, within UTC today −2 / +1 days"
           },
           "bodyweightKg": {
             "type": "number"
@@ -2951,9 +2975,11 @@
           }
         },
         "required": [
+          "clientId",
           "userProgramId",
           "sessionId",
           "readiness",
+          "performedOn",
           "exercises"
         ]
       },

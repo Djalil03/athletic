@@ -89,3 +89,19 @@ export class InvalidCursorError extends DomainError {
     super('invalid_cursor');
   }
 }
+
+/** The same idempotency key came with a different session (task 007). */
+export class ClientIdReusedError extends DomainError {
+  readonly kind = 'conflict';
+  constructor() {
+    super('client_id_reused');
+  }
+}
+
+/** A client date too far from today: local dates are trusted within −2 / +1 days of UTC. */
+export class PerformedOnOutOfRangeError extends DomainError {
+  readonly kind = 'invalid';
+  constructor() {
+    super('performed_on_out_of_range');
+  }
+}

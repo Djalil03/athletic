@@ -1,6 +1,6 @@
 import type { Locale } from '@athletic/core';
-import { Body, Controller, Get, HttpCode, Param, Post, Put } from '@nestjs/common';
-import { ApiBearerAuth, ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import { Body, Controller, Get, HttpCode, Param, Post, Put, Res } from '@nestjs/common';
+import { ApiBearerAuth, ApiCreatedResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { CurrentUser, type AuthUser } from '../../../../shared/http/auth.js';
 import { RequestLocale } from '../../../../shared/http/locale.js';
 import { AddBodyMetric } from '../../application/add-body-metric.use-case.js';
@@ -101,12 +101,19 @@ export class TrainingController {
   }
 
   @Post('workouts')
-  @ApiOkResponse({ type: WorkoutResultDto })
+  @ApiCreatedResponse({ type: WorkoutResultDto, description: 'Recorded' })
+  @ApiOkResponse({
+    type: WorkoutResultDto,
+    description: 'Already recorded under this clientId: nothing written, the same answer again',
+  })
   async logWorkout(
     @CurrentUser() user: AuthUser,
     @Body() dto: LogWorkoutDto,
     @RequestLocale() locale: Locale,
+    @Res({ passthrough: true }) res: { status(code: number): unknown },
   ): Promise<WorkoutResultDto> {
-    return toWorkoutResultDto(await this.log.execute(user.id, dto, locale));
+    const { view, replayed } = await this.log.execute(user.id, dto, locale);
+    if (replayed) res.status(200);
+    return toWorkoutResultDto(view);
   }
 }

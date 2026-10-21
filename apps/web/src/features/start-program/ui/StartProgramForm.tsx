@@ -3,7 +3,7 @@ import { useNavigate } from '@tanstack/react-router';
 import { useMemo, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getGetTodayQueryKey, useStartProgram, type ProgramDetailDto } from '@/shared/api';
-import { errorText, parseDecimal } from '@/shared/lib';
+import { errorText, localIsoDate, parseDecimal } from '@/shared/lib';
 import { Button, Card, ErrorNote, SegmentedControl, TextField } from '@/shared/ui';
 import { periodisedLifts } from '../model/periodised-lifts';
 
@@ -44,6 +44,7 @@ export function StartProgramForm({ program: p }: { program: ProgramDetailDto }) 
         data: {
           programId: p.id,
           variant: chosen,
+          startedOn: localIsoDate(),
           bodyweightKg: bw > 0 ? bw : undefined,
           oneRepMaxes,
         },

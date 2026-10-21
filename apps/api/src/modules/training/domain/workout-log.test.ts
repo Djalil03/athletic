@@ -15,6 +15,7 @@ const BODYWEIGHT = 80;
 
 const record = (plan: SessionPlan, exercises: LoggedExercise[], sessionId = plan.sessionId) =>
   WorkoutLog.record(userProgram(), plan, {
+    clientId: 'client-1',
     sessionId,
     readiness: 'green',
     performedOn: '2026-10-21',
@@ -105,6 +106,7 @@ describe('WorkoutLog.record', () => {
     // The weight was picked by eye, so the squat 1RM (150) only goes up, never down.
     const swapTo = (plan: SessionPlan, load: number) =>
       WorkoutLog.record(b, plan, {
+        clientId: 'client-2',
         sessionId: plan.sessionId,
         readiness: 'orange',
         performedOn: '2026-10-21',
