@@ -117,6 +117,15 @@ export const kk: Messages = {
     variants: 'Нұсқалар',
     variantsHint: 'Мысалы strength және volume — әр жаттығудың әр нұсқаға өз ережесі бар',
     addVariant: 'Нұсқа қосу',
+    progression: 'Прогрессия', // вычитка
+    progressionWaveReview: 'Толқын қорытындысы — спортшы қосымшаны өзі шешеді', // вычитка
+    progressionNone: 'Қосымшасыз', // вычитка
+    increments: 'Қосымшалар, кг', // вычитка
+    incrementNew: 'Жаңа қосымша, кг', // вычитка
+    addIncrement: 'Қосу', // вычитка
+    removeIncrement: '{{kg}} кг алып тастау', // вычитка
+    reviewMark: 'Қорытынды', // вычитка
+    reviewHint: 'Спортшы қосымшаны шешеді: {{list}} кг', // вычитка
     removeVariant: '{{v}} нұсқасын алып тастау',
     newVariant: 'Жаңа нұсқа',
     weeksPerBlock: 'Блоктағы апта саны',
@@ -212,6 +221,10 @@ export const kk: Messages = {
     min_greater_than_max: '«Бастап» мәні «дейін» мәнінен үлкен',
     percent_out_of_range: 'Пайыз — 30-дан 100-ге дейін',
     intensity_out_of_range: 'Қарқындылық — 0,5-тен 1,2-ге дейін',
+    not_a_multiple: '1,25 кг-ға еселі', // вычитка
+    not_positive: 'Нөлден үлкен', // вычитка
+    not_ascending: 'Өсу ретімен', // вычитка
+    missing_method: 'Прогрессияны таңдаңыз', // вычитка
   },
   catalog: {
     muscle: {

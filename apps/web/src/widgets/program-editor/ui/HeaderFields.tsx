@@ -1,8 +1,9 @@
 import { useTranslation } from 'react-i18next';
-import { withVariants, type ProgramForm } from '@/entities/program';
+import { errorsUnder, withVariants, type ProgramForm } from '@/entities/program';
 import type { FieldErrors } from '@/shared/lib';
 import { Button, Field, FieldError, SelectField, TranslatedField } from '@/shared/ui';
 import { useFieldMessages } from '../lib/errors';
+import { ProgressionField } from './ProgressionField';
 
 interface Props {
   value: ProgramForm;
@@ -10,7 +11,7 @@ interface Props {
   errors: FieldErrors;
 }
 
-/** Slug, tier, sport, variants, cycle length, name and description. */
+/** Slug, tier, sport, variants with their progression method, cycle length, name and description. */
 export function HeaderFields({ value: f, onChange, errors }: Props) {
   const { t } = useTranslation();
   const { msg, perLocale } = useFieldMessages(errors);
@@ -67,10 +68,15 @@ export function HeaderFields({ value: f, onChange, errors }: Props) {
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-1 text-sm text-ink-muted">{t('programForm.variants')}</legend>
         <p className="text-xs text-ink-muted">{t('programForm.variantsHint')}</p>
-        <div className="flex flex-wrap items-start gap-2">
+        <div className="grid gap-3">
           {f.variants.map((v, i) => (
-            <div key={i} className="flex flex-col gap-1">
-              <div className="flex items-center gap-1 rounded-xl border border-line bg-surface-sunken pl-3">
+            <div
+              key={i}
+              role="group"
+              aria-label={v}
+              className="flex flex-col gap-3 rounded-2xl border border-line p-4"
+            >
+              <div className="flex items-center gap-1 self-start rounded-xl border border-line bg-surface-sunken pl-3">
                 <input
                   aria-label={`${t('programForm.variants')} ${String(i + 1)}`}
                   value={v}
@@ -104,8 +110,15 @@ export function HeaderFields({ value: f, onChange, errors }: Props) {
                 )}
               </div>
               <FieldError>{msg(`variants.${String(i)}`)}</FieldError>
+              <ProgressionField
+                value={f.progression[v]}
+                onChange={(m) => set('progression', { ...f.progression, [v]: m })}
+                errors={errorsUnder(errors, `progression.${v}`)}
+              />
             </div>
           ))}
+        </div>
+        <div>
           <Button
             type="button"
             variant="secondary"

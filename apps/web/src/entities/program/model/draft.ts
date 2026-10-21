@@ -1,4 +1,11 @@
-import { LOCALES, parseRuleError, validateRule, type ProgressionRule } from '@athletic/core';
+import {
+  LOCALES,
+  parseRuleError,
+  validateRule,
+  type ProgramProgression,
+  type ProgressionMethod,
+  type ProgressionRule,
+} from '@athletic/core';
 import type { AdminProgramDto, ProgramInputDto } from '@/shared/api';
 import { emptyText, textOf, type FieldErrors, type LocalizedText } from '@/shared/lib';
 
@@ -10,6 +17,15 @@ import { emptyText, textOf, type FieldErrors, type LocalizedText } from '@/share
 
 export type RuleType = ProgressionRule['type'];
 export const RULE_TYPES: RuleType[] = ['repWave', 'blockStep', 'straight', 'percentWeeks'];
+
+export type ProgressionType = ProgressionMethod['type'];
+export const PROGRESSION_TYPES: ProgressionType[] = ['waveReview', 'none'];
+/** What a variant switched to the wave review starts with (the SPEC's default). */
+export const DEFAULT_INCREMENTS = [2.5, 5];
+
+/** A method of each type; a variant switched back to the wave review gets the default steps. */
+export const defaultMethod = (type: ProgressionType): ProgressionMethod =>
+  type === 'waveReview' ? { type, increments: DEFAULT_INCREMENTS } : { type };
 
 export interface SlotForm {
   uid: string;
@@ -39,6 +55,8 @@ export interface ProgramForm {
   tier: 'author' | 'base';
   sport: string;
   variants: string[];
+  /** How the 1RM grows, per variant: a method for each of `variants`. */
+  progression: ProgramProgression;
   weeksPerBlock: number;
   blocks: number;
   name: LocalizedText;
@@ -97,6 +115,7 @@ export const emptyProgram = (): ProgramForm => ({
   tier: 'author',
   sport: '',
   variants: ['strength'],
+  progression: { strength: { type: 'none' } },
   weeksPerBlock: 4,
   blocks: 3,
   name: emptyText(),
@@ -109,6 +128,7 @@ export const programFormOf = (p: AdminProgramDto): ProgramForm => ({
   tier: p.tier,
   sport: p.sport,
   variants: p.variants,
+  progression: p.progression as ProgramProgression,
   weeksPerBlock: p.weeksPerBlock,
   blocks: p.blocks,
   name: textOf(p.translations, 'name'),
@@ -139,6 +159,10 @@ export const programInputOf = (f: ProgramForm): ProgramInputDto => ({
   tier: f.tier,
   sport: f.sport.trim(),
   variants: f.variants,
+  // Always sent, one per variant: the server keeps no method the editor did not show.
+  progression: Object.fromEntries(
+    f.variants.map((v) => [v, f.progression[v] ?? defaultMethod('none')]),
+  ),
   weeksPerBlock: f.weeksPerBlock,
   blocks: f.blocks,
   translations: LOCALES.map((locale) => ({
@@ -215,7 +239,8 @@ export function errorsUnder(errors: FieldErrors, prefix: string): FieldErrors {
 
 /**
  * The programme's variants change: each new variant says which old one its rules come from
- * (`from`; null = copy the first variant's). Renaming keeps a rule, removing drops it.
+ * (`from`; null = copy the first variant's). Renaming keeps a rule and the progression method,
+ * removing drops them; a new variant starts without increments (`none`).
  */
 export function withVariants(
   f: ProgramForm,
@@ -233,6 +258,12 @@ export function withVariants(
   return {
     ...f,
     variants: next.map((v) => v.name),
+    progression: Object.fromEntries(
+      next.map(({ name, from }) => [
+        name,
+        (from !== null ? f.progression[from] : undefined) ?? defaultMethod('none'),
+      ]),
+    ),
     sessions: f.sessions.map((s) => ({
       ...s,
       exercises: s.exercises.map((e) => ({ ...e, rules: remap(e.rules) })),

@@ -1,3 +1,4 @@
+import type { ProgramProgression } from '@athletic/core';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { errorsUnder, type SlotForm } from '@/entities/program';
@@ -18,6 +19,8 @@ interface Props {
   isFirst: boolean;
   isLast: boolean;
   variants: string[];
+  /** The programme's methods: a main slot of a wave-review variant shows the reviews. */
+  progression: ProgramProgression;
   shape: { blocks: number; weeksPerBlock: number };
   exercises: ExerciseOption[];
   /** Relative to the slot. */
@@ -34,6 +37,7 @@ export function SlotEditor({
   isFirst,
   isLast,
   variants,
+  progression,
   shape,
   exercises,
   errors,
@@ -45,6 +49,9 @@ export function SlotEditor({
   const set = <K extends keyof SlotForm>(key: K, v: SlotForm[K]) => onChange({ ...s, [key]: v });
   const exercise = exercises.find((e) => e.id === s.exerciseId);
   const rule = s.rules[shown];
+  const method = progression[shown];
+  // Only main lifts are reviewed; an accessory's 1RM never changes.
+  const reviews = s.role === 'main' && method?.type === 'waveReview' ? method.increments : null;
   const iconButton =
     'grid size-9 place-items-center rounded-full text-ink-muted hover:bg-surface-sunken hover:text-ink disabled:opacity-30';
 
@@ -203,7 +210,7 @@ export function SlotEditor({
               onChange={(r) => set('rules', { ...s.rules, [shown]: r })}
               errors={errorsUnder(errors, `rules.${shown}`)}
             />
-            <CyclePreview rule={rule} shape={shape} exercise={exercise} />
+            <CyclePreview rule={rule} shape={shape} exercise={exercise} reviews={reviews} />
           </div>
         )}
       </div>

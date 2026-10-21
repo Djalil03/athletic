@@ -236,6 +236,7 @@ function SessionCard({
             index={i}
             value={slot}
             variants={program.variants}
+            progression={program.progression}
             shape={shape}
             exercises={exercises}
             errors={errorsUnder(errors, `exercises.${String(i)}`)}

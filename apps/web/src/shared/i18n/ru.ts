@@ -107,6 +107,15 @@ export const ru = {
     variantsHint:
       'Например strength и volume — у каждого упражнения своё правило на каждый вариант',
     addVariant: 'Добавить вариант',
+    progression: 'Прогрессия',
+    progressionWaveReview: 'Итог волны — атлет решает о прибавке',
+    progressionNone: 'Без прибавок',
+    increments: 'Прибавки, кг',
+    incrementNew: 'Новая прибавка, кг',
+    addIncrement: 'Добавить',
+    removeIncrement: 'Убрать {{kg}} кг',
+    reviewMark: 'Итог',
+    reviewHint: 'Атлет решает о прибавке: {{list}} кг',
     removeVariant: 'Убрать вариант {{v}}',
     newVariant: 'Новый вариант',
     weeksPerBlock: 'Недель в блоке',
@@ -202,6 +211,10 @@ export const ru = {
     min_greater_than_max: '«От» больше, чем «до»',
     percent_out_of_range: 'Процент — от 30 до 100',
     intensity_out_of_range: 'Интенсивность — от 0,5 до 1,2',
+    not_a_multiple: 'Кратно 1,25 кг',
+    not_positive: 'Больше нуля',
+    not_ascending: 'По возрастанию',
+    missing_method: 'Выберите прогрессию',
   },
   catalog: {
     muscle: {
