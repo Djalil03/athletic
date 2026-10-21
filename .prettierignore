@@ -5,3 +5,6 @@ apps/web/src/shared/api/generated
 apps/api/openapi.json
 apps/api/drizzle
 storybook-static
+# Design sources and their verbatim copies: approved as they are.
+docs/design
+packages/tokens/src
