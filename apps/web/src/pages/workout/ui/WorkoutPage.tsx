@@ -1,7 +1,8 @@
 import { Link, useNavigate } from '@tanstack/react-router';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { LoggedExercises } from '@/features/log-workout';
+import { RememberChangesSheet } from '@/features/remember-changes';
 import { useGetTodaySession, type WorkoutResultDto } from '@/shared/api';
 import { errorText } from '@/shared/lib';
 import { Button, ErrorNote, Spinner, toast } from '@/shared/ui';
@@ -23,16 +24,24 @@ export function WorkoutPage({ sessionId }: { sessionId: string }) {
   const navigate = useNavigate();
   const day = useGetTodaySession(sessionId);
   const [logged, setLogged] = useState<Logged | null>(null);
+  // "Запомнить в программе?" goes over the result once, then is gone (021).
+  const [asked, setAsked] = useState(false);
+  const closeSheet = useCallback(() => setAsked(true), []);
 
   if (logged) {
     return (
-      <WorkoutResult
-        result={logged.result}
-        exercises={logged.exercises}
-        position={logged.position}
-        loggedSessionId={sessionId}
-        onDone={() => void navigate({ to: '/' })}
-      />
+      <>
+        <WorkoutResult
+          result={logged.result}
+          exercises={logged.exercises}
+          position={logged.position}
+          loggedSessionId={sessionId}
+          onDone={() => void navigate({ to: '/' })}
+        />
+        {!asked && (
+          <RememberChangesSheet workoutId={logged.result.workoutId} onClose={closeSheet} />
+        )}
+      </>
     );
   }
   if (day.isPending) return <Spinner />;

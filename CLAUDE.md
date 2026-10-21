@@ -55,7 +55,7 @@ widgets/    app-shell (шапка, меню профиля, BottomNav), admin-sh
             workout-result, program-editor (переиспользуемый редактор шаблона: админка, потом конструктор)
 features/   auth, select-language, select-theme, start-program, rate-readiness (ReadinessLights),
             log-set (SetRow, LowerHint — подсказка снижения), log-workout, advance-week, edit-workout
-            (выбор упражнения), rest-timer, workout-draft
+            (выбор упражнения), rest-timer, workout-draft, remember-changes, program-version
 entities/   session (пользователь и токены), cycle (цвет фазы, позиция в волне), one-rep-max (шкала),
             workout (тетрадь: модель тренировки и её правки), program (модель черновика для редактора), exercise (форма, справочники)
 shared/     api (http.ts + generated), ui (кит 006 + формы 002), lib (cn, formatKg, parseDecimal,

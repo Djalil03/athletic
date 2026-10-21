@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ProgramVersionCard } from '@/features/program-version';
 import { useListPrograms, type ProgramSummaryDto } from '@/shared/api';
 import { errorText } from '@/shared/lib';
 import { ErrorNote, SegmentedControl, Spinner } from '@/shared/ui';
@@ -24,6 +25,8 @@ export function ProgramsPage() {
   return (
     <div className="flex flex-col gap-6">
       <h1 className="display m-0">{t('programs.title')}</h1>
+      {/* The running programme as the athlete changed it, if they did (021). */}
+      <ProgramVersionCard />
       {tiers.length > 1 && tier && (
         <SegmentedControl
           label={t('programs.tiers')}

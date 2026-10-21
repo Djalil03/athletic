@@ -41,6 +41,9 @@ export default defineConfig([
       './src/features/edit-workout/**',
       './src/features/rest-timer/**',
       './src/features/workout-draft/**',
+      // Task 021: the sheet after a workout and the athlete's version on the programmes page.
+      './src/features/remember-changes/**',
+      './src/features/program-version/**',
     ],
     rules: { 'fsd/insignificant-slice': 'off' },
   },
