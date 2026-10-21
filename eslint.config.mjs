@@ -48,6 +48,48 @@ export default defineConfig(
     },
   },
   {
+    // DDD layers of the API: the domain is plain TypeScript on top of @athletic/core.
+    files: ['apps/api/src/modules/*/domain/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            { group: ['@nestjs/*'], message: 'domain/ is framework-free.' },
+            { group: ['drizzle-orm', 'drizzle-orm/*'], message: 'domain/ knows no database.' },
+            { group: ['express'], message: 'domain/ knows no HTTP.' },
+            {
+              group: ['**/application/**', '**/infrastructure/**', '**/interface/**', '*.dto.js'],
+              message: 'domain/ depends only on @athletic/core and shared/kernel.',
+            },
+            {
+              group: ['**/shared/*', '!**/shared/kernel', '**/shared/*/**', '!**/shared/kernel/**'],
+              message: 'From shared/ the domain may use kernel only.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    // Use cases work through domain ports; Drizzle and HTTP stay in infrastructure / interface.
+    files: ['apps/api/src/modules/*/application/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            { group: ['drizzle-orm', 'drizzle-orm/*', 'express'], message: 'Use a domain port.' },
+            {
+              group: ['**/infrastructure/**', '**/interface/**', '**/shared/db/**', '*.dto.js'],
+              message: 'application/ depends on domain ports, not on adapters or DTOs.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     // Response bodies from supertest are `any`; indexed access needs `!` under noUncheckedIndexedAccess.
     files: ['**/*.test.ts'],
     rules: {

@@ -1,0 +1,83 @@
+import { DomainError } from '../../../shared/kernel/index.js';
+import type { Id } from '../../../shared/kernel/index.js';
+
+export class ProgramNotFoundError extends DomainError {
+  readonly kind = 'notFound';
+  constructor() {
+    super('program_not_found');
+  }
+}
+
+export class UnknownVariantError extends DomainError {
+  readonly kind = 'invalid';
+  constructor() {
+    super('unknown_variant');
+  }
+}
+
+export class UserProgramNotFoundError extends DomainError {
+  readonly kind = 'notFound';
+  constructor() {
+    super('user_program_not_found');
+  }
+}
+
+export class ProgramHasNoSessionsError extends DomainError {
+  readonly kind = 'notFound';
+  constructor() {
+    super('program_has_no_sessions');
+  }
+}
+
+/** The slot has no progression rule at all. */
+export class NoRuleError extends DomainError {
+  readonly kind = 'notFound';
+  constructor(slotId: Id) {
+    super(`no_rule:${slotId}`);
+  }
+}
+
+export class UnknownExerciseError extends DomainError {
+  readonly kind = 'invalid';
+  constructor(exerciseId: Id) {
+    super(`unknown_exercise:${exerciseId}`);
+  }
+}
+
+export class RepsOutOfRangeError extends DomainError {
+  readonly kind = 'invalid';
+  constructor() {
+    super('reps_out_of_range');
+  }
+}
+
+/** Weighted pull-ups / dips are computed from body weight, and there is none yet. */
+export class BodyweightRequiredError extends DomainError {
+  readonly kind = 'invalid';
+  constructor() {
+    super('bodyweight_required');
+  }
+}
+
+/** The client logged a session other than the one the server plans next (stale screen). */
+export class NotCurrentSessionError extends DomainError {
+  readonly kind = 'invalid';
+  constructor() {
+    super('not_the_current_session');
+  }
+}
+
+export class UnknownSessionExerciseError extends DomainError {
+  readonly kind = 'invalid';
+  constructor(slotId: Id) {
+    super(`unknown_session_exercise:${slotId}`);
+  }
+}
+
+/** Logged an exercise that is neither the slot's exercise nor one of its alternatives. */
+export class ExerciseNotAllowedError extends DomainError {
+  readonly kind = 'invalid';
+  constructor() {
+    super('exercise_not_allowed_here');
+  }
+}

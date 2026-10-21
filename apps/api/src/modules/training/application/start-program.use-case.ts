@@ -1,0 +1,53 @@
+import type { Locale } from '@athletic/core';
+import { Inject, Injectable } from '@nestjs/common';
+import { isoToday, type Id } from '../../../shared/kernel/index.js';
+import { CATALOG_READER, type CatalogReader } from '../domain/catalog-reader.port.js';
+import { TRAINING_UNIT_OF_WORK, type TrainingUnitOfWork } from '../domain/repositories.js';
+import { UserProgram } from '../domain/user-program.js';
+import { SetOneRepMaxes, type OneRepMaxInput } from './set-one-rep-maxes.use-case.js';
+import type { UserProgramView } from './views.js';
+
+export interface StartProgramInput {
+  programId: Id;
+  variant: string;
+  /** Needed for weighted pull-ups / dips. */
+  bodyweightKg?: number;
+  oneRepMaxes?: OneRepMaxInput[];
+  /** sessionExerciseId → chosen exerciseId for "of choice" slots. */
+  choices?: Record<Id, Id>;
+}
+
+/** Starts a programme; one already running is abandoned. All or nothing. */
+@Injectable()
+export class StartProgram {
+  constructor(
+    @Inject(TRAINING_UNIT_OF_WORK) private readonly uow: TrainingUnitOfWork,
+    @Inject(CATALOG_READER) private readonly catalog: CatalogReader,
+    private readonly setOneRepMaxes: SetOneRepMaxes,
+  ) {}
+
+  async execute(userId: Id, input: StartProgramInput, locale: Locale): Promise<UserProgramView> {
+    const template = await this.catalog.programTemplate(input.programId, locale);
+    UserProgram.assertStartable(template, userId, input.variant);
+
+    const userProgram = await this.uow.transaction(async (repos) => {
+      if (input.bodyweightKg) {
+        await repos.bodyMetrics.add(userId, input.bodyweightKg, isoToday());
+      }
+      for (const running of await repos.userPrograms.listActive(userId)) {
+        running.abandon();
+        await repos.userPrograms.save(running);
+      }
+      const created = await repos.userPrograms.create({
+        userId,
+        programId: input.programId,
+        variant: input.variant,
+        startedOn: isoToday(),
+        choices: input.choices ?? {},
+      });
+      await this.setOneRepMaxes.execute(userId, input.oneRepMaxes ?? [], repos);
+      return created;
+    });
+    return { userProgram, template: template! };
+  }
+}

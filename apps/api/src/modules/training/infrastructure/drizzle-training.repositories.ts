@@ -1,0 +1,182 @@
+import { Inject, Injectable } from '@nestjs/common';
+import { and, desc, eq, inArray } from 'drizzle-orm';
+import type { Db, DbOrTx } from '../../../shared/db/client.js';
+import { DB } from '../../../shared/db/db.module.js';
+import {
+  bodyMetrics,
+  oneRepMaxes,
+  setLogs,
+  userPrograms,
+  workouts,
+} from '../../../shared/db/schema.js';
+import type { Id } from '../../../shared/kernel/index.js';
+import type {
+  BodyMetricRepository,
+  OneRepMaxRecord,
+  OneRepMaxRepository,
+  TrainingRepositories,
+  TrainingUnitOfWork,
+  UserProgramRepository,
+  WorkoutRepository,
+} from '../domain/repositories.js';
+import { UserProgram, type NewUserProgram } from '../domain/user-program.js';
+import type { WorkoutLog } from '../domain/workout-log.js';
+
+const toUserProgram = (row: typeof userPrograms.$inferSelect): UserProgram =>
+  UserProgram.restore({
+    id: row.id,
+    userId: row.userId,
+    programId: row.programId,
+    variant: row.variant,
+    startedOn: row.startedOn,
+    block: row.currentBlock,
+    week: row.currentWeek,
+    nextSessionPosition: row.nextSessionPosition,
+    choices: row.choices,
+    status: row.status,
+  });
+
+class DrizzleUserProgramRepository implements UserProgramRepository {
+  constructor(private readonly db: DbOrTx) {}
+
+  async findActive(userId: Id): Promise<UserProgram | null> {
+    const row = await this.db.query.userPrograms.findFirst({
+      where: and(eq(userPrograms.userId, userId), eq(userPrograms.status, 'active')),
+      orderBy: desc(userPrograms.createdAt),
+    });
+    return row ? toUserProgram(row) : null;
+  }
+
+  async findOwned(userId: Id, id: Id): Promise<UserProgram | null> {
+    const row = await this.db.query.userPrograms.findFirst({
+      where: and(eq(userPrograms.id, id), eq(userPrograms.userId, userId)),
+    });
+    return row ? toUserProgram(row) : null;
+  }
+
+  async listActive(userId: Id): Promise<UserProgram[]> {
+    const rows = await this.db.query.userPrograms.findMany({
+      where: and(eq(userPrograms.userId, userId), eq(userPrograms.status, 'active')),
+    });
+    return rows.map(toUserProgram);
+  }
+
+  async create(program: NewUserProgram): Promise<UserProgram> {
+    const [row] = await this.db.insert(userPrograms).values(program).returning();
+    return toUserProgram(row);
+  }
+
+  async save(program: UserProgram): Promise<void> {
+    const s = program.snapshot();
+    await this.db
+      .update(userPrograms)
+      .set({
+        nextSessionPosition: s.nextSessionPosition,
+        currentWeek: s.week,
+        currentBlock: s.block,
+        status: s.status,
+      })
+      .where(eq(userPrograms.id, s.id));
+  }
+}
+
+class DrizzleOneRepMaxRepository implements OneRepMaxRepository {
+  constructor(private readonly db: DbOrTx) {}
+
+  async list(userId: Id): Promise<OneRepMaxRecord[]> {
+    const rows = await this.db.query.oneRepMaxes.findMany({
+      where: eq(oneRepMaxes.userId, userId),
+    });
+    return rows.map((r) => ({ exerciseId: r.exerciseId, value: r.value, updatedAt: r.updatedAt }));
+  }
+
+  async forExercises(userId: Id, exerciseIds: readonly Id[]): Promise<Map<Id, number>> {
+    if (exerciseIds.length === 0) return new Map();
+    const rows = await this.db.query.oneRepMaxes.findMany({
+      where: and(
+        eq(oneRepMaxes.userId, userId),
+        inArray(oneRepMaxes.exerciseId, [...new Set(exerciseIds)]),
+      ),
+    });
+    return new Map(rows.map((r) => [r.exerciseId, r.value]));
+  }
+
+  async upsert(userId: Id, exerciseId: Id, value: number): Promise<void> {
+    await this.db
+      .insert(oneRepMaxes)
+      .values({ userId, exerciseId, value })
+      .onConflictDoUpdate({
+        target: [oneRepMaxes.userId, oneRepMaxes.exerciseId],
+        set: { value, updatedAt: new Date() },
+      });
+  }
+}
+
+class DrizzleBodyMetricRepository implements BodyMetricRepository {
+  constructor(private readonly db: DbOrTx) {}
+
+  async add(userId: Id, weightKg: number, measuredOn: string): Promise<void> {
+    await this.db.insert(bodyMetrics).values({ userId, weightKg, measuredOn });
+  }
+
+  async latest(userId: Id): Promise<number | null> {
+    const row = await this.db.query.bodyMetrics.findFirst({
+      where: eq(bodyMetrics.userId, userId),
+      orderBy: [desc(bodyMetrics.measuredOn), desc(bodyMetrics.createdAt)],
+    });
+    return row?.weightKg ?? null;
+  }
+}
+
+class DrizzleWorkoutRepository implements WorkoutRepository {
+  constructor(private readonly db: DbOrTx) {}
+
+  async add(userId: Id, log: WorkoutLog): Promise<Id> {
+    const [workout] = await this.db
+      .insert(workouts)
+      .values({
+        userId,
+        userProgramId: log.userProgramId,
+        sessionId: log.sessionId,
+        performedOn: log.performedOn,
+        readiness: log.readiness,
+        block: log.block,
+        week: log.week,
+        bodyweightKg: log.bodyweightKg,
+        notes: log.notes,
+      })
+      .returning({ id: workouts.id });
+    if (log.sets.length) {
+      await this.db.insert(setLogs).values(log.sets.map((s) => ({ ...s, workoutId: workout.id })));
+    }
+    return workout.id;
+  }
+}
+
+class DrizzleTrainingRepositories implements TrainingRepositories {
+  readonly userPrograms: UserProgramRepository;
+  readonly oneRepMaxes: OneRepMaxRepository;
+  readonly bodyMetrics: BodyMetricRepository;
+  readonly workouts: WorkoutRepository;
+
+  constructor(db: DbOrTx) {
+    this.userPrograms = new DrizzleUserProgramRepository(db);
+    this.oneRepMaxes = new DrizzleOneRepMaxRepository(db);
+    this.bodyMetrics = new DrizzleBodyMetricRepository(db);
+    this.workouts = new DrizzleWorkoutRepository(db);
+  }
+}
+
+@Injectable()
+export class DrizzleTrainingUnitOfWork
+  extends DrizzleTrainingRepositories
+  implements TrainingUnitOfWork
+{
+  constructor(@Inject(DB) private readonly db: Db) {
+    super(db);
+  }
+
+  transaction<T>(work: (repos: TrainingRepositories) => Promise<T>): Promise<T> {
+    return this.db.transaction((tx) => work(new DrizzleTrainingRepositories(tx)));
+  }
+}

@@ -8,7 +8,7 @@ import { Public } from './shared/http/auth.js';
 import { CONFIG, loadConfig, type AppConfig } from './shared/config/config.js';
 import { DomainErrorFilter } from './shared/http/domain-error.filter.js';
 import { DbModule } from './shared/db/db.module.js';
-import { TrainingModule } from './training/training.module.js';
+import { TrainingModule } from './modules/training/index.js';
 
 @Controller('health')
 class HealthController {

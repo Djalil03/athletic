@@ -1,0 +1,112 @@
+import type { Locale } from '@athletic/core';
+import { Body, Controller, Get, HttpCode, Param, Post, Put } from '@nestjs/common';
+import { ApiBearerAuth, ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import { CurrentUser, type AuthUser } from '../../../../shared/http/auth.js';
+import { RequestLocale } from '../../../../shared/http/locale.js';
+import { AddBodyMetric } from '../../application/add-body-metric.use-case.js';
+import { GetActiveProgram } from '../../application/get-active-program.use-case.js';
+import { GetTodayPlan } from '../../application/get-today-plan.use-case.js';
+import { GetUserProgram } from '../../application/get-user-program.use-case.js';
+import { ListOneRepMaxes } from '../../application/list-one-rep-maxes.use-case.js';
+import { LogWorkout } from '../../application/log-workout.use-case.js';
+import { SetOneRepMaxes } from '../../application/set-one-rep-maxes.use-case.js';
+import { StartProgram } from '../../application/start-program.use-case.js';
+import { toOneRepMaxDto, toTodayDto, toUserProgramDto, toWorkoutResultDto } from './mappers.js';
+import {
+  BodyMetricInputDto,
+  LogWorkoutDto,
+  OneRepMaxDto,
+  OneRepMaxInputDto,
+  StartProgramDto,
+  TodayDto,
+  UserProgramDto,
+  WorkoutResultDto,
+} from './training.dto.js';
+
+@ApiTags('me')
+@ApiBearerAuth()
+@Controller('me')
+export class TrainingController {
+  constructor(
+    private readonly bodyMetric: AddBodyMetric,
+    private readonly oneRepMaxes: ListOneRepMaxes,
+    private readonly setOneRepMaxes: SetOneRepMaxes,
+    private readonly start: StartProgram,
+    private readonly active: GetActiveProgram,
+    private readonly userProgram: GetUserProgram,
+    private readonly today: GetTodayPlan,
+    private readonly log: LogWorkout,
+  ) {}
+
+  @Post('body-metrics')
+  @HttpCode(204)
+  addBodyMetric(@CurrentUser() user: AuthUser, @Body() dto: BodyMetricInputDto): Promise<void> {
+    return this.bodyMetric.execute(user.id, dto.weightKg, dto.measuredOn);
+  }
+
+  @Get('one-rep-maxes')
+  @ApiOkResponse({ type: [OneRepMaxDto] })
+  async listOneRepMaxes(@CurrentUser() user: AuthUser): Promise<OneRepMaxDto[]> {
+    return (await this.oneRepMaxes.execute(user.id)).map(toOneRepMaxDto);
+  }
+
+  @Put('one-rep-maxes')
+  @ApiOkResponse({ type: [OneRepMaxDto] })
+  async setOneRepMax(
+    @CurrentUser() user: AuthUser,
+    @Body() dto: OneRepMaxInputDto,
+  ): Promise<OneRepMaxDto[]> {
+    await this.setOneRepMaxes.execute(user.id, [dto]);
+    return (await this.oneRepMaxes.execute(user.id)).map(toOneRepMaxDto);
+  }
+
+  @Post('programs')
+  @ApiOkResponse({ type: UserProgramDto })
+  async startProgram(
+    @CurrentUser() user: AuthUser,
+    @Body() dto: StartProgramDto,
+    @RequestLocale() locale: Locale,
+  ): Promise<UserProgramDto> {
+    return toUserProgramDto(await this.start.execute(user.id, dto, locale));
+  }
+
+  @Get('programs/active')
+  @ApiOkResponse({ type: UserProgramDto, description: 'null when no programme is running' })
+  async activeProgram(
+    @CurrentUser() user: AuthUser,
+    @RequestLocale() locale: Locale,
+  ): Promise<UserProgramDto | null> {
+    const view = await this.active.execute(user.id, locale);
+    return view ? toUserProgramDto(view) : null;
+  }
+
+  @Get('programs/:id')
+  @ApiOkResponse({ type: UserProgramDto })
+  async getUserProgram(
+    @CurrentUser() user: AuthUser,
+    @Param('id') id: string,
+    @RequestLocale() locale: Locale,
+  ): Promise<UserProgramDto> {
+    return toUserProgramDto(await this.userProgram.execute(user.id, id, locale));
+  }
+
+  @Get('today')
+  @ApiOkResponse({ type: TodayDto, description: 'null when no programme is running' })
+  async getToday(
+    @CurrentUser() user: AuthUser,
+    @RequestLocale() locale: Locale,
+  ): Promise<TodayDto | null> {
+    const view = await this.today.execute(user.id, locale);
+    return view ? toTodayDto(view) : null;
+  }
+
+  @Post('workouts')
+  @ApiOkResponse({ type: WorkoutResultDto })
+  async logWorkout(
+    @CurrentUser() user: AuthUser,
+    @Body() dto: LogWorkoutDto,
+    @RequestLocale() locale: Locale,
+  ): Promise<WorkoutResultDto> {
+    return toWorkoutResultDto(await this.log.execute(user.id, dto, locale));
+  }
+}
