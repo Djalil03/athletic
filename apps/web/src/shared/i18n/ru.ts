@@ -51,6 +51,11 @@ export const ru = {
     sections: 'Разделы',
   },
   adminUi: {
+    draft: 'Черновик',
+    publishProgram: 'Опубликовать',
+    unpublishProgram: 'Снять с публикации',
+    publishedToast: 'Опубликовано',
+    unpublishedToast: 'Снято с публикации',
     tabReview: 'Вычитка',
     tabCatalog: 'Каталог',
     tabUser: 'Пользовательские',
@@ -121,6 +126,17 @@ export const ru = {
     hide: 'Скрыть',
   },
   programForm: {
+    catalog: 'Каталог',
+    catalogHint:
+      'По этим полям программу находят в каталоге и в подборе. Для публикации нужны цель, опыт атлета и дни.',
+    goal: 'Цель',
+    level: 'Опыт атлета',
+    notSet: 'Не выбрано',
+    days: 'Дней в неделю',
+    daysHint: 'Отметьте все варианты программы, например 3 и 6',
+    sessionMinutes: 'Длительность тренировки, мин',
+    equipment: 'Оборудование',
+    fitsIf: 'Подходит, если…',
     header: 'Программа',
     slug: 'Slug',
     slugHint: 'Латиница, цифры и дефис — адрес страницы старта',
@@ -675,6 +691,8 @@ export const ru = {
     done: 'Готово',
   },
   programs: {
+    goal: { mass: 'Масса', strength: 'Сила', fitness: 'Форма', sport: 'Вид спорта' },
+    level: { novice: 'Новичок', intermediate: 'Средний', advanced: 'Опытный' },
     tiers: 'Уровень программ',
     startCta: 'Начать программу',
     cycleLabel: 'Волна цикла программы «{{name}}»',

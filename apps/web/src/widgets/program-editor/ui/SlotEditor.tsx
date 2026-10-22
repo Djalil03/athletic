@@ -1,4 +1,4 @@
-import type { ProgramProgression } from '@athletic/core';
+import { isOneRepMaxRule, type ProgramProgression } from '@athletic/core';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { errorsUnder, type SlotForm } from '@/entities/program';
@@ -231,7 +231,10 @@ export function SlotEditor({
               onChange={(r) => set('rules', { ...s.rules, [shown]: r })}
               errors={errorsUnder(errors, `rules.${shown}`)}
             />
-            <CyclePreview rule={rule} shape={shape} exercise={exercise} reviews={reviews} />
+            {/* A weight rule has no wave to preview: the same week again and again (031). */}
+            {isOneRepMaxRule(rule) && (
+              <CyclePreview rule={rule} shape={shape} exercise={exercise} reviews={reviews} />
+            )}
           </div>
         )}
       </div>

@@ -1,5 +1,8 @@
 import {
   DEFAULT_PROGRESSION_SETTINGS,
+  type Equipment,
+  type ProgramGoal,
+  type ProgramLevel,
   type ProgramProgression,
   type ProgressionRule,
 } from '@athletic/core';
@@ -55,8 +58,19 @@ export interface SeedProgram {
   blocks: number;
   /** How the 1RM changes, per variant (task 009). */
   progression: ProgramProgression;
-  ru: { name: string; description: string };
-  en: { name: string; description: string };
+  /** The catalogue card and the pick (task 033). */
+  meta: {
+    goal: ProgramGoal;
+    level: ProgramLevel;
+    daysPerWeek: number[];
+    sessionMinutes: number;
+    equipment: Equipment[];
+    /** The admin publishes the rest after reading them through (task 034). */
+    published: boolean;
+  };
+  ru: { name: string; description: string; fitsIf?: string };
+  en: { name: string; description: string; fitsIf?: string };
+  kk?: { name: string; description: string; fitsIf?: string };
   sessions: { key: string; ru: string; en: string; exercises: SeedSessionExercise[] }[];
 }
 
@@ -72,6 +86,14 @@ export const STREETLIFTING: SeedProgram = {
   progression: {
     strength: { type: 'waveReview', increments: [...DEFAULT_PROGRESSION_SETTINGS.increments] },
     volume: { type: 'none' },
+  },
+  meta: {
+    goal: 'sport',
+    level: 'intermediate',
+    daysPerWeek: [5],
+    sessionMinutes: 75,
+    equipment: [],
+    published: true,
   },
   ru: {
     name: 'Стритлифтинг',

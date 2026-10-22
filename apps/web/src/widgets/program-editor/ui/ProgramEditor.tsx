@@ -1,5 +1,6 @@
 import type { ProgramForm } from '@/entities/program';
 import type { FieldErrors } from '@/shared/lib';
+import { CatalogFields } from './CatalogFields';
 import { HeaderFields } from './HeaderFields';
 import { SessionList } from './SessionList';
 import type { ExerciseOption } from './types';
@@ -22,6 +23,7 @@ export function ProgramEditor({ value, onChange, errors, exercises }: Props) {
   return (
     <div className="flex flex-col gap-6">
       <HeaderFields value={value} onChange={onChange} errors={errors} />
+      <CatalogFields value={value} onChange={onChange} errors={errors} />
       <SessionList value={value} onChange={onChange} errors={errors} exercises={exercises} />
     </div>
   );

@@ -43,6 +43,7 @@ import {
   GetAdminProgram,
   ListAdminPrograms,
   ReplaceProgram,
+  SetProgramPublished,
 } from '../../application/admin/program-admin.use-cases.js';
 import type { ProgramDraftInput } from '../../domain/program-draft.js';
 import {
@@ -55,6 +56,7 @@ import {
   InvalidDraftDto,
   ProgramInUseDto,
   ProgramInputDto,
+  PublishProgramDto,
   TranslationPatchDto,
 } from './admin-catalog.dto.js';
 
@@ -93,7 +95,14 @@ const toProgramDraft = (dto: ProgramInputDto): ProgramDraftInput => ({
     locale: t.locale,
     name: t.name,
     description: t.description ?? null,
+    fitsIf: t.fitsIf ?? null,
   })),
+  // Left out: stays as it is (completeDraft).
+  goal: dto.goal,
+  level: dto.level,
+  daysPerWeek: dto.daysPerWeek,
+  sessionMinutes: dto.sessionMinutes,
+  equipment: dto.equipment,
   sessions: dto.sessions.map((s) => ({
     id: s.id ?? null,
     key: s.key,
@@ -157,6 +166,7 @@ const toProgramDto = (p: AdminProgramView): AdminProgramDto => ({
     locale: t.locale,
     name: t.name,
     description: t.description,
+    fitsIf: t.fitsIf,
   })),
   sessions: p.sessions.map((s) => ({
     id: s.id,
@@ -174,6 +184,12 @@ const toProgramDto = (p: AdminProgramView): AdminProgramDto => ({
       modifiers: e.modifiers,
     })),
   })),
+  goal: p.goal,
+  level: p.level,
+  daysPerWeek: p.daysPerWeek,
+  sessionMinutes: p.sessionMinutes,
+  equipment: p.equipment,
+  published: p.published,
   activeUsers: p.activeUsers,
   missingLocales: p.missingLocales,
 });
@@ -273,6 +289,7 @@ export class AdminProgramsController {
     private readonly create: CreateProgram,
     private readonly replace: ReplaceProgram,
     private readonly remove: DeleteProgram,
+    private readonly publication: SetProgramPublished,
   ) {}
 
   @Get()
@@ -302,6 +319,19 @@ export class AdminProgramsController {
     @Body() dto: ProgramInputDto,
   ): Promise<AdminProgramDto> {
     return toProgramDto(await this.replace.execute(id, toProgramDraft(dto)));
+  }
+
+  @Put(':id/published')
+  @ApiOkResponse({ type: AdminProgramDto })
+  @ApiBadRequestResponse({
+    type: InvalidDraftDto,
+    description: 'Publishing without goal, level, days',
+  })
+  async setProgramPublished(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: PublishProgramDto,
+  ): Promise<AdminProgramDto> {
+    return toProgramDto(await this.publication.execute(id, dto.published));
   }
 
   @Delete(':id')

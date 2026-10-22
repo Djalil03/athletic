@@ -1,6 +1,10 @@
 import {
   CYCLE_PHASES,
+  DAYS_ANSWERS,
   EQUIPMENT,
+  EXPERIENCE_ANSWERS,
+  PROGRAM_GOALS,
+  PROGRAM_LEVELS,
   EXERCISE_CATEGORIES,
   EXERCISE_LEVELS,
   FORCES,
@@ -16,11 +20,14 @@ import {
   type Mechanic,
   type Muscle,
   type MuscleGroup,
+  type ProgramGoal,
+  type ProgramLevel,
   type ProgressionMethodType,
 } from '@athletic/core';
 import { ApiExtraModels, ApiProperty, ApiPropertyOptional, getSchemaPath } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
 import {
+  Allow,
   IsArray,
   IsBoolean,
   IsIn,
@@ -223,6 +230,53 @@ export class ProgramSummaryDto {
   @ApiProperty() weeksPerBlock: number;
   @ApiProperty() blocks: number;
   @ApiProperty() sessionsPerWeek: number;
+  @ApiPropertyOptional({ enum: PROGRAM_GOALS, nullable: true }) goal: ProgramGoal | null;
+  @ApiPropertyOptional({ enum: PROGRAM_LEVELS, nullable: true }) level: ProgramLevel | null;
+  @ApiProperty({ type: [Number] }) daysPerWeek: number[];
+  @ApiPropertyOptional({ type: Number, nullable: true }) sessionMinutes: number | null;
+  @ApiProperty({ type: [String] }) equipment: string[];
+  @ApiProperty({
+    description: 'In the catalogue for everyone; false = a draft only the admin sees',
+  })
+  published: boolean;
+  @ApiPropertyOptional({ type: String, nullable: true, description: '«Подходит, если…»' })
+  fitsIf: string | null;
+}
+
+/** GET /programs filters (task 033). */
+export class ProgramQueryDto {
+  @ApiPropertyOptional({ enum: PROGRAM_GOALS }) @IsOptional() @IsIn(PROGRAM_GOALS) goal?: string;
+  @ApiPropertyOptional({ enum: PROGRAM_LEVELS })
+  @IsOptional()
+  @IsIn(PROGRAM_LEVELS)
+  level?: string;
+  @ApiPropertyOptional({ description: 'A way with this many days a week' })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  days?: number;
+}
+
+/** The three answers of «Подобрать программу»; checked by the server (400 invalid_answers). */
+export class RecommendInputDto {
+  @ApiProperty({ enum: PROGRAM_GOALS }) @Allow() goal: string;
+  @ApiPropertyOptional({ example: 'streetlifting', description: 'For goal = sport' })
+  @Allow()
+  sport?: string;
+  @ApiProperty({ enum: DAYS_ANSWERS }) @Allow() days: string;
+  @ApiProperty({ enum: EXPERIENCE_ANSWERS, description: 'under1 / 1to3 / over3 years' })
+  @Allow()
+  experience: string;
+}
+
+export class RecommendationDto {
+  @ApiProperty({ type: ProgramSummaryDto }) program: ProgramSummaryDto;
+  @ApiPropertyOptional({
+    enum: ['daysAndLevel', 'days', 'level', 'goal'],
+    nullable: true,
+    description: 'Why the first one fits best; null for the others',
+  })
+  reason: 'daysAndLevel' | 'days' | 'level' | 'goal' | null;
 }
 
 export class PauseDto {

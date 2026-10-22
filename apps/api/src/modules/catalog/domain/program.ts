@@ -1,4 +1,10 @@
-import type { Locale, ProgramProgression, ProgressionRule } from '@athletic/core';
+import type {
+  Locale,
+  ProgramGoal,
+  ProgramLevel,
+  ProgramProgression,
+  ProgressionRule,
+} from '@athletic/core';
 import type { Id } from '../../../shared/kernel/index.js';
 
 /** author = the owner's own programmes, base = proven programmes by sport, custom = built by a user. */
@@ -16,6 +22,8 @@ export interface ProgramTranslation {
   locale: Locale;
   name: string;
   description: string | null;
+  /** «Подходит, если…» on the catalogue card (task 033). */
+  fitsIf: string | null;
 }
 
 /** One exercise slot of a session template. */
@@ -59,6 +67,14 @@ export interface ProgramHeader {
   /** null for author and base programmes. */
   ownerId: Id | null;
   translations: ProgramTranslation[];
+  /** The catalogue card and the pick (task 033, core ProgramMeta). */
+  goal: ProgramGoal | null;
+  level: ProgramLevel | null;
+  daysPerWeek: number[];
+  sessionMinutes: number | null;
+  equipment: string[];
+  /** Unpublished: only the admin sees it in the catalogue. */
+  published: boolean;
 }
 
 export interface Program extends ProgramHeader {

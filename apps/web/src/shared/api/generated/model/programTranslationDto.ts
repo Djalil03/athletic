@@ -12,4 +12,9 @@ export interface ProgramTranslationDto {
   name: string;
   /** @nullable */
   description?: string | null;
+  /**
+     * «Подходит, если…»
+     * @nullable
+     */
+  fitsIf?: string | null;
 }

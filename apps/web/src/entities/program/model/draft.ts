@@ -3,8 +3,12 @@ import {
   LOCALES,
   parseRuleError,
   selectReviewedSlots,
+  validateProgramMeta,
   validateProgression,
   validateRule,
+  type Equipment,
+  type ProgramGoal,
+  type ProgramLevel,
   type ProgramProgression,
   type ProgressionMethod,
   type ProgressionRule,
@@ -71,6 +75,13 @@ export interface ProgramForm {
   name: LocalizedText;
   description: LocalizedText;
   sessions: SessionForm[];
+  /** The catalogue card and the pick (task 033); publishing needs goal, level and days. */
+  goal: ProgramGoal | null;
+  level: ProgramLevel | null;
+  daysPerWeek: number[];
+  sessionMinutes: number | null;
+  equipment: Equipment[];
+  fitsIf: LocalizedText;
 }
 
 let next = 0;
@@ -134,6 +145,12 @@ export const emptyProgram = (): ProgramForm => ({
   name: emptyText(),
   description: emptyText(),
   sessions: [newSession('A')],
+  goal: null,
+  level: null,
+  daysPerWeek: [],
+  sessionMinutes: null,
+  equipment: [],
+  fitsIf: emptyText(),
 });
 
 export const programFormOf = (p: AdminProgramDto): ProgramForm => ({
@@ -146,6 +163,12 @@ export const programFormOf = (p: AdminProgramDto): ProgramForm => ({
   blocks: p.blocks,
   name: textOf(p.translations, 'name'),
   description: textOf(p.translations, 'description'),
+  goal: p.goal ?? null,
+  level: p.level ?? null,
+  daysPerWeek: p.daysPerWeek,
+  sessionMinutes: p.sessionMinutes ?? null,
+  equipment: p.equipment as Equipment[],
+  fitsIf: textOf(p.translations, 'fitsIf'),
   sessions: p.sessions.map((s) => ({
     uid: uid(),
     id: s.id,
@@ -180,7 +203,13 @@ export const programInputOf = (f: ProgramForm): ProgramInputDto => ({
     locale,
     name: f.name[locale],
     description: f.description[locale] || null,
+    fitsIf: f.fitsIf[locale] || null,
   })),
+  goal: f.goal,
+  level: f.level,
+  daysPerWeek: f.daysPerWeek,
+  sessionMinutes: f.sessionMinutes,
+  equipment: f.equipment,
   sessions: f.sessions.map((s) => ({
     id: s.id,
     key: s.key.trim(),
@@ -219,6 +248,10 @@ export function validateProgramForm(f: ProgramForm): FieldErrors {
   if (!f.name.ru.trim()) add('name.ru', 'required');
   if (f.variants.length === 0) add('variants', 'empty');
   if (f.sessions.length === 0) add('sessions', 'empty');
+  for (const err of validateProgramMeta(f)) {
+    const { path, code } = parseRuleError(err);
+    add(path, code);
+  }
   f.sessions.forEach((s, si) => {
     const sp = `sessions.${String(si)}`;
     if (!s.key.trim()) add(`${sp}.key`, 'invalid_key');

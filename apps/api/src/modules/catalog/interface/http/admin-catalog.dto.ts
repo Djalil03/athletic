@@ -8,6 +8,8 @@ import {
   MECHANICS,
   MOVEMENTS,
   MUSCLES,
+  PROGRAM_GOALS,
+  PROGRAM_LEVELS,
   TRANSLATION_STATUSES,
   type ExerciseCategory,
   type ExerciseLevel,
@@ -15,6 +17,8 @@ import {
   type Force,
   type Locale,
   type Mechanic,
+  type ProgramGoal,
+  type ProgramLevel,
   type TranslationStatus,
 } from '@athletic/core';
 import { ApiExtraModels, ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
@@ -242,6 +246,12 @@ export class ProgramTranslationDto {
   @IsString()
   @MaxLength(4000)
   description: string | null;
+
+  @ApiPropertyOptional({ type: String, nullable: true, description: '«Подходит, если…»' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(400)
+  fitsIf?: string | null;
 }
 
 export class SessionTranslationDto {
@@ -359,6 +369,45 @@ export class ProgramInputDto {
   @ValidateNested({ each: true })
   @Type(() => SessionInputDto)
   sessions: SessionInputDto[];
+
+  @ApiPropertyOptional({
+    enum: PROGRAM_GOALS,
+    nullable: true,
+    description: 'The catalogue (task 033). Left out: stays as it is',
+  })
+  @IsOptional()
+  @IsString()
+  goal?: ProgramGoal | null;
+
+  @ApiPropertyOptional({ enum: PROGRAM_LEVELS, nullable: true })
+  @IsOptional()
+  @IsString()
+  level?: ProgramLevel | null;
+
+  @ApiPropertyOptional({ type: [Number], example: [3, 6], description: 'Ways by days a week' })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(7)
+  @IsInt({ each: true })
+  daysPerWeek?: number[];
+
+  @ApiPropertyOptional({ type: Number, nullable: true, description: 'About how long, minutes' })
+  @IsOptional()
+  @IsInt()
+  sessionMinutes?: number | null;
+
+  @ApiPropertyOptional({ enum: EQUIPMENT, isArray: true, description: 'What the gym needs' })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(EQUIPMENT.length)
+  @IsString({ each: true })
+  equipment?: string[];
+}
+
+export class PublishProgramDto {
+  @ApiProperty({ description: 'true: «Опубликовать»; false: «Снять» (back to a draft)' })
+  @IsBoolean()
+  published: boolean;
 }
 
 export class AdminSlotDto {
@@ -392,6 +441,15 @@ export class AdminProgramDto {
   @ApiProperty(PROGRESSION_SCHEMA) progression: Record<string, ProgressionMethodDto>;
   @ApiProperty({ type: [ProgramTranslationDto] }) translations: ProgramTranslationDto[];
   @ApiProperty({ type: [AdminSessionDto] }) sessions: AdminSessionDto[];
+  @ApiPropertyOptional({ enum: PROGRAM_GOALS, nullable: true }) goal: ProgramGoal | null;
+  @ApiPropertyOptional({ enum: PROGRAM_LEVELS, nullable: true }) level: ProgramLevel | null;
+  @ApiProperty({ type: [Number] }) daysPerWeek: number[];
+  @ApiPropertyOptional({ type: Number, nullable: true }) sessionMinutes: number | null;
+  @ApiProperty({ type: [String] }) equipment: string[];
+  @ApiProperty({
+    description: 'In the catalogue for everyone; false = a draft only the admin sees',
+  })
+  published: boolean;
   @ApiProperty({ description: 'Users running it now' }) activeUsers: number;
   @ApiProperty({ enum: LOCALES, isArray: true, description: 'Languages missing some name' })
   missingLocales: Locale[];

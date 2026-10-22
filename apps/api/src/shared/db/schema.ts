@@ -41,6 +41,9 @@ export const activityEnum = pgEnum('activity', [
 export const readinessEnum = pgEnum('readiness', ['green', 'orange', 'red']);
 /** author = Djalil's own programmes, base = proven programmes by sport, custom = built by a user. */
 export const programTierEnum = pgEnum('program_tier', ['author', 'base', 'custom']);
+/** The catalogue (task 033): core PROGRAM_GOALS / PROGRAM_LEVELS. */
+export const programGoalEnum = pgEnum('program_goal', ['mass', 'strength', 'fitness', 'sport']);
+export const programLevelEnum = pgEnum('program_level', ['novice', 'intermediate', 'advanced']);
 export const exerciseRoleEnum = pgEnum('exercise_role', ['main', 'accessory']);
 export const userProgramStatusEnum = pgEnum('user_program_status', [
   'active',
@@ -247,6 +250,22 @@ export const programs = pgTable('programs', {
   ownerId: uuid().references(() => users.id, { onDelete: 'cascade' }),
   /** For custom programmes copied from another one. */
   sourceProgramId: uuid(),
+  /** The catalogue card and the pick (task 033); null while the admin has not set them. */
+  goal: programGoalEnum(),
+  level: programLevelEnum(),
+  /** The ways of the programme by days a week, e.g. {3,6}. */
+  daysPerWeek: integer()
+    .array()
+    .notNull()
+    .default(sql`'{}'`),
+  sessionMinutes: integer(),
+  /** What the gym needs (catalog.ts equipment keys). */
+  equipment: text()
+    .array()
+    .notNull()
+    .default(sql`'{}'`),
+  /** Unpublished: only the admin sees it in the catalogue. */
+  published: boolean().notNull().default(false),
   createdAt: createdAt(),
 });
 
@@ -259,6 +278,8 @@ export const programTranslations = pgTable(
     locale: localeEnum().notNull(),
     name: text().notNull(),
     description: text(),
+    /** «Подходит, если…» on the catalogue card (task 033). */
+    fitsIf: text(),
   },
   (t) => [primaryKey({ columns: [t.programId, t.locale] })],
 );

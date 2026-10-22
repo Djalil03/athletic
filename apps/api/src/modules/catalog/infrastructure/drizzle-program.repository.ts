@@ -52,6 +52,12 @@ const toHeader = (p: ProgramRow): ProgramHeader => ({
   progression: p.progression,
   ownerId: p.ownerId,
   translations: p.translations,
+  goal: p.goal,
+  level: p.level,
+  daysPerWeek: p.daysPerWeek,
+  sessionMinutes: p.sessionMinutes,
+  equipment: p.equipment,
+  published: p.published,
 });
 
 const toSession = (s: SessionRow): ProgramSession => ({
@@ -84,7 +90,12 @@ const withSessions = {
   },
 } as const;
 
-const visibleTo = (userId: Id) => or(isNull(programs.ownerId), eq(programs.ownerId, userId));
+/** Their own programmes, and the shared ones — unpublished ones only for the admin. */
+const visibleTo = (userId: Id, admin = false) =>
+  or(
+    eq(programs.ownerId, userId),
+    admin ? isNull(programs.ownerId) : and(isNull(programs.ownerId), eq(programs.published, true)),
+  );
 /** Author and base programmes — the ones the admin edits. */
 const shared = ne(programs.tier, 'custom');
 
@@ -92,19 +103,31 @@ const shared = ne(programs.tier, 'custom');
 export class DrizzleProgramRepository implements ProgramRepository {
   constructor(@Inject(DB) private readonly db: Db) {}
 
-  async listVisible(userId: Id): Promise<(ProgramHeader & { sessionCount: number })[]> {
+  async listVisible(
+    userId: Id,
+    options: { admin?: boolean; goal?: string; level?: string; days?: number } = {},
+  ): Promise<(ProgramHeader & { sessionCount: number })[]> {
+    const { admin, goal, level, days } = options;
     const rows = await this.db.query.programs.findMany({
-      where: visibleTo(userId),
+      where: and(
+        visibleTo(userId, admin),
+        goal ? sql`${programs.goal}::text = ${goal}` : undefined,
+        level ? sql`${programs.level}::text = ${level}` : undefined,
+        days !== undefined ? sql`${days} = any(${programs.daysPerWeek})` : undefined,
+      ),
       with: { translations: true, sessions: { columns: { id: true } } },
       orderBy: [asc(programs.tier), asc(programs.slug)],
     });
     return rows.map((p) => ({ ...toHeader(p), sessionCount: p.sessions.length }));
   }
 
-  findVisible(userId: Id, idOrSlug: string): Promise<Program | null> {
+  findVisible(userId: Id, idOrSlug: string, admin = false): Promise<Program | null> {
     const isUuid = /^[0-9a-f-]{36}$/i.test(idOrSlug);
     return this.findOne(
-      and(isUuid ? eq(programs.id, idOrSlug) : eq(programs.slug, idOrSlug), visibleTo(userId))!,
+      and(
+        isUuid ? eq(programs.id, idOrSlug) : eq(programs.slug, idOrSlug),
+        visibleTo(userId, admin),
+      )!,
     );
   }
 
@@ -240,6 +263,10 @@ export class DrizzleProgramRepository implements ProgramRepository {
   async delete(id: Id): Promise<void> {
     await this.db.delete(programs).where(eq(programs.id, id));
   }
+
+  async setPublished(id: Id, published: boolean): Promise<void> {
+    await this.db.update(programs).set({ published }).where(eq(programs.id, id));
+  }
 }
 
 const headerValues = (d: ProgramDraft) => ({
@@ -251,6 +278,11 @@ const headerValues = (d: ProgramDraft) => ({
   blocks: d.blocks,
   // Checked by validateProgramDraft (validateProgression) before any save.
   progression: d.progression as ProgramProgression,
+  goal: d.goal,
+  level: d.level,
+  daysPerWeek: d.daysPerWeek,
+  sessionMinutes: d.sessionMinutes,
+  equipment: d.equipment,
 });
 
 /**

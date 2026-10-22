@@ -1,4 +1,12 @@
-import { programCycle, type CycleWeek, type Locale, type ProgramProgression } from '@athletic/core';
+import {
+  programCycle,
+  type CycleWeek,
+  type Locale,
+  type ProgramGoal,
+  type ProgramLevel,
+  type ProgramProgression,
+  type RecommendReason,
+} from '@athletic/core';
 import { pickTranslation, type Id } from '../../../shared/kernel/index.js';
 import type { Exercise } from '../domain/exercise.js';
 import type { Program, ProgramHeader, SessionSlot } from '../domain/program.js';
@@ -29,6 +37,21 @@ export interface ProgramSummaryView {
   weeksPerBlock: number;
   blocks: number;
   sessionsPerWeek: number;
+  /** The catalogue card (task 033). */
+  goal: ProgramGoal | null;
+  level: ProgramLevel | null;
+  daysPerWeek: number[];
+  sessionMinutes: number | null;
+  equipment: string[];
+  fitsIf: string | null;
+  /** False only in the admin's view of a draft. */
+  published: boolean;
+}
+
+export interface RecommendationView {
+  program: ProgramSummaryView;
+  /** Why the first one fits best; null for the others. */
+  reason: RecommendReason | null;
 }
 
 export interface SessionSlotView extends Pick<
@@ -88,6 +111,13 @@ export function toSummaryView(
     weeksPerBlock: p.weeksPerBlock,
     blocks: p.blocks,
     sessionsPerWeek,
+    goal: p.goal,
+    level: p.level,
+    daysPerWeek: p.daysPerWeek,
+    sessionMinutes: p.sessionMinutes,
+    equipment: p.equipment,
+    fitsIf: t?.fitsIf ?? null,
+    published: p.published,
   };
 }
 

@@ -54,6 +54,11 @@ export const en: Messages = {
     sections: 'Sections',
   },
   adminUi: {
+    draft: 'Draft',
+    publishProgram: 'Publish',
+    unpublishProgram: 'Unpublish',
+    publishedToast: 'Published',
+    unpublishedToast: 'Unpublished',
     tabReview: 'Read-through',
     tabCatalog: 'Catalogue',
     tabUser: 'User-made',
@@ -124,6 +129,17 @@ export const en: Messages = {
     hide: 'Hide',
   },
   programForm: {
+    catalog: 'Catalogue',
+    catalogHint:
+      'The catalogue and the pick find the programme by these. Publishing needs the goal, athlete level and days.',
+    goal: 'Goal',
+    level: 'Athlete level',
+    notSet: 'Not set',
+    days: 'Days a week',
+    daysHint: 'Mark every way of the programme, e.g. 3 and 6',
+    sessionMinutes: 'Session length, min',
+    equipment: 'Equipment',
+    fitsIf: 'Fits if…',
     header: 'Programme',
     slug: 'Slug',
     slugHint: 'Latin letters, digits and hyphens — the start page address',
@@ -677,6 +693,8 @@ export const en: Messages = {
     done: 'Done',
   },
   programs: {
+    goal: { mass: 'Muscle', strength: 'Strength', fitness: 'Fitness', sport: 'A sport' },
+    level: { novice: 'Beginner', intermediate: 'Intermediate', advanced: 'Advanced' },
     tiers: 'Programme level',
     startCta: 'Start the programme',
     cycleLabel: 'Cycle wave of {{name}}',

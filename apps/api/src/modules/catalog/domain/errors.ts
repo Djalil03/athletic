@@ -55,3 +55,11 @@ export class InvalidCursorError extends DomainError {
     super('invalid_cursor');
   }
 }
+
+/** POST /programs/recommend with answers outside the vocabulary (task 033). */
+export class InvalidAnswersError extends DomainError {
+  readonly kind = 'invalid';
+  constructor() {
+    super('invalid_answers');
+  }
+}

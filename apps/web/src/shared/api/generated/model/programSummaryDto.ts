@@ -5,6 +5,8 @@
  * Training periodisation, logs and nutrition. Clients are generated from this spec.
  * OpenAPI spec version: 0.1.0
  */
+import type { ProgramSummaryDtoGoal } from './programSummaryDtoGoal';
+import type { ProgramSummaryDtoLevel } from './programSummaryDtoLevel';
 import type { ProgramSummaryDtoTier } from './programSummaryDtoTier';
 
 export interface ProgramSummaryDto {
@@ -19,4 +21,19 @@ export interface ProgramSummaryDto {
   weeksPerBlock: number;
   blocks: number;
   sessionsPerWeek: number;
+  /** @nullable */
+  goal?: ProgramSummaryDtoGoal;
+  /** @nullable */
+  level?: ProgramSummaryDtoLevel;
+  daysPerWeek: number[];
+  /** @nullable */
+  sessionMinutes?: number | null;
+  equipment: string[];
+  /** In the catalogue for everyone; false = a draft only the admin sees */
+  published: boolean;
+  /**
+     * «Подходит, если…»
+     * @nullable
+     */
+  fitsIf?: string | null;
 }

@@ -17,7 +17,7 @@ import {
 } from '@/shared/api';
 import { currentLocale } from '@/shared/i18n';
 import { errorText, pickText, textOf, type FieldErrors } from '@/shared/lib';
-import { Button, ErrorNote, Spinner, UnsavedChangesGuard } from '@/shared/ui';
+import { Badge, Button, ErrorNote, Spinner, UnsavedChangesGuard } from '@/shared/ui';
 import { ProgramEditor, type ExerciseOption } from '@/widgets/program-editor';
 
 /** Author and base programmes: list on the left, the template editor on the right. */
@@ -47,7 +47,10 @@ export function AdminProgramsPage() {
                 className="flex flex-col gap-0.5 rounded-xl px-3 py-2.5 hover:bg-surface"
                 activeProps={{ className: 'bg-surface-sunken hover:bg-surface-sunken' }}
               >
-                <span>{pickText(textOf(p.translations, 'name'), locale) || p.slug}</span>
+                <span className="flex items-center justify-between gap-2">
+                  {pickText(textOf(p.translations, 'name'), locale) || p.slug}
+                  {!p.published && <Badge>{t('adminUi.draft')}</Badge>}
+                </span>
                 <span className="flex flex-wrap gap-x-3 text-xs text-ink-muted">
                   {t(`programs.tier.${p.tier}`)} · {p.slug}
                   {p.activeUsers > 0 && (

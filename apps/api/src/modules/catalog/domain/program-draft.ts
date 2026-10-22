@@ -1,9 +1,11 @@
 import {
   SLUG_PATTERN,
   parseRuleError,
+  validateProgramMeta,
   validateProgression,
   validateRule,
   type Locale,
+  type ProgramMeta,
   type ProgramProgression,
 } from '@athletic/core';
 import type { FieldError, Id } from '../../../shared/kernel/index.js';
@@ -24,14 +26,27 @@ export interface ProgramDraft {
   blocks: number;
   /** Validated with core's validateProgression; a method per variant (see withProgression). */
   progression: Record<string, unknown>;
-  translations: { locale: Locale; name: string; description: string | null }[];
+  translations: {
+    locale: Locale;
+    name: string;
+    description: string | null;
+    fitsIf: string | null;
+  }[];
   sessions: DraftSession[];
+  /** The catalogue fields (task 033), checked with core's validateProgramMeta. */
+  goal: ProgramMeta['goal'];
+  level: ProgramMeta['level'];
+  daysPerWeek: number[];
+  sessionMinutes: number | null;
+  equipment: string[];
 }
 
-/** What the editor sends: the progression may be left out (the server fills it in). */
-export type ProgramDraftInput = Omit<ProgramDraft, 'progression'> & {
+type CatalogFields = 'goal' | 'level' | 'daysPerWeek' | 'sessionMinutes' | 'equipment';
+
+/** What the editor sends: the progression and the catalogue fields may be left out. */
+export type ProgramDraftInput = Omit<ProgramDraft, 'progression' | CatalogFields> & {
   progression?: Record<string, unknown>;
-};
+} & Partial<Pick<ProgramDraft, CatalogFields>>;
 
 export interface DraftSession {
   id: Id | null;
@@ -91,6 +106,10 @@ export function validateProgramDraft(d: ProgramDraft, ctx: ProgramDraftContext):
     add(path.startsWith('sessions.') ? path : path ? `progression.${path}` : 'progression', code);
   }
   errors.push(...checkTranslations(d.translations));
+  for (const err of validateProgramMeta(d)) {
+    const { path, code } = parseRuleError(err);
+    add(path, code);
+  }
 
   if (d.sessions.length === 0) add('sessions', 'empty');
   const keys = new Set<string>();
@@ -148,12 +167,31 @@ export function validateProgramDraft(d: ProgramDraft, ctx: ProgramDraftContext):
 export function withProgression(
   draft: ProgramDraftInput,
   current: ProgramProgression | null,
-): ProgramDraft {
+): Omit<ProgramDraft, CatalogFields> {
   if (draft.progression !== undefined) return { ...draft, progression: draft.progression };
   const progression = Object.fromEntries(
     draft.variants.map((v) => [v, current?.[v] ?? { type: 'none' }]),
   );
   return { ...draft, progression };
+}
+
+/**
+ * The whole draft: the progression as withProgression has it, and each catalogue field left out
+ * as it is now (empty for a new programme), so an older editor does not wipe them.
+ */
+export function completeDraft(
+  draft: ProgramDraftInput,
+  current: (Pick<ProgramDraft, CatalogFields> & { progression: ProgramProgression }) | null,
+): ProgramDraft {
+  return {
+    ...withProgression(draft, current?.progression ?? null),
+    goal: draft.goal !== undefined ? draft.goal : (current?.goal ?? null),
+    level: draft.level !== undefined ? draft.level : (current?.level ?? null),
+    daysPerWeek: draft.daysPerWeek ?? current?.daysPerWeek ?? [],
+    sessionMinutes:
+      draft.sessionMinutes !== undefined ? draft.sessionMinutes : (current?.sessionMinutes ?? null),
+    equipment: draft.equipment ?? current?.equipment ?? [],
+  };
 }
 
 function checkModifiers(m: SetModifiers | null, path: string): FieldError[] {

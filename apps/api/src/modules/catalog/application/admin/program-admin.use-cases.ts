@@ -1,3 +1,4 @@
+import { parseRuleError, publishBlockers } from '@athletic/core';
 import { Inject, Injectable } from '@nestjs/common';
 import type { Id } from '../../../../shared/kernel/index.js';
 import {
@@ -12,8 +13,8 @@ import {
   type ProgramRepository,
 } from '../../domain/ports.js';
 import {
+  completeDraft,
   validateProgramDraft,
-  withProgression,
   type ProgramDraft,
   type ProgramDraftInput,
 } from '../../domain/program-draft.js';
@@ -71,7 +72,7 @@ export class CreateProgram {
 
   /** Without a progression every variant gets 'none'. */
   async execute(input: ProgramDraftInput): Promise<AdminProgramView> {
-    const draft = withProgression(input, null);
+    const draft = completeDraft(input, null);
     await check(draft, this.exercises, this.programs, null);
     return this.get.execute(await this.programs.create(draft));
   }
@@ -93,9 +94,32 @@ export class ReplaceProgram {
   async execute(id: Id, input: ProgramDraftInput): Promise<AdminProgramView> {
     const current = await this.programs.findShared(id);
     if (!current) throw new ProgramNotFoundError();
-    const draft = withProgression(input, current.progression);
+    const draft = completeDraft(input, current);
     await check(draft, this.exercises, this.programs, current);
     await this.programs.replace(id, draft);
+    return this.get.execute(id);
+  }
+}
+
+/**
+ * "Опубликовать" / "Снять" (task 033): in the catalogue for everyone, or back to a draft only the
+ * admin sees. Publishing needs what the pick reads — a goal, a level and the days.
+ */
+@Injectable()
+export class SetProgramPublished {
+  constructor(
+    @Inject(PROGRAM_REPOSITORY) private readonly programs: ProgramRepository,
+    private readonly get: GetAdminProgram,
+  ) {}
+
+  async execute(id: Id, published: boolean): Promise<AdminProgramView> {
+    const current = await this.programs.findShared(id);
+    if (!current) throw new ProgramNotFoundError();
+    if (published) {
+      const errors = publishBlockers(current).map(parseRuleError);
+      if (errors.length) throw new InvalidProgramError(errors);
+    }
+    await this.programs.setPublished(id, published);
     return this.get.execute(id);
   }
 }

@@ -48,10 +48,16 @@ export interface ExerciseRepository {
 }
 
 export interface ProgramRepository {
-  /** Author and base programmes plus the user's custom ones, by tier then slug. */
-  listVisible(userId: Id): Promise<(ProgramHeader & { sessionCount: number })[]>;
-  /** By UUID or slug, only if visible to the user. */
-  findVisible(userId: Id, idOrSlug: string): Promise<Program | null>;
+  /**
+   * Published author and base programmes (every one for the admin) plus the user's custom ones,
+   * by tier then slug; filtered by the catalogue fields (task 033).
+   */
+  listVisible(
+    userId: Id,
+    options?: { admin?: boolean; goal?: string; level?: string; days?: number },
+  ): Promise<(ProgramHeader & { sessionCount: number })[]>;
+  /** By UUID or slug, only if visible to the user (unpublished ones to the admin only). */
+  findVisible(userId: Id, idOrSlug: string, admin?: boolean): Promise<Program | null>;
   /** Regardless of owner (for programmes a user already runs). */
   findById(id: Id): Promise<Program | null>;
   insertCopy(copy: ProgramCopy): Promise<Id>;
@@ -72,6 +78,8 @@ export interface ProgramRepository {
    */
   replace(id: Id, draft: ProgramDraft): Promise<void>;
   delete(id: Id): Promise<void>;
+  /** In the catalogue for everyone, or out of it (task 033). */
+  setPublished(id: Id, published: boolean): Promise<void>;
 }
 
 export const EXERCISE_REPOSITORY = Symbol('ExerciseRepository');

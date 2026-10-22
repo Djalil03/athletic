@@ -79,12 +79,16 @@ async function seedProgram(p: SeedProgram) {
         weeksPerBlock: p.weeksPerBlock,
         blocks: p.blocks,
         progression: p.progression,
+        ...p.meta,
       })
       .returning({ id: programs.id });
-    await tx.insert(programTranslations).values([
-      { programId: program.id, locale: 'ru', ...p.ru },
-      { programId: program.id, locale: 'en', ...p.en },
-    ]);
+    await tx
+      .insert(programTranslations)
+      .values([
+        { programId: program.id, locale: 'ru', ...p.ru },
+        { programId: program.id, locale: 'en', ...p.en },
+        ...(p.kk ? [{ programId: program.id, locale: 'kk' as const, ...p.kk }] : []),
+      ]);
     for (const [position, s] of p.sessions.entries()) {
       const [session] = await tx
         .insert(programSessions)

@@ -5,6 +5,9 @@
  * Training periodisation, logs and nutrition. Clients are generated from this spec.
  * OpenAPI spec version: 0.1.0
  */
+import type { ProgramInputDtoEquipmentItem } from './programInputDtoEquipmentItem';
+import type { ProgramInputDtoGoal } from './programInputDtoGoal';
+import type { ProgramInputDtoLevel } from './programInputDtoLevel';
 import type { ProgramInputDtoProgression } from './programInputDtoProgression';
 import type { ProgramInputDtoTier } from './programInputDtoTier';
 import type { ProgramTranslationDto } from './programTranslationDto';
@@ -22,4 +25,20 @@ export interface ProgramInputDto {
   translations: ProgramTranslationDto[];
   /** In order; existing ones keep their id */
   sessions: SessionInputDto[];
+  /**
+     * The catalogue (task 033). Left out: stays as it is
+     * @nullable
+     */
+  goal?: ProgramInputDtoGoal;
+  /** @nullable */
+  level?: ProgramInputDtoLevel;
+  /** Ways by days a week */
+  daysPerWeek?: number[];
+  /**
+     * About how long, minutes
+     * @nullable
+     */
+  sessionMinutes?: number | null;
+  /** What the gym needs */
+  equipment?: ProgramInputDtoEquipmentItem[];
 }

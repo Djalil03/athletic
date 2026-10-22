@@ -6,6 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { CycleWeekDto } from './cycleWeekDto';
+import type { ProgramDetailDtoGoal } from './programDetailDtoGoal';
+import type { ProgramDetailDtoLevel } from './programDetailDtoLevel';
 import type { ProgramDetailDtoProgression } from './programDetailDtoProgression';
 import type { ProgramDetailDtoTier } from './programDetailDtoTier';
 import type { ProgramSessionDto } from './programSessionDto';
@@ -22,6 +24,21 @@ export interface ProgramDetailDto {
   weeksPerBlock: number;
   blocks: number;
   sessionsPerWeek: number;
+  /** @nullable */
+  goal?: ProgramDetailDtoGoal;
+  /** @nullable */
+  level?: ProgramDetailDtoLevel;
+  daysPerWeek: number[];
+  /** @nullable */
+  sessionMinutes?: number | null;
+  equipment: string[];
+  /** In the catalogue for everyone; false = a draft only the admin sees */
+  published: boolean;
+  /**
+     * «Подходит, если…»
+     * @nullable
+     */
+  fitsIf?: string | null;
   /** How the 1RM changes, per variant */
   progression: ProgramDetailDtoProgression;
   sessions: ProgramSessionDto[];

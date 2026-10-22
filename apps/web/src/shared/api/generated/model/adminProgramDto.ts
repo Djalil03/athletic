@@ -5,6 +5,8 @@
  * Training periodisation, logs and nutrition. Clients are generated from this spec.
  * OpenAPI spec version: 0.1.0
  */
+import type { AdminProgramDtoGoal } from './adminProgramDtoGoal';
+import type { AdminProgramDtoLevel } from './adminProgramDtoLevel';
 import type { AdminProgramDtoMissingLocalesItem } from './adminProgramDtoMissingLocalesItem';
 import type { AdminProgramDtoProgression } from './adminProgramDtoProgression';
 import type { AdminProgramDtoTier } from './adminProgramDtoTier';
@@ -23,6 +25,16 @@ export interface AdminProgramDto {
   progression: AdminProgramDtoProgression;
   translations: ProgramTranslationDto[];
   sessions: AdminSessionDto[];
+  /** @nullable */
+  goal?: AdminProgramDtoGoal;
+  /** @nullable */
+  level?: AdminProgramDtoLevel;
+  daysPerWeek: number[];
+  /** @nullable */
+  sessionMinutes?: number | null;
+  equipment: string[];
+  /** In the catalogue for everyone; false = a draft only the admin sees */
+  published: boolean;
   /** Users running it now */
   activeUsers: number;
   /** Languages missing some name */

@@ -367,16 +367,92 @@
     "/api/programs": {
       "get": {
         "operationId": "listPrograms",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "goal",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "mass",
+                "strength",
+                "fitness",
+                "sport"
+              ]
+            }
+          },
+          {
+            "name": "level",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "novice",
+                "intermediate",
+                "advanced"
+              ]
+            }
+          },
+          {
+            "name": "days",
+            "required": false,
+            "in": "query",
+            "description": "A way with this many days a week",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
         "responses": {
           "200": {
-            "description": "",
+            "description": "Published ones; the admin gets drafts too (published: false)",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "array",
                   "items": {
                     "$ref": "#/components/schemas/ProgramSummaryDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "catalog"
+        ]
+      }
+    },
+    "/api/programs/recommend": {
+      "post": {
+        "operationId": "recommendPrograms",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecommendInputDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Up to three, best first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RecommendationDto"
                   }
                 }
               }
@@ -1096,6 +1172,61 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProgramInUseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/admin/programs/{id}/published": {
+      "put": {
+        "operationId": "setProgramPublished",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublishProgramDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminProgramDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Publishing without goal, level, days",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidDraftDto"
                 }
               }
             }
@@ -2625,6 +2756,50 @@
           },
           "sessionsPerWeek": {
             "type": "number"
+          },
+          "goal": {
+            "type": "string",
+            "enum": [
+              "mass",
+              "strength",
+              "fitness",
+              "sport"
+            ],
+            "nullable": true
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "novice",
+              "intermediate",
+              "advanced"
+            ],
+            "nullable": true
+          },
+          "daysPerWeek": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "sessionMinutes": {
+            "type": "number",
+            "nullable": true
+          },
+          "equipment": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "published": {
+            "type": "boolean",
+            "description": "In the catalogue for everyone; false = a draft only the admin sees"
+          },
+          "fitsIf": {
+            "type": "string",
+            "nullable": true,
+            "description": "«Подходит, если…»"
           }
         },
         "required": [
@@ -2636,7 +2811,74 @@
           "variants",
           "weeksPerBlock",
           "blocks",
-          "sessionsPerWeek"
+          "sessionsPerWeek",
+          "daysPerWeek",
+          "equipment",
+          "published"
+        ]
+      },
+      "RecommendInputDto": {
+        "type": "object",
+        "properties": {
+          "goal": {
+            "type": "string",
+            "enum": [
+              "mass",
+              "strength",
+              "fitness",
+              "sport"
+            ]
+          },
+          "sport": {
+            "type": "string",
+            "example": "streetlifting",
+            "description": "For goal = sport"
+          },
+          "days": {
+            "type": "string",
+            "enum": [
+              "2",
+              "3",
+              "4",
+              "5-6"
+            ]
+          },
+          "experience": {
+            "type": "string",
+            "enum": [
+              "under1",
+              "1to3",
+              "over3"
+            ],
+            "description": "under1 / 1to3 / over3 years"
+          }
+        },
+        "required": [
+          "goal",
+          "days",
+          "experience"
+        ]
+      },
+      "RecommendationDto": {
+        "type": "object",
+        "properties": {
+          "program": {
+            "$ref": "#/components/schemas/ProgramSummaryDto"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "daysAndLevel",
+              "days",
+              "level",
+              "goal"
+            ],
+            "nullable": true,
+            "description": "Why the first one fits best; null for the others"
+          }
+        },
+        "required": [
+          "program"
         ]
       },
       "ProgressionMethodDto": {
@@ -2896,6 +3138,50 @@
           "sessionsPerWeek": {
             "type": "number"
           },
+          "goal": {
+            "type": "string",
+            "enum": [
+              "mass",
+              "strength",
+              "fitness",
+              "sport"
+            ],
+            "nullable": true
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "novice",
+              "intermediate",
+              "advanced"
+            ],
+            "nullable": true
+          },
+          "daysPerWeek": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "sessionMinutes": {
+            "type": "number",
+            "nullable": true
+          },
+          "equipment": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "published": {
+            "type": "boolean",
+            "description": "In the catalogue for everyone; false = a draft only the admin sees"
+          },
+          "fitsIf": {
+            "type": "string",
+            "nullable": true,
+            "description": "«Подходит, если…»"
+          },
           "progression": {
             "type": "object",
             "additionalProperties": {
@@ -2927,6 +3213,9 @@
           "weeksPerBlock",
           "blocks",
           "sessionsPerWeek",
+          "daysPerWeek",
+          "equipment",
+          "published",
           "progression",
           "sessions",
           "cycle"
@@ -4026,6 +4315,11 @@
           "description": {
             "type": "string",
             "nullable": true
+          },
+          "fitsIf": {
+            "type": "string",
+            "nullable": true,
+            "description": "«Подходит, если…»"
           }
         },
         "required": [
@@ -4188,6 +4482,45 @@
               "$ref": "#/components/schemas/AdminSessionDto"
             }
           },
+          "goal": {
+            "type": "string",
+            "enum": [
+              "mass",
+              "strength",
+              "fitness",
+              "sport"
+            ],
+            "nullable": true
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "novice",
+              "intermediate",
+              "advanced"
+            ],
+            "nullable": true
+          },
+          "daysPerWeek": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "sessionMinutes": {
+            "type": "number",
+            "nullable": true
+          },
+          "equipment": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "published": {
+            "type": "boolean",
+            "description": "In the catalogue for everyone; false = a draft only the admin sees"
+          },
           "activeUsers": {
             "type": "number",
             "description": "Users running it now"
@@ -4216,6 +4549,9 @@
           "progression",
           "translations",
           "sessions",
+          "daysPerWeek",
+          "equipment",
+          "published",
           "activeUsers",
           "missingLocales"
         ]
@@ -4383,6 +4719,71 @@
             "items": {
               "$ref": "#/components/schemas/SessionInputDto"
             }
+          },
+          "goal": {
+            "type": "string",
+            "enum": [
+              "mass",
+              "strength",
+              "fitness",
+              "sport"
+            ],
+            "nullable": true,
+            "description": "The catalogue (task 033). Left out: stays as it is"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "novice",
+              "intermediate",
+              "advanced"
+            ],
+            "nullable": true
+          },
+          "daysPerWeek": {
+            "example": [
+              3,
+              6
+            ],
+            "description": "Ways by days a week",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "sessionMinutes": {
+            "type": "number",
+            "nullable": true,
+            "description": "About how long, minutes"
+          },
+          "equipment": {
+            "type": "array",
+            "description": "What the gym needs",
+            "items": {
+              "type": "string",
+              "enum": [
+                "barbell",
+                "dumbbells",
+                "kettlebell",
+                "machine",
+                "cable",
+                "handle",
+                "loading-pin",
+                "bench",
+                "rack",
+                "pull-up-bar",
+                "dip-bars",
+                "dip-belt",
+                "gripper",
+                "bands",
+                "ez-bar",
+                "medicine-ball",
+                "exercise-ball",
+                "foam-roll",
+                "body-only",
+                "other"
+              ]
+            }
           }
         },
         "required": [
@@ -4394,6 +4795,18 @@
           "blocks",
           "translations",
           "sessions"
+        ]
+      },
+      "PublishProgramDto": {
+        "type": "object",
+        "properties": {
+          "published": {
+            "type": "boolean",
+            "description": "true: «Опубликовать»; false: «Снять» (back to a draft)"
+          }
+        },
+        "required": [
+          "published"
         ]
       },
       "ProgramUsageDto": {

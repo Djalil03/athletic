@@ -8,6 +8,7 @@ import {
   useCreateProgram,
   useDeleteProgram,
   useReplaceProgram,
+  useSetProgramPublished,
   type AdminProgramDto,
   type ProgramUsageDto,
 } from '@/shared/api';
@@ -44,6 +45,7 @@ export function ProgramActions({
   const create = useCreateProgram();
   const replace = useReplaceProgram();
   const remove = useDeleteProgram();
+  const publication = useSetProgramPublished();
   const [confirmDelete, setConfirmDelete] = useState(false);
   const saving = create.isPending || replace.isPending;
 
@@ -77,6 +79,21 @@ export function ProgramActions({
       onDeleted();
     } catch {
       setConfirmDelete(false);
+    }
+  };
+
+  /** «Опубликовать» / «Снять»: what is missing for the pick comes back as field errors. */
+  const setPublished = async (published: boolean) => {
+    if (!program) return;
+    try {
+      const saved = await publication.mutateAsync({ id: program.id, data: { published } });
+      onErrors({});
+      qc.setQueryData(getGetAdminProgramQueryKey(saved.id), saved);
+      await qc.invalidateQueries({ queryKey: getListAdminProgramsQueryKey() });
+      toast(t(published ? 'adminUi.publishedToast' : 'adminUi.unpublishedToast'));
+      onSaved(saved);
+    } catch (error) {
+      onErrors(fieldErrorsOf(error) ?? {});
     }
   };
 
@@ -119,6 +136,17 @@ export function ProgramActions({
               {t('adminUi.delete')}
             </Button>
           ))}
+        {program && (
+          <Button
+            type="button"
+            variant="secondary"
+            // Saved first: what is published is what the server has.
+            disabled={dirty || publication.isPending}
+            onClick={() => void setPublished(!program.published)}
+          >
+            {program.published ? t('adminUi.unpublishProgram') : t('adminUi.publishProgram')}
+          </Button>
+        )}
         <Button
           variant="primary"
           type="button"
