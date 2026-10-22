@@ -18,3 +18,5 @@ export {
   type SessionForm,
   type SlotForm,
 } from './model/draft';
+export { setsReps, startsWithoutOneRepMax } from './lib/sets-reps';
+export { ProgramBadges } from './ui/ProgramBadges';

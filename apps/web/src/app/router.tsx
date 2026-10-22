@@ -11,6 +11,7 @@ import { AdminProgramsPage, ProgramEditPage, ProgramPlaceholder } from '@/pages/
 import { AuthPage } from '@/pages/auth';
 import { CycleReviewPage } from '@/pages/cycle-review';
 import { ExercisePage } from '@/pages/exercise';
+import { ProgramPage } from '@/pages/program';
 import { ProgramsPage } from '@/pages/programs';
 import { ProgressPage } from '@/pages/progress';
 import { StartProgramPage } from '@/pages/start-program';
@@ -99,6 +100,14 @@ const programs = createRoute({
   path: '/programs',
   component: ProgramsPage,
 });
+const program = createRoute({
+  getParentRoute: () => app,
+  path: '/programs/$slug',
+  component: function Program() {
+    const { slug } = program.useParams();
+    return <ProgramPage key={slug} slug={slug} />;
+  },
+});
 const startProgram = createRoute({
   getParentRoute: () => app,
   path: '/programs/$slug/start',
@@ -171,6 +180,7 @@ const routeTree = root.addChildren([
     correctWorkout,
     exercise,
     programs,
+    program,
     startProgram,
   ]),
   admin.addChildren([

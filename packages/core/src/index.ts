@@ -22,3 +22,4 @@ export const DEFAULT_LOCALE: Locale = 'ru';
 export * from './exercise-history';
 export * from './weight-progression';
 export * from './program-catalog';
+export * from './gym';

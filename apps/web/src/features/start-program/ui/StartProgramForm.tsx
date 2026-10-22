@@ -2,12 +2,23 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { useMemo, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { getGetTodayQueryKey, useStartProgram, type ProgramDetailDto } from '@/shared/api';
+import { gymSwaps } from '@athletic/core';
+import { startsWithoutOneRepMax } from '@/entities/program';
+import {
+  getGetTodayQueryKey,
+  useGetMe,
+  useStartProgram,
+  type ProgramDetailDto,
+} from '@/shared/api';
 import { errorText, localIsoDate, parseDecimal } from '@/shared/lib';
 import { Button, Card, ErrorNote, SegmentedControl, TextField } from '@/shared/ui';
 import { periodisedLifts } from '../model/periodised-lifts';
+import { GymSwaps } from './GymSwaps';
 
-/** Variant, body weight and a recent heavy set per main lift → starts the programme. */
+/**
+ * Variant, swaps for what the gym lacks, body weight and a recent heavy set per main lift → starts
+ * the programme. A double / linear one asks no 1RM: the weights are picked at the first session.
+ */
 export function StartProgramForm({ program: p }: { program: ProgramDetailDto }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -20,6 +31,24 @@ export function StartProgramForm({ program: p }: { program: ProgramDetailDto }) 
   const chosen = variant ?? p.variants[0] ?? '';
   const lifts = useMemo(() => periodisedLifts(p, chosen), [p, chosen]);
   const needsBodyweight = lifts.some((l) => l.bodyweightLoaded);
+  const pickWeights = useMemo(() => startsWithoutOneRepMax(p.sessions, chosen), [p, chosen]);
+  // «Мой зал» (026): what the gym lacks, with the first alternative it has.
+  const gym = useGetMe({ query: { staleTime: 5 * 60_000 } }).data?.gymEquipment ?? null;
+  const swaps = useMemo(
+    () =>
+      gymSwaps(
+        p.sessions.flatMap((s) =>
+          s.exercises.map((e) => ({
+            slotId: e.id,
+            exercise: e.exercise,
+            alternatives: e.alternatives,
+          })),
+        ),
+        gym,
+      ),
+    [p, gym],
+  );
+  const [choices, setChoices] = useState<Record<string, string>>({});
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -47,6 +76,7 @@ export function StartProgramForm({ program: p }: { program: ProgramDetailDto }) 
           startedOn: localIsoDate(),
           bodyweightKg: bw > 0 ? bw : undefined,
           oneRepMaxes,
+          ...(Object.keys(choices).length > 0 && { choices }),
         },
       })
       .catch(() => null);
@@ -84,6 +114,22 @@ export function StartProgramForm({ program: p }: { program: ProgramDetailDto }) 
             {t(`programs.variantHint.${chosen}`, { defaultValue: '' })}
           </p>
         </div>
+      )}
+
+      <GymSwaps
+        swaps={swaps}
+        chosen={choices}
+        onChange={setChoices}
+        sessionOf={Object.fromEntries(
+          p.sessions.flatMap((s) => s.exercises.map((e) => [e.id, s.name])),
+        )}
+      />
+
+      {pickWeights && (
+        <Card tone="flat" className="flex flex-col gap-1">
+          <p className="label m-0">{t('start.pickWeights')}</p>
+          <p className="body-sm m-0 text-ink-muted">{t('start.pickWeightsHint')}</p>
+        </Card>
       )}
 
       {needsBodyweight && (

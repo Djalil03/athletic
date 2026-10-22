@@ -10,12 +10,47 @@ import {
   StalledWeekCard,
 } from '@/features/advance-week';
 import { isReviewPostponed, postponeReview, ReviewInvite } from '@/features/decide-review';
-import { useGetToday, useGetTodaySession, type TodayDto } from '@/shared/api';
+import { RecommendSheet } from '@/features/recommend-program';
+import { useGetToday, useGetTodaySession, useListPrograms, type TodayDto } from '@/shared/api';
 import { errorText } from '@/shared/lib';
 import { Badge, Button, Card, ErrorNote, IconButton, Menu, MenuItem, Spinner } from '@/shared/ui';
 import { CycleWave } from '@/widgets/cycle-wave';
 import { WeekStrip } from '@/widgets/week-strip';
 import { SessionPreview } from './SessionPreview';
+
+/**
+ * No programme yet — the first visit: «Подобрать программу» in three questions (035), or the
+ * whole catalogue.
+ */
+function NoProgram() {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const [picking, setPicking] = useState(false);
+  const programs = useListPrograms();
+  const sports = [
+    ...new Set((programs.data ?? []).filter((p) => p.goal === 'sport').map((p) => p.sport)),
+  ];
+  return (
+    <section className="flex flex-col items-start gap-4 py-10">
+      <h1 className="display m-0">{t('today.noProgram')}</h1>
+      <p className="body m-0 max-w-md text-ink-muted">{t('today.noProgramHint')}</p>
+      <div className="flex flex-wrap gap-3">
+        <Button variant="primary" size="lg" onClick={() => setPicking(true)}>
+          {t('programs.pickCta')}
+        </Button>
+        <Button asChild variant="secondary" size="lg">
+          <Link to="/programs">{t('today.pickProgram')}</Link>
+        </Button>
+      </div>
+      <RecommendSheet
+        open={picking}
+        onOpenChange={setPicking}
+        sports={sports}
+        onSeeAll={() => void navigate({ to: '/programs' })}
+      />
+    </section>
+  );
+}
 
 export function TodayPage() {
   const { t } = useTranslation();
@@ -25,17 +60,7 @@ export function TodayPage() {
 
   if (today.error) return <ErrorNote>{errorText(t, today.error)}</ErrorNote>;
   if (today.isPending) return <Spinner />;
-  if (!today.data) {
-    return (
-      <section className="flex flex-col items-start gap-4 py-10">
-        <h1 className="display m-0">{t('today.noProgram')}</h1>
-        <p className="body m-0 max-w-md text-ink-muted">{t('today.noProgramHint')}</p>
-        <Button asChild variant="primary" size="lg">
-          <Link to="/programs">{t('today.pickProgram')}</Link>
-        </Button>
-      </section>
-    );
-  }
+  if (!today.data) return <NoProgram />;
   const plan = today.data;
   const { id: userProgramId, position } = plan.userProgram;
   // A block ended and its review waits: show it instead of the week, unless put off today.
