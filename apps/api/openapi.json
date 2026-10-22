@@ -2460,6 +2460,103 @@
         ]
       }
     },
+    "/api/me/nutrition/profile": {
+      "get": {
+        "operationId": "getNutritionProfile",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "null before the questionnaire",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NutritionProfileDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "nutrition"
+        ]
+      },
+      "put": {
+        "operationId": "saveNutritionProfile",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NutritionProfileInputDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "400 invalid_profile with field errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NutritionProfileDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "nutrition"
+        ]
+      }
+    },
+    "/api/me/nutrition/targets": {
+      "get": {
+        "operationId": "getNutritionTargets",
+        "parameters": [
+          {
+            "name": "date",
+            "required": false,
+            "in": "query",
+            "description": "Local date; today by default",
+            "schema": {
+              "example": "2026-10-22",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "409 profile_required before the questionnaire; 409 weight_required with no weight",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DailyTargetsDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "nutrition"
+        ]
+      }
+    },
     "/api/admin/ping": {
       "get": {
         "operationId": "pingAdmin",
@@ -7049,6 +7146,238 @@
           "name",
           "sessionIds",
           "method"
+        ]
+      },
+      "TargetsDto": {
+        "type": "object",
+        "properties": {
+          "kcal": {
+            "type": "number"
+          },
+          "protein": {
+            "type": "number",
+            "description": "g"
+          },
+          "fat": {
+            "type": "number",
+            "description": "g"
+          },
+          "carbs": {
+            "type": "number",
+            "description": "g"
+          }
+        },
+        "required": [
+          "kcal",
+          "protein",
+          "fat",
+          "carbs"
+        ]
+      },
+      "NutritionProfileDto": {
+        "type": "object",
+        "properties": {
+          "sex": {
+            "type": "string",
+            "enum": [
+              "male",
+              "female"
+            ]
+          },
+          "birthDate": {
+            "type": "string"
+          },
+          "heightCm": {
+            "type": "number"
+          },
+          "activity": {
+            "type": "string",
+            "enum": [
+              "sedentary",
+              "light",
+              "moderate",
+              "high",
+              "athlete"
+            ]
+          },
+          "goal": {
+            "type": "string",
+            "enum": [
+              "cut",
+              "maintain",
+              "bulk"
+            ]
+          },
+          "customTargets": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TargetsDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "sex",
+          "birthDate",
+          "heightCm",
+          "activity",
+          "goal"
+        ]
+      },
+      "TargetsInputDto": {
+        "type": "object",
+        "properties": {
+          "kcal": {
+            "type": "number",
+            "example": 2650
+          },
+          "protein": {
+            "type": "number",
+            "example": 160,
+            "description": "g"
+          },
+          "fat": {
+            "type": "number",
+            "example": 72,
+            "description": "g"
+          },
+          "carbs": {
+            "type": "number",
+            "example": 300,
+            "description": "g"
+          }
+        },
+        "required": [
+          "kcal",
+          "protein",
+          "fat",
+          "carbs"
+        ]
+      },
+      "NutritionProfileInputDto": {
+        "type": "object",
+        "properties": {
+          "sex": {
+            "type": "string",
+            "enum": [
+              "male",
+              "female"
+            ]
+          },
+          "birthDate": {
+            "type": "string",
+            "example": "1996-05-01"
+          },
+          "heightCm": {
+            "type": "number",
+            "example": 180
+          },
+          "activity": {
+            "type": "string",
+            "enum": [
+              "sedentary",
+              "light",
+              "moderate",
+              "high",
+              "athlete"
+            ]
+          },
+          "goal": {
+            "type": "string",
+            "enum": [
+              "cut",
+              "maintain",
+              "bulk"
+            ],
+            "description": "cut −15 %, maintain, bulk +10 %"
+          },
+          "customTargets": {
+            "nullable": true,
+            "description": "«Своя норма»; null — worked out from the profile and the body weight",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TargetsInputDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "sex",
+          "birthDate",
+          "heightCm",
+          "activity",
+          "goal"
+        ]
+      },
+      "BodyWeightDto": {
+        "type": "object",
+        "properties": {
+          "weightKg": {
+            "type": "number"
+          },
+          "measuredOn": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "weightKg",
+          "measuredOn"
+        ]
+      },
+      "DailyTargetsDto": {
+        "type": "object",
+        "properties": {
+          "kcal": {
+            "type": "number"
+          },
+          "protein": {
+            "type": "number",
+            "description": "g"
+          },
+          "fat": {
+            "type": "number",
+            "description": "g"
+          },
+          "carbs": {
+            "type": "number",
+            "description": "g"
+          },
+          "date": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "custom",
+              "calculated"
+            ]
+          },
+          "basedOnWeight": {
+            "nullable": true,
+            "description": "The last body weight on or before the date",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BodyWeightDto"
+              }
+            ]
+          },
+          "weightChangedSinceCustom": {
+            "type": "boolean",
+            "description": "Own targets, and the weight has changed since they were set"
+          }
+        },
+        "required": [
+          "kcal",
+          "protein",
+          "fat",
+          "carbs",
+          "date",
+          "source",
+          "weightChangedSinceCustom"
         ]
       },
       "AdminPingDto": {

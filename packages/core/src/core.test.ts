@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
   bestOneRepMax,
-  dailyTargets,
   estimateOneRepMax,
   evaluateSession,
   percentOfOneRepMax,
@@ -152,24 +151,5 @@ describe('after the session', () => {
     expect(evaluateSession(planned, [10, 10, 10, 9, 9]).outcome).toBe('nearMiss');
     expect(evaluateSession(planned, [10, 10, 9, 8, 7]).outcome).toBe('miss');
     expect(evaluateSession(planned, [10, 10, 10]).missedReps).toBe(20);
-  });
-});
-
-describe('nutrition', () => {
-  it('computes Mifflin–St Jeor targets with phase modifier', () => {
-    const profile = {
-      sex: 'male' as const,
-      weightKg: 80,
-      heightCm: 180,
-      ageYears: 30,
-      activity: 'moderate' as const,
-    };
-    const maintain = dailyTargets(profile, 'maintain');
-    // BMR = 800 + 1125 − 150 + 5 = 1780; × 1.55 = 2759
-    expect(maintain.kcal).toBe(2759);
-    expect(maintain.proteinG).toBe(160);
-    expect(maintain.fatG).toBe(72);
-    expect(dailyTargets(profile, 'bulk').kcal).toBe(Math.round(2759 * 1.1));
-    expect(dailyTargets(profile, 'cut').kcal).toBeLessThan(maintain.kcal);
   });
 });

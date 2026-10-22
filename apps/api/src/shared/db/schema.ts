@@ -40,6 +40,15 @@ export const activityEnum = pgEnum('activity', [
   'veryHigh',
 ]);
 export const readinessEnum = pgEnum('readiness', ['green', 'orange', 'red']);
+/** The nutrition profile (task 039): core ACTIVITY_LEVELS and NUTRITION_GOALS. */
+export const nutritionActivityEnum = pgEnum('nutrition_activity', [
+  'sedentary',
+  'light',
+  'moderate',
+  'high',
+  'athlete',
+]);
+export const nutritionGoalEnum = pgEnum('nutrition_goal', ['cut', 'maintain', 'bulk']);
 /** author = Djalil's own programmes, base = proven programmes by sport, custom = built by a user. */
 export const programTierEnum = pgEnum('program_tier', ['author', 'base', 'custom']);
 /**
@@ -148,6 +157,23 @@ export const refreshTokens = pgTable(
   },
   (t) => [index('refresh_tokens_user_idx').on(t.userId)],
 );
+
+/** What the daily targets are worked out from (task 039, SPEC nutrition 4). */
+export const nutritionProfiles = pgTable('nutrition_profiles', {
+  userId: uuid()
+    .primaryKey()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  sex: sexEnum().notNull(),
+  birthDate: date().notNull(),
+  heightCm: real().notNull(),
+  activity: nutritionActivityEnum().notNull(),
+  goal: nutritionGoalEnum().notNull(),
+  /** «Своя норма»: kcal and grams; null — worked out from the profile and the weight. */
+  customTargets: jsonb().$type<{ kcal: number; protein: number; fat: number; carbs: number }>(),
+  /** The body weight when the own targets were set: a new one asks to update them. */
+  customWeightKg: real(),
+  updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+});
 
 export const bodyMetrics = pgTable(
   'body_metrics',

@@ -851,6 +851,21 @@ export const en: Messages = {
     start: 'Start the programme',
     replaces: 'The current programme «{{name}}» will end',
   },
+  nutrition: {
+    activity: {
+      sedentary: { label: 'Minimal', hint: 'A desk job, hardly any training' },
+      light: { label: 'Low', hint: 'A desk job, 1–3 sessions a week' },
+      moderate: { label: 'Moderate', hint: '3–5 sessions a week' },
+      high: { label: 'High', hint: '6–7 sessions a week or a job on your feet' },
+      athlete: { label: 'Very high', hint: 'Twice a day or hard physical work' },
+    },
+    goal: { cut: 'Cut', maintain: 'Maintain', bulk: 'Bulk' },
+    goalHint: {
+      cut: '15 % below maintenance',
+      maintain: 'Keeping the weight',
+      bulk: '10 % above maintenance',
+    },
+  },
   start: {
     noGym: 'Not in your gym',
     noGymHint: 'The swap goes into your version of the programme; you can undo it',

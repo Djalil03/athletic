@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, asc, desc, eq, inArray, max, min, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, lte, max, min, sql } from 'drizzle-orm';
 import type { Db, DbOrTx } from '../../../shared/db/client.js';
 import { DB } from '../../../shared/db/db.module.js';
 import {
@@ -219,6 +219,14 @@ class DrizzleBodyMetricRepository implements BodyMetricRepository {
       orderBy: [desc(bodyMetrics.measuredOn), desc(bodyMetrics.createdAt)],
     });
     return row?.weightKg ?? null;
+  }
+
+  async latestOn(userId: Id, date: string) {
+    const row = await this.db.query.bodyMetrics.findFirst({
+      where: and(eq(bodyMetrics.userId, userId), lte(bodyMetrics.measuredOn, date)),
+      orderBy: [desc(bodyMetrics.measuredOn), desc(bodyMetrics.createdAt)],
+    });
+    return row ? { weightKg: row.weightKg, measuredOn: row.measuredOn } : null;
   }
 }
 

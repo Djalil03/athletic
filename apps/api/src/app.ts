@@ -9,6 +9,7 @@ import { Public } from './shared/http/auth.js';
 import { CONFIG, loadConfig, type AppConfig } from './shared/config/config.js';
 import { DomainErrorFilter } from './shared/http/domain-error.filter.js';
 import { DbModule } from './shared/db/db.module.js';
+import { NutritionModule } from './modules/nutrition/index.js';
 import { TrainingModule } from './modules/training/index.js';
 
 @Controller('health')
@@ -35,6 +36,7 @@ export function buildAppModule(config: AppConfig) {
       CatalogModule,
       ProfileModule,
       TrainingModule,
+      NutritionModule,
       AdminModule,
     ],
     controllers: [HealthController],

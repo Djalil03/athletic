@@ -68,6 +68,8 @@ export interface BodyMetricRepository {
   add(userId: Id, weightKg: number, measuredOn: string): Promise<void>;
   /** Latest body weight, kg. */
   latest(userId: Id): Promise<number | null>;
+  /** The last weight measured on or before a local date (the nutrition targets, task 039). */
+  latestOn(userId: Id, date: string): Promise<{ weightKg: number; measuredOn: string } | null>;
 }
 
 /** "В прошлый раз": the sets of the last workout (any kind) with an exercise (task 016). */

@@ -3,6 +3,7 @@ import { CatalogModule } from '../catalog/index.js';
 import { IdentityModule } from '../identity/index.js';
 import { AddBodyMetric } from './application/add-body-metric.use-case.js';
 import { AdvanceWeek } from './application/advance-week.use-case.js';
+import { BodyWeightService } from './application/body-weight.service.js';
 import { Clock } from './application/clock.js';
 import { DecideCycleReview, GetCycleReview } from './application/cycle-review.use-cases.js';
 import { CycleReviewer } from './application/cycle-reviewer.js';
@@ -64,6 +65,7 @@ import { TrainingController } from './interface/http/training.controller.js';
     MyPrograms,
     DecideRollback,
     Clock,
+    BodyWeightService,
     CycleReviewer,
     GetCycleReview,
     DecideCycleReview,
@@ -94,5 +96,6 @@ import { TrainingController } from './interface/http/training.controller.js';
     GetExerciseHistory,
     WorkoutHistoryPresenter,
   ],
+  exports: [BodyWeightService, Clock],
 })
 export class TrainingModule {}
