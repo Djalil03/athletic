@@ -2,16 +2,15 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ExerciseCardDto, ExerciseHistoryDto } from '@/shared/api';
 import { currentLocale } from '@/shared/i18n';
-import { Badge, Spinner } from '@/shared/ui';
+import { Badge, Card, Spinner } from '@/shared/ui';
 import { ExerciseHistoryCard } from './ExerciseHistoryCard';
 import { ExercisePhotos } from './ExercisePhotos';
+import { MuscleMap } from './MuscleMap';
 
 interface Props {
   card: ExerciseCardDto;
   /** undefined while loading. */
   history: ExerciseHistoryDto | undefined;
-  /** Above the history: room for the body map (task 030). */
-  muscleMap?: ReactNode;
   /** The sheet puts its title in the header itself. */
   showTitle?: boolean;
   /** Under the header: what the athlete can do with it (their own exercise, task 028). */
@@ -22,7 +21,7 @@ interface Props {
  * Everything about an exercise (task 027, SPEC exercise-catalog 7): names, kind, the two
  * positions, the muscles in words, how it is done, and how it goes for the athlete.
  */
-export function ExerciseCard({ card: c, history, muscleMap, showTitle = true, extra }: Props) {
+export function ExerciseCard({ card: c, history, showTitle = true, extra }: Props) {
   const { t } = useTranslation();
   const locale = currentLocale();
   const words = (keys: string[]) =>
@@ -53,7 +52,12 @@ export function ExerciseCard({ card: c, history, muscleMap, showTitle = true, ex
       <ExercisePhotos images={c.images} name={c.name} />
 
       <section className="flex flex-col gap-2" aria-label={t('card.muscles')}>
-        {muscleMap}
+        {/* On a card: the regions hold their contrast against surface (task 030). */}
+        {c.primaryMuscles.length > 0 && (
+          <Card tone="flat" className="py-4">
+            <MuscleMap primary={c.primaryMuscles} secondary={c.secondaryMuscles} />
+          </Card>
+        )}
         {c.primaryMuscles.length > 0 && (
           <p className="body m-0">
             <span className="text-ink-muted">{t('card.primary')}: </span>

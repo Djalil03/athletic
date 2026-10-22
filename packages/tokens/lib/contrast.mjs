@@ -19,6 +19,10 @@ export const CONTRAST_PAIRS = [
     bg: ['bg', 'surface', 'surface-sunken'],
     min: 3,
   },
+  // The body map (task 030): a lit muscle's outline against the unlit muscles and the body, and
+  // the primary fill against the card it sits on.
+  { fg: ['accent-ink'], bg: ['surface', 'surface-sunken', 'line'], min: 3 },
+  { fg: ['accent'], bg: ['surface'], min: 3 },
 ];
 
 /** `#rgb`, `#rrggbb`, `rgb()` / `rgba()` → [r, g, b, a]. */
