@@ -98,7 +98,8 @@ beforeEach(() => {
         posted.push(JSON.parse(init.body as string));
         return json({ workoutId: 'w1', results: [], userProgram: null });
       }
-      if (url.includes('/api/exercises')) return json([PULL, DIP, MACHINE, PUSH]);
+      if (url.includes('/api/exercises'))
+        return json({ items: [PULL, DIP, MACHINE, PUSH], nextCursor: null });
       if (url.includes('/last')) return json(null);
       return json(null);
     }),
@@ -154,8 +155,8 @@ describe('WorkoutNotebook', () => {
     renderNotebook();
     await menu(DIP.name, 'Заменить');
     const sheet = await screen.findByRole('dialog');
-    expect(within(sheet).getByRole('heading', { name: 'Альтернативы' })).toBeTruthy();
-    await userEvent.setup().click(within(sheet).getAllByRole('button', { name: MACHINE.name })[0]);
+    const alternatives = within(sheet).getByRole('group', { name: 'Альтернативы' });
+    await userEvent.setup().click(within(alternatives).getByRole('option', { name: MACHINE.name }));
     await waitFor(() => expect(screen.getByRole('heading', { name: MACHINE.name })).toBeTruthy());
     expect(loads(MACHINE.name)).toEqual(['', '', '']);
   });

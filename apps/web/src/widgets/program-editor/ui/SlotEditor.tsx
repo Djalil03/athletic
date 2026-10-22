@@ -3,7 +3,8 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { errorsUnder, type SlotForm } from '@/entities/program';
 import type { FieldErrors } from '@/shared/lib';
-import { ChipSelect, Field, FieldError, SelectField, Tabs } from '@/shared/ui';
+import { ExercisePicker } from '@/features/pick-exercise';
+import { Field, FieldError, SelectField, Tabs } from '@/shared/ui';
 import { hasErrors, useFieldMessages } from '../lib/errors';
 import { CyclePreview } from './CyclePreview';
 import { ChevronDown, ChevronUp, Cross } from './icons';
@@ -48,6 +49,9 @@ export function SlotEditor({
   const { t } = useTranslation();
   const { msg } = useFieldMessages(errors);
   const [variant, setVariant] = useState(variants[0] ?? '');
+  // The catalogue has ~900 exercises (task 024): picked with the shared picker, not a long list.
+  const [picking, setPicking] = useState<'exercise' | 'alternative' | null>(null);
+  const nameOf = (id: string) => exercises.find((e) => e.id === id)?.name ?? '…';
   const shown = variants.includes(variant) ? variant : (variants[0] ?? '');
   const set = <K extends keyof SlotForm>(key: K, v: SlotForm[K]) => onChange({ ...s, [key]: v });
   const exercise = exercises.find((e) => e.id === s.exerciseId);
@@ -63,27 +67,25 @@ export function SlotEditor({
       <div className="flex items-start gap-2">
         <span className="font-numeral tabular-nums pt-9 text-sm text-ink-muted">{index + 1}</span>
         <div className="grid flex-1 gap-3 sm:grid-cols-[1fr_11rem]">
-          <SelectField
-            label={t('programForm.exercise')}
-            value={s.exerciseId}
-            onChange={(e) =>
-              onChange({
-                ...s,
-                exerciseId: e.target.value,
-                alternativeIds: s.alternativeIds.filter((a) => a !== e.target.value),
-              })
-            }
-            error={msg('exerciseId')}
-          >
-            <option value="" disabled>
-              {t('programForm.chooseExercise')}
-            </option>
-            {exercises.map((e) => (
-              <option key={e.id} value={e.id}>
-                {e.name}
-              </option>
-            ))}
-          </SelectField>
+          <div className="flex min-w-0 flex-col gap-1.5">
+            <span id={`slot-${String(index)}-exercise`} className="text-sm text-ink-muted">
+              {t('programForm.exercise')}
+            </span>
+            <button
+              type="button"
+              aria-labelledby={`slot-${String(index)}-exercise slot-${String(index)}-name`}
+              onClick={() => setPicking('exercise')}
+              className="flex h-11 min-w-0 cursor-pointer items-center rounded-xl border border-line bg-surface px-3 text-left hover:border-line-strong"
+            >
+              <span
+                id={`slot-${String(index)}-name`}
+                className={`truncate ${s.exerciseId ? 'text-ink' : 'text-ink-muted'}`}
+              >
+                {s.exerciseId ? nameOf(s.exerciseId) : t('programForm.chooseExercise')}
+              </span>
+            </button>
+            <FieldError>{msg('exerciseId')}</FieldError>
+          </div>
           <SelectField
             label={t('programForm.role')}
             value={s.role}
@@ -131,20 +133,36 @@ export function SlotEditor({
           {t('programForm.alternatives')}: {s.alternativeIds.length}
           <span className="ml-2 text-xs">{t('programForm.alternativesHint')}</span>
         </summary>
-        <div className="pt-3">
-          <ChipSelect
-            label={t('programForm.alternatives')}
-            groups={[
-              {
-                options: exercises
-                  .filter((e) => e.id !== s.exerciseId)
-                  .map((e) => ({ value: e.id, label: e.name })),
-              },
-            ]}
-            value={s.alternativeIds}
-            onChange={(v) => set('alternativeIds', v)}
-            error={msg('alternativeIds')}
-          />
+        <div className="flex flex-wrap items-center gap-2 pt-3">
+          {s.alternativeIds.map((a) => (
+            <span
+              key={a}
+              className="inline-flex h-8 items-center gap-1 rounded-full border border-line pr-1 pl-3 text-sm"
+            >
+              {nameOf(a)}
+              <button
+                type="button"
+                aria-label={`${t('programForm.removeAlternative')}: ${nameOf(a)}`}
+                onClick={() =>
+                  set(
+                    'alternativeIds',
+                    s.alternativeIds.filter((x) => x !== a),
+                  )
+                }
+                className="grid size-7 place-items-center rounded-full text-ink-muted hover:bg-surface hover:text-ink"
+              >
+                <Cross />
+              </button>
+            </span>
+          ))}
+          <button
+            type="button"
+            onClick={() => setPicking('alternative')}
+            className="h-8 rounded-full border border-dashed border-line px-3 text-sm text-ink-muted hover:border-line-strong hover:text-ink"
+          >
+            {t('picker.addAlternative')}
+          </button>
+          <FieldError>{msg('alternativeIds')}</FieldError>
         </div>
       </details>
 
@@ -217,6 +235,25 @@ export function SlotEditor({
           </div>
         )}
       </div>
+      <ExercisePicker
+        open={picking !== null}
+        onOpenChange={(open) => !open && setPicking(null)}
+        title={
+          picking === 'alternative' ? t('programForm.alternatives') : t('programForm.exercise')
+        }
+        exclude={[s.exerciseId, ...s.alternativeIds].filter(Boolean)}
+        // A programme is for any gym: the author's own gym does not narrow it.
+        gymFirst={false}
+        onPick={(e) =>
+          picking === 'alternative'
+            ? set('alternativeIds', [...s.alternativeIds, e.id])
+            : onChange({
+                ...s,
+                exerciseId: e.id,
+                alternativeIds: s.alternativeIds.filter((a) => a !== e.id),
+              })
+        }
+      />
     </article>
   );
 }

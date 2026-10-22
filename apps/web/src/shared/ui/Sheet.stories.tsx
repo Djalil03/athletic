@@ -54,3 +54,12 @@ export const Open: Story = {
     children: <p className="body m-0 text-ink-muted">Открыт сразу — чтобы проверить вид.</p>,
   },
 };
+
+/** The whole screen on phones, a large dialog from 640px (the exercise picker, task 026). */
+export const Full: Story = {
+  args: {
+    open: true,
+    size: 'full',
+    children: <p className="body m-0 text-ink-muted">На всю высоту — для длинных списков.</p>,
+  },
+};

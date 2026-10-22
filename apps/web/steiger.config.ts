@@ -38,7 +38,7 @@ export default defineConfig([
       './src/features/advance-week/**',
       // Task 020 names these: the notebook's parts, used by the workout page (022 reuses them).
       './src/widgets/workout-notebook/**',
-      './src/features/edit-workout/**',
+      './src/features/pick-exercise/**',
       './src/features/rest-timer/**',
       './src/features/workout-draft/**',
       // Task 021: the sheet after a workout and the athlete's version on the programmes page.

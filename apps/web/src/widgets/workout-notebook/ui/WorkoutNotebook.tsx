@@ -28,7 +28,7 @@ import {
   updateSet,
   type Notebook,
 } from '@/entities/workout';
-import { ExercisePickerSheet } from '@/features/edit-workout';
+import { ExercisePicker } from '@/features/pick-exercise';
 import { LogWorkoutBar, type LoggedExercises } from '@/features/log-workout';
 import { ReadinessLights } from '@/features/rate-readiness';
 import { useRestTimerOn } from '@/features/rest-timer';
@@ -271,7 +271,7 @@ export function WorkoutNotebook({ plan, onLogged }: Props) {
         }}
       />
 
-      <ExercisePickerSheet
+      <ExercisePicker
         open={picker !== null}
         onOpenChange={(open) => {
           if (!open) setPicker(null);
@@ -282,7 +282,7 @@ export function WorkoutNotebook({ plan, onLogged }: Props) {
             : t('notebook.addExercise')
         }
         alternatives={replacingPlan ? [replacingPlan.exercise, ...replacingPlan.alternatives] : []}
-        exclude={replacing?.exercise.id}
+        exclude={replacing ? [replacing.exercise.id] : []}
         onPick={(e) => void pick(e)}
       />
 

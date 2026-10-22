@@ -13,6 +13,10 @@ export interface SheetProps {
   children: ReactNode;
   /** Content under the body, e.g. the action buttons. */
   footer?: ReactNode;
+  /** full: the whole screen on phones, a large dialog from 640px (the exercise picker, 026). */
+  size?: 'auto' | 'full';
+  /** Where focus goes on open (Radix); e.g. keep it off the search field until asked. */
+  onOpenAutoFocus?: (event: Event) => void;
 }
 
 /**
@@ -27,15 +31,20 @@ export function Sheet({
   closeLabel,
   children,
   footer,
+  size = 'auto',
+  onOpenAutoFocus,
 }: SheetProps) {
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-40 bg-bg/70 motion-safe:animate-[fade-in_var(--duration-base)_ease-out]" />
         <Dialog.Content
+          onOpenAutoFocus={onOpenAutoFocus}
           className={cn(
             'fixed inset-x-0 bottom-0 z-50 flex max-h-[90dvh] flex-col gap-4 rounded-t-xl bg-surface-raised p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-lg',
             'sm:inset-x-auto sm:top-1/2 sm:bottom-auto sm:left-1/2 sm:w-full sm:max-w-md sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-xl sm:pb-5',
+            size === 'full' &&
+              'top-0 max-h-none rounded-none sm:h-[min(48rem,90dvh)] sm:max-h-[90dvh] sm:max-w-2xl',
             'motion-safe:animate-[sheet-in_var(--duration-base)_ease-out]',
           )}
         >

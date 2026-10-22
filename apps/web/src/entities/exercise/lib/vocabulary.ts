@@ -6,6 +6,8 @@ import {
   EXERCISE_LEVELS,
   FORCES,
   MECHANICS,
+  MUSCLE_GROUP_KEYS,
+  MUSCLE_GROUPS,
   MUSCLES,
 } from '@athletic/core';
 import { useTranslation } from 'react-i18next';
@@ -27,5 +29,11 @@ export function useVocabulary() {
     levels: options(EXERCISE_LEVELS, 'level'),
     mechanics: options(MECHANICS, 'mechanic'),
     forces: options(FORCES, 'force'),
+    /** The filter's groups (task 026), each with its muscles. */
+    muscleGroups: MUSCLE_GROUP_KEYS.map((group) => ({
+      value: group,
+      label: t(`catalog.muscleGroup.${group}`),
+      muscles: options(MUSCLE_GROUPS[group], 'muscle'),
+    })),
   };
 }
