@@ -1,11 +1,13 @@
-import type { Equipment } from '@athletic/core';
+import { DUMBBELL_STEPS, type Equipment } from '@athletic/core';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useVocabulary } from '@/entities/exercise';
-import { errorText } from '@/shared/lib';
-import { Button, ErrorNote, Sheet, toast } from '@/shared/ui';
+import { currentLocale } from '@/shared/i18n';
+import { errorText, formatKg } from '@/shared/lib';
+import { useGetMe, type UpdateMeDtoDumbbellStep } from '@/shared/api';
+import { Button, ErrorNote, SegmentedControl, Sheet, Spinner, toast } from '@/shared/ui';
 import { toggle } from '../model/filters';
-import { useMyGym, useSaveGym } from '../model/gym';
+import { useDumbbellStep, useMyGym, useSaveGym } from '../model/gym';
 import { ToggleChip } from './FilterChip';
 
 interface Props {
@@ -19,6 +21,7 @@ interface Props {
  */
 export function MyGymSheet({ open, onOpenChange }: Props) {
   const { t } = useTranslation();
+  const loaded = useGetMe({ query: { staleTime: 5 * 60_000 } }).data !== undefined;
   return (
     <Sheet
       open={open}
@@ -27,8 +30,34 @@ export function MyGymSheet({ open, onOpenChange }: Props) {
       description={t('picker.myGymHint')}
       closeLabel={t('week.close')}
     >
-      <GymForm onDone={() => onOpenChange(false)} />
+      <div className="flex flex-col gap-6">
+        <DumbbellStep />
+        {/* The chosen equipment starts from the saved one: the form waits for the profile. */}
+        {loaded ? <GymForm onDone={() => onOpenChange(false)} /> : <Spinner />}
+      </div>
     </Sheet>
+  );
+}
+
+/** «Шаг гантелей» (task 036): saved at once; double and linear programmes add this per hand. */
+function DumbbellStep() {
+  const { t } = useTranslation();
+  const locale = currentLocale();
+  const { step, save, error } = useDumbbellStep();
+  return (
+    <div className="flex flex-col gap-2">
+      <SegmentedControl
+        label={t('picker.dumbbellStep')}
+        value={String(step)}
+        onChange={(v) => void save(Number(v) as UpdateMeDtoDumbbellStep).catch(() => undefined)}
+        options={DUMBBELL_STEPS.map((s) => ({
+          value: String(s),
+          label: `${formatKg(s, locale)} ${t('today.kg')}`,
+        }))}
+      />
+      <p className="body-sm m-0 text-ink-muted">{t('picker.dumbbellStepHint')}</p>
+      {error ? <ErrorNote>{errorText(t, error)}</ErrorNote> : null}
+    </div>
   );
 }
 

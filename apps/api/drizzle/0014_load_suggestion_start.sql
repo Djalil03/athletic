@@ -1,0 +1,1 @@
+ALTER TYPE "public"."load_suggestion" ADD VALUE 'start';

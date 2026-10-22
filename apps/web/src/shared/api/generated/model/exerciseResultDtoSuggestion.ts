@@ -7,7 +7,7 @@
  */
 
 /**
- * rollback: pendingRollback is offered in the plan; the weight waits for the answer
+ * start: the first session with the exercise set the weight; rollback: pendingRollback is offered in the plan, the weight waits for the answer
  * @nullable
  */
 export type ExerciseResultDtoSuggestion = typeof ExerciseResultDtoSuggestion[keyof typeof ExerciseResultDtoSuggestion] | null;
@@ -17,4 +17,5 @@ export const ExerciseResultDtoSuggestion = {
   increase: 'increase',
   hold: 'hold',
   rollback: 'rollback',
+  start: 'start',
 } as const;

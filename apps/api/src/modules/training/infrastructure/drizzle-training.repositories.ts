@@ -439,7 +439,7 @@ class DrizzleWorkoutRepository implements WorkoutRepository {
       oneRepMaxBefore: number | null;
       oneRepMaxAfter: number | null;
       nextLoad: number | null;
-      suggestion: 'increase' | 'hold' | 'rollback' | null;
+      suggestion: 'increase' | 'hold' | 'rollback' | 'start' | null;
     },
   ): Promise<void> {
     await this.db

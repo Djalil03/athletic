@@ -224,7 +224,7 @@ describe.skipIf(!hasDb)('working weights of double and linear programmes', () =>
       pendingRollback: null,
     });
     const first = await log(auth, 40, [12, 11, 10]);
-    expect(first.results[0]).toMatchObject({ nextLoad: 40, suggestion: 'hold' });
+    expect(first.results[0]).toMatchObject({ nextLoad: 40, suggestion: 'start' });
     expect(await slotOf(auth)).toMatchObject({ prescribedLoad: 40, pickWeight: null });
 
     const second = await log(auth, 40, [12, 12, 12]);

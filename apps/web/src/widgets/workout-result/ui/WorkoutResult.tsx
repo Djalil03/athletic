@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { ArrowRight, X } from 'lucide-react';
+import { ArrowRight, ArrowUp, X } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -25,6 +25,32 @@ interface Props {
 }
 
 const has = (v: number | null | undefined): v is number => v !== null && v !== undefined;
+
+/**
+ * A double / linear slot (task 036): what the next session takes — up a step («В следующий раз:
+ * 42,5 кг», the accent), the same («Держим 40 кг — добери повторения»), the weight just picked
+ * («Стартовый вес»), or the same with a rollback to come.
+ */
+export function NextLoadLine({
+  result: r,
+  bodyweightLoaded,
+}: {
+  result: ExerciseResultDto;
+  bodyweightLoaded: boolean;
+}) {
+  const { t } = useTranslation();
+  const locale = currentLocale();
+  if (!r.suggestion || !has(r.nextLoad)) return null;
+  const kg = `${bodyweightLoaded ? '+' : ''}${formatKg(r.nextLoad, locale)}`;
+  if (r.suggestion === 'increase')
+    return (
+      <span className="body-sm inline-flex items-center gap-1.5 font-semibold text-accent-ink">
+        <ArrowUp size={16} strokeWidth={2.4} aria-hidden />
+        {t('result.nextLoad', { kg })}
+      </span>
+    );
+  return <span className="body-sm text-ink-muted">{t(`result.load.${r.suggestion}`, { kg })}</span>;
+}
 
 /**
  * After logging: the main lift's 1RM on the gauge (the one orchestrated motion moment of the
@@ -92,8 +118,10 @@ export function WorkoutResult({ result, exercises, position, loggedSessionId, on
             />
             <p className="body-sm m-0 max-w-xs text-ink-muted">
               {info(lead)?.bodyweightLoaded && `${t('result.bodyweightNote')} `}
-              {t(`result.explain.${lead.outcome}`)}
+              {/* A double / linear slot: its weight grows by its sets, the 1RM is only an estimate. */}
+              {lead.suggestion ? t('result.explainWeight') : t(`result.explain.${lead.outcome}`)}
             </p>
+            <NextLoadLine result={lead} bodyweightLoaded={info(lead)?.bodyweightLoaded ?? false} />
           </Card>
         </motion.div>
       )}
@@ -111,6 +139,10 @@ export function WorkoutResult({ result, exercises, position, loggedSessionId, on
                   <div className="flex min-w-0 flex-col gap-1">
                     <span className="heading">{info(r)?.name}</span>
                     <span className="body-sm text-ink-muted">{t(`result.${r.outcome}`)}</span>
+                    <NextLoadLine
+                      result={r}
+                      bodyweightLoaded={info(r)?.bodyweightLoaded ?? false}
+                    />
                   </div>
                   {has(r.oneRepMaxAfter) && (
                     <StatNumber

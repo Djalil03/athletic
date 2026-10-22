@@ -27,7 +27,7 @@ describe('SlotLoads (task 032)', () => {
       before: null,
       after: { exerciseId: 'bench', load: 40, failuresInRow: 0, pendingRollback: null },
       nextLoad: 40,
-      suggestion: 'hold',
+      suggestion: 'start',
     });
     // Nothing reached it: the heaviest done; nothing done at all: no weight.
     expect(after(null, sets(50, [5, 4]))?.after.load).toBe(50);
@@ -54,7 +54,7 @@ describe('SlotLoads (task 032)', () => {
     expect(after(other, sets(60, [12, 12, 12]))).toMatchObject({
       before: other,
       after: { exerciseId: 'bench', load: 60 },
-      suggestion: 'hold',
+      suggestion: 'start',
     });
   });
 

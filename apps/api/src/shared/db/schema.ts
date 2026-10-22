@@ -79,8 +79,16 @@ export const exerciseSourceEnum = pgEnum('exercise_source', [
   'user',
 ]);
 export const translationStatusEnum = pgEnum('translation_status', ['machine', 'reviewed']);
-/** What a weight rule's session did to the slot's weight (task 032, core weight-progression). */
-export const loadSuggestionEnum = pgEnum('load_suggestion', ['increase', 'hold', 'rollback']);
+/**
+ * What a weight rule's session did to the slot's weight (task 032, core weight-progression);
+ * start: the first session with the exercise set its weight (task 036).
+ */
+export const loadSuggestionEnum = pgEnum('load_suggestion', [
+  'increase',
+  'hold',
+  'rollback',
+  'start',
+]);
 export const exerciseOutcomeEnum = pgEnum('exercise_outcome', [
   'complete',
   'nearMiss',

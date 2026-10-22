@@ -1,10 +1,4 @@
-import {
-  restToStore,
-  totalLoadOf,
-  type LoadSuggestion,
-  type PlannedSlotRef,
-  type Readiness,
-} from '@athletic/core';
+import { restToStore, totalLoadOf, type PlannedSlotRef, type Readiness } from '@athletic/core';
 import type { Id } from '../../../shared/kernel/index.js';
 import type { ExerciseInfo } from './catalog-reader.port.js';
 import {
@@ -15,7 +9,7 @@ import {
 } from './errors.js';
 import { OneRepMax, type ResultOutcome } from './one-rep-max.js';
 import type { SessionPlan } from './session-plan.js';
-import { SlotLoads, type SlotLoadChange } from './slot-load.js';
+import { SlotLoads, type SlotLoadChange, type SlotLoadSuggestion } from './slot-load.js';
 import type { UserProgram } from './user-program.js';
 
 export interface LoggedSet {
@@ -79,7 +73,7 @@ export interface ExerciseResult {
   oneRepMaxAfter: number | null;
   /** A double / linear slot (task 032): the weight of the next session and why; else null. */
   nextLoad: number | null;
-  suggestion: LoadSuggestion | null;
+  suggestion: SlotLoadSuggestion | null;
 }
 
 export type WorkoutKind = 'program' | 'free';

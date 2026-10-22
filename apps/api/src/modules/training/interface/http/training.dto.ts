@@ -379,12 +379,12 @@ export class ExerciseResultDto {
   })
   nextLoad: number | null;
   @ApiPropertyOptional({
-    enum: ['increase', 'hold', 'rollback'],
+    enum: ['increase', 'hold', 'rollback', 'start'],
     nullable: true,
     description:
-      'rollback: pendingRollback is offered in the plan; the weight waits for the answer',
+      'start: the first session with the exercise set the weight; rollback: pendingRollback is offered in the plan, the weight waits for the answer',
   })
-  suggestion: 'increase' | 'hold' | 'rollback' | null;
+  suggestion: 'increase' | 'hold' | 'rollback' | 'start' | null;
 }
 
 export class WorkoutResultDto {

@@ -28,6 +28,8 @@ interface Props {
   onToggle?: () => void;
   /** Without the done disc: correcting a saved workout, every set of it was done (task 022). */
   checkable?: boolean;
+  /** The weight is to be picked (task 036): the set cannot be ticked without one. */
+  requireLoad?: boolean;
   /**
    * Gets an updater, not a new value: the owner applies it with a functional setState, so quick
    * taps on several sets in a row are never lost to a stale copy.
@@ -49,6 +51,7 @@ export function SetRow({
   footer,
   onToggle,
   checkable = true,
+  requireLoad = false,
   onChange,
 }: Props) {
   const { t } = useTranslation();
@@ -57,6 +60,7 @@ export function SetRow({
   const belowId = useId();
   const typed = set.load.trim() === '' ? null : parseDecimal(set.load);
   const below = planned !== null && typed !== null && !Number.isNaN(typed) && typed < planned;
+  const noLoad = requireLoad && !set.done && (typed === null || Number.isNaN(typed));
 
   const stepLoad = (delta: number) =>
     onChange((s) => {
@@ -148,9 +152,10 @@ export function SetRow({
             role="checkbox"
             aria-checked={set.done}
             aria-label={name}
+            disabled={noLoad}
             onClick={onToggle ?? (() => onChange((s) => ({ ...s, done: !s.done })))}
             className={cn(
-              'grid size-12 shrink-0 cursor-pointer place-items-center rounded-pill shadow-[inset_0_0_0_2.5px_var(--set-phase)] transition-colors duration-(--duration-fast)',
+              'grid size-12 shrink-0 cursor-pointer place-items-center rounded-pill disabled:cursor-not-allowed disabled:opacity-40 shadow-[inset_0_0_0_2.5px_var(--set-phase)] transition-colors duration-(--duration-fast)',
               set.done
                 ? 'scale-[1.06] bg-(--set-phase) text-on-accent motion-safe:animate-[set-spring_var(--duration-base)_cubic-bezier(0.3,1.6,0.5,1)]'
                 : 'text-transparent',

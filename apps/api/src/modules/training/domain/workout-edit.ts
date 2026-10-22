@@ -51,7 +51,7 @@ export interface StoredResult {
   oneRepMaxBefore: number | null;
   oneRepMaxAfter: number | null;
   nextLoad: number | null;
-  suggestion: 'increase' | 'hold' | 'rollback' | null;
+  suggestion: 'increase' | 'hold' | 'rollback' | 'start' | null;
 }
 
 /**

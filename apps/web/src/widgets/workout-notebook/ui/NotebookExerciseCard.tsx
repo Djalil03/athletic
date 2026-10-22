@@ -1,12 +1,12 @@
 import { lastTime as lastOf, setsVerdict } from '@athletic/core';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { GripVertical, MoreHorizontal } from 'lucide-react';
+import { Check, GripVertical, MoreHorizontal } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Phase } from '@/entities/cycle';
 import type { NotebookExercise, NotebookSet } from '@/entities/workout';
-import { LowerHint, loweringFor, SetRow } from '@/features/log-set';
+import { LowerHint, loweringFor, RollbackHint, SetRow, topOfRange } from '@/features/log-set';
 import { RestClock } from '@/features/rest-timer';
 import type { PlannedExerciseDto } from '@/shared/api';
 import { currentLocale } from '@/shared/i18n';
@@ -73,6 +73,8 @@ export function NotebookExerciseCard({
   } = useSortable({ id: item.key });
   const [hintClosed, setHintClosed] = useState(false);
   const [lowered, setLowered] = useState<ReadonlySet<number>>(new Set());
+  // «Снизить до … кг?» answered here: the plan comes again without it.
+  const [rollbackAnswered, setRollbackAnswered] = useState(false);
   const name = item.exercise.name;
   const style = { transform: CSS.Translate.toString(transform), transition };
 
@@ -123,20 +125,30 @@ export function NotebookExerciseCard({
     .filter(Boolean)
     .join(' · ');
 
-  const verdict = hasReps
-    ? setsVerdict(
-        { sets: plan.sets, repsMin: plan.repsMin!, repsMax: plan.repsMax ?? plan.repsMin! },
-        item.sets,
-      )
-    : null;
+  // Double progression: how far from the top of the range (task 036); otherwise the plan's verdict.
+  const top =
+    hasReps && plan.weightRule === 'double'
+      ? topOfRange({ sets: plan.sets, repsMax: plan.repsMax ?? plan.repsMin! }, item.sets)
+      : null;
+  const verdict =
+    hasReps && plan.weightRule !== 'double'
+      ? setsVerdict(
+          { sets: plan.sets, repsMin: plan.repsMin!, repsMax: plan.repsMax ?? plan.repsMin! },
+          item.sets,
+        )
+      : null;
   const verdictText =
-    verdict?.kind === 'short'
-      ? t('notebook.short', { n: verdict.reps })
-      : verdict?.kind === 'over'
-        ? t('notebook.over', { n: verdict.reps })
-        : verdict
-          ? t('notebook.plan')
-          : null;
+    top?.kind === 'short'
+      ? t('notebook.toTop', { n: top.reps })
+      : top?.kind === 'top'
+        ? t('notebook.atTop')
+        : verdict?.kind === 'short'
+          ? t('notebook.short', { n: verdict.reps })
+          : verdict?.kind === 'over'
+            ? t('notebook.over', { n: verdict.reps })
+            : verdict
+              ? t('notebook.plan')
+              : null;
 
   const lowerTo =
     hintClosed || !planned
@@ -185,7 +197,14 @@ export function NotebookExerciseCard({
               {planned?.modifiers?.pause && (
                 <Badge>{t('today.pause', { s: planned.modifiers.pause.seconds })}</Badge>
               )}
-              {verdictText && <span className="caption text-ink-muted">{verdictText}</span>}
+              {verdictText && (
+                <span className="caption inline-flex items-center gap-1 text-ink-muted">
+                  {verdictText}
+                  {top?.kind === 'top' && (
+                    <Check size={14} strokeWidth={2.4} aria-hidden className="text-success" />
+                  )}
+                </span>
+              )}
             </span>
           </div>
           <Menu
@@ -206,6 +225,28 @@ export function NotebookExerciseCard({
           </Menu>
         </header>
 
+        {/* No weight for this exercise yet: pick one (task 036, SPEC programs 3). */}
+        {plan?.pickWeight && (
+          <Card tone="flat" className="body-sm py-3">
+            {t('notebook.pickWeight', { n: plan.pickWeight.targetReps })}
+          </Card>
+        )}
+        {plan?.pendingRollback !== null &&
+          plan?.pendingRollback !== undefined &&
+          plan.weightRule &&
+          !rollbackAnswered && (
+            <RollbackHint
+              slotId={plan.sessionExerciseId}
+              rule={plan.weightRule}
+              repsMin={plan.repsMin ?? 0}
+              kg={`${item.exercise.bodyweightLoaded ? '+' : ''}${formatKg(plan.pendingRollback, locale)}`}
+              onDecided={(load) => {
+                setRollbackAnswered(true);
+                onLower(formatKg(load.load, locale));
+              }}
+            />
+          )}
+
         <div>
           <ol className="m-0 flex list-none flex-col gap-2 p-0">
             {item.sets.map((s, i) => (
@@ -218,6 +259,7 @@ export function NotebookExerciseCard({
                   plan && !unweighted && !plan.needsOneRepMax ? (plan.prescribedLoad ?? null) : null
                 }
                 lowered={lowered.has(i)}
+                requireLoad={Boolean(plan?.pickWeight)}
                 hint={hintOf(i)}
                 footer={restSince?.index === i ? <RestClock since={restSince.since} /> : null}
                 onToggle={() => onTick(i)}

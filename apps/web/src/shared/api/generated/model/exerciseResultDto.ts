@@ -24,7 +24,7 @@ export interface ExerciseResultDto {
      */
   nextLoad?: number | null;
   /**
-     * rollback: pendingRollback is offered in the plan; the weight waits for the answer
+     * start: the first session with the exercise set the weight; rollback: pendingRollback is offered in the plan, the weight waits for the answer
      * @nullable
      */
   suggestion?: ExerciseResultDtoSuggestion;

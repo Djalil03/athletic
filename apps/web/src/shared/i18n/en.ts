@@ -409,6 +409,9 @@ export const en: Messages = {
     deleted: 'Workout deleted',
   },
   picker: {
+    dumbbellStep: 'Dumbbell step',
+    dumbbellStepHint:
+      'How much dumbbells and kettlebells go up per hand in double and linear progression',
     wholeGroup: 'Whole group',
     search: 'Find an exercise',
     myGym: 'My gym',
@@ -486,6 +489,9 @@ export const en: Messages = {
     empty: 'No draft translations',
   },
   notebook: {
+    pickWeight: 'Pick a weight you can do {{n}} reps with, one or two to spare',
+    toTop: 'to the top: +{{n}}',
+    atTop: 'top of the range',
     lastTime: 'last time {{load}} × {{reps}}',
     plan: 'to plan',
     short: '{{n}} short',
@@ -551,6 +557,12 @@ export const en: Messages = {
     sets: '{{sets}} × {{reps}}',
   },
   today: {
+    rollback: {
+      double: '{{n}} has not come for two sessions. Lower to {{kg}} kg?',
+      linear: '{{n}} has not come for three sessions in a row. Lower to {{kg}} kg?',
+    },
+    rollbackAccept: 'Lower',
+    rollbackKeep: 'Keep',
     position: 'Block {{block}}, week {{week}} of {{total}}',
     programLine: '{{program}}, {{variant}}',
     setsDone: '{{done}} of {{total}}',
@@ -670,6 +682,14 @@ export const en: Messages = {
     readiness: { green: 'good', orange: 'so-so', red: 'poor' },
   },
   result: {
+    nextLoad: 'Next time: {{kg}} kg',
+    explainWeight:
+      'A strength estimate for the chart. The weight in the programme grows by your sets: get the top of the range and it goes up.',
+    load: {
+      hold: 'Staying at {{kg}} kg — get the reps',
+      start: 'Starting weight: {{kg}} kg',
+      rollback: 'Staying at {{kg}} kg — next time we offer to lower it',
+    },
     close: 'Close',
     position: 'Block {{block}}, week {{week}}',
     record: 'New record',

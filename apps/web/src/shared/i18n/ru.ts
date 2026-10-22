@@ -407,6 +407,9 @@ export const ru = {
     deleted: 'Тренировка удалена',
   },
   picker: {
+    dumbbellStep: 'Шаг гантелей',
+    dumbbellStepHint:
+      'На сколько растёт вес гантелей и гирь в программах с двойной и линейной прогрессией, на руку',
     wholeGroup: 'Вся группа',
     search: 'Найти упражнение',
     myGym: 'Мой зал',
@@ -484,6 +487,9 @@ export const ru = {
     empty: 'Черновых переводов нет',
   },
   notebook: {
+    pickWeight: 'Подбери вес, с которым сделаешь {{n}} повторений с запасом 1–2',
+    toTop: 'до верха: +{{n}}',
+    atTop: 'верх диапазона',
     lastTime: 'в прошлый раз {{load}} × {{reps}}',
     plan: 'по плану',
     short: 'недобор {{n}}',
@@ -549,6 +555,12 @@ export const ru = {
     sets: '{{sets}} × {{reps}}',
   },
   today: {
+    rollback: {
+      double: 'Две тренировки не выходит {{n}}. Снизить до {{kg}} кг?',
+      linear: 'Три тренировки подряд не выходит {{n}}. Снизить до {{kg}} кг?',
+    },
+    rollbackAccept: 'Снизить',
+    rollbackKeep: 'Оставить',
     position: 'Блок {{block}}, неделя {{week}} из {{total}}',
     programLine: '{{program}}, {{variant}}',
     setsDone: '{{done}} из {{total}}',
@@ -668,6 +680,14 @@ export const ru = {
     readiness: { green: 'хорошо', orange: 'средне', red: 'плохо' },
   },
   result: {
+    nextLoad: 'В следующий раз: {{kg}} кг',
+    explainWeight:
+      'Это оценка силы для графика. Вес в программе растёт по подходам: добери верх диапазона — прибавим.',
+    load: {
+      hold: 'Держим {{kg}} кг — добери повторения',
+      start: 'Стартовый вес: {{kg}} кг',
+      rollback: 'Держим {{kg}} кг — в следующий раз предложим снизить',
+    },
     close: 'Закрыть',
     position: 'Блок {{block}}, неделя {{week}}',
     record: 'Новый рекорд',

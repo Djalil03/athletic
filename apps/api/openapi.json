@@ -5509,10 +5509,11 @@
             "enum": [
               "increase",
               "hold",
-              "rollback"
+              "rollback",
+              "start"
             ],
             "nullable": true,
-            "description": "rollback: pendingRollback is offered in the plan; the weight waits for the answer"
+            "description": "start: the first session with the exercise set the weight; rollback: pendingRollback is offered in the plan, the weight waits for the answer"
           }
         },
         "required": [

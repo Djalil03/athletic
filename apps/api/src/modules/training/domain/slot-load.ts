@@ -30,6 +30,8 @@ export interface SlotLoad extends SlotLoadState {
   rule: WeightRule;
 }
 
+export type SlotLoadSuggestion = LoadSuggestion | 'start';
+
 /** What a session did to its slot's weight: the new state and, for the result, why. */
 export interface SlotLoadChange {
   slotId: Id;
@@ -37,7 +39,8 @@ export interface SlotLoadChange {
   after: SlotLoadState;
   rule: WeightRule;
   nextLoad: number;
-  suggestion: LoadSuggestion;
+  /** start: the first session with the exercise set the weight. */
+  suggestion: SlotLoadSuggestion;
 }
 
 const repsMinOf = (rule: WeightRule) => (rule.type === 'double' ? rule.repsMin : rule.reps);
@@ -81,7 +84,7 @@ export const SlotLoads = {
         after: { exerciseId: exercise.id, load, failuresInRow: 0, pendingRollback: null },
         rule,
         nextLoad: load,
-        suggestion: 'hold',
+        suggestion: 'start',
       };
     }
     const input = {
