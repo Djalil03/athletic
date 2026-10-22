@@ -5,7 +5,11 @@
  * Training periodisation, logs and nutrition. Clients are generated from this spec.
  * OpenAPI spec version: 0.1.0
  */
+import type { ExerciseInputDtoCategory } from './exerciseInputDtoCategory';
 import type { ExerciseInputDtoEquipmentItem } from './exerciseInputDtoEquipmentItem';
+import type { ExerciseInputDtoForce } from './exerciseInputDtoForce';
+import type { ExerciseInputDtoLevel } from './exerciseInputDtoLevel';
+import type { ExerciseInputDtoMechanic } from './exerciseInputDtoMechanic';
 import type { ExerciseInputDtoMovementsItem } from './exerciseInputDtoMovementsItem';
 import type { ExerciseInputDtoPrimaryMusclesItem } from './exerciseInputDtoPrimaryMusclesItem';
 import type { ExerciseInputDtoSecondaryMusclesItem } from './exerciseInputDtoSecondaryMusclesItem';
@@ -19,5 +23,17 @@ export interface ExerciseInputDto {
   bodyweightLoaded: boolean;
   /** 0.5–1.2: share of the formula load kept for 6+ reps */
   repTolerance: number;
+  /** Default strength */
+  category?: ExerciseInputDtoCategory;
+  /** @nullable */
+  level?: ExerciseInputDtoLevel;
+  /** @nullable */
+  mechanic?: ExerciseInputDtoMechanic;
+  /** @nullable */
+  force?: ExerciseInputDtoForce;
+  /** exercises/<slug>/<n>.webp under /media */
+  images?: string[];
+  /** Out of the search, kept for the history */
+  hidden?: boolean;
   translations: ExerciseTranslationDto[];
 }

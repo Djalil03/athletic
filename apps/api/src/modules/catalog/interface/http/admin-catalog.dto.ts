@@ -1,4 +1,22 @@
-import { EQUIPMENT, LOCALES, MOVEMENTS, MUSCLES, type Locale } from '@athletic/core';
+import {
+  EQUIPMENT,
+  EXERCISE_CATEGORIES,
+  EXERCISE_LEVELS,
+  EXERCISE_SOURCES,
+  FORCES,
+  LOCALES,
+  MECHANICS,
+  MOVEMENTS,
+  MUSCLES,
+  TRANSLATION_STATUSES,
+  type ExerciseCategory,
+  type ExerciseLevel,
+  type ExerciseSource,
+  type Force,
+  type Locale,
+  type Mechanic,
+  type TranslationStatus,
+} from '@athletic/core';
 import { ApiExtraModels, ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
@@ -32,6 +50,25 @@ export class ExerciseTranslationDto {
   @IsString()
   @MaxLength(4000)
   technique: string | null;
+
+  @ApiPropertyOptional({ type: [String], description: 'Gym names; left out = as before' })
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  aliases?: string[];
+
+  @ApiPropertyOptional({ enum: TRANSLATION_STATUSES, description: 'Left out = as before' })
+  @IsOptional()
+  @IsString()
+  status?: TranslationStatus;
+}
+
+export class ExerciseTranslationViewDto {
+  @ApiProperty({ enum: LOCALES }) locale: Locale;
+  @ApiProperty() name: string;
+  @ApiProperty({ type: String, nullable: true }) technique: string | null;
+  @ApiProperty({ type: [String] }) aliases: string[];
+  @ApiProperty({ enum: TRANSLATION_STATUSES }) status: TranslationStatus;
 }
 
 export class ExerciseInputDto {
@@ -61,6 +98,38 @@ export class ExerciseInputDto {
   @IsNumber()
   repTolerance: number;
 
+  // Task 023: the catalogue fields. Left out = as before (a new exercise: the defaults).
+  @ApiPropertyOptional({ enum: EXERCISE_CATEGORIES, description: 'Default strength' })
+  @IsOptional()
+  @IsString()
+  category?: ExerciseCategory;
+
+  @ApiPropertyOptional({ enum: EXERCISE_LEVELS, nullable: true })
+  @IsOptional()
+  @IsString()
+  level?: ExerciseLevel | null;
+
+  @ApiPropertyOptional({ enum: MECHANICS, nullable: true })
+  @IsOptional()
+  @IsString()
+  mechanic?: Mechanic | null;
+
+  @ApiPropertyOptional({ enum: FORCES, nullable: true })
+  @IsOptional()
+  @IsString()
+  force?: Force | null;
+
+  @ApiPropertyOptional({ type: [String], description: 'exercises/<slug>/<n>.webp under /media' })
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  images?: string[];
+
+  @ApiPropertyOptional({ description: 'Out of the search, kept for the history' })
+  @IsOptional()
+  @IsBoolean()
+  hidden?: boolean;
+
   @ApiProperty({ type: [ExerciseTranslationDto] })
   @IsArray()
   @ArrayMaxSize(LOCALES.length)
@@ -76,8 +145,24 @@ export class CreateExerciseDto extends ExerciseInputDto {
   slug: string;
 }
 
-export class AdminExerciseDto extends CreateExerciseDto {
+export class AdminExerciseDto {
   @ApiProperty() id: string;
+  @ApiProperty() slug: string;
+  @ApiProperty({ enum: EQUIPMENT, isArray: true }) equipment: string[];
+  @ApiProperty({ enum: MUSCLES, isArray: true }) primaryMuscles: string[];
+  @ApiProperty({ enum: MUSCLES, isArray: true }) secondaryMuscles: string[];
+  @ApiProperty({ enum: MOVEMENTS, isArray: true }) movements: string[];
+  @ApiProperty() bodyweightLoaded: boolean;
+  @ApiProperty() repTolerance: number;
+  @ApiProperty({ enum: EXERCISE_CATEGORIES }) category: ExerciseCategory;
+  @ApiProperty({ enum: EXERCISE_LEVELS, nullable: true }) level: ExerciseLevel | null;
+  @ApiProperty({ enum: MECHANICS, nullable: true }) mechanic: Mechanic | null;
+  @ApiProperty({ enum: FORCES, nullable: true }) force: Force | null;
+  @ApiProperty({ type: [String] }) images: string[];
+  @ApiProperty({ enum: EXERCISE_SOURCES }) source: ExerciseSource;
+  @ApiProperty({ type: String, nullable: true }) sourceRef: string | null;
+  @ApiProperty() hidden: boolean;
+  @ApiProperty({ type: [ExerciseTranslationViewDto] }) translations: ExerciseTranslationViewDto[];
   @ApiProperty({ enum: LOCALES, isArray: true, description: 'Languages without a name' })
   missingLocales: Locale[];
 }

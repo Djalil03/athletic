@@ -30,4 +30,6 @@ export const CreateExerciseDtoPrimaryMusclesItem = {
   hamstrings: 'hamstrings',
   adductors: 'adductors',
   calves: 'calves',
+  abductors: 'abductors',
+  neck: 'neck',
 } as const;

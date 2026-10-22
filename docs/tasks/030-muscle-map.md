@@ -1,6 +1,6 @@
 # 030 — Схема тела: компонент `MuscleMap`
 
-**Статус:** ждёт ассет схемы в `docs/design/muscle-map/` (готовит дизайн); после 027
+**Статус:** готово к работе (после 027). Ассет — [`docs/design/muscle-map/`](../../design/muscle-map/README.md)
 **Связано:** SPEC [`docs/specs/exercise-catalog.md`](../specs/exercise-catalog.md), раздел 7
 
 ## Зачем

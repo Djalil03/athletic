@@ -27,6 +27,14 @@ const toExercise = (r: Row): Exercise => ({
   movements: r.movements,
   bodyweightLoaded: r.bodyweightLoaded,
   repTolerance: r.repTolerance,
+  category: r.category,
+  level: r.level,
+  mechanic: r.mechanic,
+  force: r.force,
+  images: r.images,
+  source: r.source,
+  sourceRef: r.sourceRef,
+  hidden: r.hidden,
   translations: r.translations,
 });
 
@@ -35,7 +43,10 @@ export class DrizzleExerciseRepository implements ExerciseRepository {
   constructor(@Inject(DB) private readonly db: Db) {}
 
   async listVisible(userId: Id, filter: ExerciseFilter): Promise<Exercise[]> {
-    const filters: SQL[] = [or(isNull(exercises.ownerId), eq(exercises.ownerId, userId))!];
+    const filters: SQL[] = [
+      or(isNull(exercises.ownerId), eq(exercises.ownerId, userId))!,
+      eq(exercises.hidden, false),
+    ];
     if (filter.muscle)
       filters.push(
         or(

@@ -2069,7 +2069,7 @@
           "cycle"
         ]
       },
-      "ExerciseTranslationDto": {
+      "ExerciseTranslationViewDto": {
         "type": "object",
         "properties": {
           "locale": {
@@ -2086,16 +2086,38 @@
           "technique": {
             "type": "string",
             "nullable": true
+          },
+          "aliases": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "machine",
+              "reviewed"
+            ]
           }
         },
         "required": [
           "locale",
-          "name"
+          "name",
+          "technique",
+          "aliases",
+          "status"
         ]
       },
       "AdminExerciseDto": {
         "type": "object",
         "properties": {
+          "id": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
           "equipment": {
             "type": "array",
             "items": {
@@ -2114,7 +2136,13 @@
                 "dip-bars",
                 "dip-belt",
                 "gripper",
-                "bands"
+                "bands",
+                "ez-bar",
+                "medicine-ball",
+                "exercise-ball",
+                "foam-roll",
+                "body-only",
+                "other"
               ]
             }
           },
@@ -2142,7 +2170,9 @@
                 "quads",
                 "hamstrings",
                 "adductors",
-                "calves"
+                "calves",
+                "abductors",
+                "neck"
               ]
             }
           },
@@ -2170,7 +2200,9 @@
                 "quads",
                 "hamstrings",
                 "adductors",
-                "calves"
+                "calves",
+                "abductors",
+                "neck"
               ]
             }
           },
@@ -2207,22 +2239,72 @@
             "type": "boolean"
           },
           "repTolerance": {
-            "type": "number",
-            "description": "0.5–1.2: share of the formula load kept for 6+ reps"
+            "type": "number"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "strength",
+              "powerlifting",
+              "olympic",
+              "strongman",
+              "plyometrics",
+              "stretching",
+              "cardio"
+            ]
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "beginner",
+              "intermediate",
+              "expert"
+            ],
+            "nullable": true
+          },
+          "mechanic": {
+            "type": "string",
+            "enum": [
+              "compound",
+              "isolation"
+            ],
+            "nullable": true
+          },
+          "force": {
+            "type": "string",
+            "enum": [
+              "push",
+              "pull",
+              "static"
+            ],
+            "nullable": true
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "athletic",
+              "free-exercise-db",
+              "user"
+            ]
+          },
+          "sourceRef": {
+            "type": "string",
+            "nullable": true
+          },
+          "hidden": {
+            "type": "boolean"
           },
           "translations": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/ExerciseTranslationDto"
+              "$ref": "#/components/schemas/ExerciseTranslationViewDto"
             }
-          },
-          "slug": {
-            "type": "string",
-            "example": "one-arm-cable-row",
-            "description": "a-z0-9-, fixed after creation"
-          },
-          "id": {
-            "type": "string"
           },
           "missingLocales": {
             "type": "array",
@@ -2238,16 +2320,63 @@
           }
         },
         "required": [
+          "id",
+          "slug",
           "equipment",
           "primaryMuscles",
           "secondaryMuscles",
           "movements",
           "bodyweightLoaded",
           "repTolerance",
+          "category",
+          "level",
+          "mechanic",
+          "force",
+          "images",
+          "source",
+          "sourceRef",
+          "hidden",
           "translations",
-          "slug",
-          "id",
           "missingLocales"
+        ]
+      },
+      "ExerciseTranslationDto": {
+        "type": "object",
+        "properties": {
+          "locale": {
+            "type": "string",
+            "enum": [
+              "ru",
+              "kk",
+              "en"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "technique": {
+            "type": "string",
+            "nullable": true
+          },
+          "aliases": {
+            "description": "Gym names; left out = as before",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "machine",
+              "reviewed"
+            ],
+            "description": "Left out = as before"
+          }
+        },
+        "required": [
+          "locale",
+          "name"
         ]
       },
       "CreateExerciseDto": {
@@ -2271,7 +2400,13 @@
                 "dip-bars",
                 "dip-belt",
                 "gripper",
-                "bands"
+                "bands",
+                "ez-bar",
+                "medicine-ball",
+                "exercise-ball",
+                "foam-roll",
+                "body-only",
+                "other"
               ]
             }
           },
@@ -2299,7 +2434,9 @@
                 "quads",
                 "hamstrings",
                 "adductors",
-                "calves"
+                "calves",
+                "abductors",
+                "neck"
               ]
             }
           },
@@ -2327,7 +2464,9 @@
                 "quads",
                 "hamstrings",
                 "adductors",
-                "calves"
+                "calves",
+                "abductors",
+                "neck"
               ]
             }
           },
@@ -2366,6 +2505,56 @@
           "repTolerance": {
             "type": "number",
             "description": "0.5–1.2: share of the formula load kept for 6+ reps"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "strength",
+              "powerlifting",
+              "olympic",
+              "strongman",
+              "plyometrics",
+              "stretching",
+              "cardio"
+            ],
+            "description": "Default strength"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "beginner",
+              "intermediate",
+              "expert"
+            ],
+            "nullable": true
+          },
+          "mechanic": {
+            "type": "string",
+            "enum": [
+              "compound",
+              "isolation"
+            ],
+            "nullable": true
+          },
+          "force": {
+            "type": "string",
+            "enum": [
+              "push",
+              "pull",
+              "static"
+            ],
+            "nullable": true
+          },
+          "images": {
+            "description": "exercises/<slug>/<n>.webp under /media",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "hidden": {
+            "type": "boolean",
+            "description": "Out of the search, kept for the history"
           },
           "translations": {
             "type": "array",
@@ -2455,7 +2644,13 @@
                 "dip-bars",
                 "dip-belt",
                 "gripper",
-                "bands"
+                "bands",
+                "ez-bar",
+                "medicine-ball",
+                "exercise-ball",
+                "foam-roll",
+                "body-only",
+                "other"
               ]
             }
           },
@@ -2483,7 +2678,9 @@
                 "quads",
                 "hamstrings",
                 "adductors",
-                "calves"
+                "calves",
+                "abductors",
+                "neck"
               ]
             }
           },
@@ -2511,7 +2708,9 @@
                 "quads",
                 "hamstrings",
                 "adductors",
-                "calves"
+                "calves",
+                "abductors",
+                "neck"
               ]
             }
           },
@@ -2550,6 +2749,56 @@
           "repTolerance": {
             "type": "number",
             "description": "0.5–1.2: share of the formula load kept for 6+ reps"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "strength",
+              "powerlifting",
+              "olympic",
+              "strongman",
+              "plyometrics",
+              "stretching",
+              "cardio"
+            ],
+            "description": "Default strength"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "beginner",
+              "intermediate",
+              "expert"
+            ],
+            "nullable": true
+          },
+          "mechanic": {
+            "type": "string",
+            "enum": [
+              "compound",
+              "isolation"
+            ],
+            "nullable": true
+          },
+          "force": {
+            "type": "string",
+            "enum": [
+              "push",
+              "pull",
+              "static"
+            ],
+            "nullable": true
+          },
+          "images": {
+            "description": "exercises/<slug>/<n>.webp under /media",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "hidden": {
+            "type": "boolean",
+            "description": "Out of the search, kept for the history"
           },
           "translations": {
             "type": "array",

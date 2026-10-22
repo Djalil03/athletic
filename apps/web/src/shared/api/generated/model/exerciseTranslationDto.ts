@@ -6,10 +6,15 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { ExerciseTranslationDtoLocale } from './exerciseTranslationDtoLocale';
+import type { ExerciseTranslationDtoStatus } from './exerciseTranslationDtoStatus';
 
 export interface ExerciseTranslationDto {
   locale: ExerciseTranslationDtoLocale;
   name: string;
   /** @nullable */
   technique?: string | null;
+  /** Gym names; left out = as before */
+  aliases?: string[];
+  /** Left out = as before */
+  status?: ExerciseTranslationDtoStatus;
 }

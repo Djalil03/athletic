@@ -53,10 +53,19 @@ const toExerciseDraft = (dto: ExerciseInputDto) => ({
   movements: dto.movements,
   bodyweightLoaded: dto.bodyweightLoaded,
   repTolerance: dto.repTolerance,
+  // Left out = as before; the use case fills them in.
+  category: dto.category,
+  level: dto.level,
+  mechanic: dto.mechanic,
+  force: dto.force,
+  images: dto.images,
+  hidden: dto.hidden,
   translations: dto.translations.map((t) => ({
     locale: t.locale,
     name: t.name,
     technique: t.technique ?? null,
+    aliases: t.aliases,
+    status: t.status,
   })),
 });
 
@@ -103,10 +112,20 @@ const toExerciseDto = (e: AdminExerciseView): AdminExerciseDto => ({
   movements: e.movements,
   bodyweightLoaded: e.bodyweightLoaded,
   repTolerance: e.repTolerance,
+  category: e.category,
+  level: e.level,
+  mechanic: e.mechanic,
+  force: e.force,
+  images: e.images,
+  source: e.source,
+  sourceRef: e.sourceRef,
+  hidden: e.hidden,
   translations: e.translations.map((t) => ({
     locale: t.locale,
     name: t.name,
     technique: t.technique,
+    aliases: t.aliases,
+    status: t.status,
   })),
   missingLocales: e.missingLocales,
 });

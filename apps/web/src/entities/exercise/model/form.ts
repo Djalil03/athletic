@@ -1,4 +1,12 @@
-import type { Equipment, Movement, Muscle } from '@athletic/core';
+import type {
+  Equipment,
+  ExerciseCategory,
+  ExerciseLevel,
+  Force,
+  Mechanic,
+  Movement,
+  Muscle,
+} from '@athletic/core';
 import { LOCALES } from '@athletic/core';
 import type { AdminExerciseDto, CreateExerciseDto, ExerciseInputDto } from '@/shared/api';
 import { emptyText, textOf, type LocalizedText } from '@/shared/lib';
@@ -14,6 +22,12 @@ export interface ExerciseForm {
   equipment: Equipment[];
   bodyweightLoaded: boolean;
   repTolerance: number;
+  category: ExerciseCategory;
+  level: ExerciseLevel | null;
+  mechanic: Mechanic | null;
+  force: Force | null;
+  /** Out of the search instead of deleted (task 023). */
+  hidden: boolean;
 }
 
 export const emptyExercise = (): ExerciseForm => ({
@@ -26,6 +40,11 @@ export const emptyExercise = (): ExerciseForm => ({
   equipment: [],
   bodyweightLoaded: false,
   repTolerance: 1,
+  category: 'strength',
+  level: null,
+  mechanic: null,
+  force: null,
+  hidden: false,
 });
 
 export const exerciseFormOf = (e: AdminExerciseDto): ExerciseForm => ({
@@ -38,9 +57,17 @@ export const exerciseFormOf = (e: AdminExerciseDto): ExerciseForm => ({
   equipment: e.equipment,
   bodyweightLoaded: e.bodyweightLoaded,
   repTolerance: e.repTolerance,
+  category: e.category,
+  level: e.level ?? null,
+  mechanic: e.mechanic ?? null,
+  force: e.force ?? null,
+  hidden: e.hidden,
 });
 
-/** PUT body. Languages left blank are sent too; the server drops them (= no translation). */
+/**
+ * PUT body. Languages left blank are sent too; the server drops them (= no translation). Images,
+ * aliases and the translation status are not sent: the server keeps them as they are.
+ */
 export const exerciseInputOf = (f: ExerciseForm): ExerciseInputDto => ({
   primaryMuscles: f.primaryMuscles,
   secondaryMuscles: f.secondaryMuscles,
@@ -48,6 +75,11 @@ export const exerciseInputOf = (f: ExerciseForm): ExerciseInputDto => ({
   equipment: f.equipment,
   bodyweightLoaded: f.bodyweightLoaded,
   repTolerance: f.repTolerance,
+  category: f.category,
+  level: f.level,
+  mechanic: f.mechanic,
+  force: f.force,
+  hidden: f.hidden,
   translations: LOCALES.map((locale) => ({
     locale,
     name: f.name[locale],

@@ -6,7 +6,7 @@ import {
   ExerciseNotFoundError,
   InvalidExerciseError,
 } from '../../domain/errors.js';
-import { validateExerciseDraft, type ExerciseDraft } from '../../domain/exercise.js';
+import { draftOf, validateExerciseDraft, type ExerciseInput } from '../../domain/exercise.js';
 import { EXERCISE_REPOSITORY, type ExerciseRepository } from '../../domain/ports.js';
 import { toAdminExercise, type AdminExerciseView } from './admin-views.js';
 
@@ -24,7 +24,8 @@ export class ListAdminExercises {
 export class CreateExercise {
   constructor(@Inject(EXERCISE_REPOSITORY) private readonly exercises: ExerciseRepository) {}
 
-  async execute(draft: ExerciseDraft): Promise<AdminExerciseView> {
+  async execute(input: ExerciseInput & { slug: string }): Promise<AdminExerciseView> {
+    const draft = draftOf(input, input.slug, null);
     const errors = validateExerciseDraft(draft);
     if (await this.exercises.slugTaken(draft.slug)) errors.push({ path: 'slug', code: 'taken' });
     if (errors.length) throw new InvalidExerciseError(errors);
@@ -38,9 +39,14 @@ export class CreateExercise {
 export class ReplaceExercise {
   constructor(@Inject(EXERCISE_REPOSITORY) private readonly exercises: ExerciseRepository) {}
 
-  async execute(id: Id, draft: Omit<ExerciseDraft, 'slug'>): Promise<AdminExerciseView> {
+  async execute(id: Id, input: Omit<ExerciseInput, 'slug'>): Promise<AdminExerciseView> {
     const current = await this.exercises.findShared(id);
     if (!current) throw new ExerciseNotFoundError();
+    const { slug: _slug, ...draft } = draftOf(
+      { ...input, slug: current.slug },
+      current.slug,
+      current,
+    );
     const errors = validateExerciseDraft({ ...draft, slug: current.slug });
     if (errors.length) throw new InvalidExerciseError(errors);
     await this.exercises.replace(id, draft);
@@ -48,7 +54,7 @@ export class ReplaceExercise {
   }
 }
 
-/** Refused while the exercise is in a programme or in someone's log. */
+/** Refused while the exercise is in a programme or in someone's log: hide it instead (SPEC 10). */
 @Injectable()
 export class DeleteExercise {
   constructor(@Inject(EXERCISE_REPOSITORY) private readonly exercises: ExerciseRepository) {}

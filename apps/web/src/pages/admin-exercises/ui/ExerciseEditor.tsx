@@ -25,11 +25,15 @@ import {
   ChipSelect,
   ErrorNote,
   Field,
+  Select,
   toast,
   Toggle,
   TranslatedField,
   UnsavedChangesGuard,
 } from '@/shared/ui';
+
+/** The "not set" item of the level / mechanic / force lists. */
+const NOT_SET = 'none';
 
 interface Props {
   /** null = a new exercise. */
@@ -175,6 +179,37 @@ export function ExerciseEditor({ exercise, onSaved, onDeleted }: Props) {
         error={msg('equipment')}
       />
 
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Select
+          label={t('exerciseForm.category')}
+          value={form.category}
+          onChange={(v) => set('category', v)}
+          options={vocab.categories}
+          error={msg('category')}
+        />
+        <Select
+          label={t('exerciseForm.level')}
+          value={form.level ?? NOT_SET}
+          onChange={(v) => set('level', v === NOT_SET ? null : v)}
+          options={[{ value: NOT_SET, label: t('exerciseForm.notSet') }, ...vocab.levels]}
+          error={msg('level')}
+        />
+        <Select
+          label={t('exerciseForm.mechanic')}
+          value={form.mechanic ?? NOT_SET}
+          onChange={(v) => set('mechanic', v === NOT_SET ? null : v)}
+          options={[{ value: NOT_SET, label: t('exerciseForm.notSet') }, ...vocab.mechanics]}
+          error={msg('mechanic')}
+        />
+        <Select
+          label={t('exerciseForm.force')}
+          value={form.force ?? NOT_SET}
+          onChange={(v) => set('force', v === NOT_SET ? null : v)}
+          options={[{ value: NOT_SET, label: t('exerciseForm.notSet') }, ...vocab.forces]}
+          error={msg('force')}
+        />
+      </div>
+
       <Toggle
         label={t('exerciseForm.bodyweightLoaded')}
         hint={t('exerciseForm.bodyweightLoadedHint')}
@@ -199,14 +234,36 @@ export function ExerciseEditor({ exercise, onSaved, onDeleted }: Props) {
         </p>
       </div>
 
+      <Toggle
+        label={t('exerciseForm.hidden')}
+        hint={t('exerciseForm.hiddenHint')}
+        checked={form.hidden}
+        onChange={(v) => set('hidden', v)}
+      />
+
       {inUse && (
-        <ErrorNote>
-          {inUse.programs.length > 0
-            ? t('exerciseForm.inUsePrograms', {
-                list: inUse.programs.map((p) => `«${p.name}»`).join(', '),
-              })
-            : t('exerciseForm.inUseSets', { n: inUse.loggedSets })}
-        </ErrorNote>
+        <div className="flex flex-col items-start gap-3">
+          <ErrorNote>
+            {inUse.programs.length > 0
+              ? t('exerciseForm.inUsePrograms', {
+                  list: inUse.programs.map((p) => `«${p.name}»`).join(', '),
+                })
+              : t('exerciseForm.inUseSets', { n: inUse.loggedSets })}
+          </ErrorNote>
+          {/* Someone's history points at it: out of the search instead (SPEC exercise-catalog 10). */}
+          {!form.hidden && (
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => {
+                remove.reset();
+                set('hidden', true);
+              }}
+            >
+              {t('exerciseForm.hide')}
+            </Button>
+          )}
+        </div>
       )}
       {saveError && !Object.keys(errors).length ? (
         <ErrorNote>{errorText(t, saveError)}</ErrorNote>

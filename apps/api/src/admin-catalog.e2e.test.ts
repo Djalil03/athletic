@@ -183,6 +183,89 @@ describe.skipIf(!hasDb)('admin catalogue', () => {
     );
   });
 
+  it('keeps the catalogue fields: category, level, images, aliases; a form without them keeps them (task 023)', async () => {
+    const body = exercise('hammer-curl', {
+      equipment: ['dumbbells'],
+      primaryMuscles: ['brachioradialis'],
+      category: 'strength',
+      level: 'beginner',
+      mechanic: 'isolation',
+      force: 'pull',
+      images: [`exercises/hammer-curl-${run}/0.webp`],
+      translations: [
+        {
+          locale: 'ru',
+          name: 'Молотковые сгибания',
+          technique: null,
+          aliases: [' молотки ', 'молотки', 'молоток'],
+          status: 'machine',
+        },
+      ],
+    });
+    const row = await createExercise(body);
+    const created = (await http.get('/api/admin/exercises').set(admin).expect(200)).body.find(
+      (e: { id: string }) => e.id === row.id,
+    );
+    expect(created).toMatchObject({
+      category: 'strength',
+      level: 'beginner',
+      mechanic: 'isolation',
+      force: 'pull',
+      images: [`exercises/hammer-curl-${run}/0.webp`],
+      source: 'athletic',
+      sourceRef: null,
+      hidden: false,
+    });
+    expect(created.translations[0]).toMatchObject({
+      aliases: ['молотки', 'молоток'],
+      status: 'machine',
+    });
+
+    // The form of 002 sends none of them: they stay; "hidden" is set on its own.
+    const { slug: _slug, ...old } = exercise('hammer-curl', {
+      primaryMuscles: ['brachioradialis'],
+      translations: [{ locale: 'ru', name: 'Молотки', technique: null }],
+    });
+    const replaced = await http
+      .put(`/api/admin/exercises/${row.id}`)
+      .set(admin)
+      .send({ ...old, hidden: true })
+      .expect(200);
+    expect(replaced.body).toMatchObject({
+      level: 'beginner',
+      images: created.images,
+      hidden: true,
+    });
+    expect(replaced.body.translations[0]).toMatchObject({
+      name: 'Молотки',
+      aliases: ['молотки', 'молоток'],
+      status: 'machine',
+    });
+
+    const bad = await http
+      .post('/api/admin/exercises')
+      .set(admin)
+      .send(
+        exercise('bad-catalogue', {
+          category: 'yoga',
+          level: 'master',
+          equipment: ['ez-bar', 'spaceship'],
+          images: ['../../etc/passwd'],
+          translations: [{ locale: 'ru', name: 'x', technique: null, status: 'draft' }],
+        }),
+      )
+      .expect(400);
+    expect(bad.body.details).toEqual(
+      expect.arrayContaining([
+        { path: 'category', code: 'unknown_value' },
+        { path: 'level', code: 'unknown_value' },
+        { path: 'equipment', code: 'unknown_value' },
+        { path: 'images', code: 'invalid_value' },
+        { path: 'status.ru', code: 'unknown_value' },
+      ]),
+    );
+  });
+
   it('edits a running programme: new weights at once, ids and user choices kept', async () => {
     const pull = await createExercise(
       exercise('pull', { bodyweightLoaded: true, repTolerance: 0.9 }),
@@ -256,7 +339,14 @@ describe.skipIf(!hasDb)('admin catalogue', () => {
     const pullRow = (await http.get('/api/admin/exercises').set(admin)).body.find(
       (e: { id: string }) => e.id === pull.id,
     );
-    const { id: _id, slug: _slug, missingLocales: _m, ...pullInput } = pullRow;
+    const {
+      id: _id,
+      slug: _slug,
+      missingLocales: _m,
+      source: _source,
+      sourceRef: _ref,
+      ...pullInput
+    } = pullRow;
     await http
       .put(`/api/admin/exercises/${pull.id}`)
       .set(admin)

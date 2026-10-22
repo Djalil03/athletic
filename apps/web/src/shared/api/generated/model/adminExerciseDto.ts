@@ -5,25 +5,40 @@
  * Training periodisation, logs and nutrition. Clients are generated from this spec.
  * OpenAPI spec version: 0.1.0
  */
+import type { AdminExerciseDtoCategory } from './adminExerciseDtoCategory';
 import type { AdminExerciseDtoEquipmentItem } from './adminExerciseDtoEquipmentItem';
+import type { AdminExerciseDtoForce } from './adminExerciseDtoForce';
+import type { AdminExerciseDtoLevel } from './adminExerciseDtoLevel';
+import type { AdminExerciseDtoMechanic } from './adminExerciseDtoMechanic';
 import type { AdminExerciseDtoMissingLocalesItem } from './adminExerciseDtoMissingLocalesItem';
 import type { AdminExerciseDtoMovementsItem } from './adminExerciseDtoMovementsItem';
 import type { AdminExerciseDtoPrimaryMusclesItem } from './adminExerciseDtoPrimaryMusclesItem';
 import type { AdminExerciseDtoSecondaryMusclesItem } from './adminExerciseDtoSecondaryMusclesItem';
-import type { ExerciseTranslationDto } from './exerciseTranslationDto';
+import type { AdminExerciseDtoSource } from './adminExerciseDtoSource';
+import type { ExerciseTranslationViewDto } from './exerciseTranslationViewDto';
 
 export interface AdminExerciseDto {
+  id: string;
+  slug: string;
   equipment: AdminExerciseDtoEquipmentItem[];
   primaryMuscles: AdminExerciseDtoPrimaryMusclesItem[];
   secondaryMuscles: AdminExerciseDtoSecondaryMusclesItem[];
   movements: AdminExerciseDtoMovementsItem[];
   bodyweightLoaded: boolean;
-  /** 0.5–1.2: share of the formula load kept for 6+ reps */
   repTolerance: number;
-  translations: ExerciseTranslationDto[];
-  /** a-z0-9-, fixed after creation */
-  slug: string;
-  id: string;
+  category: AdminExerciseDtoCategory;
+  /** @nullable */
+  level: AdminExerciseDtoLevel;
+  /** @nullable */
+  mechanic: AdminExerciseDtoMechanic;
+  /** @nullable */
+  force: AdminExerciseDtoForce;
+  images: string[];
+  source: AdminExerciseDtoSource;
+  /** @nullable */
+  sourceRef: string | null;
+  hidden: boolean;
+  translations: ExerciseTranslationViewDto[];
   /** Languages without a name */
   missingLocales: AdminExerciseDtoMissingLocalesItem[];
 }

@@ -1,4 +1,13 @@
-import { ARM_MOVEMENTS, BASE_MOVEMENTS, EQUIPMENT, MUSCLES } from '@athletic/core';
+import {
+  ARM_MOVEMENTS,
+  BASE_MOVEMENTS,
+  EQUIPMENT,
+  EXERCISE_CATEGORIES,
+  EXERCISE_LEVELS,
+  FORCES,
+  MECHANICS,
+  MUSCLES,
+} from '@athletic/core';
 import { useTranslation } from 'react-i18next';
 import type { ChipOption } from '@/shared/ui';
 
@@ -14,5 +23,9 @@ export function useVocabulary() {
       { label: t('catalog.movementGroup.arm'), options: options(ARM_MOVEMENTS, 'movement') },
     ],
     equipment: options(EQUIPMENT, 'equipment'),
+    categories: options(EXERCISE_CATEGORIES, 'category'),
+    levels: options(EXERCISE_LEVELS, 'level'),
+    mechanics: options(MECHANICS, 'mechanic'),
+    forces: options(FORCES, 'force'),
   };
 }

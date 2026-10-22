@@ -64,6 +64,13 @@
       "when": 1792595951273,
       "tag": "0008_drop_choices",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1792651120064,
+      "tag": "0009_catalog_model",
+      "breakpoints": true
     }
   ]
 }

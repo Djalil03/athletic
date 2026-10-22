@@ -111,6 +111,14 @@ export const kk: Messages = {
     repToleranceHint: '1ПМ 100 кг болса, 5×10 → {{kg}} кг',
     inUsePrograms: 'Жоюға болмайды — жаттығу бағдарламаларда бар: {{list}}',
     inUseSets: 'Жоюға болмайды — онымен жазылған тәсілдер: {{n}}',
+    category: 'Санат', // вычитка
+    level: 'Деңгей', // вычитка
+    mechanic: 'Механика', // вычитка
+    force: 'Күш түрі', // вычитка
+    notSet: 'Көрсетілмеген', // вычитка
+    hidden: 'Іздеуден жасыру', // вычитка
+    hiddenHint: 'Жаттығу жойылмайды: атлеттердің онымен тарихы сақталады', // вычитка
+    hide: 'Жасыру', // вычитка
   },
   programForm: {
     header: 'Бағдарлама',
@@ -253,7 +261,30 @@ export const kk: Messages = {
       hamstrings: 'Сан бицепсі',
       adductors: 'Әкелуші бұлшықеттер',
       calves: 'Балтыр',
+      abductors: 'Әкетуші бұлшықеттер', // вычитка
+      neck: 'Мойын', // вычитка
     },
+    muscleGroup: {
+      chest: 'Кеуде', // вычитка
+      back: 'Арқа', // вычитка
+      shoulders: 'Иық', // вычитка
+      arms: 'Қолдар', // вычитка
+      forearms: 'Білек', // вычитка
+      core: 'Кор', // вычитка
+      legs: 'Аяқтар', // вычитка
+    },
+    category: {
+      strength: 'Күш жаттығулары', // вычитка
+      powerlifting: 'Пауэрлифтинг', // вычитка
+      olympic: 'Ауыр атлетика', // вычитка
+      strongman: 'Стронгмен', // вычитка
+      plyometrics: 'Плиометрика', // вычитка
+      stretching: 'Созылу', // вычитка
+      cardio: 'Кардио', // вычитка
+    },
+    level: { beginner: 'Бастаушы', intermediate: 'Орташа', expert: 'Тәжірибелі' }, // вычитка
+    mechanic: { compound: 'Негізгі', isolation: 'Оқшаулаушы' }, // вычитка
+    force: { push: 'Итеру', pull: 'Тарту', static: 'Статика' }, // вычитка
     movementGroup: { base: 'Негізгі', arm: 'Армрестлинг' },
     movement: {
       'vertical-pull': 'Тік тарту',
@@ -293,6 +324,12 @@ export const kk: Messages = {
       'dip-belt': 'Шынжырлы белдік',
       gripper: 'Эспандер',
       bands: 'Резеңке',
+      'ez-bar': 'EZ-гриф', // вычитка
+      'medicine-ball': 'Медбол', // вычитка
+      'exercise-ball': 'Фитбол', // вычитка
+      'foam-roll': 'Ролик', // вычитка
+      'body-only': 'Жабдықсыз', // вычитка
+      other: 'Басқа', // вычитка
     },
   },
   phase: {

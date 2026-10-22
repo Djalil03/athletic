@@ -5,7 +5,11 @@
  * Training periodisation, logs and nutrition. Clients are generated from this spec.
  * OpenAPI spec version: 0.1.0
  */
+import type { CreateExerciseDtoCategory } from './createExerciseDtoCategory';
 import type { CreateExerciseDtoEquipmentItem } from './createExerciseDtoEquipmentItem';
+import type { CreateExerciseDtoForce } from './createExerciseDtoForce';
+import type { CreateExerciseDtoLevel } from './createExerciseDtoLevel';
+import type { CreateExerciseDtoMechanic } from './createExerciseDtoMechanic';
 import type { CreateExerciseDtoMovementsItem } from './createExerciseDtoMovementsItem';
 import type { CreateExerciseDtoPrimaryMusclesItem } from './createExerciseDtoPrimaryMusclesItem';
 import type { CreateExerciseDtoSecondaryMusclesItem } from './createExerciseDtoSecondaryMusclesItem';
@@ -19,6 +23,18 @@ export interface CreateExerciseDto {
   bodyweightLoaded: boolean;
   /** 0.5–1.2: share of the formula load kept for 6+ reps */
   repTolerance: number;
+  /** Default strength */
+  category?: CreateExerciseDtoCategory;
+  /** @nullable */
+  level?: CreateExerciseDtoLevel;
+  /** @nullable */
+  mechanic?: CreateExerciseDtoMechanic;
+  /** @nullable */
+  force?: CreateExerciseDtoForce;
+  /** exercises/<slug>/<n>.webp under /media */
+  images?: string[];
+  /** Out of the search, kept for the history */
+  hidden?: boolean;
   translations: ExerciseTranslationDto[];
   /** a-z0-9-, fixed after creation */
   slug: string;

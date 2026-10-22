@@ -24,4 +24,10 @@ export const CreateExerciseDtoEquipmentItem = {
   'dip-belt': 'dip-belt',
   gripper: 'gripper',
   bands: 'bands',
+  'ez-bar': 'ez-bar',
+  'medicine-ball': 'medicine-ball',
+  'exercise-ball': 'exercise-ball',
+  'foam-roll': 'foam-roll',
+  'body-only': 'body-only',
+  other: 'other',
 } as const;

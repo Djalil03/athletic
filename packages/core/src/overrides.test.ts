@@ -94,7 +94,13 @@ describe('applyOverrides', () => {
     expect(slots.at(-1)).toMatchObject({ source: 'added', id: 'x1', role: 'accessory' });
     const rule = effectiveRule(slots.at(-1)!, 'strength')!;
     expect(rule).toEqual({ type: 'free', sets: 3 });
-    expect(planExercise(rule, { block: 0, week: 0 }, { oneRepMax: 1, exercise: {} })).toEqual({
+    expect(
+      planExercise(
+        rule,
+        { block: 0, week: 0 },
+        { oneRepMax: 1, exercise: { bodyweightLoaded: false } },
+      ),
+    ).toEqual({
       sets: 3,
       repsMin: null,
       repsMax: null,

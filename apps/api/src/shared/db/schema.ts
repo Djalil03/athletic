@@ -56,6 +56,25 @@ export const oneRepMaxSourceEnum = pgEnum('one_rep_max_source', [
 export const reviewDecidedByEnum = pgEnum('review_decided_by', ['user', 'auto']);
 /** A session of a programme, or a free workout outside any programme (task 016). */
 export const workoutKindEnum = pgEnum('workout_kind', ['program', 'free']);
+// Exercise catalogue (task 023); the same keys as in core catalog.ts.
+export const exerciseCategoryEnum = pgEnum('exercise_category', [
+  'strength',
+  'powerlifting',
+  'olympic',
+  'strongman',
+  'plyometrics',
+  'stretching',
+  'cardio',
+]);
+export const exerciseLevelEnum = pgEnum('exercise_level', ['beginner', 'intermediate', 'expert']);
+export const exerciseMechanicEnum = pgEnum('exercise_mechanic', ['compound', 'isolation']);
+export const exerciseForceEnum = pgEnum('exercise_force', ['push', 'pull', 'static']);
+export const exerciseSourceEnum = pgEnum('exercise_source', [
+  'athletic',
+  'free-exercise-db',
+  'user',
+]);
+export const translationStatusEnum = pgEnum('translation_status', ['machine', 'reviewed']);
 export const exerciseOutcomeEnum = pgEnum('exercise_outcome', [
   'complete',
   'nearMiss',
@@ -84,6 +103,8 @@ export const users = pgTable(
     birthYear: integer(),
     heightCm: real(),
     activity: activityEnum(),
+    /** "Что есть в моём зале" (task 023): equipment keys; null = not set, search shows all. */
+    gymEquipment: text().array(),
     createdAt: createdAt(),
   },
   (t) => [uniqueIndex('users_email_unique').on(sql`lower(${t.email})`)],
@@ -146,6 +167,21 @@ export const exercises = pgTable('exercises', {
   bodyweightLoaded: boolean().notNull().default(false),
   /** Multiplier on % of 1RM for multi-rep work (pull-ups < dips < presses). */
   repTolerance: real().notNull().default(1),
+  category: exerciseCategoryEnum().notNull().default('strength'),
+  level: exerciseLevelEnum(),
+  mechanic: exerciseMechanicEnum(),
+  force: exerciseForceEnum(),
+  /** Relative paths under /media (usually two: start and end of the movement). */
+  images: text()
+    .array()
+    .notNull()
+    .default(sql`'{}'::text[]`),
+  source: exerciseSourceEnum().notNull().default('athletic'),
+  /** Id in the imported set (free-exercise-db); the import finds the exercise by it. */
+  sourceRef: text().unique(),
+  /** Out of the search instead of deleted: someone's history still points at it (SPEC 10). */
+  hidden: boolean().notNull().default(false),
+  /** A user's own exercise (task 028); null = the shared catalogue. */
   ownerId: uuid().references(() => users.id, { onDelete: 'cascade' }),
   createdAt: createdAt(),
 });
@@ -159,8 +195,26 @@ export const exerciseTranslations = pgTable(
     locale: localeEnum().notNull(),
     name: text().notNull(),
     technique: text(),
+    /** What the gym calls it: "молотки", "французский жим", "бабочка". */
+    aliases: text()
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    /** A machine draft until read through (SPEC exercise-catalog I4). */
+    status: translationStatusEnum().notNull().default('reviewed'),
   },
-  (t) => [primaryKey({ columns: [t.exerciseId, t.locale] })],
+  (t) => [
+    primaryKey({ columns: [t.exerciseId, t.locale] }),
+    // Search with typos (pg_trgm, migration 0009): case and ё / е do not matter.
+    index('exercise_translations_name_trgm').using(
+      'gin',
+      sql`exercise_search_text(${t.name}) gin_trgm_ops`,
+    ),
+    index('exercise_translations_aliases_trgm').using(
+      'gin',
+      sql`exercise_search_text(${t.aliases}) gin_trgm_ops`,
+    ),
+  ],
 );
 
 // ---------------------------------------------------------------------------
