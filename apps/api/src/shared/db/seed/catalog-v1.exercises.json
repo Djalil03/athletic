@@ -1,0 +1,606 @@
+{
+  "ab-crunch-machine": {
+    "equipment": ["machine"],
+    "primaryMuscles": ["core"],
+    "secondaryMuscles": [],
+    "movements": [],
+    "bodyweightLoaded": false
+  },
+  "ab-roller": {
+    "equipment": ["other"],
+    "primaryMuscles": ["core"],
+    "secondaryMuscles": ["rear-delts"],
+    "movements": [],
+    "bodyweightLoaded": false
+  },
+  "back-squat": {
+    "equipment": ["barbell", "rack"],
+    "primaryMuscles": ["quads", "glutes"],
+    "secondaryMuscles": ["hamstrings", "core"],
+    "movements": ["squat"],
+    "bodyweightLoaded": false
+  },
+  "ball-leg-curl": {
+    "equipment": ["exercise-ball"],
+    "primaryMuscles": ["hamstrings"],
+    "secondaryMuscles": ["calves", "glutes"],
+    "movements": [],
+    "bodyweightLoaded": false
+  },
+  "band-assisted-pull-up": {
+    "equipment": ["other", "pull-up-bar"],
+    "primaryMuscles": ["lats"],
+    "secondaryMuscles": ["core", "forearm-flexors", "upper-back"],
+    "movements": [],
+    "bodyweightLoaded": false
+  },
+  "band-good-morning": {
+    "equipment": ["bands"],
+    "primaryMuscles": ["hamstrings"],
+    "secondaryMuscles": ["glutes", "lower-back"],
+    "movements": [],
+    "bodyweightLoaded": false
+  },
+  "band-pull-apart": {
+    "equipment": ["bands"],
+    "primaryMuscles": ["rear-delts"],
+    "secondaryMuscles": ["upper-back", "traps"],
+    "movements": [],
+    "bodyweightLoaded": false
+  },
+  "band-skull-crusher": {
+    "equipment": ["bands"],
+    "primaryMuscles": ["triceps"],
+    "secondaryMuscles": [],
+    "movements": [],
+    "bodyweightLoaded": false
+  },
+  "barbell-curl": {
+    "equipment": ["barbell"],
+    "primaryMuscles": ["biceps"],
+    "secondaryMuscles": ["brachioradialis"],
+    "movements": ["angle"],
+    "bodyweightLoaded": false
+  },
+  "barbell-deadlift": {
+    "equipment": ["barbell"],
+    "primaryMuscles": ["lower-back"],
+    "secondaryMuscles": [
+      "calves",
+      "forearm-flexors",
+      "glutes",
+      "hamstrings",
+      "lats",
+      "upper-back",
+      "quads",
+      "traps"
+    ],
+    "movements": [],
+    "bodyweightLoaded": false
+  },
+  "barbell-glute-bridge": {
+    "equipment": ["barbell"],
+    "primaryMuscles": ["glutes"],
+    "secondaryMuscles": ["calves", "hamstrings"],
+    "movements": [],
+    "bodyweightLoaded": false
+  },
+  "barbell-hip-thrust": {
+    "equipment": ["barbell"],
+    "primaryMuscles": ["glutes"],
+    "secondaryMuscles": ["calves", "hamstrings"],
+    "movements": [],
+    "bodyweightLoaded": false
+  },
+  "barbell-incline-bench-press-medium-grip": {
+    "equipment": ["barbell"],
+    "primaryMuscles": ["chest"],
+    "secondaryMuscles": ["front-delts", "triceps"],
+    "movements": [],
+    "bodyweightLoaded": false
+  },
+  "bench-press": {
+    "equipment": ["barbell", "bench"],
+    "primaryMuscles": ["chest"],
+    "secondaryMuscles": ["triceps", "front-delts"],
+    "movements": ["horizontal-push"],
+    "bodyweightLoaded": false
+  },
+  "bent-over-barbell-row": {
+    "equipment": ["barbell"],
+    "primaryMuscles": ["upper-back"],
+    "secondaryMuscles": ["biceps", "lats", "rear-delts"],
+    "movements": [],
+    "bodyweightLoaded": false
+  },
+  "bodyweight-squat": {
+    "equipment": ["body-only"],
+    "primaryMuscles": ["quads"],
+    "secondaryMuscles": ["glutes", "hamstrings"],
+    "movements": [],
+    "bodyweightLoaded": false
+  },
+  "bodyweight-walking-lunge": {
+    "equipment": [],
+    "primaryMuscles": ["quads"],
+    "secondaryMuscles": ["calves", "glutes", "hamstrings"],
+    "movements": [],
+    "bodyweightLoaded": false
+  },
+  "bulgarian-split-squat": {
+    "equipment": ["dumbbells", "bench"],
+    "primaryMuscles": ["quads", "glutes"],
+    "secondaryMuscles": ["hamstrings"],
+    "movements": ["single-leg"],
+    "bodyweightLoaded": false
+  },
+  "butterfly": {
+    "equipment": ["machine"],
+    "primaryMuscles": ["chest"],
+    "secondaryMuscles": [],
+    "movements": [],
+    "bodyweightLoaded": false
+  },
+  "cable-crossover": {
+    "equipment": ["cable"],
+    "primaryMuscles": ["chest"],
+    "secondaryMuscles": ["front-delts"],
+    "movements": [],
+    "bodyweightLoaded": false
+  },
+  "cable-crunch": {
+    "equipment": ["cable"],
+    "primaryMuscles": ["core"],
+    "secondaryMuscles": [],
+    "movements": [],
+    "bodyweightLoaded": false
+  },
+  "cable-hammer-curls-rope-attachment": {
+    "equipment": ["cable"],
+    "primaryMuscles": ["biceps"],
+    "secondaryMuscles": [],
+    "movements": [],
+    "bodyweightLoaded": false
+  },
+  "calf-press-on-the-leg-press-machine": {
+    "equipment": ["machine"],
+    "primaryMuscles": ["calves"],
+    "secondaryMuscles": [],
+    "movements": [],
+    "bodyweightLoaded": false
+  },
+  "cross-over-with-bands": {
+    "equipment": ["bands"],
+    "primaryMuscles": ["chest"],
+    "secondaryMuscles": ["biceps", "front-delts"],
+    "movements": [],
+    "bodyweightLoaded": false
+  },
+  "crunches": {
+    "equipment": ["body-only"],
+    "primaryMuscles": ["core"],
+    "secondaryMuscles": [],
+    "movements": [],
+    "bodyweightLoaded": false
+  },
+  "dumbbell-bench-press": {
+    "equipment": ["dumbbells"],
+    "primaryMuscles": ["chest"],
+    "secondaryMuscles": ["front-delts", "triceps"],
+    "movements": [],
+    "bodyweightLoaded": false
+  },
+  "dumbbell-bicep-curl": {
+    "equipment": ["dumbbells"],
+    "primaryMuscles": ["biceps"],
+    "secondaryMuscles": ["forearm-flexors"],
+    "movements": [],
+    "bodyweightLoaded": false
+  },
+  "dumbbell-flyes": {
+    "equipment": ["dumbbells"],
+    "primaryMuscles": ["chest"],
+    "secondaryMuscles": [],
+    "movements": [],
+    "bodyweightLoaded": false
+  },
+  "dumbbell-rear-lunge": {
+    "equipment": ["dumbbells"],
+    "primaryMuscles": ["quads"],
+    "secondaryMuscles": ["calves", "glutes", "hamstrings"],
+    "movements": [],
+    "bodyweightLoaded": false
+  },
+  "dumbbell-squat": {
+    "equipment": ["dumbbells"],
+    "primaryMuscles": ["quads"],
+    "secondaryMuscles": ["calves", "glutes", "hamstrings", "lower-back"],
+    "movements": [],
+    "bodyweightLoaded": false
+  },
+  "dumbbell-step-ups": {
+    "equipment": ["dumbbells"],
+    "primaryMuscles": ["quads"],
+    "secondaryMuscles": ["calves", "glutes", "hamstrings"],
+    "movements": [],
+    "bodyweightLoaded": false
+  },
+  "ez-bar-skullcrusher": {
+    "equipment": ["ez-bar"],
+    "primaryMuscles": ["triceps"],
+    "secondaryMuscles": ["forearm-flexors"],
+    "movements": [],
+    "bodyweightLoaded": false
+  },
+  "face-pull": {
+    "equipment": ["cable"],
+    "primaryMuscles": ["rear-delts"],
+    "secondaryMuscles": ["upper-back"],
+    "movements": [],
+    "bodyweightLoaded": false
+  },
+  "goblet-squat": {
+    "equipment": ["kettlebell"],
+    "primaryMuscles": ["quads"],
+    "secondaryMuscles": ["calves", "glutes", "hamstrings", "front-delts"],
+    "movements": [],
+    "bodyweightLoaded": false
+  },
+  "hack-squat": {
+    "equipment": ["machine"],
+    "primaryMuscles": ["quads"],
+    "secondaryMuscles": ["calves", "glutes", "hamstrings"],
+    "movements": [],
+    "bodyweightLoaded": false
+  },
+  "hammer-curl": {
+    "equipment": ["dumbbells"],
+    "primaryMuscles": ["brachioradialis"],
+    "secondaryMuscles": ["biceps"],
+    "movements": ["angle"],
+    "bodyweightLoaded": false
+  },
+  "hanging-leg-raise": {
+    "equipment": ["body-only", "pull-up-bar"],
+    "primaryMuscles": ["core"],
+    "secondaryMuscles": [],
+    "movements": [],
+    "bodyweightLoaded": false
+  },
+  "hip-lift-with-band": {
+    "equipment": ["bands"],
+    "primaryMuscles": ["glutes"],
+    "secondaryMuscles": ["calves", "hamstrings"],
+    "movements": [],
+    "bodyweightLoaded": false
+  },
+  "incline-dumbbell-press": {
+    "equipment": ["dumbbells"],
+    "primaryMuscles": ["chest"],
+    "secondaryMuscles": ["front-delts", "triceps"],
+    "movements": [],
+    "bodyweightLoaded": false
+  },
+  "incline-push-up": {
+    "equipment": ["body-only"],
+    "primaryMuscles": ["chest"],
+    "secondaryMuscles": ["front-delts", "triceps"],
+    "movements": [],
+    "bodyweightLoaded": false
+  },
+  "lateral-raise-with-bands": {
+    "equipment": ["bands"],
+    "primaryMuscles": ["side-delts"],
+    "secondaryMuscles": [],
+    "movements": [],
+    "bodyweightLoaded": false
+  },
+  "leg-curl": {
+    "equipment": ["machine"],
+    "primaryMuscles": ["hamstrings"],
+    "secondaryMuscles": [],
+    "movements": ["knee-flexion"],
+    "bodyweightLoaded": false
+  },
+  "leg-extension": {
+    "equipment": ["machine"],
+    "primaryMuscles": ["quads"],
+    "secondaryMuscles": [],
+    "movements": ["knee-extension"],
+    "bodyweightLoaded": false
+  },
+  "leg-press": {
+    "equipment": ["machine"],
+    "primaryMuscles": ["quads", "glutes"],
+    "secondaryMuscles": [],
+    "movements": ["squat"],
+    "bodyweightLoaded": false
+  },
+  "leverage-high-row": {
+    "equipment": ["machine"],
+    "primaryMuscles": ["upper-back"],
+    "secondaryMuscles": ["lats"],
+    "movements": [],
+    "bodyweightLoaded": false
+  },
+  "leverage-incline-chest-press": {
+    "equipment": ["machine"],
+    "primaryMuscles": ["chest"],
+    "secondaryMuscles": ["front-delts", "triceps"],
+    "movements": [],
+    "bodyweightLoaded": false
+  },
+  "leverage-iso-row": {
+    "equipment": ["machine"],
+    "primaryMuscles": ["lats"],
+    "secondaryMuscles": ["biceps", "upper-back"],
+    "movements": [],
+    "bodyweightLoaded": false
+  },
+  "machine-bench-press": {
+    "equipment": ["machine"],
+    "primaryMuscles": ["chest"],
+    "secondaryMuscles": ["front-delts", "triceps"],
+    "movements": [],
+    "bodyweightLoaded": false
+  },
+  "machine-bicep-curl": {
+    "equipment": ["machine"],
+    "primaryMuscles": ["biceps"],
+    "secondaryMuscles": [],
+    "movements": [],
+    "bodyweightLoaded": false
+  },
+  "machine-shoulder-military-press": {
+    "equipment": ["machine"],
+    "primaryMuscles": ["front-delts"],
+    "secondaryMuscles": ["triceps"],
+    "movements": [],
+    "bodyweightLoaded": false
+  },
+  "machine-triceps-extension": {
+    "equipment": ["machine"],
+    "primaryMuscles": ["triceps"],
+    "secondaryMuscles": [],
+    "movements": [],
+    "bodyweightLoaded": false
+  },
+  "one-arm-dumbbell-row": {
+    "equipment": ["dumbbells"],
+    "primaryMuscles": ["upper-back"],
+    "secondaryMuscles": ["biceps", "lats", "rear-delts"],
+    "movements": [],
+    "bodyweightLoaded": false
+  },
+  "one-arm-kettlebell-swings": {
+    "equipment": ["kettlebell"],
+    "primaryMuscles": ["hamstrings"],
+    "secondaryMuscles": ["calves", "glutes", "lower-back", "rear-delts"],
+    "movements": [],
+    "bodyweightLoaded": false
+  },
+  "plank": {
+    "equipment": ["body-only"],
+    "primaryMuscles": ["core"],
+    "secondaryMuscles": [],
+    "movements": [],
+    "bodyweightLoaded": false
+  },
+  "pull-through": {
+    "equipment": ["cable"],
+    "primaryMuscles": ["glutes"],
+    "secondaryMuscles": ["hamstrings", "lower-back"],
+    "movements": [],
+    "bodyweightLoaded": false
+  },
+  "pullups": {
+    "equipment": ["body-only", "pull-up-bar"],
+    "primaryMuscles": ["lats"],
+    "secondaryMuscles": ["biceps", "upper-back"],
+    "movements": [],
+    "bodyweightLoaded": true
+  },
+  "pushups": {
+    "equipment": ["body-only"],
+    "primaryMuscles": ["chest"],
+    "secondaryMuscles": ["front-delts", "triceps"],
+    "movements": [],
+    "bodyweightLoaded": false
+  },
+  "reverse-barbell-curl": {
+    "equipment": ["barbell"],
+    "primaryMuscles": ["biceps"],
+    "secondaryMuscles": ["brachioradialis"],
+    "movements": [],
+    "bodyweightLoaded": false
+  },
+  "reverse-cable-curl": {
+    "equipment": ["cable"],
+    "primaryMuscles": ["biceps"],
+    "secondaryMuscles": ["brachioradialis"],
+    "movements": [],
+    "bodyweightLoaded": false
+  },
+  "reverse-flyes": {
+    "equipment": ["dumbbells"],
+    "primaryMuscles": ["rear-delts"],
+    "secondaryMuscles": [],
+    "movements": [],
+    "bodyweightLoaded": false
+  },
+  "reverse-machine-flyes": {
+    "equipment": ["machine"],
+    "primaryMuscles": ["rear-delts"],
+    "secondaryMuscles": [],
+    "movements": [],
+    "bodyweightLoaded": false
+  },
+  "romanian-deadlift": {
+    "equipment": ["barbell"],
+    "primaryMuscles": ["hamstrings"],
+    "secondaryMuscles": ["calves", "glutes", "lower-back"],
+    "movements": [],
+    "bodyweightLoaded": false
+  },
+  "seated-band-hamstring-curl": {
+    "equipment": ["other"],
+    "primaryMuscles": ["hamstrings"],
+    "secondaryMuscles": [],
+    "movements": [],
+    "bodyweightLoaded": false
+  },
+  "seated-cable-rows": {
+    "equipment": ["cable"],
+    "primaryMuscles": ["upper-back"],
+    "secondaryMuscles": ["biceps", "lats", "rear-delts"],
+    "movements": [],
+    "bodyweightLoaded": false
+  },
+  "seated-dumbbell-press": {
+    "equipment": ["dumbbells"],
+    "primaryMuscles": ["front-delts"],
+    "secondaryMuscles": ["triceps"],
+    "movements": [],
+    "bodyweightLoaded": false
+  },
+  "seated-leg-curl": {
+    "equipment": ["machine"],
+    "primaryMuscles": ["hamstrings"],
+    "secondaryMuscles": [],
+    "movements": [],
+    "bodyweightLoaded": false
+  },
+  "shoulder-press-with-bands": {
+    "equipment": ["bands"],
+    "primaryMuscles": ["front-delts"],
+    "secondaryMuscles": ["triceps"],
+    "movements": [],
+    "bodyweightLoaded": false
+  },
+  "side-lateral-raise": {
+    "equipment": ["dumbbells"],
+    "primaryMuscles": ["side-delts"],
+    "secondaryMuscles": [],
+    "movements": [],
+    "bodyweightLoaded": false
+  },
+  "single-leg-leg-extension": {
+    "equipment": ["machine"],
+    "primaryMuscles": ["quads"],
+    "secondaryMuscles": [],
+    "movements": [],
+    "bodyweightLoaded": false
+  },
+  "smith-machine-squat": {
+    "equipment": ["machine"],
+    "primaryMuscles": ["quads"],
+    "secondaryMuscles": ["calves", "glutes", "hamstrings", "lower-back"],
+    "movements": [],
+    "bodyweightLoaded": false
+  },
+  "smith-machine-stiff-legged-deadlift": {
+    "equipment": ["machine"],
+    "primaryMuscles": ["hamstrings"],
+    "secondaryMuscles": ["glutes", "lower-back"],
+    "movements": [],
+    "bodyweightLoaded": false
+  },
+  "smith-single-leg-split-squat": {
+    "equipment": ["machine"],
+    "primaryMuscles": ["quads"],
+    "secondaryMuscles": ["calves", "glutes", "hamstrings"],
+    "movements": [],
+    "bodyweightLoaded": false
+  },
+  "standing-barbell-calf-raise": {
+    "equipment": ["barbell"],
+    "primaryMuscles": ["calves"],
+    "secondaryMuscles": [],
+    "movements": [],
+    "bodyweightLoaded": false
+  },
+  "standing-biceps-cable-curl": {
+    "equipment": ["cable"],
+    "primaryMuscles": ["biceps"],
+    "secondaryMuscles": [],
+    "movements": [],
+    "bodyweightLoaded": false
+  },
+  "standing-calf-raise": {
+    "equipment": ["machine"],
+    "primaryMuscles": ["calves"],
+    "secondaryMuscles": [],
+    "movements": ["calf-raise"],
+    "bodyweightLoaded": false
+  },
+  "standing-dumbbell-calf-raise": {
+    "equipment": ["dumbbells"],
+    "primaryMuscles": ["calves"],
+    "secondaryMuscles": [],
+    "movements": [],
+    "bodyweightLoaded": false
+  },
+  "standing-dumbbell-triceps-extension": {
+    "equipment": ["dumbbells"],
+    "primaryMuscles": ["triceps"],
+    "secondaryMuscles": [],
+    "movements": [],
+    "bodyweightLoaded": false
+  },
+  "standing-low-pulley-deltoid-raise": {
+    "equipment": ["cable"],
+    "primaryMuscles": ["side-delts"],
+    "secondaryMuscles": ["forearm-flexors"],
+    "movements": [],
+    "bodyweightLoaded": false
+  },
+  "standing-military-press": {
+    "equipment": ["barbell"],
+    "primaryMuscles": ["front-delts"],
+    "secondaryMuscles": ["triceps"],
+    "movements": [],
+    "bodyweightLoaded": false
+  },
+  "stiff-legged-dumbbell-deadlift": {
+    "equipment": ["dumbbells"],
+    "primaryMuscles": ["hamstrings"],
+    "secondaryMuscles": ["glutes", "lower-back"],
+    "movements": [],
+    "bodyweightLoaded": false
+  },
+  "triceps-overhead-extension-with-rope": {
+    "equipment": ["cable"],
+    "primaryMuscles": ["triceps"],
+    "secondaryMuscles": [],
+    "movements": [],
+    "bodyweightLoaded": false
+  },
+  "triceps-pushdown": {
+    "equipment": ["cable"],
+    "primaryMuscles": ["triceps"],
+    "secondaryMuscles": [],
+    "movements": [],
+    "bodyweightLoaded": false
+  },
+  "upright-barbell-row": {
+    "equipment": ["barbell"],
+    "primaryMuscles": ["side-delts"],
+    "secondaryMuscles": ["traps"],
+    "movements": [],
+    "bodyweightLoaded": false
+  },
+  "walking-lunge": {
+    "equipment": ["dumbbells"],
+    "primaryMuscles": ["quads", "glutes"],
+    "secondaryMuscles": [],
+    "movements": ["single-leg"],
+    "bodyweightLoaded": false
+  },
+  "wide-grip-lat-pulldown": {
+    "equipment": ["cable"],
+    "primaryMuscles": ["lats"],
+    "secondaryMuscles": ["biceps", "upper-back", "rear-delts"],
+    "movements": [],
+    "bodyweightLoaded": false
+  }
+}

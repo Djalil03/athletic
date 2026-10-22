@@ -1,4 +1,4 @@
-import { eq } from 'drizzle-orm';
+import { eq, isNull } from 'drizzle-orm';
 import { createDb } from '../client.js';
 import {
   exercises,
@@ -10,6 +10,7 @@ import {
   sessionTranslations,
 } from '../schema.js';
 import { SEED_EXERCISES } from './exercises.js';
+import { CATALOG_V1 } from './catalog-v1.js';
 import { STREETLIFTING, type SeedProgram } from './streetlifting.js';
 
 const url = process.env.DATABASE_URL;
@@ -57,17 +58,31 @@ for (const e of SEED_EXERCISES) {
 }
 console.log(`exercises: ${ids.size} (${added} added)`);
 
-async function seedProgram(p: SeedProgram) {
+/**
+ * A programme is created once and then belongs to the admin area: an existing slug is skipped,
+ * whatever the owner changed in it. Exercises are found by slug in the whole shared catalogue;
+ * one missing (catalogue v1 needs the imported set, task 024) skips the programme with a note.
+ */
+async function seedProgram(p: SeedProgram, catalogue: ReadonlyMap<string, string>) {
   const existing = await db.query.programs.findFirst({ where: eq(programs.slug, p.slug) });
   if (existing) {
     console.log(`program ${p.slug}: already exists, skipped`);
     return;
   }
-  const id = (slug: string) => {
-    const v = ids.get(slug);
-    if (!v) throw new Error(`unknown exercise ${slug}`);
-    return v;
-  };
+  const missing = [
+    ...new Set(
+      p.sessions.flatMap((s) =>
+        s.exercises.flatMap((e) => [e.exercise, ...(e.alternatives ?? [])]),
+      ),
+    ),
+  ].filter((slug) => !catalogue.has(slug));
+  if (missing.length) {
+    console.log(
+      `program ${p.slug}: skipped, no exercises ${missing.join(', ')} — run db:import:exercises, then db:seed again`,
+    );
+    return;
+  }
+  const id = (slug: string) => catalogue.get(slug)!;
   await db.transaction(async (tx) => {
     const [program] = await tx
       .insert(programs)
@@ -94,10 +109,13 @@ async function seedProgram(p: SeedProgram) {
         .insert(programSessions)
         .values({ programId: program.id, position, key: s.key })
         .returning({ id: programSessions.id });
-      await tx.insert(sessionTranslations).values([
-        { sessionId: session.id, locale: 'ru', name: s.ru },
-        { sessionId: session.id, locale: 'en', name: s.en },
-      ]);
+      await tx
+        .insert(sessionTranslations)
+        .values([
+          { sessionId: session.id, locale: 'ru', name: s.ru },
+          { sessionId: session.id, locale: 'en', name: s.en },
+          ...(s.kk ? [{ sessionId: session.id, locale: 'kk' as const, name: s.kk }] : []),
+        ]);
       await tx.insert(sessionExercises).values(
         s.exercises.map((e, i) => ({
           sessionId: session.id,
@@ -105,6 +123,7 @@ async function seedProgram(p: SeedProgram) {
           role: e.role ?? 'main',
           exerciseId: id(e.exercise),
           alternativeIds: (e.alternatives ?? []).map(id),
+          groupId: e.groupId ?? null,
           rules: e.rules,
           modifiers: e.modifiers ?? null,
         })),
@@ -114,5 +133,15 @@ async function seedProgram(p: SeedProgram) {
   console.log(`program ${p.slug}: created`);
 }
 
-await seedProgram(STREETLIFTING);
+const catalogue = new Map(
+  (
+    await db
+      .select({ slug: exercises.slug, id: exercises.id })
+      .from(exercises)
+      .where(isNull(exercises.ownerId))
+  ).map((r) => [r.slug, r.id]),
+);
+await seedProgram(STREETLIFTING, catalogue);
+// Catalogue v1 (task 034): unpublished, the owner publishes them in the admin area.
+for (const p of CATALOG_V1) await seedProgram(p, catalogue);
 await pool.end();

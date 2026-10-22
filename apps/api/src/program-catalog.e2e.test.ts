@@ -181,14 +181,8 @@ describe.skipIf(!hasDb)('the programme catalogue', () => {
 
   it('an editor that leaves the catalogue fields out keeps them', async () => {
     const p = await create('kept', fullbody);
-    const {
-      goal: _g,
-      level: _l,
-      daysPerWeek: _d,
-      sessionMinutes: _m,
-      equipment: _e,
-      ...rest
-    } = draft('kept', {});
+    // The same programme without any catalogue field, as an older editor sends it.
+    const rest = draft('kept', {});
     const saved = await http.put(`/api/admin/programs/${p.id}`).set(admin).send(rest).expect(200);
     expect(saved.body).toMatchObject(fullbody);
     const changed = await http

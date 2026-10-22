@@ -47,6 +47,8 @@ export interface SeedSessionExercise {
   alternatives?: string[];
   rules: Record<string, ProgressionRule>;
   modifiers?: SetModifiers;
+  /** Same value = a superset. */
+  groupId?: string;
 }
 
 export interface SeedProgram {
@@ -71,7 +73,13 @@ export interface SeedProgram {
   ru: { name: string; description: string; fitsIf?: string };
   en: { name: string; description: string; fitsIf?: string };
   kk?: { name: string; description: string; fitsIf?: string };
-  sessions: { key: string; ru: string; en: string; exercises: SeedSessionExercise[] }[];
+  sessions: {
+    key: string;
+    ru: string;
+    en: string;
+    kk?: string;
+    exercises: SeedSessionExercise[];
+  }[];
 }
 
 export const STREETLIFTING: SeedProgram = {
