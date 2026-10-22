@@ -615,6 +615,45 @@
                 "user"
               ]
             }
+          },
+          {
+            "name": "translationStatus",
+            "required": false,
+            "in": "query",
+            "description": "The translation in `locale` has it (task 029)",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "machine",
+                "reviewed"
+              ]
+            }
+          },
+          {
+            "name": "locale",
+            "required": false,
+            "in": "query",
+            "description": "For translationStatus; ru by default",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ru",
+                "kk",
+                "en"
+              ]
+            }
+          },
+          {
+            "name": "priority",
+            "required": false,
+            "in": "query",
+            "description": "Only the 100 most used",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "top100"
+              ]
+            }
           }
         ],
         "responses": {
@@ -706,6 +745,69 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/AdminExerciseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/admin/exercises/{id}/translations/{locale}": {
+      "patch": {
+        "operationId": "updateExerciseTranslation",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "locale",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TranslationPatchDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminExerciseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidDraftDto"
                 }
               }
             }
@@ -3335,6 +3437,10 @@
           "hidden": {
             "type": "boolean"
           },
+          "reviewPriority": {
+            "type": "boolean",
+            "description": "One of the 100 most used: read through first"
+          },
           "translations": {
             "type": "array",
             "items": {
@@ -3385,9 +3491,38 @@
           "source",
           "sourceRef",
           "hidden",
+          "reviewPriority",
           "translations",
           "missingLocales"
         ]
+      },
+      "TranslationPatchDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "aliases": {
+            "description": "Gym names",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "technique": {
+            "type": "string",
+            "nullable": true,
+            "description": "Steps, one per line"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "machine",
+              "reviewed"
+            ],
+            "description": "reviewed = «вычитано»"
+          }
+        }
       },
       "ExerciseTranslationDto": {
         "type": "object",

@@ -56,11 +56,40 @@ export interface Exercise {
   hidden: boolean;
   /** An athlete's own exercise (task 028); null = the shared catalogue. */
   ownerId: Id | null;
+  /** One of the 100 most used: read through first (task 029, set by the import). */
+  reviewPriority: boolean;
   translations: ExerciseTranslation[];
 }
 
 /** An exercise as the admin submits it (the slug is fixed after creation; the origin is not edited). */
-export type ExerciseDraft = Omit<Exercise, 'id' | 'source' | 'sourceRef' | 'ownerId'>;
+export type ExerciseDraft = Omit<
+  Exercise,
+  'id' | 'source' | 'sourceRef' | 'ownerId' | 'reviewPriority'
+>;
+
+/** A quick edit of one language (task 029): what is sent changes. */
+export interface TranslationPatch {
+  name?: string;
+  aliases?: string[];
+  technique?: string | null;
+  status?: TranslationStatus;
+}
+
+export function validateTranslationPatch(p: TranslationPatch): FieldError[] {
+  const errors: FieldError[] = [];
+  if (p.name !== undefined && !p.name.trim()) errors.push({ path: 'name', code: 'required' });
+  if (p.name !== undefined && p.name.trim().length > 120)
+    errors.push({ path: 'name', code: 'too_long' });
+  if (
+    p.aliases !== undefined &&
+    (p.aliases.length > ALIASES_MAX ||
+      p.aliases.some((a) => a.trim() === '' || a.length > ALIAS_LENGTH_MAX))
+  )
+    errors.push({ path: 'aliases', code: 'invalid_value' });
+  if (p.status !== undefined && !(TRANSLATION_STATUSES as readonly string[]).includes(p.status))
+    errors.push({ path: 'status', code: 'unknown_value' });
+  return errors;
+}
 
 /** Where images live under /media: exercises/<slug>/<n>.webp (task 024). */
 export const IMAGE_PATH = /^exercises\/[a-z0-9]+(?:-[a-z0-9]+)*\/\d+\.webp$/;

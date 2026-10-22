@@ -1,6 +1,6 @@
 import type { Locale } from '@athletic/core';
 import type { Id } from '../../../shared/kernel/index.js';
-import type { Exercise, ExerciseDraft, ExerciseUsage } from './exercise.js';
+import type { Exercise, ExerciseDraft, ExerciseUsage, TranslationPatch } from './exercise.js';
 import type { ExerciseHit, ExerciseSearch } from './exercise-search.js';
 import type { UserExercise } from './own-exercise.js';
 import type { ProgramDraft, ProgramUsage } from './program-draft.js';
@@ -30,6 +30,9 @@ export interface ExerciseRepository {
   /** Program names in `locale`. */
   usage(id: Id, locale: Locale): Promise<ExerciseUsage>;
   delete(id: Id): Promise<void>;
+
+  /** One language of a shared exercise (task 029); false when it has no such translation. */
+  updateTranslation(id: Id, locale: Locale, patch: TranslationPatch): Promise<boolean>;
 
   // An athlete's own exercises (task 028)
   /** Stored with the owner and source = user. */

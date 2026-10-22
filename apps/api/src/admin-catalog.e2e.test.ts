@@ -349,6 +349,7 @@ describe.skipIf(!hasDb)('admin catalogue', () => {
       missingLocales: _m,
       source: _source,
       sourceRef: _ref,
+      reviewPriority: _priority,
       ...pullInput
     } = pullRow;
     await http

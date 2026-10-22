@@ -327,5 +327,6 @@ export function fieldsOf(source: SourceExercise) {
     mechanic: (e.mechanic as Mechanic | null) ?? null,
     force: (e.force as Force | null) ?? null,
     bodyweightLoaded: BODYWEIGHT_LOADED.has(e.id),
+    reviewPriority: TOP_100.includes(e.id),
   };
 }

@@ -5,11 +5,26 @@
  * Training periodisation, logs and nutrition. Clients are generated from this spec.
  * OpenAPI spec version: 0.1.0
  */
+import type { ListAdminExercisesLocale } from './listAdminExercisesLocale';
+import type { ListAdminExercisesPriority } from './listAdminExercisesPriority';
 import type { ListAdminExercisesSource } from './listAdminExercisesSource';
+import type { ListAdminExercisesTranslationStatus } from './listAdminExercisesTranslationStatus';
 
 export type ListAdminExercisesParams = {
 /**
  * user: the athletes’ own exercises
  */
 source?: ListAdminExercisesSource;
+/**
+ * The translation in `locale` has it (task 029)
+ */
+translationStatus?: ListAdminExercisesTranslationStatus;
+/**
+ * For translationStatus; ru by default
+ */
+locale?: ListAdminExercisesLocale;
+/**
+ * Only the 100 most used
+ */
+priority?: ListAdminExercisesPriority;
 };

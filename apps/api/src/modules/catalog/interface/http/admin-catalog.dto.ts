@@ -156,6 +156,46 @@ export class AdminExercisesQueryDto {
   @IsOptional()
   @IsIn(['user'])
   source?: 'user';
+
+  @ApiPropertyOptional({
+    enum: TRANSLATION_STATUSES,
+    description: 'The translation in `locale` has it (task 029)',
+  })
+  @IsOptional()
+  @IsIn(TRANSLATION_STATUSES)
+  translationStatus?: TranslationStatus;
+
+  @ApiPropertyOptional({ enum: LOCALES, description: 'For translationStatus; ru by default' })
+  @IsOptional()
+  @IsIn(LOCALES)
+  locale?: Locale;
+
+  @ApiPropertyOptional({ enum: ['top100'], description: 'Only the 100 most used' })
+  @IsOptional()
+  @IsIn(['top100'])
+  priority?: 'top100';
+}
+
+/** PATCH /admin/exercises/:id/translations/:locale (task 029): what is sent changes. */
+export class TranslationPatchDto {
+  @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(200) name?: string;
+
+  @ApiPropertyOptional({ type: [String], description: 'Gym names' })
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  aliases?: string[];
+
+  @ApiPropertyOptional({ type: String, nullable: true, description: 'Steps, one per line' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(8000)
+  technique?: string | null;
+
+  @ApiPropertyOptional({ enum: TRANSLATION_STATUSES, description: 'reviewed = «вычитано»' })
+  @IsOptional()
+  @IsIn(TRANSLATION_STATUSES)
+  status?: TranslationStatus;
 }
 
 export class AdminExerciseDto {
@@ -175,6 +215,8 @@ export class AdminExerciseDto {
   @ApiProperty({ enum: EXERCISE_SOURCES }) source: ExerciseSource;
   @ApiProperty({ type: String, nullable: true }) sourceRef: string | null;
   @ApiProperty() hidden: boolean;
+  @ApiProperty({ description: 'One of the 100 most used: read through first' })
+  reviewPriority: boolean;
   @ApiProperty({ type: [ExerciseTranslationViewDto] }) translations: ExerciseTranslationViewDto[];
   @ApiPropertyOptional({
     type: () => ExerciseOwnerDto,

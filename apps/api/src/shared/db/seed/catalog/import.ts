@@ -190,6 +190,7 @@ export async function importCatalog(db: Db, input: ImportInput): Promise<ImportR
       mechanic: row.mechanic,
       force: row.force,
       bodyweightLoaded: row.bodyweightLoaded,
+      reviewPriority: row.reviewPriority,
       images: row.images,
     };
     const stored = byLocale(

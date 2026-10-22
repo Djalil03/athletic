@@ -1,4 +1,4 @@
-import type { Locale } from '@athletic/core';
+import { LOCALES, type Locale } from '@athletic/core';
 import {
   Body,
   Controller,
@@ -6,7 +6,9 @@ import {
   Get,
   HttpCode,
   Param,
+  ParseEnumPipe,
   ParseUUIDPipe,
+  Patch,
   Post,
   Put,
   Query,
@@ -33,6 +35,7 @@ import {
   ListUserExercises,
   PublishExercise,
   ReplaceExercise,
+  UpdateExerciseTranslation,
 } from '../../application/admin/exercise-admin.use-cases.js';
 import {
   CreateProgram,
@@ -52,6 +55,7 @@ import {
   InvalidDraftDto,
   ProgramInUseDto,
   ProgramInputDto,
+  TranslationPatchDto,
 } from './admin-catalog.dto.js';
 
 const toExerciseDraft = (dto: ExerciseInputDto) => ({
@@ -128,6 +132,7 @@ const toExerciseDto = (e: AdminExerciseView): AdminExerciseDto => ({
   source: e.source,
   sourceRef: e.sourceRef,
   hidden: e.hidden,
+  reviewPriority: e.reviewPriority,
   translations: e.translations.map((t) => ({
     locale: t.locale,
     name: t.name,
@@ -186,6 +191,7 @@ export class AdminExercisesController {
     private readonly remove: DeleteExercise,
     private readonly userMade: ListUserExercises,
     private readonly publish: PublishExercise,
+    private readonly translate: UpdateExerciseTranslation,
   ) {}
 
   @Get()
@@ -197,7 +203,13 @@ export class AdminExercisesController {
         owner: u.owner,
         workouts: u.workouts,
       }));
-    return (await this.list.execute()).map(toExerciseDto);
+    return (
+      await this.list.execute({
+        translationStatus: query.translationStatus,
+        locale: query.locale,
+        priority: query.priority,
+      })
+    ).map(toExerciseDto);
   }
 
   /** «Перенести в каталог» (task 028): shared from now on, the author keeps the history. */
@@ -206,6 +218,18 @@ export class AdminExercisesController {
   @ApiOkResponse({ type: AdminExerciseDto })
   async publishExercise(@Param('id', ParseUUIDPipe) id: string): Promise<AdminExerciseDto> {
     return toExerciseDto(await this.publish.execute(id));
+  }
+
+  /** The quick edit of the read-through (task 029): one language of one exercise. */
+  @Patch(':id/translations/:locale')
+  @ApiOkResponse({ type: AdminExerciseDto })
+  @ApiBadRequestResponse({ type: InvalidDraftDto })
+  async updateExerciseTranslation(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('locale', new ParseEnumPipe(LOCALES)) locale: Locale,
+    @Body() dto: TranslationPatchDto,
+  ): Promise<AdminExerciseDto> {
+    return toExerciseDto(await this.translate.execute(id, locale, dto));
   }
 
   @Post()

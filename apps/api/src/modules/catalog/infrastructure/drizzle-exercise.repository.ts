@@ -28,7 +28,12 @@ import {
   workouts,
 } from '../../../shared/db/schema.js';
 import { pickTranslation, type Id } from '../../../shared/kernel/index.js';
-import type { Exercise, ExerciseDraft, ExerciseUsage } from '../domain/exercise.js';
+import type {
+  Exercise,
+  ExerciseDraft,
+  ExerciseUsage,
+  TranslationPatch,
+} from '../domain/exercise.js';
 import {
   groupMuscles,
   SEARCH_SETTINGS,
@@ -61,6 +66,7 @@ const toExercise = (r: Row): Exercise => ({
   sourceRef: r.sourceRef,
   hidden: r.hidden,
   ownerId: r.ownerId,
+  reviewPriority: r.reviewPriority,
   translations: r.translations,
 });
 
@@ -272,6 +278,32 @@ export class DrizzleExerciseRepository implements ExerciseRepository {
 
   async delete(id: Id): Promise<void> {
     await this.db.delete(exercises).where(eq(exercises.id, id));
+  }
+
+  async updateTranslation(id: Id, locale: Locale, patch: TranslationPatch): Promise<boolean> {
+    return this.db.transaction(async (tx) => {
+      const set = {
+        ...(patch.name !== undefined && { name: patch.name.trim() }),
+        ...(patch.aliases !== undefined && {
+          aliases: [...new Set(patch.aliases.map((a) => a.trim()))].filter(Boolean),
+        }),
+        ...(patch.technique !== undefined && { technique: patch.technique?.trim() || null }),
+        ...(patch.status !== undefined && { status: patch.status }),
+      };
+      const rows = Object.keys(set).length
+        ? await tx
+            .update(exerciseTranslations)
+            .set(set)
+            .where(
+              and(eq(exerciseTranslations.exerciseId, id), eq(exerciseTranslations.locale, locale)),
+            )
+            .returning({ id: exerciseTranslations.exerciseId })
+        : [{ id }];
+      // A read-through text is the admin's: the import leaves this exercise alone from now on.
+      if (rows.length)
+        await tx.update(exercises).set({ updatedAt: new Date() }).where(eq(exercises.id, id));
+      return rows.length > 0;
+    });
   }
 
   createOwn(ownerId: Id, draft: ExerciseDraft): Promise<Id> {

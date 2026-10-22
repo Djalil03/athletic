@@ -39,6 +39,8 @@ export interface AdminExerciseDto {
   /** @nullable */
   sourceRef: string | null;
   hidden: boolean;
+  /** One of the 100 most used: read through first */
+  reviewPriority: boolean;
   translations: ExerciseTranslationViewDto[];
   /**
      * An athlete’s own exercise (?source=user)

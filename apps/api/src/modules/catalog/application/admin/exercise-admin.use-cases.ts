@@ -6,18 +6,57 @@ import {
   ExerciseNotFoundError,
   InvalidExerciseError,
 } from '../../domain/errors.js';
-import { draftOf, validateExerciseDraft, type ExerciseInput } from '../../domain/exercise.js';
+import {
+  draftOf,
+  validateExerciseDraft,
+  validateTranslationPatch,
+  type ExerciseInput,
+  type TranslationPatch,
+} from '../../domain/exercise.js';
 import type { UserExercise } from '../../domain/own-exercise.js';
 import { EXERCISE_REPOSITORY, type ExerciseRepository } from '../../domain/ports.js';
 import { toAdminExercise, type AdminExerciseView } from './admin-views.js';
 
-/** Shared exercises with all their languages. */
+/** What the list of the admin area shows (task 029: the read-through queue). */
+export interface AdminExerciseFilter {
+  /** Its translation in `locale` (Russian when not given) has this status. */
+  translationStatus?: 'machine' | 'reviewed';
+  locale?: Locale;
+  /** Only the 100 most used. */
+  priority?: 'top100';
+}
+
+/** Shared exercises with all their languages; the 100 most used first. */
 @Injectable()
 export class ListAdminExercises {
   constructor(@Inject(EXERCISE_REPOSITORY) private readonly exercises: ExerciseRepository) {}
 
-  async execute(): Promise<AdminExerciseView[]> {
-    return (await this.exercises.listShared()).map(toAdminExercise);
+  async execute(filter: AdminExerciseFilter = {}): Promise<AdminExerciseView[]> {
+    const locale = filter.locale ?? 'ru';
+    return (await this.exercises.listShared())
+      .filter((e) => !filter.priority || e.reviewPriority)
+      .filter(
+        (e) =>
+          !filter.translationStatus ||
+          e.translations.find((t) => t.locale === locale)?.status === filter.translationStatus,
+      )
+      .sort((a, b) => Number(b.reviewPriority) - Number(a.reviewPriority))
+      .map(toAdminExercise);
+  }
+}
+
+/** PATCH /admin/exercises/:id/translations/:locale: name, aliases, technique, «вычитано». */
+@Injectable()
+export class UpdateExerciseTranslation {
+  constructor(@Inject(EXERCISE_REPOSITORY) private readonly exercises: ExerciseRepository) {}
+
+  async execute(id: Id, locale: Locale, patch: TranslationPatch): Promise<AdminExerciseView> {
+    if (!(await this.exercises.findShared(id))) throw new ExerciseNotFoundError();
+    const errors = validateTranslationPatch(patch);
+    if (errors.length) throw new InvalidExerciseError(errors);
+    if (!(await this.exercises.updateTranslation(id, locale, patch)))
+      throw new ExerciseNotFoundError();
+    return toAdminExercise((await this.exercises.findShared(id))!);
   }
 }
 

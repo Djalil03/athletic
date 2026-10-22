@@ -8,6 +8,7 @@ import { useListAdminExercises, type AdminExerciseDto } from '@/shared/api';
 import { currentLocale } from '@/shared/i18n';
 import { errorText } from '@/shared/lib';
 import { Button, ErrorNote, SegmentedControl, Spinner } from '@/shared/ui';
+import { ReviewQueue } from './ReviewQueue';
 import { UserExercises } from './UserExercises';
 
 const select =
@@ -23,7 +24,7 @@ export function AdminExercisesPage() {
   const [muscle, setMuscle] = useState('');
   const [movement, setMovement] = useState('');
   const [equipment, setEquipment] = useState('');
-  const [tab, setTab] = useState<'catalog' | 'user'>('catalog');
+  const [tab, setTab] = useState<'catalog' | 'user' | 'review'>('catalog');
 
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -45,18 +46,31 @@ export function AdminExercisesPage() {
   if (list.error) return <ErrorNote>{errorText(t, list.error)}</ErrorNote>;
   if (!list.data) return <Spinner />;
 
+  const tabs = (
+    <SegmentedControl
+      label={t('adminUi.tabs')}
+      value={tab}
+      onChange={setTab}
+      options={[
+        { value: 'catalog', label: t('adminUi.tabCatalog') },
+        { value: 'user', label: t('adminUi.tabUser') },
+        { value: 'review', label: t('adminUi.tabReview') },
+      ]}
+    />
+  );
+  // The read-through takes the whole width: a card per exercise, no form beside it (task 029).
+  if (tab === 'review')
+    return (
+      <div className="flex max-w-3xl flex-col gap-4">
+        {tabs}
+        <ReviewQueue />
+      </div>
+    );
+
   return (
     <div className="grid gap-6 md:grid-cols-[20rem_minmax(0,1fr)] lg:grid-cols-[22rem_minmax(0,1fr)]">
       <aside className={`flex-col gap-3 ${exerciseId ? 'hidden md:flex' : 'flex'}`}>
-        <SegmentedControl
-          label={t('adminUi.tabs')}
-          value={tab}
-          onChange={setTab}
-          options={[
-            { value: 'catalog', label: t('adminUi.tabCatalog') },
-            { value: 'user', label: t('adminUi.tabUser') },
-          ]}
-        />
+        {tabs}
         {tab === 'user' && <UserExercises />}
         <div className={tab === 'catalog' ? 'flex flex-col gap-3' : 'hidden'}>
           <Button asChild variant="primary" block>

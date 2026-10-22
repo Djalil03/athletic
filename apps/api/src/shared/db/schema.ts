@@ -181,6 +181,8 @@ export const exercises = pgTable('exercises', {
   sourceRef: text().unique(),
   /** Out of the search instead of deleted: someone's history still points at it (SPEC 10). */
   hidden: boolean().notNull().default(false),
+  /** One of the 100 most used (task 029): their translations are read through first. */
+  reviewPriority: boolean().notNull().default(false),
   /** A user's own exercise (task 028); null = the shared catalogue. */
   ownerId: uuid().references(() => users.id, { onDelete: 'cascade' }),
   /** Last written by the import (task 024); null = never imported. */

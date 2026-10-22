@@ -51,6 +51,7 @@ export const ru = {
     sections: 'Разделы',
   },
   adminUi: {
+    tabReview: 'Вычитка',
     tabCatalog: 'Каталог',
     tabUser: 'Пользовательские',
     tabs: 'Раздел',
@@ -440,6 +441,20 @@ export const ru = {
     hide: 'Скрыть',
     hidden: 'Упражнение скрыто из поиска',
     deleted: 'Упражнение удалено',
+  },
+  readThrough: {
+    language: 'Язык',
+    topFirst: 'Сначала 100 ходовых',
+    counter: 'Вычитано {{n}} из {{total}}',
+    original: 'Оригинал',
+    aliases: 'Синонимы',
+    aliasesHint: 'Enter — добавить',
+    removeAlias: 'Убрать синоним: {{name}}',
+    technique: 'Инструкция',
+    markReviewed: 'Вычитано',
+    skip: 'Пропустить',
+    keys: 'Ctrl+Enter — вычитано, Esc — пропустить',
+    empty: 'Черновых переводов нет',
   },
   notebook: {
     lastTime: 'в прошлый раз {{load}} × {{reps}}',

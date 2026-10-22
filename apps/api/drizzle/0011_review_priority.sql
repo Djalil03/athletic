@@ -1,0 +1,1 @@
+ALTER TABLE "exercises" ADD COLUMN "review_priority" boolean DEFAULT false NOT NULL;

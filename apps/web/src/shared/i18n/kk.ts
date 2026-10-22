@@ -62,6 +62,7 @@ export const kk: Messages = {
   // вычитка: весь блок
   // вычитка: adminUi, exerciseForm, programForm, fieldErrors, catalog — черновой перевод (002)
   adminUi: {
+    tabReview: 'Тексеру', // вычитка
     tabCatalog: 'Каталог', // вычитка
     tabUser: 'Пайдаланушылардікі', // вычитка
     tabs: 'Бөлім', // вычитка
@@ -450,6 +451,20 @@ export const kk: Messages = {
     hide: 'Жасыру', // вычитка
     hidden: 'Жаттығу іздеуден жасырылды', // вычитка
     deleted: 'Жаттығу жойылды', // вычитка
+  },
+  readThrough: {
+    language: 'Тіл', // вычитка
+    topFirst: 'Алдымен ең жиі 100', // вычитка
+    counter: '{{total}} ішінен {{n}} тексерілді', // вычитка
+    original: 'Түпнұсқа', // вычитка
+    aliases: 'Синонимдер', // вычитка
+    aliasesHint: 'Enter — қосу', // вычитка
+    removeAlias: 'Синонимді алып тастау: {{name}}', // вычитка
+    technique: 'Нұсқаулық', // вычитка
+    markReviewed: 'Тексерілді', // вычитка
+    skip: 'Өткізіп жіберу', // вычитка
+    keys: 'Ctrl+Enter — тексерілді, Esc — өткізіп жіберу', // вычитка
+    empty: 'Жоба аудармалар жоқ', // вычитка
   },
   notebook: {
     lastTime: 'өткен жолы {{load}} × {{reps}}', // вычитка

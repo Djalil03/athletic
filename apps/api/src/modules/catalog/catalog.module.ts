@@ -6,6 +6,7 @@ import {
   ListUserExercises,
   PublishExercise,
   ReplaceExercise,
+  UpdateExerciseTranslation,
 } from './application/admin/exercise-admin.use-cases.js';
 import {
   CreateOwnExercise,
@@ -59,6 +60,7 @@ import { OwnExercisesController } from './interface/http/own-exercises.controlle
     DeleteExercise,
     ListUserExercises,
     PublishExercise,
+    UpdateExerciseTranslation,
     CreateOwnExercise,
     UpdateOwnExercise,
     DeleteOwnExercise,

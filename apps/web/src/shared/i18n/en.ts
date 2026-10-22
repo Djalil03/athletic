@@ -54,6 +54,7 @@ export const en: Messages = {
     sections: 'Sections',
   },
   adminUi: {
+    tabReview: 'Read-through',
     tabCatalog: 'Catalogue',
     tabUser: 'User-made',
     tabs: 'Section',
@@ -442,6 +443,20 @@ export const en: Messages = {
     hide: 'Hide',
     hidden: 'Exercise hidden from search',
     deleted: 'Exercise deleted',
+  },
+  readThrough: {
+    language: 'Language',
+    topFirst: 'The 100 most used first',
+    counter: 'Read through {{n}} of {{total}}',
+    original: 'Original',
+    aliases: 'Aliases',
+    aliasesHint: 'Enter — add',
+    removeAlias: 'Remove alias: {{name}}',
+    technique: 'Instructions',
+    markReviewed: 'Read through',
+    skip: 'Skip',
+    keys: 'Ctrl+Enter — read through, Esc — skip',
+    empty: 'No draft translations',
   },
   notebook: {
     lastTime: 'last time {{load}} × {{reps}}',
