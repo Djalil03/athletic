@@ -9,8 +9,8 @@
 /**
  * skip: a session of a week the athlete moved on from — no sets
  */
-export type WorkoutHistoryItemDtoKind = typeof WorkoutHistoryItemDtoKind[keyof typeof WorkoutHistoryItemDtoKind];
-
+export type WorkoutHistoryItemDtoKind =
+  (typeof WorkoutHistoryItemDtoKind)[keyof typeof WorkoutHistoryItemDtoKind];
 
 export const WorkoutHistoryItemDtoKind = {
   program: 'program',

@@ -19,6 +19,7 @@ import { StartProgramPage } from '@/pages/start-program';
 import { TodayPage } from '@/pages/today';
 import { CorrectWorkoutPage, FreeWorkoutPage, OwnWorkoutPage, WorkoutPage } from '@/pages/workout';
 import { MyProgramBuilderPage } from '@/pages/my-program-builder';
+import { NutritionPage, NutritionProfilePage } from '@/pages/nutrition';
 import { MyWorkoutEditPage, MyWorkoutsPage } from '@/pages/my-workouts';
 import { AdminShell } from '@/widgets/admin-shell';
 import { AppShell } from '@/widgets/app-shell';
@@ -124,6 +125,16 @@ const exercise = createRoute({
     return <ExercisePage key={slug} idOrSlug={slug} />;
   },
 });
+const nutrition = createRoute({
+  getParentRoute: () => app,
+  path: '/nutrition',
+  component: NutritionPage,
+});
+const nutritionProfile = createRoute({
+  getParentRoute: () => app,
+  path: '/nutrition/profile',
+  component: NutritionProfilePage,
+});
 const about = createRoute({ getParentRoute: () => app, path: '/about', component: AboutPage });
 
 const programs = createRoute({
@@ -217,6 +228,8 @@ const routeTree = root.addChildren([
     programs,
     program,
     startProgram,
+    nutrition,
+    nutritionProfile,
     about,
   ]),
   admin.addChildren([

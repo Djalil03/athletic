@@ -10,8 +10,8 @@
  * As entered: «2 штуки»
  * @nullable
  */
-export type EntryDtoMeasureKey = typeof EntryDtoMeasureKey[keyof typeof EntryDtoMeasureKey] | null;
-
+export type EntryDtoMeasureKey =
+  (typeof EntryDtoMeasureKey)[keyof typeof EntryDtoMeasureKey] | null;
 
 export const EntryDtoMeasureKey = {
   portion: 'portion',

@@ -6,8 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type ExerciseResultDtoOutcome = typeof ExerciseResultDtoOutcome[keyof typeof ExerciseResultDtoOutcome];
-
+export type ExerciseResultDtoOutcome =
+  (typeof ExerciseResultDtoOutcome)[keyof typeof ExerciseResultDtoOutcome];
 
 export const ExerciseResultDtoOutcome = {
   complete: 'complete',

@@ -10,4 +10,4 @@ import type { ProgressionMethodDto } from './progressionMethodDto';
 /**
  * A method per variant, checked by validateProgression. Left out: the current methods stay, new variants get none
  */
-export type ProgramInputDtoProgression = {[key: string]: ProgressionMethodDto};
+export type ProgramInputDtoProgression = { [key: string]: ProgressionMethodDto };

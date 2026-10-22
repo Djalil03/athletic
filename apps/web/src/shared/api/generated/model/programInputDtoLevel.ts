@@ -9,8 +9,8 @@
 /**
  * @nullable
  */
-export type ProgramInputDtoLevel = typeof ProgramInputDtoLevel[keyof typeof ProgramInputDtoLevel] | null;
-
+export type ProgramInputDtoLevel =
+  (typeof ProgramInputDtoLevel)[keyof typeof ProgramInputDtoLevel] | null;
 
 export const ProgramInputDtoLevel = {
   novice: 'novice',

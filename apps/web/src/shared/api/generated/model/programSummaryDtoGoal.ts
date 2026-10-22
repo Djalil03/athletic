@@ -9,8 +9,8 @@
 /**
  * @nullable
  */
-export type ProgramSummaryDtoGoal = typeof ProgramSummaryDtoGoal[keyof typeof ProgramSummaryDtoGoal] | null;
-
+export type ProgramSummaryDtoGoal =
+  (typeof ProgramSummaryDtoGoal)[keyof typeof ProgramSummaryDtoGoal] | null;
 
 export const ProgramSummaryDtoGoal = {
   mass: 'mass',

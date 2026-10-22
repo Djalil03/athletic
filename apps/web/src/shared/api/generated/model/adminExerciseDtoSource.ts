@@ -6,8 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type AdminExerciseDtoSource = typeof AdminExerciseDtoSource[keyof typeof AdminExerciseDtoSource];
-
+export type AdminExerciseDtoSource =
+  (typeof AdminExerciseDtoSource)[keyof typeof AdminExerciseDtoSource];
 
 export const AdminExerciseDtoSource = {
   athletic: 'athletic',

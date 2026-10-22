@@ -6,8 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type DailyTargetsDtoSource = typeof DailyTargetsDtoSource[keyof typeof DailyTargetsDtoSource];
-
+export type DailyTargetsDtoSource =
+  (typeof DailyTargetsDtoSource)[keyof typeof DailyTargetsDtoSource];
 
 export const DailyTargetsDtoSource = {
   custom: 'custom',

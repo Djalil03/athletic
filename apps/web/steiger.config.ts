@@ -49,6 +49,13 @@ export default defineConfig([
       // Task 038: «Сохранить как мою тренировку» after a free workout and in its notebook's menu
       // (both inside the workout page, so steiger sees one consumer).
       './src/features/save-my-workout/**',
+      // Task 043 names the day's totals and the meal card; the questionnaire is a feature of its
+      // own (first entry and «Изменить параметры» are both on the nutrition page).
+      './src/widgets/day-totals/**',
+      './src/widgets/meal-card/**',
+      './src/features/nutrition-profile/**',
+      // Under them (counted transitively); the add-food sheet (044) is its next consumer.
+      './src/entities/nutrition/**',
     ],
     rules: { 'fsd/insignificant-slice': 'off' },
   },

@@ -6,8 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type ExerciseTranslationDtoLocale = typeof ExerciseTranslationDtoLocale[keyof typeof ExerciseTranslationDtoLocale];
-
+export type ExerciseTranslationDtoLocale =
+  (typeof ExerciseTranslationDtoLocale)[keyof typeof ExerciseTranslationDtoLocale];
 
 export const ExerciseTranslationDtoLocale = {
   ru: 'ru',

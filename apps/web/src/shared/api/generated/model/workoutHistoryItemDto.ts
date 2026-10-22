@@ -22,9 +22,9 @@ export interface WorkoutHistoryItemDto {
   /** @nullable */
   sessionName?: string | null;
   /**
-     * Null for a skip
-     * @nullable
-     */
+   * Null for a skip
+   * @nullable
+   */
   readiness?: WorkoutHistoryItemDtoReadiness;
   /** @nullable */
   block?: number | null;

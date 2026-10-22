@@ -9,8 +9,8 @@
 /**
  * @nullable
  */
-export type ExerciseInputDtoMechanic = typeof ExerciseInputDtoMechanic[keyof typeof ExerciseInputDtoMechanic] | null;
-
+export type ExerciseInputDtoMechanic =
+  (typeof ExerciseInputDtoMechanic)[keyof typeof ExerciseInputDtoMechanic] | null;
 
 export const ExerciseInputDtoMechanic = {
   compound: 'compound',

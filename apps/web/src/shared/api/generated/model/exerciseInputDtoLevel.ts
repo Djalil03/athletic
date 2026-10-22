@@ -9,8 +9,8 @@
 /**
  * @nullable
  */
-export type ExerciseInputDtoLevel = typeof ExerciseInputDtoLevel[keyof typeof ExerciseInputDtoLevel] | null;
-
+export type ExerciseInputDtoLevel =
+  (typeof ExerciseInputDtoLevel)[keyof typeof ExerciseInputDtoLevel] | null;
 
 export const ExerciseInputDtoLevel = {
   beginner: 'beginner',

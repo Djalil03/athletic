@@ -9,19 +9,19 @@ import type { ListFoodsLocale } from './listFoodsLocale';
 import type { ListFoodsType } from './listFoodsType';
 
 export type ListFoodsParams = {
-/**
- * Name or alias; typos forgiven (pg_trgm)
- */
-query?: string;
-type?: ListFoodsType;
-/**
- * nextCursor of the previous page
- */
-cursor?: string;
-/**
- * @minimum 1
- * @maximum 50
- */
-limit?: number;
-locale?: ListFoodsLocale;
+  /**
+   * Name or alias; typos forgiven (pg_trgm)
+   */
+  query?: string;
+  type?: ListFoodsType;
+  /**
+   * nextCursor of the previous page
+   */
+  cursor?: string;
+  /**
+   * @minimum 1
+   * @maximum 50
+   */
+  limit?: number;
+  locale?: ListFoodsLocale;
 };

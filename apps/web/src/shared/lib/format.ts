@@ -28,3 +28,9 @@ export const formatMonth = (isoDate: string, locale: string): string =>
   new Intl.DateTimeFormat(locale, { month: 'short', year: 'numeric', timeZone: 'UTC' })
     .format(new Date(`${isoDate}T00:00:00Z`))
     .replace(/\s?г\.?$/, '');
+
+/** A whole number grouped by thousands: «1 840» in ru / kk, «1,840» in en (kcal, grams). */
+export const formatNumber = (value: number, locale: string = 'ru'): string =>
+  new Intl.NumberFormat(locale === 'kk' ? 'ru' : locale, { maximumFractionDigits: 0 }).format(
+    Math.round(value),
+  );

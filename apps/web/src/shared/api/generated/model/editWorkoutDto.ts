@@ -10,8 +10,8 @@ import type { SetCorrectionDto } from './setCorrectionDto';
 export interface EditWorkoutDto {
   sets: SetCorrectionDto[];
   /**
-     * null clears it
-     * @nullable
-     */
+   * null clears it
+   * @nullable
+   */
   notes?: string | null;
 }

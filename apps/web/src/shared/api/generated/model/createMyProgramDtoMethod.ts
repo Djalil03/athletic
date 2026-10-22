@@ -9,8 +9,8 @@
 /**
  * double: «Двойная прогрессия»; none: «Просто записывать» (no weight hints)
  */
-export type CreateMyProgramDtoMethod = typeof CreateMyProgramDtoMethod[keyof typeof CreateMyProgramDtoMethod];
-
+export type CreateMyProgramDtoMethod =
+  (typeof CreateMyProgramDtoMethod)[keyof typeof CreateMyProgramDtoMethod];
 
 export const CreateMyProgramDtoMethod = {
   double: 'double',

@@ -15,9 +15,9 @@ export interface HistoryExerciseDto {
   bodyweightLoaded: boolean;
   sets: HistorySetDto[];
   /**
-     * Null for an exercise added during the workout, a free workout, and workouts logged before results were stored
-     * @nullable
-     */
+   * Null for an exercise added during the workout, a free workout, and workouts logged before results were stored
+   * @nullable
+   */
   outcome?: HistoryExerciseDtoOutcome;
   /** @nullable */
   missedReps?: number | null;

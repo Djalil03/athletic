@@ -6,8 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type PlannedExerciseDtoRole = typeof PlannedExerciseDtoRole[keyof typeof PlannedExerciseDtoRole];
-
+export type PlannedExerciseDtoRole =
+  (typeof PlannedExerciseDtoRole)[keyof typeof PlannedExerciseDtoRole];
 
 export const PlannedExerciseDtoRole = {
   main: 'main',

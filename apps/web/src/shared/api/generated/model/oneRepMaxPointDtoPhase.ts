@@ -9,8 +9,8 @@
 /**
  * @nullable
  */
-export type OneRepMaxPointDtoPhase = typeof OneRepMaxPointDtoPhase[keyof typeof OneRepMaxPointDtoPhase] | null;
-
+export type OneRepMaxPointDtoPhase =
+  (typeof OneRepMaxPointDtoPhase)[keyof typeof OneRepMaxPointDtoPhase] | null;
 
 export const OneRepMaxPointDtoPhase = {
   accumulation: 'accumulation',

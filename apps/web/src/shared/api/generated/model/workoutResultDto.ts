@@ -13,8 +13,8 @@ export interface WorkoutResultDto {
   /** Per slot done; added exercises and free workouts have none */
   results: ExerciseResultDto[];
   /**
-     * Null for a free workout
-     * @nullable
-     */
+   * Null for a free workout
+   * @nullable
+   */
   userProgram?: UserProgramDto | null;
 }
