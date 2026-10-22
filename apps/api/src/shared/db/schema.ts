@@ -1,4 +1,5 @@
 import type {
+  Measure,
   PlannedSlotRef,
   ProgramOverrides,
   ProgramProgression,
@@ -188,6 +189,73 @@ export const bodyMetrics = pgTable(
     createdAt: createdAt(),
   },
   (t) => [index('body_metrics_user_date_idx').on(t.userId, t.measuredOn)],
+);
+
+// ---------------------------------------------------------------------------
+// Foods (task 040, SPEC nutrition 6–7)
+// ---------------------------------------------------------------------------
+
+export const foodTypeEnum = pgEnum('food_type', ['product', 'dish']);
+/** athletic = our own base, off = Open Food Facts (041), user = an athlete's own. */
+export const foodSourceEnum = pgEnum('food_source', ['athletic', 'off', 'user']);
+
+export const foods = pgTable(
+  'foods',
+  {
+    id: id(),
+    /** Our own base: the seed finds a food by it; null for Open Food Facts and own foods. */
+    slug: text().unique(),
+    type: foodTypeEnum().notNull(),
+    source: foodSourceEnum().notNull(),
+    /** For source = user: seen by its author only. */
+    ownerId: uuid().references(() => users.id, { onDelete: 'cascade' }),
+    barcode: text().unique(),
+    brand: text(),
+    /** Per 100 g. */
+    kcal: real().notNull(),
+    protein: real().notNull(),
+    fat: real().notNull(),
+    carbs: real().notNull(),
+    /** Household measures: «1 порция = 300 г». */
+    measures: jsonb()
+      .$type<Measure[]>()
+      .notNull()
+      .default(sql`'[]'::jsonb`),
+    /** Out of the search instead of deleted: the diary still points at it. */
+    hidden: boolean().notNull().default(false),
+    updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    createdAt: createdAt(),
+  },
+  (t) => [index('foods_owner_idx').on(t.ownerId)],
+);
+
+export const foodTranslations = pgTable(
+  'food_translations',
+  {
+    foodId: uuid()
+      .notNull()
+      .references(() => foods.id, { onDelete: 'cascade' }),
+    locale: localeEnum().notNull(),
+    name: text().notNull(),
+    /** What else it is called: «палов», «ош». */
+    aliases: text()
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    status: translationStatusEnum().notNull().default('reviewed'),
+  },
+  (t) => [
+    primaryKey({ columns: [t.foodId, t.locale] }),
+    // The same trigram search as the exercises' (migration 0009).
+    index('food_translations_name_trgm').using(
+      'gin',
+      sql`exercise_search_text(${t.name}) gin_trgm_ops`,
+    ),
+    index('food_translations_aliases_trgm').using(
+      'gin',
+      sql`exercise_search_text(${t.aliases}) gin_trgm_ops`,
+    ),
+  ],
 );
 
 // ---------------------------------------------------------------------------
@@ -686,4 +754,10 @@ export const sessionExercisesRelations = relations(sessionExercises, ({ one }) =
     references: [programSessions.id],
   }),
   exercise: one(exercises, { fields: [sessionExercises.exerciseId], references: [exercises.id] }),
+}));
+export const foodsRelations = relations(foods, ({ many }) => ({
+  translations: many(foodTranslations),
+}));
+export const foodTranslationsRelations = relations(foodTranslations, ({ one }) => ({
+  food: one(foods, { fields: [foodTranslations.foodId], references: [foods.id] }),
 }));

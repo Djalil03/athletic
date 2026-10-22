@@ -2557,6 +2557,229 @@
         ]
       }
     },
+    "/api/foods": {
+      "get": {
+        "operationId": "listFoods",
+        "parameters": [
+          {
+            "name": "query",
+            "required": false,
+            "in": "query",
+            "description": "Name or alias; typos forgiven (pg_trgm)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "type",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "product",
+                "dish"
+              ]
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "nextCursor of the previous page",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "locale",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ru",
+                "kk",
+                "en"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Mine, our base (read-through first), Open Food Facts; exact, then closer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FoodPageDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "nutrition"
+        ]
+      }
+    },
+    "/api/foods/{id}": {
+      "get": {
+        "operationId": "getFood",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "404 food_not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FoodDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "nutrition"
+        ]
+      }
+    },
+    "/api/me/foods": {
+      "post": {
+        "operationId": "createOwnFood",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OwnFoodInputDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "400 invalid_food with field errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FoodDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "nutrition"
+        ]
+      }
+    },
+    "/api/me/foods/{id}": {
+      "patch": {
+        "operationId": "updateOwnFood",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OwnFoodPatchDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "404 food_not_found; 400 invalid_food",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FoodDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "nutrition"
+        ]
+      },
+      "delete": {
+        "operationId": "deleteOwnFood",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "404 food_not_found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "nutrition"
+        ]
+      }
+    },
     "/api/admin/ping": {
       "get": {
         "operationId": "pingAdmin",
@@ -7379,6 +7602,201 @@
           "source",
           "weightChangedSinceCustom"
         ]
+      },
+      "MeasureDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "enum": [
+              "portion",
+              "piece",
+              "tbsp",
+              "tsp",
+              "cup",
+              "pack",
+              "slice"
+            ]
+          },
+          "grams": {
+            "type": "number",
+            "example": 300,
+            "description": "g in one"
+          }
+        },
+        "required": [
+          "key",
+          "grams"
+        ]
+      },
+      "FoodDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "product",
+              "dish"
+            ]
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "athletic",
+              "off",
+              "user"
+            ],
+            "description": "athletic = our base, off = Open Food Facts"
+          },
+          "name": {
+            "type": "string"
+          },
+          "brand": {
+            "type": "string",
+            "nullable": true
+          },
+          "barcode": {
+            "type": "string",
+            "nullable": true
+          },
+          "kcal": {
+            "type": "number",
+            "description": "Per 100 g"
+          },
+          "protein": {
+            "type": "number",
+            "description": "g per 100 g"
+          },
+          "fat": {
+            "type": "number",
+            "description": "g per 100 g"
+          },
+          "carbs": {
+            "type": "number",
+            "description": "g per 100 g"
+          },
+          "measures": {
+            "description": "«1 порция = 300 г»",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MeasureDto"
+            }
+          },
+          "translationStatus": {
+            "type": "string",
+            "enum": [
+              "machine",
+              "reviewed"
+            ],
+            "description": "Of the shown name"
+          },
+          "own": {
+            "type": "boolean",
+            "description": "My own food"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "source",
+          "name",
+          "brand",
+          "barcode",
+          "kcal",
+          "protein",
+          "fat",
+          "carbs",
+          "measures",
+          "translationStatus",
+          "own"
+        ]
+      },
+      "FoodPageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FoodDto"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
+      "OwnFoodInputDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Творог 5 %"
+          },
+          "kcal": {
+            "type": "number",
+            "example": 121,
+            "description": "Per 100 g, as on the label"
+          },
+          "protein": {
+            "type": "number",
+            "example": 17.2
+          },
+          "fat": {
+            "type": "number",
+            "example": 5
+          },
+          "carbs": {
+            "type": "number",
+            "example": 1.8
+          },
+          "measures": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MeasureDto"
+            }
+          }
+        },
+        "required": [
+          "name",
+          "kcal",
+          "protein",
+          "fat",
+          "carbs"
+        ]
+      },
+      "OwnFoodPatchDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "kcal": {
+            "type": "number"
+          },
+          "protein": {
+            "type": "number"
+          },
+          "fat": {
+            "type": "number"
+          },
+          "carbs": {
+            "type": "number"
+          },
+          "measures": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MeasureDto"
+            }
+          }
+        }
       },
       "AdminPingDto": {
         "type": "object",

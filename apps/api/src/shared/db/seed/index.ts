@@ -1,8 +1,11 @@
+import { kcalMismatch } from '@athletic/core';
 import { eq, isNull } from 'drizzle-orm';
 import { createDb } from '../client.js';
 import {
   exercises,
   exerciseTranslations,
+  foods,
+  foodTranslations,
   programs,
   programSessions,
   programTranslations,
@@ -10,6 +13,7 @@ import {
   sessionTranslations,
 } from '../schema.js';
 import { SEED_EXERCISES } from './exercises.js';
+import { SEED_FOODS } from './foods/index.js';
 import { CATALOG_V1 } from './catalog-v1.js';
 import { STREETLIFTING, type SeedProgram } from './streetlifting.js';
 
@@ -144,4 +148,34 @@ const catalogue = new Map(
 await seedProgram(STREETLIFTING, catalogue);
 // Catalogue v1 (task 034): unpublished, the owner publishes them in the admin area.
 for (const p of CATALOG_V1) await seedProgram(p, catalogue);
+// Foods and dishes of our own base (task 040): like the exercises, added when missing and never
+// overwritten — the admin area (045) edits them. Macros that do not add up are only a warning.
+let foodsAdded = 0;
+for (const f of SEED_FOODS) {
+  if (kcalMismatch(f))
+    console.warn(`food ${f.slug}: macros do not add up to ${String(f.kcal)} kcal`);
+  const [inserted] = await db
+    .insert(foods)
+    .values({
+      slug: f.slug,
+      type: f.type,
+      source: 'athletic',
+      kcal: f.kcal,
+      protein: f.protein,
+      fat: f.fat,
+      carbs: f.carbs,
+      measures: f.measures,
+    })
+    .onConflictDoNothing({ target: foods.slug })
+    .returning({ id: foods.id });
+  if (!inserted) continue;
+  foodsAdded++;
+  await db.insert(foodTranslations).values([
+    { foodId: inserted.id, locale: 'ru', name: f.ru, aliases: f.aliases, status: 'reviewed' },
+    { foodId: inserted.id, locale: 'en', name: f.en, status: 'reviewed' },
+    { foodId: inserted.id, locale: 'kk', name: f.kk, status: 'machine' },
+  ]);
+}
+console.log(`foods: ${String(SEED_FOODS.length)} (${String(foodsAdded)} added)`);
+
 await pool.end();

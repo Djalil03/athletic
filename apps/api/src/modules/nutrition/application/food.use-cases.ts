@@ -1,0 +1,169 @@
+import type { FoodSource, FoodType, Locale, Measure } from '@athletic/core';
+import { Inject, Injectable } from '@nestjs/common';
+import { pickTranslation, type Id } from '../../../shared/kernel/index.js';
+import { FoodNotFoundError, InvalidCursorError } from '../domain/errors.js';
+import {
+  checkOwnFood,
+  FOOD_SEARCH_SETTINGS,
+  type Food,
+  type OwnFoodDraft,
+} from '../domain/food.js';
+import { FOOD_REPOSITORY, type FoodRepository } from '../domain/ports.js';
+
+/** A food as the search and the card show it, in the user's language. */
+export interface FoodView {
+  id: Id;
+  type: FoodType;
+  source: FoodSource;
+  name: string;
+  brand: string | null;
+  barcode: string | null;
+  kcal: number;
+  protein: number;
+  fat: number;
+  carbs: number;
+  measures: Measure[];
+  /** Of the shown name: a machine draft until read through. */
+  translationStatus: 'machine' | 'reviewed';
+  /** The user's own food. */
+  own: boolean;
+}
+
+export interface FoodPageView {
+  items: FoodView[];
+  nextCursor: string | null;
+}
+
+export interface FoodSearchInput {
+  query?: string;
+  type?: FoodType;
+  cursor?: string;
+  limit?: number;
+}
+
+function toFoodView(f: Food, userId: Id, locale: Locale): FoodView {
+  const t = pickTranslation(f.translations, locale);
+  return {
+    id: f.id,
+    type: f.type,
+    source: f.source,
+    name: t?.name ?? '',
+    brand: f.brand,
+    barcode: f.barcode,
+    kcal: f.kcal,
+    protein: f.protein,
+    fat: f.fat,
+    carbs: f.carbs,
+    measures: f.measures,
+    translationStatus: t?.status ?? 'reviewed',
+    own: f.ownerId === userId,
+  };
+}
+
+/** The cursor is opaque to clients: base64url of the offset into the ranked list. */
+const encode = (offset: number) => Buffer.from(JSON.stringify({ o: offset })).toString('base64url');
+function decode(cursor: string): number {
+  try {
+    const { o } = JSON.parse(Buffer.from(cursor, 'base64url').toString('utf8')) as { o: unknown };
+    if (typeof o === 'number' && Number.isInteger(o) && o >= 0) return o;
+  } catch {
+    // falls through
+  }
+  throw new InvalidCursorError();
+}
+
+/**
+ * GET /foods (task 040, SPEC nutrition 6): mine, our base, Open Food Facts, a page at a time.
+ * «Мои недавние» go first once the diary exists (042).
+ */
+@Injectable()
+export class SearchFoods {
+  constructor(@Inject(FOOD_REPOSITORY) private readonly foods: FoodRepository) {}
+
+  async execute(userId: Id, input: FoodSearchInput, locale: Locale): Promise<FoodPageView> {
+    const offset = input.cursor ? decode(input.cursor) : 0;
+    const limit = Math.min(
+      input.limit ?? FOOD_SEARCH_SETTINGS.limit,
+      FOOD_SEARCH_SETTINGS.maxLimit,
+    );
+    const { foods, more } = await this.foods.search(userId, locale, {
+      query: input.query ?? null,
+      type: input.type ?? null,
+      offset,
+      limit,
+    });
+    return {
+      items: foods.map((f) => toFoodView(f, userId, locale)),
+      nextCursor: more ? encode(offset + limit) : null,
+    };
+  }
+}
+
+/** GET /foods/:id: the card. Someone else's own food is «not found». */
+@Injectable()
+export class GetFood {
+  constructor(@Inject(FOOD_REPOSITORY) private readonly foods: FoodRepository) {}
+
+  async execute(userId: Id, id: Id, locale: Locale): Promise<FoodView> {
+    const f = await this.foods.findVisible(userId, id);
+    if (!f) throw new FoodNotFoundError();
+    return toFoodView(f, userId, locale);
+  }
+}
+
+/** POST /me/foods: «мой продукт», seen only by its author. */
+@Injectable()
+export class CreateOwnFood {
+  constructor(
+    @Inject(FOOD_REPOSITORY) private readonly foods: FoodRepository,
+    private readonly card: GetFood,
+  ) {}
+
+  async execute(userId: Id, input: OwnFoodDraft, locale: Locale): Promise<FoodView> {
+    const id = await this.foods.createOwn(userId, locale, checkOwnFood(input));
+    return this.card.execute(userId, id, locale);
+  }
+}
+
+/** PATCH /me/foods/:id: what is left out stays as it was. */
+@Injectable()
+export class UpdateOwnFood {
+  constructor(
+    @Inject(FOOD_REPOSITORY) private readonly foods: FoodRepository,
+    private readonly card: GetFood,
+  ) {}
+
+  async execute(
+    userId: Id,
+    id: Id,
+    patch: Partial<OwnFoodDraft>,
+    locale: Locale,
+  ): Promise<FoodView> {
+    const current = await this.foods.findOwn(userId, id);
+    if (!current) throw new FoodNotFoundError();
+    const input = checkOwnFood({
+      name: patch.name ?? pickTranslation(current.translations, locale)?.name ?? '',
+      kcal: patch.kcal ?? current.kcal,
+      protein: patch.protein ?? current.protein,
+      fat: patch.fat ?? current.fat,
+      carbs: patch.carbs ?? current.carbs,
+      measures: patch.measures ?? current.measures,
+    });
+    await this.foods.updateOwn(id, locale, input);
+    return this.card.execute(userId, id, locale);
+  }
+}
+
+/**
+ * DELETE /me/foods/:id. Nothing points at a food until the diary (042); from then on one with
+ * entries is hidden instead (SPEC nutrition 6).
+ */
+@Injectable()
+export class DeleteOwnFood {
+  constructor(@Inject(FOOD_REPOSITORY) private readonly foods: FoodRepository) {}
+
+  async execute(userId: Id, id: Id): Promise<void> {
+    if (!(await this.foods.findOwn(userId, id))) throw new FoodNotFoundError();
+    await this.foods.deleteOwn(id);
+  }
+}

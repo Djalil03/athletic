@@ -23,3 +23,27 @@ export class WeightRequiredError extends DomainError {
     super('weight_required');
   }
 }
+
+/** details: FieldError[] — the own food cannot be saved (core validateFood). */
+export class InvalidFoodError extends DomainError {
+  readonly kind = 'invalid';
+  constructor(errors: FieldError[]) {
+    super('invalid_food', errors);
+  }
+}
+
+/** No such food, someone else's own one, or hidden from the search and the card. */
+export class FoodNotFoundError extends DomainError {
+  readonly kind = 'notFound';
+  constructor() {
+    super('food_not_found');
+  }
+}
+
+/** A page cursor the server did not hand out. */
+export class InvalidCursorError extends DomainError {
+  readonly kind = 'invalid';
+  constructor() {
+    super('invalid_cursor');
+  }
+}
