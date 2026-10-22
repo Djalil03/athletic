@@ -11,20 +11,20 @@ import type { ListAdminExercisesSource } from './listAdminExercisesSource';
 import type { ListAdminExercisesTranslationStatus } from './listAdminExercisesTranslationStatus';
 
 export type ListAdminExercisesParams = {
-  /**
-   * user: the athletes’ own exercises
-   */
-  source?: ListAdminExercisesSource;
-  /**
-   * The translation in `locale` has it (task 029)
-   */
-  translationStatus?: ListAdminExercisesTranslationStatus;
-  /**
-   * For translationStatus; ru by default
-   */
-  locale?: ListAdminExercisesLocale;
-  /**
-   * Only the 100 most used
-   */
-  priority?: ListAdminExercisesPriority;
+/**
+ * user: the athletes’ own exercises
+ */
+source?: ListAdminExercisesSource;
+/**
+ * The translation in `locale` has it (task 029)
+ */
+translationStatus?: ListAdminExercisesTranslationStatus;
+/**
+ * For translationStatus; ru by default
+ */
+locale?: ListAdminExercisesLocale;
+/**
+ * Only the 100 most used
+ */
+priority?: ListAdminExercisesPriority;
 };

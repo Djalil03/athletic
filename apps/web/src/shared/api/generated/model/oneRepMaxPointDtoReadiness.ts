@@ -9,8 +9,8 @@
 /**
  * @nullable
  */
-export type OneRepMaxPointDtoReadiness =
-  (typeof OneRepMaxPointDtoReadiness)[keyof typeof OneRepMaxPointDtoReadiness] | null;
+export type OneRepMaxPointDtoReadiness = typeof OneRepMaxPointDtoReadiness[keyof typeof OneRepMaxPointDtoReadiness] | null;
+
 
 export const OneRepMaxPointDtoReadiness = {
   green: 'green',

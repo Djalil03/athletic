@@ -6,8 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type AdminExerciseDtoEquipmentItem =
-  (typeof AdminExerciseDtoEquipmentItem)[keyof typeof AdminExerciseDtoEquipmentItem];
+export type AdminExerciseDtoEquipmentItem = typeof AdminExerciseDtoEquipmentItem[keyof typeof AdminExerciseDtoEquipmentItem];
+
 
 export const AdminExerciseDtoEquipmentItem = {
   barbell: 'barbell',

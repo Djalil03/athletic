@@ -61,11 +61,16 @@ export function checkOwnFood(input: OwnFoodDraft): OwnFoodInput {
   return { ...input, name: input.name.trim(), measures: input.measures as Measure[] };
 }
 
+export const FOOD_SCOPES = ['all', 'recent', 'mine'] as const;
+export type FoodScope = (typeof FOOD_SCOPES)[number];
+
 /** A search of the foods (SPEC nutrition 6): a text with typos forgiven, a page at a time. */
 export interface FoodSearch {
   /** Name or alias in the user's language, then Russian, then English. */
   query: string | null;
   type: FoodType | null;
+  /** The tabs of the search (044): my recent ones, my own ones, or everything. */
+  scope: FoodScope;
   offset: number;
   limit: number;
 }
@@ -73,6 +78,8 @@ export interface FoodSearch {
 export const FOOD_SEARCH_SETTINGS = {
   /** pg_trgm similarity (or word similarity) a name or alias needs to match. */
   similarity: 0.3,
+  /** From here a match outranks the source: our base first only among equally good ones. */
+  goodMatch: 0.6,
   /** Days a food in the diary counts as one of «мои недавние». */
   recentDays: 30,
   limit: 20,

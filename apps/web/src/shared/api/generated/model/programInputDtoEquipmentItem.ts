@@ -6,8 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type ProgramInputDtoEquipmentItem =
-  (typeof ProgramInputDtoEquipmentItem)[keyof typeof ProgramInputDtoEquipmentItem];
+export type ProgramInputDtoEquipmentItem = typeof ProgramInputDtoEquipmentItem[keyof typeof ProgramInputDtoEquipmentItem];
+
 
 export const ProgramInputDtoEquipmentItem = {
   barbell: 'barbell',

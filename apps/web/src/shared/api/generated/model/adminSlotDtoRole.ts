@@ -6,7 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type AdminSlotDtoRole = (typeof AdminSlotDtoRole)[keyof typeof AdminSlotDtoRole];
+export type AdminSlotDtoRole = typeof AdminSlotDtoRole[keyof typeof AdminSlotDtoRole];
+
 
 export const AdminSlotDtoRole = {
   main: 'main',

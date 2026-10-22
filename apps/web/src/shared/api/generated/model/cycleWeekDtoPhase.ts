@@ -6,7 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type CycleWeekDtoPhase = (typeof CycleWeekDtoPhase)[keyof typeof CycleWeekDtoPhase];
+export type CycleWeekDtoPhase = typeof CycleWeekDtoPhase[keyof typeof CycleWeekDtoPhase];
+
 
 export const CycleWeekDtoPhase = {
   accumulation: 'accumulation',

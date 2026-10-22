@@ -6,8 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type EntryPatchDtoMeasureKey =
-  (typeof EntryPatchDtoMeasureKey)[keyof typeof EntryPatchDtoMeasureKey];
+export type EntryPatchDtoMeasureKey = typeof EntryPatchDtoMeasureKey[keyof typeof EntryPatchDtoMeasureKey];
+
 
 export const EntryPatchDtoMeasureKey = {
   portion: 'portion',

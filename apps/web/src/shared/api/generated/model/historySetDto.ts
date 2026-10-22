@@ -15,8 +15,8 @@ export interface HistorySetDto {
   totalLoad: number;
   reps: number;
   /**
-   * Rest before the set, s
-   * @nullable
-   */
+     * Rest before the set, s
+     * @nullable
+     */
   restSeconds?: number | null;
 }

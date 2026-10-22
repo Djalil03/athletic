@@ -54,6 +54,8 @@ export class DrizzleFoodRepository implements FoodRepository {
     const text = q.query?.trim() ? q.query.trim() : null;
     const filters: SQL[] = [sql`(f.owner_id is null or f.owner_id = ${userId})`, sql`not f.hidden`];
     if (q.type) filters.push(sql`f.type = ${q.type}`);
+    if (q.scope === 'recent') filters.push(sql`r.food_id is not null`);
+    if (q.scope === 'mine') filters.push(sql`f.owner_id = ${userId}`);
     // Without a text the list is the recent ones, mine and our base; Open Food Facts is searched.
     if (!text) filters.push(sql`(f.source <> 'off' or r.food_id is not null)`);
 
@@ -104,8 +106,10 @@ export class DrizzleFoodRepository implements FoodRepository {
         order by
           (r.food_id is not null) desc,
           (f.owner_id is not null) desc,
-          (f.source = 'athletic') desc,
           coalesce(s.exact, false) desc,
+          -- A good match of any source before a weak one of ours: «кефир» — every kefir, then «Зефир».
+          (coalesce(s.sim, 0) >= ${sql.raw(String(FOOD_SEARCH_SETTINGS.goodMatch))}) desc,
+          (f.source = 'athletic') desc,
           (coalesce(tl.status, tr.status) = 'reviewed') desc,
           coalesce(s.sim, 0) desc,
           r.last desc nulls last,

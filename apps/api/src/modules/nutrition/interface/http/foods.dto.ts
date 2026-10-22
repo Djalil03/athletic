@@ -38,6 +38,14 @@ export class FoodQueryDto {
   @IsIn(FOOD_TYPES)
   type?: FoodType;
 
+  @ApiPropertyOptional({
+    enum: ['all', 'recent', 'mine'],
+    description: 'recent: in my diary of the last 30 days; mine: my own foods',
+  })
+  @IsOptional()
+  @IsIn(['all', 'recent', 'mine'])
+  scope?: 'all' | 'recent' | 'mine';
+
   @ApiPropertyOptional({ description: 'nextCursor of the previous page' })
   @IsOptional()
   @IsString()

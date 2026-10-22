@@ -10,14 +10,14 @@ import type { MealDtoKey } from './mealDtoKey';
 export interface MealDto {
   id: string;
   /**
-   * A default meal: shown translated while name is null
-   * @nullable
-   */
+     * A default meal: shown translated while name is null
+     * @nullable
+     */
   key: MealDtoKey;
   /**
-   * Own name (or a renamed default)
-   * @nullable
-   */
+     * Own name (or a renamed default)
+     * @nullable
+     */
   name: string | null;
   /** Removed from the list; kept for the entries of past days */
   hidden: boolean;

@@ -9,8 +9,8 @@
 /**
  * @nullable
  */
-export type OneRepMaxPointDtoOutcome =
-  (typeof OneRepMaxPointDtoOutcome)[keyof typeof OneRepMaxPointDtoOutcome] | null;
+export type OneRepMaxPointDtoOutcome = typeof OneRepMaxPointDtoOutcome[keyof typeof OneRepMaxPointDtoOutcome] | null;
+
 
 export const OneRepMaxPointDtoOutcome = {
   complete: 'complete',

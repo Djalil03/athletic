@@ -9,5 +9,11 @@ await import('@/shared/i18n');
 window.scrollTo = () => undefined;
 // Nor does it scroll elements into view (the exercise picker follows the arrow keys, task 026).
 Element.prototype.scrollIntoView = () => undefined;
+// Nor does it lay anything out; Radix measures its radio items when one is chosen (task 044).
+globalThis.ResizeObserver ??= class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+};
 
 afterEach(cleanup);

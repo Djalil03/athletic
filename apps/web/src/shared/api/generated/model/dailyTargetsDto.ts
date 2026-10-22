@@ -19,9 +19,9 @@ export interface DailyTargetsDto {
   date: string;
   source: DailyTargetsDtoSource;
   /**
-   * The last body weight on or before the date
-   * @nullable
-   */
+     * The last body weight on or before the date
+     * @nullable
+     */
   basedOnWeight?: BodyWeightDto | null;
   /** Own targets, and the weight has changed since they were set */
   weightChangedSinceCustom: boolean;

@@ -108,7 +108,10 @@ describe.skipIf(!hasDb)('foods by barcode', () => {
     // There, but without nutrients; not there at all.
     product.mockResolvedValueOnce({ code: '', product_name: 'Чипсы', brands: 'Тест' });
     const bare = await http.get(`/api/foods/barcode/${barcode()}`).set(auth).expect(404);
-    expect(bare.body).toMatchObject({ message: 'food_not_found', details: { offFound: true } });
+    expect(bare.body).toMatchObject({
+      message: 'food_not_found',
+      details: { offFound: true, name: 'Чипсы' },
+    });
     product.mockResolvedValueOnce(null);
     const none = await http.get(`/api/foods/barcode/${barcode()}`).set(auth).expect(404);
     expect(none.body.details).toEqual({ offFound: false });

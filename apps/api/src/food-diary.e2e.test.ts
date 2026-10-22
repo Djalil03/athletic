@@ -262,6 +262,14 @@ describe.skipIf(!hasDb)('food diary', () => {
     // «Мои недавние» first in the search.
     const recent = await http.get('/api/foods?query=гречк').set(auth).expect(200);
     expect(recent.body.items[0]).toMatchObject({ name: 'Гречка отварная', recent: true });
+    // The tabs (044): only the recent ones, only my own (a hidden one is not among them).
+    const tab = await http.get('/api/foods?scope=recent').set(auth).expect(200);
+    expect(tab.body.items.map((f: { name: string }) => f.name).sort()).toEqual([
+      'Гречка отварная',
+      'Плов',
+    ]);
+    const mine = await http.get('/api/foods?scope=mine').set(auth).expect(200);
+    expect(mine.body.items).toEqual([]);
   });
 
   it('meals: renamed, reordered, a new one, removed (hidden with entries); 9 → 400; 3500 g asks', async () => {

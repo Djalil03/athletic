@@ -9,7 +9,8 @@
 /**
  * athletic = our base, off = Open Food Facts
  */
-export type FoodDtoSource = (typeof FoodDtoSource)[keyof typeof FoodDtoSource];
+export type FoodDtoSource = typeof FoodDtoSource[keyof typeof FoodDtoSource];
+
 
 export const FoodDtoSource = {
   athletic: 'athletic',

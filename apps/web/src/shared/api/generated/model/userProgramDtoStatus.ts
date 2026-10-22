@@ -6,7 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type UserProgramDtoStatus = (typeof UserProgramDtoStatus)[keyof typeof UserProgramDtoStatus];
+export type UserProgramDtoStatus = typeof UserProgramDtoStatus[keyof typeof UserProgramDtoStatus];
+
 
 export const UserProgramDtoStatus = {
   active: 'active',

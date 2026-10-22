@@ -1,0 +1,55 @@
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { FoodDto } from '@/shared/api';
+import { FoodCardSheet } from './FoodCardSheet';
+
+const kefir: FoodDto = {
+  id: 'kefir',
+  type: 'product',
+  source: 'off',
+  name: 'Кефир 2,5 %',
+  brand: 'Простоквашино',
+  barcode: '4600605012345',
+  kcal: 53,
+  protein: 2.9,
+  fat: 2.5,
+  carbs: 4,
+  measures: [{ key: 'pack', grams: 930 }],
+  translationStatus: 'reviewed',
+  own: false,
+  recent: false,
+  attribution: { name: 'Open Food Facts', license: 'ODbL', url: 'https://world.openfoodfacts.org' },
+};
+
+const meta = {
+  title: 'features/add-food/FoodCardSheet',
+  component: FoodCardSheet,
+  args: { onClose: () => undefined, onChoose: () => undefined },
+} satisfies Meta<typeof FoodCardSheet>;
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+/** From Open Food Facts: credited under its licence. */
+export const OpenFoodFacts: Story = { args: { food: kefir } };
+
+/** A dish of our own base, with a portion and a piece. */
+export const OurDish: Story = {
+  args: {
+    food: {
+      ...kefir,
+      type: 'dish',
+      source: 'athletic',
+      name: 'Манты',
+      brand: null,
+      barcode: null,
+      kcal: 211,
+      protein: 10,
+      fat: 11,
+      carbs: 18,
+      measures: [
+        { key: 'piece', grams: 45 },
+        { key: 'portion', grams: 250 },
+      ],
+      attribution: null,
+    },
+  },
+};

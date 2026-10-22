@@ -75,6 +75,7 @@ describe.skipIf(!hasDb)('foods', () => {
 
     const names = (await search(auth, 'гречк')).items.map((f) => f.name);
     expect(names).toEqual(expect.arrayContaining(['Гречка сухая', 'Гречка отварная']));
+    // A good match of any source before a weak one of ours: every kefir before «Зефир».    const kefirs = (await search(auth, 'кефир')).items.slice(0, 3).map((f) => f.name);    expect(kefirs.every((n) => n.toLowerCase().includes('кефир')), kefirs.join(', ')).toBe(true);
 
     // A typo, the other language, an alias, the type filter, the card.
     expect((await search(auth, 'пелмени')).items[0].name).toBe('Пельмени');

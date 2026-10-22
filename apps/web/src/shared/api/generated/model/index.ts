@@ -143,6 +143,7 @@ export * from './listExercisesMuscleGroup';
 export * from './listExercisesParams';
 export * from './listFoodsLocale';
 export * from './listFoodsParams';
+export * from './listFoodsScope';
 export * from './listFoodsType';
 export * from './listProgramsGoal';
 export * from './listProgramsLevel';

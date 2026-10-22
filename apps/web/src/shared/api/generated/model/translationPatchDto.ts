@@ -12,9 +12,9 @@ export interface TranslationPatchDto {
   /** Gym names */
   aliases?: string[];
   /**
-   * Steps, one per line
-   * @nullable
-   */
+     * Steps, one per line
+     * @nullable
+     */
   technique?: string | null;
   /** reviewed = «вычитано» */
   status?: TranslationPatchDtoStatus;

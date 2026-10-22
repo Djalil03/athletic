@@ -15,9 +15,9 @@ export interface EntryDto {
   food: FoodDto;
   grams: number;
   /**
-   * As entered: «2 штуки»
-   * @nullable
-   */
+     * As entered: «2 штуки»
+     * @nullable
+     */
   measureKey: EntryDtoMeasureKey;
   /** @nullable */
   measureAmount: number | null;

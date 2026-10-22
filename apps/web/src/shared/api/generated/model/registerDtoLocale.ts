@@ -6,7 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type RegisterDtoLocale = (typeof RegisterDtoLocale)[keyof typeof RegisterDtoLocale];
+export type RegisterDtoLocale = typeof RegisterDtoLocale[keyof typeof RegisterDtoLocale];
+
 
 export const RegisterDtoLocale = {
   ru: 'ru',

@@ -11,6 +11,7 @@ import {
   checkOwnFood,
   FOOD_SEARCH_SETTINGS,
   type Food,
+  type FoodScope,
   type OwnFoodDraft,
 } from '../domain/food.js';
 import { BARCODE, offProduct, OFF_SETTINGS, RequestBudget } from '../domain/off-product.js';
@@ -66,6 +67,7 @@ export interface FoodPageView {
 export interface FoodSearchInput {
   query?: string;
   type?: FoodType;
+  scope?: FoodScope;
   cursor?: string;
   limit?: number;
 }
@@ -120,6 +122,7 @@ export class SearchFoods {
     const { foods, recent, more } = await this.foods.search(userId, locale, {
       query: input.query ?? null,
       type: input.type ?? null,
+      scope: input.scope ?? 'all',
       offset,
       limit,
     });
@@ -203,6 +206,14 @@ export class DeleteOwnFood {
   }
 }
 
+/** The name Open Food Facts has for a product: Russian first, as offProduct takes it. */
+const offName = (raw: Record<string, unknown>): string | null => {
+  const name = [raw.product_name_ru, raw.product_name].find(
+    (v): v is string => typeof v === 'string' && v.trim() !== '',
+  );
+  return name?.trim() ?? null;
+};
+
 /** The server's budget of Open Food Facts requests (one per process: the API runs as one). */
 @Injectable()
 export class OpenFoodFactsBudget {
@@ -238,11 +249,12 @@ export class FindFoodByBarcode {
     }
     if (!raw) throw new FoodNotFoundError({ offFound: false });
     const product = offProduct((key) => (key === 'code' ? code : raw[key]));
-    if (typeof product === 'string') throw new FoodNotFoundError({ offFound: true });
+    if (typeof product === 'string')
+      throw new FoodNotFoundError({ offFound: true, name: offName(raw) });
     await this.foods.saveOff([product], new Date());
     const saved = await this.foods.findByBarcode(code);
     // Edited in the admin area and hidden meanwhile: as if it were not there.
-    if (!saved) throw new FoodNotFoundError({ offFound: true });
+    if (!saved) throw new FoodNotFoundError({ offFound: true, name: offName(raw) });
     return toFoodView(saved, userId, locale);
   }
 }

@@ -13,39 +13,39 @@ import type { ListExercisesMuscle } from './listExercisesMuscle';
 import type { ListExercisesMuscleGroup } from './listExercisesMuscleGroup';
 
 export type ListExercisesParams = {
-  /**
-   * Name or gym alias; typos forgiven (pg_trgm)
-   */
-  query?: string;
-  /**
-   * Primary muscles in the group
-   */
-  muscleGroup?: ListExercisesMuscleGroup;
-  /**
-   * Primary or secondary
-   */
-  muscle?: ListExercisesMuscle;
-  /**
-   * Uses any of these
-   */
-  equipment?: ListExercisesEquipmentItem[];
-  /**
-   * Only what the gym of the profile has (body-only always)
-   */
-  myGym?: boolean;
-  /**
-   * Strength, powerlifting, olympic and strongman when left out
-   */
-  category?: ListExercisesCategoryItem[];
-  level?: ListExercisesLevel;
-  /**
-   * nextCursor of the previous page
-   */
-  cursor?: string;
-  /**
-   * @minimum 1
-   * @maximum 50
-   */
-  limit?: number;
-  locale?: ListExercisesLocale;
+/**
+ * Name or gym alias; typos forgiven (pg_trgm)
+ */
+query?: string;
+/**
+ * Primary muscles in the group
+ */
+muscleGroup?: ListExercisesMuscleGroup;
+/**
+ * Primary or secondary
+ */
+muscle?: ListExercisesMuscle;
+/**
+ * Uses any of these
+ */
+equipment?: ListExercisesEquipmentItem[];
+/**
+ * Only what the gym of the profile has (body-only always)
+ */
+myGym?: boolean;
+/**
+ * Strength, powerlifting, olympic and strongman when left out
+ */
+category?: ListExercisesCategoryItem[];
+level?: ListExercisesLevel;
+/**
+ * nextCursor of the previous page
+ */
+cursor?: string;
+/**
+ * @minimum 1
+ * @maximum 50
+ */
+limit?: number;
+locale?: ListExercisesLocale;
 };

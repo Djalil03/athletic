@@ -2,7 +2,8 @@ import { useNavigate } from '@tanstack/react-router';
 import { ChevronLeft, ChevronRight, Ellipsis, ListOrdered, SlidersHorizontal } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { MACROS, NUTRIENT_COLOR, targetsText } from '@/entities/nutrition';
+import { MACROS, mealTitle, NUTRIENT_COLOR, targetsText } from '@/entities/nutrition';
+import { AddFoodSheet } from '@/features/add-food';
 import { ProfileForm } from '@/features/nutrition-profile';
 import {
   useGetMeals,
@@ -10,6 +11,7 @@ import {
   useGetNutritionProfile,
   useGetNutritionTargets,
   useListBodyMetrics,
+  type DayMealDto,
 } from '@/shared/api';
 import { currentLocale } from '@/shared/i18n';
 import { cn, errorText, formatDay, formatNumber, localIsoDate, shiftIsoDate } from '@/shared/lib';
@@ -122,6 +124,7 @@ function DiaryDay() {
   const targets = useGetNutritionTargets({ date });
   const meals = useGetMeals();
   const [editingMeals, setEditingMeals] = useState(false);
+  const [adding, setAdding] = useState<DayMealDto | null>(null);
 
   const shown = (meals.data ?? []).filter((m) => !m.hidden);
   const repeatable = new Set(
@@ -220,11 +223,21 @@ function DiaryDay() {
               date={date}
               meals={shown}
               repeatable={repeatable.has(m.id) && date > shiftIsoDate(today, -31)}
-              onAdd={() => toast(t('nutrition.addSoon'))}
+              onAdd={setAdding}
             />
           ))}
         </>
       )}
+
+      <AddFoodSheet
+        open={adding !== null}
+        onOpenChange={(open) => {
+          if (!open) setAdding(null);
+        }}
+        date={date}
+        mealId={adding?.id ?? ''}
+        mealTitle={adding ? mealTitle(adding, t) : ''}
+      />
 
       {editingMeals && meals.data && (
         <MealsSheet

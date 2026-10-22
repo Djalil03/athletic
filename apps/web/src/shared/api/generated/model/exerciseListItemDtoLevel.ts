@@ -9,8 +9,8 @@
 /**
  * @nullable
  */
-export type ExerciseListItemDtoLevel =
-  (typeof ExerciseListItemDtoLevel)[keyof typeof ExerciseListItemDtoLevel] | null;
+export type ExerciseListItemDtoLevel = typeof ExerciseListItemDtoLevel[keyof typeof ExerciseListItemDtoLevel] | null;
+
 
 export const ExerciseListItemDtoLevel = {
   beginner: 'beginner',

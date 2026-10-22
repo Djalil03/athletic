@@ -22,7 +22,21 @@ export type OffRejection = 'no_barcode' | 'no_name' | 'no_nutrients' | 'invalid'
 
 export const BARCODE = /^\d{8,14}$/;
 
-const text = (v: unknown) => (typeof v === 'string' ? v.trim().slice(0, FOOD_LIMITS.name) : '');
+/** The export keeps some text HTML-escaped: «ОАО &quot;Тейковский молочный завод&quot;». */
+const ENTITIES: Record<string, string> = {
+  '&quot;': '"',
+  '&#34;': '"',
+  '&#39;': "'",
+  '&apos;': "'",
+  '&lt;': '<',
+  '&gt;': '>',
+  '&nbsp;': ' ',
+  '&amp;': '&',
+};
+const unescape = (s: string) =>
+  s.replace(/&(?:quot|#34|#39|apos|lt|gt|nbsp|amp);/g, (e) => ENTITIES[e]);
+const text = (v: unknown) =>
+  typeof v === 'string' ? unescape(v).trim().slice(0, FOOD_LIMITS.name) : '';
 function number(v: unknown): number | null {
   if (typeof v === 'number') return Number.isFinite(v) ? v : null;
   if (typeof v !== 'string' || !v.trim()) return null;

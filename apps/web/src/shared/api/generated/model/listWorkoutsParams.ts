@@ -7,13 +7,13 @@
  */
 
 export type ListWorkoutsParams = {
-  /**
-   * nextCursor of the previous page
-   */
-  cursor?: string;
-  /**
-   * @minimum 1
-   * @maximum 50
-   */
-  limit?: number;
+/**
+ * nextCursor of the previous page
+ */
+cursor?: string;
+/**
+ * @minimum 1
+ * @maximum 50
+ */
+limit?: number;
 };

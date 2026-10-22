@@ -39,8 +39,8 @@ export interface ExerciseCardDto {
   /** How it is done, step by step */
   steps: string[];
   /**
-   * For an own exercise: a catalogue one that looks the same
-   * @nullable
-   */
+     * For an own exercise: a catalogue one that looks the same
+     * @nullable
+     */
   similarTo?: SimilarExerciseDto | null;
 }

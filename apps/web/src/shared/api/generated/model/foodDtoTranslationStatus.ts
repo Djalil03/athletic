@@ -9,8 +9,8 @@
 /**
  * Of the shown name
  */
-export type FoodDtoTranslationStatus =
-  (typeof FoodDtoTranslationStatus)[keyof typeof FoodDtoTranslationStatus];
+export type FoodDtoTranslationStatus = typeof FoodDtoTranslationStatus[keyof typeof FoodDtoTranslationStatus];
+
 
 export const FoodDtoTranslationStatus = {
   machine: 'machine',

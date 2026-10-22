@@ -13,9 +13,9 @@ export interface UpdateMeDto {
   displayName?: string;
   locale?: UpdateMeDtoLocale;
   /**
-   * «Мой зал»; null clears it (the search then shows everything)
-   * @nullable
-   */
+     * «Мой зал»; null clears it (the search then shows everything)
+     * @nullable
+     */
   gymEquipment?: UpdateMeDtoGymEquipmentItem[] | null;
   /** Dumbbell / kettlebell weight step, kg per hand: the gym’s set of weights */
   dumbbellStep?: UpdateMeDtoDumbbellStep;

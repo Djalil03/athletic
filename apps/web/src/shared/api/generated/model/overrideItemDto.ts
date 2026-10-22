@@ -16,9 +16,9 @@ export interface OverrideItemDto {
   /** Done in the slot now */
   exercise: NamedExerciseDto;
   /**
-   * The author’s (template slots only)
-   * @nullable
-   */
+     * The author’s (template slots only)
+     * @nullable
+     */
   authorExercise?: NamedExerciseDto | null;
   /** @nullable */
   sets?: number | null;

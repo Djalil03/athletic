@@ -10,8 +10,8 @@ export interface MealInputDto {
   /** An existing meal; a new one without */
   id?: string;
   /**
-   * null: back to the default name
-   * @nullable
-   */
+     * null: back to the default name
+     * @nullable
+     */
   name?: string | null;
 }

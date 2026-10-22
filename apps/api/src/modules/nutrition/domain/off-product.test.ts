@@ -40,6 +40,18 @@ describe('offProduct (task 041)', () => {
     expect(p).toMatchObject({ names: { ru: 'Kefir', en: 'Kefir 2.5%', kk: 'Айран' } });
   });
 
+  it('unescapes the HTML entities of the export', () => {
+    expect(
+      offProduct(
+        row({
+          ...kefir,
+          brands: 'ОАО &quot;Тейковский молочный завод&quot;',
+          product_name_ru: 'Сыр &amp; хлеб',
+        }),
+      ),
+    ).toMatchObject({ brand: 'ОАО "Тейковский молочный завод"', names: { ru: 'Сыр & хлеб' } });
+  });
+
   it('leaves out what cannot be shown', () => {
     expect(offProduct(row({ ...kefir, fat_100g: '' }))).toBe('no_nutrients');
     expect(offProduct(row({ ...kefir, product_name: '', product_name_ru: ' ' }))).toBe('no_name');

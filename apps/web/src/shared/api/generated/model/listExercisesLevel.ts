@@ -6,7 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type ListExercisesLevel = (typeof ListExercisesLevel)[keyof typeof ListExercisesLevel];
+export type ListExercisesLevel = typeof ListExercisesLevel[keyof typeof ListExercisesLevel];
+
 
 export const ListExercisesLevel = {
   beginner: 'beginner',

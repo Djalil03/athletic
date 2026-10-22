@@ -69,7 +69,7 @@ export class FoodsController {
     type: FoodDto,
     description:
       'Ours at once; an unknown one is asked of Open Food Facts and kept. 404 food_not_found ' +
-      'with details.offFound (true: the product is there, its nutrients are not); ' +
+      'with details.offFound (true: the product is there, its nutrients are not) and details.name; ' +
       '400 invalid_barcode; 429 try_later — the 10 requests a minute are spent',
   })
   getFoodByBarcode(

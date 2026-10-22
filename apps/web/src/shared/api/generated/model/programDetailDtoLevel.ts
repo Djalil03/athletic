@@ -9,8 +9,8 @@
 /**
  * @nullable
  */
-export type ProgramDetailDtoLevel =
-  (typeof ProgramDetailDtoLevel)[keyof typeof ProgramDetailDtoLevel] | null;
+export type ProgramDetailDtoLevel = typeof ProgramDetailDtoLevel[keyof typeof ProgramDetailDtoLevel] | null;
+
 
 export const ProgramDetailDtoLevel = {
   novice: 'novice',

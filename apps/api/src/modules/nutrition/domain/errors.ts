@@ -34,11 +34,12 @@ export class InvalidFoodError extends DomainError {
 
 /**
  * No such food, someone else's own one, or hidden from the search and the card. By barcode:
- * details.offFound says whether Open Food Facts has the product (but without its nutrients).
+ * details.offFound says whether Open Food Facts has the product (but without its nutrients), and
+ * details.name what it is called there — the own food starts from it (044).
  */
 export class FoodNotFoundError extends DomainError {
   readonly kind = 'notFound';
-  constructor(details?: { offFound: boolean }) {
+  constructor(details?: { offFound: boolean; name?: string | null }) {
     super('food_not_found', details);
   }
 }

@@ -54,8 +54,10 @@ export default defineConfig([
       './src/widgets/day-totals/**',
       './src/widgets/meal-card/**',
       './src/features/nutrition-profile/**',
-      // Under them (counted transitively); the add-food sheet (044) is its next consumer.
+      // Under them (counted transitively); the add-food sheet (044) uses it too.
       './src/entities/nutrition/**',
+      // Task 044 names it: the sheet of a meal's «Добавить» (the nutrition page only, for now).
+      './src/features/add-food/**',
     ],
     rules: { 'fsd/insignificant-slice': 'off' },
   },

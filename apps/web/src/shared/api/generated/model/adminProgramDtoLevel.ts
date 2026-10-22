@@ -9,8 +9,8 @@
 /**
  * @nullable
  */
-export type AdminProgramDtoLevel =
-  (typeof AdminProgramDtoLevel)[keyof typeof AdminProgramDtoLevel] | null;
+export type AdminProgramDtoLevel = typeof AdminProgramDtoLevel[keyof typeof AdminProgramDtoLevel] | null;
+
 
 export const AdminProgramDtoLevel = {
   novice: 'novice',

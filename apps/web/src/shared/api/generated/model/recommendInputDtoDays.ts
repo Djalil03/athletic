@@ -6,8 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type RecommendInputDtoDays =
-  (typeof RecommendInputDtoDays)[keyof typeof RecommendInputDtoDays];
+export type RecommendInputDtoDays = typeof RecommendInputDtoDays[keyof typeof RecommendInputDtoDays];
+
 
 export const RecommendInputDtoDays = {
   NUMBER_2: '2',

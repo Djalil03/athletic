@@ -6,8 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type AdminExerciseDtoMovementsItem =
-  (typeof AdminExerciseDtoMovementsItem)[keyof typeof AdminExerciseDtoMovementsItem];
+export type AdminExerciseDtoMovementsItem = typeof AdminExerciseDtoMovementsItem[keyof typeof AdminExerciseDtoMovementsItem];
+
 
 export const AdminExerciseDtoMovementsItem = {
   'vertical-pull': 'vertical-pull',

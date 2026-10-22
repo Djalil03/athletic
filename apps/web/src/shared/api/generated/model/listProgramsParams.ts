@@ -9,10 +9,10 @@ import type { ListProgramsGoal } from './listProgramsGoal';
 import type { ListProgramsLevel } from './listProgramsLevel';
 
 export type ListProgramsParams = {
-  goal?: ListProgramsGoal;
-  level?: ListProgramsLevel;
-  /**
-   * A way with this many days a week
-   */
-  days?: number;
+goal?: ListProgramsGoal;
+level?: ListProgramsLevel;
+/**
+ * A way with this many days a week
+ */
+days?: number;
 };
