@@ -10,6 +10,7 @@ import type { ExerciseCardDtoForce } from './exerciseCardDtoForce';
 import type { ExerciseCardDtoLevel } from './exerciseCardDtoLevel';
 import type { ExerciseCardDtoMechanic } from './exerciseCardDtoMechanic';
 import type { ExerciseCardDtoTranslationStatus } from './exerciseCardDtoTranslationStatus';
+import type { SimilarExerciseDto } from './similarExerciseDto';
 
 export interface ExerciseCardDto {
   id: string;
@@ -37,4 +38,9 @@ export interface ExerciseCardDto {
   own: boolean;
   /** How it is done, step by step */
   steps: string[];
+  /**
+     * For an own exercise: a catalogue one that looks the same
+     * @nullable
+     */
+  similarTo?: SimilarExerciseDto | null;
 }

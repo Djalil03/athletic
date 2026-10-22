@@ -9,6 +9,7 @@ import {
   ParseUUIDPipe,
   Post,
   Put,
+  Query,
 } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
@@ -20,11 +21,17 @@ import {
 } from '@nestjs/swagger';
 import { Roles } from '../../../../shared/http/auth.js';
 import { RequestLocale } from '../../../../shared/http/locale.js';
-import type { AdminExerciseView, AdminProgramView } from '../../application/admin/admin-views.js';
+import {
+  toAdminExercise,
+  type AdminExerciseView,
+  type AdminProgramView,
+} from '../../application/admin/admin-views.js';
 import {
   CreateExercise,
   DeleteExercise,
   ListAdminExercises,
+  ListUserExercises,
+  PublishExercise,
   ReplaceExercise,
 } from '../../application/admin/exercise-admin.use-cases.js';
 import {
@@ -37,6 +44,7 @@ import {
 import type { ProgramDraftInput } from '../../domain/program-draft.js';
 import {
   AdminExerciseDto,
+  AdminExercisesQueryDto,
   AdminProgramDto,
   CreateExerciseDto,
   ExerciseInUseDto,
@@ -176,12 +184,28 @@ export class AdminExercisesController {
     private readonly create: CreateExercise,
     private readonly replace: ReplaceExercise,
     private readonly remove: DeleteExercise,
+    private readonly userMade: ListUserExercises,
+    private readonly publish: PublishExercise,
   ) {}
 
   @Get()
-  @ApiOkResponse({ type: [AdminExerciseDto] })
-  async listAdminExercises(): Promise<AdminExerciseDto[]> {
+  @ApiOkResponse({ type: [AdminExerciseDto], description: '?source=user: the athletes’ own ones' })
+  async listAdminExercises(@Query() query: AdminExercisesQueryDto): Promise<AdminExerciseDto[]> {
+    if (query.source === 'user')
+      return (await this.userMade.execute()).map((u) => ({
+        ...toExerciseDto(toAdminExercise(u.exercise)),
+        owner: u.owner,
+        workouts: u.workouts,
+      }));
     return (await this.list.execute()).map(toExerciseDto);
+  }
+
+  /** «Перенести в каталог» (task 028): shared from now on, the author keeps the history. */
+  @Post(':id/publish')
+  @HttpCode(200)
+  @ApiOkResponse({ type: AdminExerciseDto })
+  async publishExercise(@Param('id', ParseUUIDPipe) id: string): Promise<AdminExerciseDto> {
+    return toExerciseDto(await this.publish.execute(id));
   }
 
   @Post()

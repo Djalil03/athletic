@@ -32,6 +32,7 @@ import type {
   ExerciseInUseDto,
   ExerciseInputDto,
   InvalidDraftDto,
+  ListAdminExercisesParams,
   ProgramInUseDto,
   ProgramInputDto
 } from '../model';
@@ -58,17 +59,24 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result;
 };
 
-export const getListAdminExercisesUrl = () => {
+export const getListAdminExercisesUrl = (params?: ListAdminExercisesParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/api/admin/exercises`
+  return stringifiedParams.length > 0 ? `/api/admin/exercises?${stringifiedParams}` : `/api/admin/exercises`
 }
 
-export const listAdminExercises = async ( options?: Parameters<typeof http>[1]): Promise<AdminExerciseDto[]> => {
+export const listAdminExercises = async (params?: ListAdminExercisesParams, options?: Parameters<typeof http>[1]): Promise<AdminExerciseDto[]> => {
 
-  return http<AdminExerciseDto[]>(getListAdminExercisesUrl(),
+  return http<AdminExerciseDto[]>(getListAdminExercisesUrl(params),
   {
     ...options,
     method: 'GET'
@@ -81,23 +89,23 @@ export const listAdminExercises = async ( options?: Parameters<typeof http>[1]):
 
 
 
-export const getListAdminExercisesQueryKey = () => {
+export const getListAdminExercisesQueryKey = (params?: ListAdminExercisesParams,) => {
     return [
-    `/api/admin/exercises`
+    `/api/admin/exercises`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getListAdminExercisesQueryOptions = <TData = Awaited<ReturnType<typeof listAdminExercises>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAdminExercises>>, TError, TData>>, request?: SecondParameter<typeof http>}
+export const getListAdminExercisesQueryOptions = <TData = Awaited<ReturnType<typeof listAdminExercises>>, TError = unknown>(params?: ListAdminExercisesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAdminExercises>>, TError, TData>>, request?: SecondParameter<typeof http>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getListAdminExercisesQueryKey();
+  const queryKey =  queryOptions?.queryKey ?? getListAdminExercisesQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof listAdminExercises>>> = ({ signal }) => listAdminExercises({ signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listAdminExercises>>> = ({ signal }) => listAdminExercises(params, { signal, ...requestOptions });
 
 
 
@@ -111,7 +119,7 @@ export type ListAdminExercisesQueryError = unknown
 
 
 export function useListAdminExercises<TData = Awaited<ReturnType<typeof listAdminExercises>>, TError = unknown>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAdminExercises>>, TError, TData>> & Pick<
+ params: undefined |  ListAdminExercisesParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAdminExercises>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof listAdminExercises>>,
           TError,
@@ -121,7 +129,7 @@ export function useListAdminExercises<TData = Awaited<ReturnType<typeof listAdmi
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useListAdminExercises<TData = Awaited<ReturnType<typeof listAdminExercises>>, TError = unknown>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAdminExercises>>, TError, TData>> & Pick<
+ params?: ListAdminExercisesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAdminExercises>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof listAdminExercises>>,
           TError,
@@ -131,16 +139,16 @@ export function useListAdminExercises<TData = Awaited<ReturnType<typeof listAdmi
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useListAdminExercises<TData = Awaited<ReturnType<typeof listAdminExercises>>, TError = unknown>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAdminExercises>>, TError, TData>>, request?: SecondParameter<typeof http>}
+ params?: ListAdminExercisesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAdminExercises>>, TError, TData>>, request?: SecondParameter<typeof http>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 
 export function useListAdminExercises<TData = Awaited<ReturnType<typeof listAdminExercises>>, TError = unknown>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAdminExercises>>, TError, TData>>, request?: SecondParameter<typeof http>}
+ params?: ListAdminExercisesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAdminExercises>>, TError, TData>>, request?: SecondParameter<typeof http>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getListAdminExercisesQueryOptions(options)
+  const queryOptions = getListAdminExercisesQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -232,6 +240,73 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
         TContext
       > => {
       return useMutation(getCreateExerciseMutationOptions(options), queryClient);
+    }
+    export const getPublishExerciseUrl = (id: string,) => {
+
+
+
+
+  return `/api/admin/exercises/${id}/publish`
+}
+
+export const publishExercise = async (id: string, options?: Parameters<typeof http>[1]): Promise<AdminExerciseDto> => {
+
+  return http<AdminExerciseDto>(getPublishExerciseUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getPublishExerciseMutationKey = () => ['publishExercise'] as const;
+
+export const getPublishExerciseMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof publishExercise>>, TError,PublishExerciseMutationVariables, TContext>, request?: SecondParameter<typeof http>}
+): UseMutationOptions<Awaited<ReturnType<typeof publishExercise>>, TError,PublishExerciseMutationVariables, TContext> => {
+
+const mutationKey = getPublishExerciseMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof publishExercise>>, PublishExerciseMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  publishExercise(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PublishExerciseMutationResult = NonNullable<Awaited<ReturnType<typeof publishExercise>>>
+
+    export type PublishExerciseMutationError = unknown
+    export type PublishExerciseMutationVariables = {id: string}
+
+    export const usePublishExercise = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof publishExercise>>, TError,PublishExerciseMutationVariables, TContext>, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof publishExercise>>,
+        TError,
+        PublishExerciseMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPublishExerciseMutationOptions(options), queryClient);
     }
     export const getReplaceExerciseUrl = (id: string,) => {
 

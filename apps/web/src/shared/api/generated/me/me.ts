@@ -34,8 +34,11 @@ import type {
   DecideCycleReviewDto,
   EditWorkoutDto,
   EditedWorkoutDto,
+  ExerciseCardDto,
   ExerciseHistoryDto,
+  ExerciseInUseDto,
   GetOneRepMaxHistoryParams,
+  InvalidDraftDto,
   LastTimeDto,
   ListBodyMetricsParams,
   ListWorkoutsParams,
@@ -44,6 +47,8 @@ import type {
   OneRepMaxInputDto,
   OneRepMaxPointDto,
   OverrideItemDto,
+  OwnExerciseInputDto,
+  OwnExercisePatchDto,
   ProgressExerciseDto,
   RememberChangesDto,
   ResetOverridesDto,
@@ -80,7 +85,237 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result;
 };
 
-export const getGetMeUrl = () => {
+export const getCreateOwnExerciseUrl = () => {
+
+
+
+
+  return `/api/me/exercises`
+}
+
+export const createOwnExercise = async (ownExerciseInputDto: OwnExerciseInputDto, options?: Parameters<typeof http>[1]): Promise<ExerciseCardDto> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return http<ExerciseCardDto>(getCreateOwnExerciseUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(ownExerciseInputDto)
+  }
+);}
+
+
+
+
+
+export const getCreateOwnExerciseMutationKey = () => ['createOwnExercise'] as const;
+
+export const getCreateOwnExerciseMutationOptions = <TError = InvalidDraftDto,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createOwnExercise>>, TError,CreateOwnExerciseMutationVariables, TContext>, request?: SecondParameter<typeof http>}
+): UseMutationOptions<Awaited<ReturnType<typeof createOwnExercise>>, TError,CreateOwnExerciseMutationVariables, TContext> => {
+
+const mutationKey = getCreateOwnExerciseMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createOwnExercise>>, CreateOwnExerciseMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createOwnExercise(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateOwnExerciseMutationResult = NonNullable<Awaited<ReturnType<typeof createOwnExercise>>>
+    export type CreateOwnExerciseMutationBody = OwnExerciseInputDto
+    export type CreateOwnExerciseMutationError = InvalidDraftDto
+    export type CreateOwnExerciseMutationVariables = {data: OwnExerciseInputDto}
+
+    export const useCreateOwnExercise = <TError = InvalidDraftDto,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createOwnExercise>>, TError,CreateOwnExerciseMutationVariables, TContext>, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createOwnExercise>>,
+        TError,
+        CreateOwnExerciseMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateOwnExerciseMutationOptions(options), queryClient);
+    }
+    export const getUpdateOwnExerciseUrl = (id: string,) => {
+
+
+
+
+  return `/api/me/exercises/${id}`
+}
+
+export const updateOwnExercise = async (id: string,
+    ownExercisePatchDto: OwnExercisePatchDto, options?: Parameters<typeof http>[1]): Promise<ExerciseCardDto> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return http<ExerciseCardDto>(getUpdateOwnExerciseUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(ownExercisePatchDto)
+  }
+);}
+
+
+
+
+
+export const getUpdateOwnExerciseMutationKey = () => ['updateOwnExercise'] as const;
+
+export const getUpdateOwnExerciseMutationOptions = <TError = InvalidDraftDto,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateOwnExercise>>, TError,UpdateOwnExerciseMutationVariables, TContext>, request?: SecondParameter<typeof http>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateOwnExercise>>, TError,UpdateOwnExerciseMutationVariables, TContext> => {
+
+const mutationKey = getUpdateOwnExerciseMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateOwnExercise>>, UpdateOwnExerciseMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateOwnExercise(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateOwnExerciseMutationResult = NonNullable<Awaited<ReturnType<typeof updateOwnExercise>>>
+    export type UpdateOwnExerciseMutationBody = OwnExercisePatchDto
+    export type UpdateOwnExerciseMutationError = InvalidDraftDto
+    export type UpdateOwnExerciseMutationVariables = {id: string;data: OwnExercisePatchDto}
+
+    export const useUpdateOwnExercise = <TError = InvalidDraftDto,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateOwnExercise>>, TError,UpdateOwnExerciseMutationVariables, TContext>, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateOwnExercise>>,
+        TError,
+        UpdateOwnExerciseMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateOwnExerciseMutationOptions(options), queryClient);
+    }
+    export const getDeleteOwnExerciseUrl = (id: string,) => {
+
+
+
+
+  return `/api/me/exercises/${id}`
+}
+
+export const deleteOwnExercise = async (id: string, options?: Parameters<typeof http>[1]): Promise<void> => {
+
+  return http<void>(getDeleteOwnExerciseUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteOwnExerciseMutationKey = () => ['deleteOwnExercise'] as const;
+
+export const getDeleteOwnExerciseMutationOptions = <TError = ExerciseInUseDto,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteOwnExercise>>, TError,DeleteOwnExerciseMutationVariables, TContext>, request?: SecondParameter<typeof http>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteOwnExercise>>, TError,DeleteOwnExerciseMutationVariables, TContext> => {
+
+const mutationKey = getDeleteOwnExerciseMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteOwnExercise>>, DeleteOwnExerciseMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteOwnExercise(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteOwnExerciseMutationResult = NonNullable<Awaited<ReturnType<typeof deleteOwnExercise>>>
+
+    export type DeleteOwnExerciseMutationError = ExerciseInUseDto
+    export type DeleteOwnExerciseMutationVariables = {id: string}
+
+    export const useDeleteOwnExercise = <TError = ExerciseInUseDto,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteOwnExercise>>, TError,DeleteOwnExerciseMutationVariables, TContext>, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deleteOwnExercise>>,
+        TError,
+        DeleteOwnExerciseMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteOwnExerciseMutationOptions(options), queryClient);
+    }
+    export const getGetMeUrl = () => {
 
 
 

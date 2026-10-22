@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { ALWAYS_AVAILABLE, type Locale } from '@athletic/core';
+import { ALWAYS_AVAILABLE, LOCALES, type Locale } from '@athletic/core';
 import {
   and,
   arrayContains,
@@ -7,6 +7,9 @@ import {
   count,
   eq,
   inArray,
+  countDistinct,
+  desc,
+  isNotNull,
   isNull,
   or,
   sql,
@@ -21,6 +24,8 @@ import {
   programs,
   sessionExercises,
   setLogs,
+  users,
+  workouts,
 } from '../../../shared/db/schema.js';
 import { pickTranslation, type Id } from '../../../shared/kernel/index.js';
 import type { Exercise, ExerciseDraft, ExerciseUsage } from '../domain/exercise.js';
@@ -30,6 +35,7 @@ import {
   type ExerciseHit,
   type ExerciseSearch,
 } from '../domain/exercise-search.js';
+import type { UserExercise } from '../domain/own-exercise.js';
 import { cleanTranslations } from '../domain/translations.js';
 import type { ExerciseRepository } from '../domain/ports.js';
 
@@ -266,5 +272,101 @@ export class DrizzleExerciseRepository implements ExerciseRepository {
 
   async delete(id: Id): Promise<void> {
     await this.db.delete(exercises).where(eq(exercises.id, id));
+  }
+
+  createOwn(ownerId: Id, draft: ExerciseDraft): Promise<Id> {
+    return this.db.transaction(async (tx) => {
+      const { translations, ...fields } = draft;
+      const [row] = await tx
+        .insert(exercises)
+        .values({ ...fields, ownerId, source: 'user' })
+        .returning({ id: exercises.id });
+      await tx
+        .insert(exerciseTranslations)
+        .values(cleanTranslations(translations).map((t) => ({ ...t, exerciseId: row.id })));
+      return row.id;
+    });
+  }
+
+  async findOwn(ownerId: Id, id: Id): Promise<Exercise | null> {
+    const row = await this.db.query.exercises.findFirst({
+      where: and(eq(exercises.id, id), eq(exercises.ownerId, ownerId)),
+      with: { translations: true },
+    });
+    return row ? toExercise(row) : null;
+  }
+
+  async setHidden(id: Id, hidden: boolean): Promise<void> {
+    await this.db
+      .update(exercises)
+      .set({ hidden, updatedAt: new Date() })
+      .where(eq(exercises.id, id));
+  }
+
+  async similarShared(
+    name: string,
+    min: number,
+  ): Promise<{ id: Id; slug: string; name: string } | null> {
+    const rows = await this.db.execute<{ id: Id; slug: string; name: string }>(sql`
+      select e.id, e.slug, t.name
+      from exercise_translations t join exercises e on e.id = t.exercise_id
+      where e.owner_id is null and not e.hidden
+        and similarity(exercise_search_text(t.name), exercise_search_text(${name}::text)) >= ${min}
+      order by similarity(exercise_search_text(t.name), exercise_search_text(${name}::text)) desc
+      limit 1`);
+    return rows.rows[0] ?? null;
+  }
+
+  async listUserMade(): Promise<UserExercise[]> {
+    const rows = await this.db.query.exercises.findMany({
+      where: isNotNull(exercises.ownerId),
+      with: { translations: true },
+      orderBy: desc(exercises.createdAt),
+    });
+    if (rows.length === 0) return [];
+    const ids = rows.map((r) => r.id);
+    const owners = await this.db
+      .select({ id: users.id, email: users.email, displayName: users.displayName })
+      .from(users)
+      .where(inArray(users.id, [...new Set(rows.map((r) => r.ownerId!))]));
+    const used = await this.db
+      .select({ exerciseId: setLogs.exerciseId, n: countDistinct(setLogs.workoutId) })
+      .from(setLogs)
+      .innerJoin(workouts, eq(workouts.id, setLogs.workoutId))
+      .where(inArray(setLogs.exerciseId, ids))
+      .groupBy(setLogs.exerciseId);
+    const ownerOf = new Map(owners.map((o) => [o.id, o]));
+    const usedBy = new Map(used.map((u) => [u.exerciseId, u.n]));
+    return rows.map((r) => ({
+      exercise: toExercise(r),
+      owner: ownerOf.get(r.ownerId!)!,
+      workouts: usedBy.get(r.id) ?? 0,
+    }));
+  }
+
+  async publish(id: Id): Promise<void> {
+    await this.db.transaction(async (tx) => {
+      await tx
+        .update(exercises)
+        .set({ ownerId: null, source: 'athletic', updatedAt: new Date() })
+        .where(eq(exercises.id, id));
+      const rows = await tx
+        .select()
+        .from(exerciseTranslations)
+        .where(eq(exerciseTranslations.exerciseId, id));
+      const authored = rows[0];
+      const missing = LOCALES.filter((l) => !rows.some((r) => r.locale === l));
+      if (authored && missing.length)
+        await tx.insert(exerciseTranslations).values(
+          missing.map((locale) => ({
+            exerciseId: id,
+            locale,
+            name: authored.name,
+            technique: authored.technique,
+            aliases: [],
+            status: 'machine' as const,
+          })),
+        );
+    });
   }
 }

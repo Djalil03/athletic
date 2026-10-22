@@ -2,6 +2,7 @@ import { useRouter } from '@tanstack/react-router';
 import { ArrowLeft } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { ExerciseCard } from '@/entities/exercise';
+import { OwnExerciseActions } from '@/features/pick-exercise';
 import { useGetExercise, useGetExerciseHistory } from '@/shared/api';
 import { errorText } from '@/shared/lib';
 import { Button, ErrorNote, Spinner } from '@/shared/ui';
@@ -33,7 +34,13 @@ export function ExercisePage({ idOrSlug }: { idOrSlug: string }) {
       ) : !card.data ? (
         <Spinner />
       ) : (
-        <ExerciseCard card={card.data} history={history.data} />
+        <ExerciseCard
+          card={card.data}
+          history={history.data}
+          extra={
+            <OwnExerciseActions card={card.data} onGone={() => void router.navigate({ to: '/' })} />
+          }
+        />
       )}
     </div>
   );

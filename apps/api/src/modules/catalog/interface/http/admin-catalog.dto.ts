@@ -145,6 +145,19 @@ export class CreateExerciseDto extends ExerciseInputDto {
   slug: string;
 }
 
+export class ExerciseOwnerDto {
+  @ApiProperty() id: string;
+  @ApiProperty() email: string;
+  @ApiProperty() displayName: string;
+}
+
+export class AdminExercisesQueryDto {
+  @ApiPropertyOptional({ enum: ['user'], description: 'user: the athletes’ own exercises' })
+  @IsOptional()
+  @IsIn(['user'])
+  source?: 'user';
+}
+
 export class AdminExerciseDto {
   @ApiProperty() id: string;
   @ApiProperty() slug: string;
@@ -163,6 +176,14 @@ export class AdminExerciseDto {
   @ApiProperty({ type: String, nullable: true }) sourceRef: string | null;
   @ApiProperty() hidden: boolean;
   @ApiProperty({ type: [ExerciseTranslationViewDto] }) translations: ExerciseTranslationViewDto[];
+  @ApiPropertyOptional({
+    type: () => ExerciseOwnerDto,
+    nullable: true,
+    description: 'An athlete’s own exercise (?source=user)',
+  })
+  owner?: ExerciseOwnerDto | null;
+  @ApiPropertyOptional({ description: 'Workouts of the author with it (?source=user)' })
+  workouts?: number;
   @ApiProperty({ enum: LOCALES, isArray: true, description: 'Languages without a name' })
   missingLocales: Locale[];
 }

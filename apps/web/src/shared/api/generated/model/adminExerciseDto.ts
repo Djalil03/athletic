@@ -15,6 +15,7 @@ import type { AdminExerciseDtoMovementsItem } from './adminExerciseDtoMovementsI
 import type { AdminExerciseDtoPrimaryMusclesItem } from './adminExerciseDtoPrimaryMusclesItem';
 import type { AdminExerciseDtoSecondaryMusclesItem } from './adminExerciseDtoSecondaryMusclesItem';
 import type { AdminExerciseDtoSource } from './adminExerciseDtoSource';
+import type { ExerciseOwnerDto } from './exerciseOwnerDto';
 import type { ExerciseTranslationViewDto } from './exerciseTranslationViewDto';
 
 export interface AdminExerciseDto {
@@ -39,6 +40,13 @@ export interface AdminExerciseDto {
   sourceRef: string | null;
   hidden: boolean;
   translations: ExerciseTranslationViewDto[];
+  /**
+     * An athlete’s own exercise (?source=user)
+     * @nullable
+     */
+  owner?: ExerciseOwnerDto | null;
+  /** Workouts of the author with it (?source=user) */
+  workouts?: number;
   /** Languages without a name */
   missingLocales: AdminExerciseDtoMissingLocalesItem[];
 }

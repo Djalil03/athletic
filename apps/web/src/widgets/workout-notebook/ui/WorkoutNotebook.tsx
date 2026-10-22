@@ -29,7 +29,7 @@ import {
   type Notebook,
 } from '@/entities/workout';
 import { ExerciseCardSheet } from '@/entities/exercise';
-import { ExercisePicker } from '@/features/pick-exercise';
+import { ExercisePicker, OwnExerciseActions } from '@/features/pick-exercise';
 import { LogWorkoutBar, type LoggedExercises } from '@/features/log-workout';
 import { ReadinessLights } from '@/features/rate-readiness';
 import { useRestTimerOn } from '@/features/rest-timer';
@@ -291,7 +291,11 @@ export function WorkoutNotebook({ plan, onLogged }: Props) {
       />
 
       {/* Opened by the name: closing it returns to the notebook as it was. */}
-      <ExerciseCardSheet exercise={info} onClose={() => setInfo(null)} />
+      <ExerciseCardSheet
+        exercise={info}
+        onClose={() => setInfo(null)}
+        extra={(card, close) => <OwnExerciseActions card={card} onGone={close} />}
+      />
 
       <Sheet
         open={noting}

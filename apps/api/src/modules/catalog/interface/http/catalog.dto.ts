@@ -150,6 +150,66 @@ export class ExerciseCardDto extends ExerciseDto {
   @ApiProperty({ enum: ['machine', 'reviewed'] }) translationStatus: 'machine' | 'reviewed';
   @ApiProperty() own: boolean;
   @ApiProperty({ type: [String], description: 'How it is done, step by step' }) steps: string[];
+  @ApiPropertyOptional({
+    type: () => SimilarExerciseDto,
+    nullable: true,
+    description: 'For an own exercise: a catalogue one that looks the same',
+  })
+  similarTo: SimilarExerciseDto | null;
+}
+
+export class SimilarExerciseDto {
+  @ApiProperty() id: string;
+  @ApiProperty() slug: string;
+  @ApiProperty() name: string;
+}
+
+/** POST /me/exercises (task 028): a name and one primary muscle; the rest may wait. */
+export class OwnExerciseInputDto {
+  @ApiProperty({ example: 'Тяга в кроссовере одной рукой' })
+  @IsString()
+  @MaxLength(200)
+  name: string;
+
+  @ApiProperty({ enum: MUSCLES }) @IsString() primaryMuscle: string;
+
+  @ApiPropertyOptional({ enum: MUSCLES, isArray: true })
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  secondaryMuscles?: string[];
+
+  @ApiPropertyOptional({ enum: EQUIPMENT, isArray: true })
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  equipment?: string[];
+
+  @ApiPropertyOptional({ description: 'Weighted body-weight lift: 1RM from body weight + belt' })
+  @IsOptional()
+  @IsBoolean()
+  bodyweightLoaded?: boolean;
+}
+
+/** PATCH /me/exercises/:id: what is sent changes; hidden takes it out of the search. */
+export class OwnExercisePatchDto {
+  @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(200) name?: string;
+  @ApiPropertyOptional({ enum: MUSCLES }) @IsOptional() @IsString() primaryMuscle?: string;
+  @ApiPropertyOptional({ enum: MUSCLES, isArray: true })
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  secondaryMuscles?: string[];
+  @ApiPropertyOptional({ enum: EQUIPMENT, isArray: true })
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  equipment?: string[];
+  @ApiPropertyOptional() @IsOptional() @IsBoolean() bodyweightLoaded?: boolean;
+  @ApiPropertyOptional({ description: 'Out of the search, kept for the history' })
+  @IsOptional()
+  @IsBoolean()
+  hidden?: boolean;
 }
 
 export class ProgramSummaryDto {

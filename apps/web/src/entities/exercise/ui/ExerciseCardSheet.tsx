@@ -1,5 +1,6 @@
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useGetExercise, useGetExerciseHistory } from '@/shared/api';
+import { useGetExercise, useGetExerciseHistory, type ExerciseCardDto } from '@/shared/api';
 import { errorText } from '@/shared/lib';
 import { Button, ErrorNote, Sheet, Spinner } from '@/shared/ui';
 import { ExerciseCard } from './ExerciseCard';
@@ -10,13 +11,15 @@ interface Props {
   onClose: () => void;
   /** "Добавить в тренировку" / "Заменить на это" when opened while picking (task 027). */
   action?: { label: string; onClick: () => void };
+  /** Under the card header, e.g. «Изменить» of an own exercise; close() closes the sheet. */
+  extra?: (card: ExerciseCardDto, close: () => void) => ReactNode;
 }
 
 /**
  * The exercise card over what is open (the notebook, the picker): closing it returns there with
  * nothing lost. Its own address is /exercises/:slug for a link to keep.
  */
-export function ExerciseCardSheet({ exercise, onClose, action }: Props) {
+export function ExerciseCardSheet({ exercise, onClose, action, extra }: Props) {
   const { t } = useTranslation();
   return (
     <Sheet
@@ -33,12 +36,12 @@ export function ExerciseCardSheet({ exercise, onClose, action }: Props) {
         )
       }
     >
-      {exercise && <CardBody id={exercise.id} />}
+      {exercise && <CardBody id={exercise.id} extra={extra && ((c) => extra(c, onClose))} />}
     </Sheet>
   );
 }
 
-function CardBody({ id }: { id: string }) {
+function CardBody({ id, extra }: { id: string; extra?: (card: ExerciseCardDto) => ReactNode }) {
   const { t } = useTranslation();
   const card = useGetExercise(id);
   const history = useGetExerciseHistory(id);
@@ -47,7 +50,12 @@ function CardBody({ id }: { id: string }) {
   // A little room inside the scrolling sheet, so the photos are not cut by its scrollbar.
   return (
     <div className="px-1">
-      <ExerciseCard card={card.data} history={history.data} showTitle={false} />
+      <ExerciseCard
+        card={card.data}
+        history={history.data}
+        showTitle={false}
+        extra={extra?.(card.data)}
+      />
     </div>
   );
 }

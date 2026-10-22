@@ -7,7 +7,8 @@ import { ExerciseEditor } from './ExerciseEditor';
 import { useListAdminExercises, type AdminExerciseDto } from '@/shared/api';
 import { currentLocale } from '@/shared/i18n';
 import { errorText } from '@/shared/lib';
-import { Button, ErrorNote, Spinner } from '@/shared/ui';
+import { Button, ErrorNote, SegmentedControl, Spinner } from '@/shared/ui';
+import { UserExercises } from './UserExercises';
 
 const select =
   'h-10 min-w-0 rounded-xl border border-line bg-surface px-3 text-sm text-ink focus:border-ink focus:outline-none';
@@ -22,6 +23,7 @@ export function AdminExercisesPage() {
   const [muscle, setMuscle] = useState('');
   const [movement, setMovement] = useState('');
   const [equipment, setEquipment] = useState('');
+  const [tab, setTab] = useState<'catalog' | 'user'>('catalog');
 
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -46,68 +48,82 @@ export function AdminExercisesPage() {
   return (
     <div className="grid gap-6 md:grid-cols-[20rem_minmax(0,1fr)] lg:grid-cols-[22rem_minmax(0,1fr)]">
       <aside className={`flex-col gap-3 ${exerciseId ? 'hidden md:flex' : 'flex'}`}>
-        <Button asChild variant="primary" block>
-          <Link to="/admin/exercises/$exerciseId" params={{ exerciseId: 'new' }}>
-            {t('adminUi.newExercise')}
-          </Link>
-        </Button>
-        <input
-          type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder={t('adminUi.search')}
-          aria-label={t('adminUi.search')}
-          className={`${select} h-11`}
+        <SegmentedControl
+          label={t('adminUi.tabs')}
+          value={tab}
+          onChange={setTab}
+          options={[
+            { value: 'catalog', label: t('adminUi.tabCatalog') },
+            { value: 'user', label: t('adminUi.tabUser') },
+          ]}
         />
-        <div className="grid gap-2">
-          <select
-            aria-label={t('adminUi.allMuscles')}
-            value={muscle}
-            onChange={(e) => setMuscle(e.target.value)}
-            className={select}
-          >
-            <option value="">{t('adminUi.allMuscles')}</option>
-            {MUSCLES.map((m) => (
-              <option key={m} value={m}>
-                {t(`catalog.muscle.${m}`)}
-              </option>
+        {tab === 'user' && <UserExercises />}
+        <div className={tab === 'catalog' ? 'flex flex-col gap-3' : 'hidden'}>
+          <Button asChild variant="primary" block>
+            <Link to="/admin/exercises/$exerciseId" params={{ exerciseId: 'new' }}>
+              {t('adminUi.newExercise')}
+            </Link>
+          </Button>
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={t('adminUi.search')}
+            aria-label={t('adminUi.search')}
+            className={`${select} h-11`}
+          />
+          <div className="grid gap-2">
+            <select
+              aria-label={t('adminUi.allMuscles')}
+              value={muscle}
+              onChange={(e) => setMuscle(e.target.value)}
+              className={select}
+            >
+              <option value="">{t('adminUi.allMuscles')}</option>
+              {MUSCLES.map((m) => (
+                <option key={m} value={m}>
+                  {t(`catalog.muscle.${m}`)}
+                </option>
+              ))}
+            </select>
+            <select
+              aria-label={t('adminUi.allMovements')}
+              value={movement}
+              onChange={(e) => setMovement(e.target.value)}
+              className={select}
+            >
+              <option value="">{t('adminUi.allMovements')}</option>
+              {[...BASE_MOVEMENTS, ...ARM_MOVEMENTS].map((m) => (
+                <option key={m} value={m}>
+                  {t(`catalog.movement.${m}`)}
+                </option>
+              ))}
+            </select>
+            <select
+              aria-label={t('adminUi.allEquipment')}
+              value={equipment}
+              onChange={(e) => setEquipment(e.target.value)}
+              className={select}
+            >
+              <option value="">{t('adminUi.allEquipment')}</option>
+              {EQUIPMENT.map((m) => (
+                <option key={m} value={m}>
+                  {t(`catalog.equipment.${m}`)}
+                </option>
+              ))}
+            </select>
+          </div>
+          <ul className="flex flex-col gap-1">
+            {shown.map((e) => (
+              <ExerciseRow key={e.id} exercise={e} locale={locale} />
             ))}
-          </select>
-          <select
-            aria-label={t('adminUi.allMovements')}
-            value={movement}
-            onChange={(e) => setMovement(e.target.value)}
-            className={select}
-          >
-            <option value="">{t('adminUi.allMovements')}</option>
-            {[...BASE_MOVEMENTS, ...ARM_MOVEMENTS].map((m) => (
-              <option key={m} value={m}>
-                {t(`catalog.movement.${m}`)}
-              </option>
-            ))}
-          </select>
-          <select
-            aria-label={t('adminUi.allEquipment')}
-            value={equipment}
-            onChange={(e) => setEquipment(e.target.value)}
-            className={select}
-          >
-            <option value="">{t('adminUi.allEquipment')}</option>
-            {EQUIPMENT.map((m) => (
-              <option key={m} value={m}>
-                {t(`catalog.equipment.${m}`)}
-              </option>
-            ))}
-          </select>
+            {shown.length === 0 && (
+              <li className="py-6 text-center text-sm text-ink-muted">
+                {t('adminUi.nothingFound')}
+              </li>
+            )}
+          </ul>
         </div>
-        <ul className="flex flex-col gap-1">
-          {shown.map((e) => (
-            <ExerciseRow key={e.id} exercise={e} locale={locale} />
-          ))}
-          {shown.length === 0 && (
-            <li className="py-6 text-center text-sm text-ink-muted">{t('adminUi.nothingFound')}</li>
-          )}
-        </ul>
       </aside>
       <section
         className={

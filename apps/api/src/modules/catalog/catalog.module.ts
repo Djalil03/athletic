@@ -3,8 +3,15 @@ import {
   CreateExercise,
   DeleteExercise,
   ListAdminExercises,
+  ListUserExercises,
+  PublishExercise,
   ReplaceExercise,
 } from './application/admin/exercise-admin.use-cases.js';
+import {
+  CreateOwnExercise,
+  DeleteOwnExercise,
+  UpdateOwnExercise,
+} from './application/own-exercise.use-cases.js';
 import {
   CreateProgram,
   DeleteProgram,
@@ -26,10 +33,16 @@ import {
   AdminProgramsController,
 } from './interface/http/admin-catalog.controller.js';
 import { CatalogController } from './interface/http/catalog.controller.js';
+import { OwnExercisesController } from './interface/http/own-exercises.controller.js';
 
 /** Exercises, programme templates and their translations; editing them under /admin. */
 @Module({
-  controllers: [CatalogController, AdminExercisesController, AdminProgramsController],
+  controllers: [
+    CatalogController,
+    OwnExercisesController,
+    AdminExercisesController,
+    AdminProgramsController,
+  ],
   providers: [
     { provide: EXERCISE_REPOSITORY, useClass: DrizzleExerciseRepository },
     { provide: PROGRAM_REPOSITORY, useClass: DrizzleProgramRepository },
@@ -44,6 +57,11 @@ import { CatalogController } from './interface/http/catalog.controller.js';
     CreateExercise,
     ReplaceExercise,
     DeleteExercise,
+    ListUserExercises,
+    PublishExercise,
+    CreateOwnExercise,
+    UpdateOwnExercise,
+    DeleteOwnExercise,
     ListAdminPrograms,
     GetAdminProgram,
     CreateProgram,

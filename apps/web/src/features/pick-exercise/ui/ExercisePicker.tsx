@@ -1,5 +1,5 @@
 import { useInfiniteQuery } from '@tanstack/react-query';
-import { Dumbbell, Info, Search } from 'lucide-react';
+import { Dumbbell, Info, Plus, Search } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ExerciseCardSheet } from '@/entities/exercise';
@@ -9,6 +9,8 @@ import { Badge, Button, ErrorNote, Sheet } from '@/shared/ui';
 import { initialFilters, searchParams, type PickerFilters } from '../model/filters';
 import { useMyGym } from '../model/gym';
 import { FilterBar } from './FilterBar';
+import { OwnExerciseActions } from './OwnExerciseActions';
+import { OwnExerciseSheet } from './OwnExerciseSheet';
 
 /** What a row needs; the catalogue's list items have more (images, recent, own). */
 export type PickedExercise = ExerciseDto & {
@@ -88,6 +90,8 @@ function PickerBody({
   const [active, setActive] = useState(0);
   // The card of a row (task 027): over the picker, its button picks.
   const [info, setInfo] = useState<PickedExercise | null>(null);
+  // «Создать «…»» (task 028): the search text becomes an own exercise.
+  const [creating, setCreating] = useState(false);
   useEffect(() => {
     const timer = window.setTimeout(() => setQuery(text.trim()), SEARCH_DELAY_MS);
     return () => window.clearTimeout(timer);
@@ -114,6 +118,7 @@ function PickerBody({
     (e) => !skip.has(e.id) && !alts.some((a) => a.id === e.id),
   );
   const options: PickedExercise[] = [...alts, ...results];
+  const exact = results.some((e) => e.name.toLocaleLowerCase() === query.toLocaleLowerCase());
   const current = Math.min(active, Math.max(options.length - 1, 0));
   const optionId = (i: number) => `${id}-option-${String(i)}`;
 
@@ -274,6 +279,13 @@ function PickerBody({
           {t('picker.nothing')}
         </p>
       )}
+      {/* Nothing or nothing exact: what is in the athlete's gym can be made right here (028). */}
+      {query && found.isSuccess && !hasNextPage && !exact && (
+        <Button variant="secondary" className="self-start" onClick={() => setCreating(true)}>
+          <Plus size={18} strokeWidth={2.4} aria-hidden />
+          {t('own.createNamed', { name: query })}
+        </Button>
+      )}
       <div ref={sentinel} aria-hidden className="h-px" />
 
       <ExerciseCardSheet
@@ -290,6 +302,16 @@ function PickerBody({
               }
             : undefined
         }
+        extra={(card, close) => <OwnExerciseActions card={card} onGone={close} />}
+      />
+      <OwnExerciseSheet
+        open={creating}
+        onOpenChange={setCreating}
+        initial={{ name: query }}
+        onSaved={(card) => {
+          setCreating(false);
+          onPick(card);
+        }}
       />
     </div>
   );

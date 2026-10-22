@@ -34,9 +34,11 @@ const ROW = item('barbell-row', 'Тяга штанги в наклоне', { pri
 
 let requests: URL[] = [];
 let patched: unknown[] = [];
+let created: unknown[] = [];
 function serve({ gym = null as string[] | null, fail = false } = {}) {
   requests = [];
   patched = [];
+  created = [];
   let profile = {
     id: 'u',
     email: 'a@b.c',
@@ -63,6 +65,21 @@ function serve({ gym = null as string[] | null, fail = false } = {}) {
         return json(profile);
       }
       if (url.pathname === '/api/me') return json(profile);
+      if (url.pathname === '/api/me/exercises' && init?.method === 'POST') {
+        const body = JSON.parse(init.body as string) as { name: string; primaryMuscle: string };
+        created.push(body);
+        if (!body.primaryMuscle) return json({ message: 'invalid_exercise' }, 400);
+        return json(
+          {
+            ...item('own-1', body.name, { own: true, primaryMuscles: [body.primaryMuscle] }),
+            mechanic: null,
+            force: null,
+            steps: [],
+            similarTo: null,
+          },
+          201,
+        );
+      }
       if (url.pathname === '/api/exercises') {
         requests.push(url);
         if (fail) return json({ statusCode: 500, message: 'boom' }, 500);
@@ -213,5 +230,49 @@ describe('ExercisePicker', () => {
     const before = requests.length;
     await userEvent.setup().click(retry);
     await waitFor(() => expect(requests.length).toBeGreaterThan(before));
+  });
+});
+
+describe('ExercisePicker: «Своё упражнение» (task 028)', () => {
+  it('nothing exact: «Создать «…»» makes one from the text and picks it at once', async () => {
+    serve();
+    const { onPick } = renderPicker();
+    const user = userEvent.setup();
+    await user.type(screen.getByRole('combobox'), 'zzz');
+    await user.click(await screen.findByRole('button', { name: 'Создать «zzz»' }));
+    const form = await screen.findByRole('dialog', { name: 'Своё упражнение' });
+    expect(within(form).getByLabelText<HTMLInputElement>(/^Название/).value).toBe('zzz');
+
+    // The primary muscle is required: nothing is sent without it.
+    await user.click(within(form).getByRole('button', { name: 'Создать' }));
+    expect(within(form).getByRole('alert').textContent).toBe('Обязательное поле');
+    expect(created).toEqual([]);
+
+    await user.click(
+      within(within(form).getByRole('group', { name: 'Спина' })).getByRole('button', {
+        name: 'Широчайшие',
+      }),
+    );
+    await user.click(within(form).getByRole('switch', { name: /Вес тела \+ отягощение/ }));
+    await user.click(within(form).getByRole('button', { name: 'Создать' }));
+    await waitFor(() => expect(onPick).toHaveBeenCalled());
+    expect(created).toEqual([
+      {
+        name: 'zzz',
+        primaryMuscle: 'lats',
+        secondaryMuscles: [],
+        equipment: [],
+        bodyweightLoaded: true,
+      },
+    ]);
+    expect(onPick.mock.calls[0][0]).toMatchObject({ id: 'own-1', name: 'zzz', own: true });
+  });
+
+  it('an exact match offers no «Создать»', async () => {
+    serve();
+    renderPicker();
+    await userEvent.setup().type(screen.getByRole('combobox'), 'подтягивания');
+    await screen.findByRole('option', { name: /^Подтягивания Широчайшие/ });
+    expect(screen.queryByRole('button', { name: /^Создать/ })).toBeNull();
   });
 });

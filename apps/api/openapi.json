@@ -463,13 +463,163 @@
         ]
       }
     },
-    "/api/admin/exercises": {
-      "get": {
-        "operationId": "listAdminExercises",
+    "/api/me/exercises": {
+      "post": {
+        "operationId": "createOwnExercise",
         "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OwnExerciseInputDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExerciseCardDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid_exercise, per field",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidDraftDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/me/exercises/{id}": {
+      "patch": {
+        "operationId": "updateOwnExercise",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OwnExercisePatchDto"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExerciseCardDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidDraftDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "me"
+        ]
+      },
+      "delete": {
+        "operationId": "deleteOwnExercise",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "409": {
+            "description": "Logged with it: hide it instead",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExerciseInUseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/admin/exercises": {
+      "get": {
+        "operationId": "listAdminExercises",
+        "parameters": [
+          {
+            "name": "source",
+            "required": false,
+            "in": "query",
+            "description": "user: the athletes’ own exercises",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "user"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "?source=user: the athletes’ own ones",
             "content": {
               "application/json": {
                 "schema": {
@@ -521,6 +671,41 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/InvalidDraftDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/admin/exercises/{id}/publish": {
+      "post": {
+        "operationId": "publishExercise",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminExerciseDto"
                 }
               }
             }
@@ -2082,6 +2267,25 @@
           "nextCursor"
         ]
       },
+      "SimilarExerciseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "name"
+        ]
+      },
       "ExerciseCardDto": {
         "type": "object",
         "properties": {
@@ -2195,6 +2399,16 @@
             "items": {
               "type": "string"
             }
+          },
+          "similarTo": {
+            "nullable": true,
+            "description": "For an own exercise: a catalogue one that looks the same",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SimilarExerciseDto"
+              }
+            ]
           }
         },
         "required": [
@@ -2564,6 +2778,313 @@
           "cycle"
         ]
       },
+      "OwnExerciseInputDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Тяга в кроссовере одной рукой"
+          },
+          "primaryMuscle": {
+            "type": "string",
+            "enum": [
+              "chest",
+              "front-delts",
+              "side-delts",
+              "rear-delts",
+              "triceps",
+              "biceps",
+              "brachioradialis",
+              "forearm-flexors",
+              "forearm-extensors",
+              "fingers",
+              "lats",
+              "upper-back",
+              "traps",
+              "lower-back",
+              "core",
+              "glutes",
+              "quads",
+              "hamstrings",
+              "adductors",
+              "calves",
+              "abductors",
+              "neck"
+            ]
+          },
+          "secondaryMuscles": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "chest",
+                "front-delts",
+                "side-delts",
+                "rear-delts",
+                "triceps",
+                "biceps",
+                "brachioradialis",
+                "forearm-flexors",
+                "forearm-extensors",
+                "fingers",
+                "lats",
+                "upper-back",
+                "traps",
+                "lower-back",
+                "core",
+                "glutes",
+                "quads",
+                "hamstrings",
+                "adductors",
+                "calves",
+                "abductors",
+                "neck"
+              ]
+            }
+          },
+          "equipment": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "barbell",
+                "dumbbells",
+                "kettlebell",
+                "machine",
+                "cable",
+                "handle",
+                "loading-pin",
+                "bench",
+                "rack",
+                "pull-up-bar",
+                "dip-bars",
+                "dip-belt",
+                "gripper",
+                "bands",
+                "ez-bar",
+                "medicine-ball",
+                "exercise-ball",
+                "foam-roll",
+                "body-only",
+                "other"
+              ]
+            }
+          },
+          "bodyweightLoaded": {
+            "type": "boolean",
+            "description": "Weighted body-weight lift: 1RM from body weight + belt"
+          }
+        },
+        "required": [
+          "name",
+          "primaryMuscle"
+        ]
+      },
+      "FieldErrorDto": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "example": "sessions.1.exercises.0.rules.strength.weeks.0.reps"
+          },
+          "code": {
+            "type": "string",
+            "example": "min_greater_than_max"
+          }
+        },
+        "required": [
+          "path",
+          "code"
+        ]
+      },
+      "InvalidDraftDto": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "example": 400
+          },
+          "message": {
+            "type": "string",
+            "enum": [
+              "invalid_exercise",
+              "invalid_program"
+            ]
+          },
+          "details": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldErrorDto"
+            }
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "details"
+        ]
+      },
+      "OwnExercisePatchDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "primaryMuscle": {
+            "type": "string",
+            "enum": [
+              "chest",
+              "front-delts",
+              "side-delts",
+              "rear-delts",
+              "triceps",
+              "biceps",
+              "brachioradialis",
+              "forearm-flexors",
+              "forearm-extensors",
+              "fingers",
+              "lats",
+              "upper-back",
+              "traps",
+              "lower-back",
+              "core",
+              "glutes",
+              "quads",
+              "hamstrings",
+              "adductors",
+              "calves",
+              "abductors",
+              "neck"
+            ]
+          },
+          "secondaryMuscles": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "chest",
+                "front-delts",
+                "side-delts",
+                "rear-delts",
+                "triceps",
+                "biceps",
+                "brachioradialis",
+                "forearm-flexors",
+                "forearm-extensors",
+                "fingers",
+                "lats",
+                "upper-back",
+                "traps",
+                "lower-back",
+                "core",
+                "glutes",
+                "quads",
+                "hamstrings",
+                "adductors",
+                "calves",
+                "abductors",
+                "neck"
+              ]
+            }
+          },
+          "equipment": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "barbell",
+                "dumbbells",
+                "kettlebell",
+                "machine",
+                "cable",
+                "handle",
+                "loading-pin",
+                "bench",
+                "rack",
+                "pull-up-bar",
+                "dip-bars",
+                "dip-belt",
+                "gripper",
+                "bands",
+                "ez-bar",
+                "medicine-ball",
+                "exercise-ball",
+                "foam-roll",
+                "body-only",
+                "other"
+              ]
+            }
+          },
+          "bodyweightLoaded": {
+            "type": "boolean"
+          },
+          "hidden": {
+            "type": "boolean",
+            "description": "Out of the search, kept for the history"
+          }
+        }
+      },
+      "UsedInProgramDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "name"
+        ]
+      },
+      "ExerciseUsageDto": {
+        "type": "object",
+        "properties": {
+          "programs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UsedInProgramDto"
+            }
+          },
+          "loggedSets": {
+            "type": "number",
+            "description": "Logged sets of this exercise"
+          }
+        },
+        "required": [
+          "programs",
+          "loggedSets"
+        ]
+      },
+      "ExerciseInUseDto": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "example": 409
+          },
+          "message": {
+            "type": "string",
+            "enum": [
+              "exercise_in_use"
+            ]
+          },
+          "details": {
+            "$ref": "#/components/schemas/ExerciseUsageDto"
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "details"
+        ]
+      },
       "ExerciseTranslationViewDto": {
         "type": "object",
         "properties": {
@@ -2602,6 +3123,25 @@
           "technique",
           "aliases",
           "status"
+        ]
+      },
+      "ExerciseOwnerDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "displayName"
         ]
       },
       "AdminExerciseDto": {
@@ -2800,6 +3340,20 @@
             "items": {
               "$ref": "#/components/schemas/ExerciseTranslationViewDto"
             }
+          },
+          "owner": {
+            "nullable": true,
+            "description": "An athlete’s own exercise (?source=user)",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ExerciseOwnerDto"
+              }
+            ]
+          },
+          "workouts": {
+            "type": "number",
+            "description": "Workouts of the author with it (?source=user)"
           },
           "missingLocales": {
             "type": "array",
@@ -3074,50 +3628,6 @@
           "slug"
         ]
       },
-      "FieldErrorDto": {
-        "type": "object",
-        "properties": {
-          "path": {
-            "type": "string",
-            "example": "sessions.1.exercises.0.rules.strength.weeks.0.reps"
-          },
-          "code": {
-            "type": "string",
-            "example": "min_greater_than_max"
-          }
-        },
-        "required": [
-          "path",
-          "code"
-        ]
-      },
-      "InvalidDraftDto": {
-        "type": "object",
-        "properties": {
-          "statusCode": {
-            "type": "number",
-            "example": 400
-          },
-          "message": {
-            "type": "string",
-            "enum": [
-              "invalid_exercise",
-              "invalid_program"
-            ]
-          },
-          "details": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/FieldErrorDto"
-            }
-          }
-        },
-        "required": [
-          "statusCode",
-          "message",
-          "details"
-        ]
-      },
       "ExerciseInputDto": {
         "type": "object",
         "properties": {
@@ -3310,67 +3820,6 @@
           "bodyweightLoaded",
           "repTolerance",
           "translations"
-        ]
-      },
-      "UsedInProgramDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "slug": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "slug",
-          "name"
-        ]
-      },
-      "ExerciseUsageDto": {
-        "type": "object",
-        "properties": {
-          "programs": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/UsedInProgramDto"
-            }
-          },
-          "loggedSets": {
-            "type": "number",
-            "description": "Logged sets of this exercise"
-          }
-        },
-        "required": [
-          "programs",
-          "loggedSets"
-        ]
-      },
-      "ExerciseInUseDto": {
-        "type": "object",
-        "properties": {
-          "statusCode": {
-            "type": "number",
-            "example": 409
-          },
-          "message": {
-            "type": "string",
-            "enum": [
-              "exercise_in_use"
-            ]
-          },
-          "details": {
-            "$ref": "#/components/schemas/ExerciseUsageDto"
-          }
-        },
-        "required": [
-          "statusCode",
-          "message",
-          "details"
         ]
       },
       "ProgramTranslationDto": {

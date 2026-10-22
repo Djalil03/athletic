@@ -2,6 +2,7 @@ import type { Locale } from '@athletic/core';
 import type { Id } from '../../../shared/kernel/index.js';
 import type { Exercise, ExerciseDraft, ExerciseUsage } from './exercise.js';
 import type { ExerciseHit, ExerciseSearch } from './exercise-search.js';
+import type { UserExercise } from './own-exercise.js';
 import type { ProgramDraft, ProgramUsage } from './program-draft.js';
 import type { Program, ProgramCopy, ProgramHeader } from './program.js';
 
@@ -29,6 +30,18 @@ export interface ExerciseRepository {
   /** Program names in `locale`. */
   usage(id: Id, locale: Locale): Promise<ExerciseUsage>;
   delete(id: Id): Promise<void>;
+
+  // An athlete's own exercises (task 028)
+  /** Stored with the owner and source = user. */
+  createOwn(ownerId: Id, draft: ExerciseDraft): Promise<Id>;
+  findOwn(ownerId: Id, id: Id): Promise<Exercise | null>;
+  setHidden(id: Id, hidden: boolean): Promise<void>;
+  /** The closest shared exercise by name in any language, similarity from `min`. */
+  similarShared(name: string, min: number): Promise<{ id: Id; slug: string; name: string } | null>;
+  /** Every user-made exercise, newest first, with its author and use. */
+  listUserMade(): Promise<UserExercise[]>;
+  /** Shared from now on: no owner, ours; languages without a name get the author's as a draft. */
+  publish(id: Id): Promise<void>;
 }
 
 export interface ProgramRepository {

@@ -34,6 +34,8 @@ export interface ExerciseCardView extends Omit<ExerciseListItemView, 'recent'> {
   mechanic: Exercise['mechanic'];
   force: Exercise['force'];
   steps: string[];
+  /** For an own exercise: a shared one that looks the same (task 028, "Есть в каталоге"). */
+  similarTo: { id: Id; slug: string; name: string } | null;
 }
 
 export interface ExercisePageView {
@@ -52,6 +54,9 @@ export interface ExerciseSearchInput {
   cursor?: string;
   limit?: number;
 }
+
+/** pg_trgm similarity from which an own exercise is "the same" as a shared one (task 028). */
+const SIMILAR_TO_CATALOGUE = 0.6;
 
 /** The cursor is opaque to clients: base64url of the offset into the ranked list. */
 const encode = (offset: number) => Buffer.from(JSON.stringify({ o: offset })).toString('base64url');
@@ -114,7 +119,11 @@ export class GetExercise {
     const e = await this.exercises.findVisible(userId, idOrSlug);
     if (!e) throw new ExerciseNotFoundError();
     const { recent: _recent, ...item } = listItem(e, userId, locale, false);
+    const similarTo = item.own
+      ? await this.exercises.similarShared(item.name, SIMILAR_TO_CATALOGUE)
+      : null;
     return {
+      similarTo,
       ...item,
       mechanic: e.mechanic,
       force: e.force,

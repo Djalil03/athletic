@@ -14,13 +14,15 @@ interface Props {
   muscleMap?: ReactNode;
   /** The sheet puts its title in the header itself. */
   showTitle?: boolean;
+  /** Under the header: what the athlete can do with it (their own exercise, task 028). */
+  extra?: ReactNode;
 }
 
 /**
  * Everything about an exercise (task 027, SPEC exercise-catalog 7): names, kind, the two
  * positions, the muscles in words, how it is done, and how it goes for the athlete.
  */
-export function ExerciseCard({ card: c, history, muscleMap, showTitle = true }: Props) {
+export function ExerciseCard({ card: c, history, muscleMap, showTitle = true, extra }: Props) {
   const { t } = useTranslation();
   const locale = currentLocale();
   const words = (keys: string[]) =>
@@ -46,6 +48,7 @@ export function ExerciseCard({ card: c, history, muscleMap, showTitle = true }: 
           <p className="caption m-0 text-ink-muted">{t('card.draft')}</p>
         )}
       </header>
+      {extra}
 
       <ExercisePhotos images={c.images} name={c.name} />
 

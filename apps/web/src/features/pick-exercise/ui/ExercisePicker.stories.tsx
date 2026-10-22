@@ -9,6 +9,7 @@ import {
 import { initialFilters, searchParams } from '../model/filters';
 import { ExercisePicker } from './ExercisePicker';
 import { MyGymSheet } from './MyGymSheet';
+import { OwnExerciseSheet } from './OwnExerciseSheet';
 
 const item = (id: string, name: string, patch: Partial<ExerciseListItemDto> = {}) =>
   ({
@@ -105,4 +106,16 @@ export const Replace: Story = {
 export const MyGym: StoryObj<typeof MyGymSheet> = {
   parameters: { gym: ['barbell', 'dumbbells'] },
   render: () => <MyGymSheet open onOpenChange={() => undefined} />,
+};
+
+/** «Создать «…»»: a name from the search, one primary muscle, the rest folded away. */
+export const OwnExercise: StoryObj<typeof OwnExerciseSheet> = {
+  render: () => (
+    <OwnExerciseSheet
+      open
+      onOpenChange={() => undefined}
+      initial={{ name: 'Тяга в кроссовере одной рукой' }}
+      onSaved={() => undefined}
+    />
+  ),
 };

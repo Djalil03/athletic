@@ -7,6 +7,7 @@ import {
   InvalidExerciseError,
 } from '../../domain/errors.js';
 import { draftOf, validateExerciseDraft, type ExerciseInput } from '../../domain/exercise.js';
+import type { UserExercise } from '../../domain/own-exercise.js';
 import { EXERCISE_REPOSITORY, type ExerciseRepository } from '../../domain/ports.js';
 import { toAdminExercise, type AdminExerciseView } from './admin-views.js';
 
@@ -64,5 +65,31 @@ export class DeleteExercise {
     const usage = await this.exercises.usage(id, locale);
     if (usage.programs.length > 0 || usage.loggedSets > 0) throw new ExerciseInUseError(usage);
     await this.exercises.delete(id);
+  }
+}
+
+/** GET /admin/exercises?source=user: athletes' own exercises with their author (task 028). */
+@Injectable()
+export class ListUserExercises {
+  constructor(@Inject(EXERCISE_REPOSITORY) private readonly exercises: ExerciseRepository) {}
+
+  execute(): Promise<UserExercise[]> {
+    return this.exercises.listUserMade();
+  }
+}
+
+/**
+ * POST /admin/exercises/:id/publish: an athlete's exercise joins the shared catalogue. The id
+ * stays, so the author's history stays with it.
+ */
+@Injectable()
+export class PublishExercise {
+  constructor(@Inject(EXERCISE_REPOSITORY) private readonly exercises: ExerciseRepository) {}
+
+  async execute(id: Id): Promise<AdminExerciseView> {
+    const mine = (await this.exercises.byIds([id]))[0];
+    if (!mine || mine.ownerId === null) throw new ExerciseNotFoundError();
+    await this.exercises.publish(id);
+    return toAdminExercise((await this.exercises.findShared(id))!);
   }
 }
