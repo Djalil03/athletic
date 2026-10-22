@@ -24,6 +24,8 @@ export interface LogWorkoutDto {
   performedOn: string;
   bodyweightKg?: number;
   notes?: string;
+  /** A free workout started from «моя тренировка» (task 037): its slots (sessionExerciseId) move their own weights */
+  sourceSessionId?: string;
   /** In the order done; a slot left out was not done */
   exercises: LoggedExerciseDto[];
 }

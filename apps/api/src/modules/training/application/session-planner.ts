@@ -7,6 +7,7 @@ import {
   type ProgramTemplate,
 } from '../domain/catalog-reader.port.js';
 import { ATHLETE_SETTINGS, type AthleteSettings } from '../domain/athlete-settings.port.js';
+import { MY_LIBRARY, type MyLibrary } from '../domain/my-library.port.js';
 import { ProgramHasNoSessionsError } from '../domain/errors.js';
 import type { TrainingRepositories } from '../domain/repositories.js';
 import { previousOneRepMaxes } from './cycle-reviewer.js';
@@ -22,7 +23,27 @@ export class SessionPlanner {
   constructor(
     @Inject(CATALOG_READER) private readonly catalog: CatalogReader,
     @Inject(ATHLETE_SETTINGS) private readonly settings: AthleteSettings,
+    @Inject(MY_LIBRARY) private readonly library: MyLibrary,
   ) {}
+
+  /**
+   * «Моя тренировка» run on its own (task 037): the plan of that session of the athlete's
+   * container, with the weights its slots have on the library row (made on first use).
+   */
+  async myWorkout(
+    userId: Id,
+    sessionId: Id,
+    locale: Locale,
+    repos: TrainingRepositories,
+    today: string,
+  ): Promise<{ userProgram: UserProgram; plan: SessionPlan }> {
+    await this.library.get(userId, sessionId); // 404 for anyone else's
+    const containerId = await this.library.containerOf(userId);
+    const userProgram = await repos.userPrograms.libraryOf(userId, containerId, today);
+    const template = await this.template(userProgram, locale);
+    const plan = await this.plan(userProgram, template, sessionId, locale, repos);
+    return { userProgram, plan };
+  }
 
   /** The programme's template; templates in use are never deleted. */
   async template(userProgram: UserProgram, locale: Locale): Promise<ProgramTemplate> {

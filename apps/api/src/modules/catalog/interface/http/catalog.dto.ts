@@ -228,7 +228,12 @@ export class ProgramSummaryDto {
   @ApiPropertyOptional({ type: String, nullable: true }) description: string | null;
   @ApiProperty({ type: [String] }) variants: string[];
   @ApiProperty() weeksPerBlock: number;
-  @ApiProperty() blocks: number;
+  @ApiPropertyOptional({
+    type: Number,
+    nullable: true,
+    description: 'null: endless (own programme)',
+  })
+  blocks: number | null;
   @ApiProperty() sessionsPerWeek: number;
   @ApiPropertyOptional({ enum: PROGRAM_GOALS, nullable: true }) goal: ProgramGoal | null;
   @ApiPropertyOptional({ enum: PROGRAM_LEVELS, nullable: true }) level: ProgramLevel | null;

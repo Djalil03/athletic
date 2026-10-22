@@ -14,6 +14,11 @@ export interface UserProgramRepository {
   lockOwned(userId: Id, id: Id): Promise<UserProgram | null>;
   listActive(userId: Id): Promise<UserProgram[]>;
   create(program: NewUserProgram): Promise<UserProgram>;
+  /**
+   * The row that runs «мои тренировки» on their own (status library, task 037): their slot
+   * weights live under it. Made on first use.
+   */
+  libraryOf(userId: Id, programId: Id, startedOn: string): Promise<UserProgram>;
   /** Persists position, the week's start and status. */
   save(program: UserProgram): Promise<void>;
 }

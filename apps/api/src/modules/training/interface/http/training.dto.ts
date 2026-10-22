@@ -167,6 +167,14 @@ export class LogWorkoutDto {
   @ApiPropertyOptional() @IsOptional() @IsNumber() @Min(20) @Max(300) bodyweightKg?: number;
   @ApiPropertyOptional() @IsOptional() @IsString() notes?: string;
 
+  @ApiPropertyOptional({
+    description:
+      'A free workout started from «моя тренировка» (task 037): its slots (sessionExerciseId) move their own weights',
+  })
+  @IsOptional()
+  @IsUUID()
+  sourceSessionId?: string;
+
   @ApiProperty({
     type: [LoggedExerciseDto],
     description: 'In the order done; a slot left out was not done',
@@ -220,7 +228,12 @@ export class CyclePositionDto {
   @ApiProperty({ description: '0-based block (mesocycle)' }) block: number;
   @ApiProperty({ description: '0-based week inside the block' }) week: number;
   @ApiProperty() weeksPerBlock: number;
-  @ApiProperty() blocks: number;
+  @ApiPropertyOptional({
+    type: Number,
+    nullable: true,
+    description: 'null: endless (own programme)',
+  })
+  blocks: number | null;
 }
 
 export class UserProgramDto {

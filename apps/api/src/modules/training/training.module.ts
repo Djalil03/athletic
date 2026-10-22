@@ -33,10 +33,13 @@ import { DeleteWorkout, EditWorkout } from './application/workout-edit.use-cases
 import { PROGRESS_READER, TRAINING_UNIT_OF_WORK } from './domain/repositories.js';
 import { DecideRollback } from './application/decide-rollback.use-case.js';
 import { athleteSettingsProvider } from './infrastructure/athlete-settings.binding.js';
+import { myLibraryProvider } from './infrastructure/my-library.binding.js';
+import { MyPrograms, MyWorkouts } from './application/my-workouts.use-cases.js';
 import { catalogReaderProvider } from './infrastructure/catalog-reader.binding.js';
 import { DrizzleProgressReader } from './infrastructure/drizzle-progress.reader.js';
 import { DrizzleTrainingUnitOfWork } from './infrastructure/drizzle-training.repositories.js';
 import { CycleReviewController } from './interface/http/cycle-review.controller.js';
+import { MyWorkoutsController } from './interface/http/my-workouts.controller.js';
 import { ProgramVersionController } from './interface/http/program-version.controller.js';
 import { ProgressController } from './interface/http/progress.controller.js';
 import { TrainingController } from './interface/http/training.controller.js';
@@ -49,12 +52,16 @@ import { TrainingController } from './interface/http/training.controller.js';
     ProgressController,
     CycleReviewController,
     ProgramVersionController,
+    MyWorkoutsController,
   ],
   providers: [
     { provide: TRAINING_UNIT_OF_WORK, useClass: DrizzleTrainingUnitOfWork },
     { provide: PROGRESS_READER, useClass: DrizzleProgressReader },
     catalogReaderProvider,
     athleteSettingsProvider,
+    myLibraryProvider,
+    MyWorkouts,
+    MyPrograms,
     DecideRollback,
     Clock,
     CycleReviewer,

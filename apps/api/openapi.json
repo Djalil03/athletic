@@ -2217,6 +2217,249 @@
         ]
       }
     },
+    "/api/me/my-workouts": {
+      "get": {
+        "operationId": "listMyWorkouts",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MyWorkoutDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "me"
+        ]
+      },
+      "post": {
+        "operationId": "createMyWorkout",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateMyWorkoutDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "400 invalid_session with field errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyWorkoutDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/me/my-workouts/{id}": {
+      "put": {
+        "operationId": "updateMyWorkout",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateMyWorkoutDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "400 invalid_session with field errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyWorkoutDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "me"
+        ]
+      },
+      "delete": {
+        "operationId": "deleteMyWorkout",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "409 session_in_program while an own programme has it"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/me/my-workouts/{id}/start": {
+      "post": {
+        "operationId": "startMyWorkout",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyWorkoutPlanDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/me/my-programs": {
+      "post": {
+        "operationId": "createMyProgram",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateMyProgramDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Made and started at once",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserProgramDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/me/my-programs/{id}": {
+      "put": {
+        "operationId": "updateMyProgram",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MyProgramInputDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "A running one takes it from its next session on"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "me"
+        ]
+      }
+    },
     "/api/admin/ping": {
       "get": {
         "operationId": "pingAdmin",
@@ -2752,7 +2995,9 @@
             "type": "number"
           },
           "blocks": {
-            "type": "number"
+            "type": "number",
+            "nullable": true,
+            "description": "null: endless (own programme)"
           },
           "sessionsPerWeek": {
             "type": "number"
@@ -2810,7 +3055,6 @@
           "name",
           "variants",
           "weeksPerBlock",
-          "blocks",
           "sessionsPerWeek",
           "daysPerWeek",
           "equipment",
@@ -3133,7 +3377,9 @@
             "type": "number"
           },
           "blocks": {
-            "type": "number"
+            "type": "number",
+            "nullable": true,
+            "description": "null: endless (own programme)"
           },
           "sessionsPerWeek": {
             "type": "number"
@@ -3211,7 +3457,6 @@
           "name",
           "variants",
           "weeksPerBlock",
-          "blocks",
           "sessionsPerWeek",
           "daysPerWeek",
           "equipment",
@@ -5029,14 +5274,15 @@
             "type": "number"
           },
           "blocks": {
-            "type": "number"
+            "type": "number",
+            "nullable": true,
+            "description": "null: endless (own programme)"
           }
         },
         "required": [
           "block",
           "week",
-          "weeksPerBlock",
-          "blocks"
+          "weeksPerBlock"
         ]
       },
       "UserProgramDto": {
@@ -5670,6 +5916,10 @@
           },
           "notes": {
             "type": "string"
+          },
+          "sourceSessionId": {
+            "type": "string",
+            "description": "A free workout started from «моя тренировка» (task 037): its slots (sessionExerciseId) move their own weights"
           },
           "exercises": {
             "description": "In the order done; a slot left out was not done",
@@ -6582,6 +6832,224 @@
             }
           }
         }
+      },
+      "MyWorkoutExerciseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The slot"
+          },
+          "exercise": {
+            "$ref": "#/components/schemas/ExerciseDto"
+          },
+          "sets": {
+            "type": "number"
+          },
+          "repsMin": {
+            "type": "number"
+          },
+          "repsMax": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "exercise",
+          "sets",
+          "repsMin",
+          "repsMax"
+        ]
+      },
+      "MyWorkoutDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "exercises": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MyWorkoutExerciseDto"
+            }
+          },
+          "inPrograms": {
+            "type": "number",
+            "description": "Own programmes it is in: it cannot be deleted while it is"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "exercises",
+          "inPrograms"
+        ]
+      },
+      "MyWorkoutExerciseInputDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "nullable": true,
+            "description": "The slot when it exists (its weight and history point at it); null for a new one"
+          },
+          "exerciseId": {
+            "type": "string"
+          },
+          "sets": {
+            "type": "number",
+            "example": 3
+          },
+          "repsMin": {
+            "type": "number",
+            "example": 8
+          },
+          "repsMax": {
+            "type": "number",
+            "example": 12
+          }
+        },
+        "required": [
+          "exerciseId",
+          "sets",
+          "repsMin",
+          "repsMax"
+        ]
+      },
+      "CreateMyWorkoutDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Спина и бицепс"
+          },
+          "fromWorkoutId": {
+            "type": "string",
+            "description": "A logged workout: its exercises in order, as many sets, the range 8–12"
+          },
+          "exercises": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MyWorkoutExerciseInputDto"
+            }
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "UpdateMyWorkoutDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "exercises": {
+            "description": "In order",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MyWorkoutExerciseInputDto"
+            }
+          }
+        },
+        "required": [
+          "name",
+          "exercises"
+        ]
+      },
+      "MyWorkoutPlanDto": {
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "description": "Send it back as sourceSessionId of the free workout"
+          },
+          "name": {
+            "type": "string"
+          },
+          "bodyweightKg": {
+            "type": "number",
+            "nullable": true
+          },
+          "exercises": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlannedExerciseDto"
+            }
+          }
+        },
+        "required": [
+          "sessionId",
+          "name",
+          "exercises"
+        ]
+      },
+      "CreateMyProgramDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Мой сплит"
+          },
+          "sessionIds": {
+            "description": "«Мои тренировки» in the order of the week, 1–6",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "double",
+              "none"
+            ],
+            "description": "double: «Двойная прогрессия»; none: «Просто записывать» (no weight hints)"
+          },
+          "startedOn": {
+            "type": "string",
+            "example": "2026-10-22",
+            "description": "The athlete’s local date of the start"
+          }
+        },
+        "required": [
+          "name",
+          "sessionIds",
+          "method",
+          "startedOn"
+        ]
+      },
+      "MyProgramInputDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Мой сплит"
+          },
+          "sessionIds": {
+            "description": "«Мои тренировки» in the order of the week, 1–6",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "double",
+              "none"
+            ],
+            "description": "double: «Двойная прогрессия»; none: «Просто записывать» (no weight hints)"
+          }
+        },
+        "required": [
+          "name",
+          "sessionIds",
+          "method"
+        ]
       },
       "AdminPingDto": {
         "type": "object",

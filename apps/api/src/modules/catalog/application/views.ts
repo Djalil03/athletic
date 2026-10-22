@@ -35,7 +35,8 @@ export interface ProgramSummaryView {
   description: string | null;
   variants: string[];
   weeksPerBlock: number;
-  blocks: number;
+  /** null: endless (task 037). */
+  blocks: number | null;
   sessionsPerWeek: number;
   /** The catalogue card (task 033). */
   goal: ProgramGoal | null;

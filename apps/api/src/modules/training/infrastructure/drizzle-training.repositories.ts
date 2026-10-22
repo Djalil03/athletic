@@ -86,6 +86,21 @@ class DrizzleUserProgramRepository implements UserProgramRepository {
     return rows.map(toUserProgram);
   }
 
+  async libraryOf(userId: Id, programId: Id, startedOn: string): Promise<UserProgram> {
+    const where = and(
+      eq(userPrograms.userId, userId),
+      eq(userPrograms.programId, programId),
+      eq(userPrograms.status, 'library'),
+    );
+    const found = await this.db.query.userPrograms.findFirst({ where });
+    if (found) return toUserProgram(found);
+    const [row] = await this.db
+      .insert(userPrograms)
+      .values({ userId, programId, variant: 'main', startedOn, status: 'library' })
+      .returning();
+    return toUserProgram(row);
+  }
+
   async create(program: NewUserProgram): Promise<UserProgram> {
     const [row] = await this.db.insert(userPrograms).values(program).returning();
     return toUserProgram(row);

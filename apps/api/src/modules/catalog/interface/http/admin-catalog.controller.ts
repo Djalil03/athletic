@@ -160,7 +160,8 @@ const toProgramDto = (p: AdminProgramView): AdminProgramDto => ({
   sport: p.sport,
   variants: p.variants,
   weeksPerBlock: p.weeksPerBlock,
-  blocks: p.blocks,
+  // Author and base programmes always have blocks; only one's own are endless.
+  blocks: p.blocks ?? 1,
   progression: p.progression,
   translations: p.translations.map((t) => ({
     locale: t.locale,

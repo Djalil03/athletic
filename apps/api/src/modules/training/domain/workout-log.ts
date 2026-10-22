@@ -42,6 +42,8 @@ export interface WorkoutInput {
 /** A workout outside any programme (SPEC notebook F1). */
 export type FreeWorkoutInput = Omit<WorkoutInput, 'sessionId' | 'readiness'> & {
   readiness?: Readiness;
+  /** Started from «моя тренировка» (task 037): its slots move their own weights. */
+  sourceSessionId?: Id;
 };
 
 export interface SetRecord {
@@ -264,6 +266,8 @@ export class WorkoutLog {
     input: FreeWorkoutInput,
     exercises: ReadonlyMap<Id, ExerciseInfo>,
     bodyweight: number | null,
+    /** The plan of «моя тренировка» it was started from (task 037); its weights move. */
+    plan: SessionPlan | null = null,
   ): WorkoutLog {
     const sets = input.exercises.flatMap((logged, position) =>
       WorkoutLog.setsOf(
@@ -274,6 +278,27 @@ export class WorkoutLog {
         null,
       ),
     );
+    // Weights of «моя тренировка»: only the slot's own exercise moves its weight (032).
+    const slotLoads = new Map(plan?.slotLoads);
+    const slotLoadChanges: SlotLoadChange[] = [];
+    if (plan)
+      for (const logged of input.exercises) {
+        const rule = logged.sessionExerciseId && plan.weightRules.get(logged.sessionExerciseId);
+        const planned = logged.sessionExerciseId ? plan.slot(logged.sessionExerciseId) : undefined;
+        const exercise = exercises.get(logged.exerciseId);
+        if (!rule || !planned || !exercise || planned.exercise.id !== exercise.id) continue;
+        const change = SlotLoads.afterSession({
+          slotId: planned.sessionExerciseId,
+          rule,
+          current: slotLoads.get(planned.sessionExerciseId) ?? null,
+          exercise,
+          sets: logged.sets.map((s) => ({ load: s.load, reps: s.reps })),
+          dumbbellStep: plan.dumbbellStep,
+        });
+        if (!change) continue;
+        slotLoads.set(change.slotId, change.after);
+        slotLoadChanges.push(change);
+      }
     return new WorkoutLog(
       'free',
       input.clientId,
@@ -289,7 +314,7 @@ export class WorkoutLog {
       [],
       new Map(),
       null,
-      [],
+      slotLoadChanges,
     );
   }
 }

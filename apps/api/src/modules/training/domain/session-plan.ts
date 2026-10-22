@@ -200,14 +200,16 @@ export class SessionPlan {
       };
 
       if (isWeightRule(rule)) {
+        // «Просто записывать» (an own programme without progression, task 037): the range only.
+        const weights = method.type === 'double' || method.type === 'linear';
         // The slot's own weight, if it is for this exercise; else it is picked again (SPEC 8).
-        const load = SlotLoads.usable(slotLoads.get(slot.id), exercise.id);
+        const load = weights ? SlotLoads.usable(slotLoads.get(slot.id), exercise.id) : null;
         const plan = planWeight(rule, {
           slotLoad: load?.load ?? null,
           exercise,
           bodyweight: bodyweight ?? undefined,
         });
-        weightRules.set(slot.id, rule);
+        if (weights) weightRules.set(slot.id, rule);
         planned.push({
           ...common,
           sets: plan.sets,
@@ -221,8 +223,8 @@ export class SessionPlan {
           belowBodyweight: false,
           oneRepMax,
           previousLoad: null,
-          weightRule: rule.type,
-          pickWeight: plan.pickWeight,
+          weightRule: weights ? rule.type : null,
+          pickWeight: weights ? plan.pickWeight : null,
           pendingRollback: load?.pendingRollback ?? null,
           lastTime: lastTimes.get(exercise.id) ?? null,
         });

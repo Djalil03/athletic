@@ -83,5 +83,7 @@ describe('programCycle', () => {
 
   it('is empty for a variant no slot has a rule for', () => {
     expect(programCycle(program, 'power')).toEqual([]);
+    // An endless programme (task 037) has no wave.
+    expect(programCycle({ ...program, blocks: null }, 'strength')).toEqual([]);
   });
 });

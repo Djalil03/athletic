@@ -46,7 +46,8 @@ export interface ProgramTemplate {
   ownerId: Id | null;
   variants: string[];
   weeksPerBlock: number;
-  blocks: number;
+  /** null: endless — one's own programme (task 037). */
+  blocks: number | null;
   /** How the 1RM changes, per variant. */
   progression: ProgramProgression;
   /** Ordered by position; one week = one pass through them. */

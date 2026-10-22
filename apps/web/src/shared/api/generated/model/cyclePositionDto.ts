@@ -12,5 +12,9 @@ export interface CyclePositionDto {
   /** 0-based week inside the block */
   week: number;
   weeksPerBlock: number;
-  blocks: number;
+  /**
+     * null: endless (own programme)
+     * @nullable
+     */
+  blocks?: number | null;
 }

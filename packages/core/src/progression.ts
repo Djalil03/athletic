@@ -390,7 +390,8 @@ export function cycleOutline(
 /** The part of a programme template the wave needs. */
 export interface CycleSource {
   weeksPerBlock: number;
-  blocks: number;
+  /** null: an endless programme (one's own, task 037) — no wave. */
+  blocks: number | null;
   /** Sessions and their slots in position order. */
   sessions: ReadonlyArray<{
     exercises: ReadonlyArray<{
@@ -409,5 +410,7 @@ export function programCycle(program: CycleSource, variant: string): CycleWeek[]
   const lead =
     slots.find((s) => s.role === 'main' && s.rules[variant]) ?? slots.find((s) => s.rules[variant]);
   const rule = lead?.rules[variant];
-  return rule ? cycleOutline(rule, program.weeksPerBlock, program.blocks) : [];
+  return rule && program.blocks !== null
+    ? cycleOutline(rule, program.weeksPerBlock, program.blocks)
+    : [];
 }

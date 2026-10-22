@@ -27,7 +27,9 @@ import { ExerciseLookup } from './application/exercise-lookup.js';
 import { GetProgram } from './application/get-program.use-case.js';
 import { GetExercise, SearchExercises } from './application/search-exercises.use-case.js';
 import { ListPrograms, RecommendPrograms } from './application/list-programs.use-case.js';
-import { EXERCISE_REPOSITORY, PROGRAM_REPOSITORY } from './domain/ports.js';
+import { MyLibraryService } from './application/my-library.service.js';
+import { DrizzleMyLibraryRepository } from './infrastructure/drizzle-my-library.repository.js';
+import { EXERCISE_REPOSITORY, MY_LIBRARY_REPOSITORY, PROGRAM_REPOSITORY } from './domain/ports.js';
 import { DrizzleExerciseRepository } from './infrastructure/drizzle-exercise.repository.js';
 import { DrizzleProgramRepository } from './infrastructure/drizzle-program.repository.js';
 import {
@@ -48,6 +50,8 @@ import { OwnExercisesController } from './interface/http/own-exercises.controlle
   providers: [
     { provide: EXERCISE_REPOSITORY, useClass: DrizzleExerciseRepository },
     { provide: PROGRAM_REPOSITORY, useClass: DrizzleProgramRepository },
+    { provide: MY_LIBRARY_REPOSITORY, useClass: DrizzleMyLibraryRepository },
+    MyLibraryService,
     ExerciseLookup,
     SearchExercises,
     GetExercise,
@@ -73,6 +77,6 @@ import { OwnExercisesController } from './interface/http/own-exercises.controlle
     SetProgramPublished,
     DeleteProgram,
   ],
-  exports: [CatalogReaderService],
+  exports: [CatalogReaderService, MyLibraryService],
 })
 export class CatalogModule {}

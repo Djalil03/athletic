@@ -22,7 +22,11 @@ export interface ProgramDetailDto {
   description?: string | null;
   variants: string[];
   weeksPerBlock: number;
-  blocks: number;
+  /**
+     * null: endless (own programme)
+     * @nullable
+     */
+  blocks?: number | null;
   sessionsPerWeek: number;
   /** @nullable */
   goal?: ProgramDetailDtoGoal;

@@ -8,6 +8,7 @@ import type {
 } from '@athletic/core';
 import { relations, sql } from 'drizzle-orm';
 import {
+  type AnyPgColumn,
   boolean,
   date,
   index,
@@ -41,6 +42,11 @@ export const activityEnum = pgEnum('activity', [
 export const readinessEnum = pgEnum('readiness', ['green', 'orange', 'red']);
 /** author = Djalil's own programmes, base = proven programmes by sport, custom = built by a user. */
 export const programTierEnum = pgEnum('program_tier', ['author', 'base', 'custom']);
+/**
+ * template: a programme to run (the catalogue, a copy); library: an athlete's container of «мои
+ * тренировки», never run nor listed; custom: «моя программа» built from them (task 037).
+ */
+export const programKindEnum = pgEnum('program_kind', ['template', 'library', 'custom']);
 /** The catalogue (task 033): core PROGRAM_GOALS / PROGRAM_LEVELS. */
 export const programGoalEnum = pgEnum('program_goal', ['mass', 'strength', 'fitness', 'sport']);
 export const programLevelEnum = pgEnum('program_level', ['novice', 'intermediate', 'advanced']);
@@ -49,6 +55,8 @@ export const userProgramStatusEnum = pgEnum('user_program_status', [
   'active',
   'finished',
   'abandoned',
+  /** The athlete's «мои тренировки» run on their own: keeps their slot weights (task 037). */
+  'library',
 ]);
 /** initial = set when a programme starts, manual = PUT /me/one-rep-maxes, workout = after a session. */
 export const oneRepMaxSourceEnum = pgEnum('one_rep_max_source', [
@@ -252,7 +260,8 @@ export const programs = pgTable('programs', {
   /** Macro variants of the same template, e.g. ['strength', 'volume']. */
   variants: text().array().notNull(),
   weeksPerBlock: integer().notNull().default(4),
-  blocks: integer().notNull().default(3),
+  /** null: endless — one's own programme repeats its week until changed (task 037). */
+  blocks: integer().default(3),
   /** How the 1RM changes, per variant (core ProgramProgression, task 009). */
   progression: jsonb().$type<ProgramProgression>().notNull(),
   ownerId: uuid().references(() => users.id, { onDelete: 'cascade' }),
@@ -274,6 +283,7 @@ export const programs = pgTable('programs', {
     .default(sql`'{}'`),
   /** Unpublished: only the admin sees it in the catalogue. */
   published: boolean().notNull().default(false),
+  kind: programKindEnum().notNull().default('template'),
   createdAt: createdAt(),
 });
 
@@ -301,6 +311,11 @@ export const programSessions = pgTable(
       .references(() => programs.id, { onDelete: 'cascade' }),
     position: integer().notNull(),
     key: text().notNull(),
+    /**
+     * «Моя программа» (task 037): the session is one of «мои тренировки» — its name and slots are
+     * read from there, so the programme always runs the current version.
+     */
+    sourceSessionId: uuid().references((): AnyPgColumn => programSessions.id),
   },
   (t) => [uniqueIndex('program_sessions_program_key').on(t.programId, t.key)],
 );

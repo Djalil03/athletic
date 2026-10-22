@@ -2,6 +2,7 @@ import type { Locale } from '@athletic/core';
 import type { Id } from '../../../shared/kernel/index.js';
 import type { Exercise, ExerciseDraft, ExerciseUsage, TranslationPatch } from './exercise.js';
 import type { ExerciseHit, ExerciseSearch } from './exercise-search.js';
+import type { MyProgramDraft, MyWorkout, MyWorkoutDraft } from './my-workout.js';
 import type { UserExercise } from './own-exercise.js';
 import type { ProgramDraft, ProgramUsage } from './program-draft.js';
 import type { Program, ProgramCopy, ProgramHeader } from './program.js';
@@ -84,3 +85,22 @@ export interface ProgramRepository {
 
 export const EXERCISE_REPOSITORY = Symbol('ExerciseRepository');
 export const PROGRAM_REPOSITORY = Symbol('ProgramRepository');
+
+/** «Мои тренировки» and «моя программа» of an athlete (task 037). */
+export interface MyLibraryRepository {
+  /** The athlete's container programme of «мои тренировки»; made on first use. */
+  container(userId: Id): Promise<Id>;
+  /** In the order they were made. */
+  list(userId: Id): Promise<MyWorkout[]>;
+  get(userId: Id, sessionId: Id): Promise<MyWorkout | null>;
+  create(userId: Id, draft: MyWorkoutDraft): Promise<Id>;
+  /** Slots with an id are updated in place, new ones inserted, the rest removed. */
+  replace(sessionId: Id, draft: MyWorkoutDraft): Promise<void>;
+  remove(sessionId: Id): Promise<void>;
+  createProgram(userId: Id, draft: MyProgramDraft): Promise<Id>;
+  /** «Моя программа» of this athlete (kind custom). */
+  ownProgram(userId: Id, programId: Id): Promise<boolean>;
+  replaceProgram(programId: Id, draft: MyProgramDraft): Promise<void>;
+}
+
+export const MY_LIBRARY_REPOSITORY = Symbol('MyLibraryRepository');

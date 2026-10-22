@@ -63,3 +63,27 @@ export class InvalidAnswersError extends DomainError {
     super('invalid_answers');
   }
 }
+
+/** details: FieldError[] — a draft of «моя тренировка» that cannot be saved (task 037). */
+export class InvalidSessionError extends DomainError {
+  readonly kind = 'invalid';
+  constructor(errors: FieldError[]) {
+    super('invalid_session', errors);
+  }
+}
+
+/** Not one of the athlete's own sessions (or not there any more). */
+export class MyWorkoutNotFoundError extends DomainError {
+  readonly kind = 'notFound';
+  constructor() {
+    super('my_workout_not_found');
+  }
+}
+
+/** «Моя тренировка» is in an own programme: take it out of the programme first (SPEC 8). */
+export class SessionInProgramError extends DomainError {
+  readonly kind = 'conflict';
+  constructor() {
+    super('session_in_program');
+  }
+}

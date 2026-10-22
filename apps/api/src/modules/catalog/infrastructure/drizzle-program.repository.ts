@@ -52,6 +52,7 @@ const toHeader = (p: ProgramRow): ProgramHeader => ({
   progression: p.progression,
   ownerId: p.ownerId,
   translations: p.translations,
+  kind: p.kind,
   goal: p.goal,
   level: p.level,
   daysPerWeek: p.daysPerWeek,
@@ -65,6 +66,7 @@ const toSession = (s: SessionRow): ProgramSession => ({
   key: s.key,
   position: s.position,
   translations: s.translations,
+  sourceSessionId: s.sourceSessionId,
   exercises: s.exercises.map((e) => ({
     id: e.id,
     position: e.position,
@@ -82,6 +84,27 @@ const toProgram = (p: ProgramRow & { sessions: SessionRow[] }): Program => ({
   sessions: p.sessions.map(toSession),
 });
 
+/**
+ * «Моя программа» (task 037): a session that is one of «мои тренировки» takes that one's name
+ * and slots — the programme always runs the current version of the workout.
+ */
+async function withSources(db: Db | Tx, program: Program): Promise<Program> {
+  const ids = program.sessions.flatMap((s) => (s.sourceSessionId ? [s.sourceSessionId] : []));
+  if (ids.length === 0) return program;
+  const rows = await db.query.programSessions.findMany({
+    where: inArray(programSessions.id, ids),
+    with: { translations: true, exercises: { orderBy: asc(sessionExercises.position) } },
+  });
+  const sources = new Map(rows.map((r) => [r.id, toSession(r)]));
+  return {
+    ...program,
+    sessions: program.sessions.map((s) => {
+      const source = s.sourceSessionId ? sources.get(s.sourceSessionId) : undefined;
+      return source ? { ...s, translations: source.translations, exercises: source.exercises } : s;
+    }),
+  };
+}
+
 const withSessions = {
   translations: true,
   sessions: {
@@ -91,10 +114,17 @@ const withSessions = {
 } as const;
 
 /** Their own programmes, and the shared ones — unpublished ones only for the admin. */
+/** Their own programmes, and the shared ones — unpublished ones only for the admin. The
+ * container of «мои тренировки» is never a programme to list or open (task 037). */
 const visibleTo = (userId: Id, admin = false) =>
-  or(
-    eq(programs.ownerId, userId),
-    admin ? isNull(programs.ownerId) : and(isNull(programs.ownerId), eq(programs.published, true)),
+  and(
+    ne(programs.kind, 'library'),
+    or(
+      eq(programs.ownerId, userId),
+      admin
+        ? isNull(programs.ownerId)
+        : and(isNull(programs.ownerId), eq(programs.published, true)),
+    ),
   );
 /** Author and base programmes — the ones the admin edits. */
 const shared = ne(programs.tier, 'custom');
@@ -137,7 +167,7 @@ export class DrizzleProgramRepository implements ProgramRepository {
 
   private async findOne(where: SQL): Promise<Program | null> {
     const p = await this.db.query.programs.findFirst({ where, with: withSessions });
-    return p ? toProgram(p) : null;
+    return p ? withSources(this.db, toProgram(p)) : null;
   }
 
   async insertCopy(copy: ProgramCopy): Promise<Id> {

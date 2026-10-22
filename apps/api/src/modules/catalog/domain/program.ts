@@ -49,6 +49,8 @@ export interface ProgramSession {
   translations: { locale: Locale; name: string }[];
   /** Ordered by position. */
   exercises: SessionSlot[];
+  /** One of «мои тренировки» this session reads its name and slots from (task 037). */
+  sourceSessionId: Id | null;
 }
 
 /** Programme template header (what the list shows). */
@@ -61,7 +63,8 @@ export interface ProgramHeader {
   /** Macro variants of the same template, e.g. ['strength', 'volume']. */
   variants: string[];
   weeksPerBlock: number;
-  blocks: number;
+  /** null: endless (one's own programme, task 037). */
+  blocks: number | null;
   /** How the 1RM changes, per variant (core progression methods). */
   progression: ProgramProgression;
   /** null for author and base programmes. */
@@ -75,7 +78,11 @@ export interface ProgramHeader {
   equipment: string[];
   /** Unpublished: only the admin sees it in the catalogue. */
   published: boolean;
+  /** template: one to run; library: «мои тренировки»; custom: «моя программа» (task 037). */
+  kind: ProgramKind;
 }
+
+export type ProgramKind = 'template' | 'library' | 'custom';
 
 export interface Program extends ProgramHeader {
   /** Ordered by position. */
@@ -88,7 +95,7 @@ export interface ProgramCopy {
   sport: string;
   variants: string[];
   weeksPerBlock: number;
-  blocks: number;
+  blocks: number | null;
   progression: ProgramProgression;
   ownerId: Id;
   sourceProgramId: Id;

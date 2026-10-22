@@ -2,6 +2,7 @@ import type { Locale } from '@athletic/core';
 import { Inject, Injectable } from '@nestjs/common';
 import type { Id } from '../../../shared/kernel/index.js';
 import { CATALOG_READER, type CatalogReader } from '../domain/catalog-reader.port.js';
+import { MY_LIBRARY, type MyLibrary } from '../domain/my-library.port.js';
 import {
   ClientIdReusedError,
   SessionNotAvailableError,
@@ -75,6 +76,7 @@ export class LogWorkout {
     private readonly clock: Clock,
     private readonly reviewer: CycleReviewer,
     private readonly closer: WeekCloser,
+    @Inject(MY_LIBRARY) private readonly library: MyLibrary,
   ) {}
 
   async execute(userId: Id, input: LogWorkoutInput, locale: Locale): Promise<LogWorkoutOutcome> {
@@ -171,12 +173,25 @@ export class LogWorkout {
         return { view, replayed: true };
       }
       await this.bodyweight(repos, userId, input);
+      // Started from «моя тренировка» (task 037): its plan and weights, kept on the library row.
+      const library = input.sourceSessionId
+        ? await this.planner.myWorkout(
+            userId,
+            input.sourceSessionId,
+            locale,
+            repos,
+            input.performedOn,
+          )
+        : null;
       const log = WorkoutLog.recordFree(
         input,
         await this.exercisesOf(input, locale),
         await repos.bodyMetrics.latest(userId),
+        library?.plan ?? null,
       );
       const workoutId = await repos.workouts.add(userId, log);
+      if (library)
+        await saveSlotLoads(repos, library.userProgram.id, workoutId, log.slotLoadChanges);
       return {
         view: { workoutId, results: [], userProgram: null, template: null },
         replayed: false,

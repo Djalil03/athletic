@@ -13,7 +13,8 @@ import type { Id } from '../../../shared/kernel/index.js';
 import type { ProgramTemplate, TemplateSession, TemplateSlot } from './catalog-reader.port.js';
 import { ProgramNotFoundError, UnknownVariantError } from './errors.js';
 
-export type UserProgramStatus = 'active' | 'finished' | 'abandoned';
+/** library: the row that runs «мои тренировки» on their own and keeps their weights (task 037). */
+export type UserProgramStatus = 'active' | 'finished' | 'abandoned' | 'library';
 
 export interface UserProgramState {
   id: Id;
@@ -183,7 +184,8 @@ export class UserProgram {
     if (s.week >= template.weeksPerBlock) {
       s.week = 0;
       s.block += 1;
-      if (s.block >= template.blocks) s.status = 'finished';
+      // An endless programme (one's own, task 037) never finishes.
+      if (template.blocks !== null && s.block >= template.blocks) s.status = 'finished';
     }
   }
 

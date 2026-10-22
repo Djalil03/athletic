@@ -29,6 +29,8 @@ import type {
   AdvanceWeekResultDto,
   BodyMetricDto,
   BodyMetricInputDto,
+  CreateMyProgramDto,
+  CreateMyWorkoutDto,
   CycleReviewDto,
   CycleReviewResultDto,
   DecideCycleReviewDto,
@@ -43,6 +45,9 @@ import type {
   ListBodyMetricsParams,
   ListWorkoutsParams,
   LogWorkoutDto,
+  MyProgramInputDto,
+  MyWorkoutDto,
+  MyWorkoutPlanDto,
   OneRepMaxDto,
   OneRepMaxInputDto,
   OneRepMaxPointDto,
@@ -57,6 +62,7 @@ import type {
   StartProgramDto,
   TodayDto,
   UpdateMeDto,
+  UpdateMyWorkoutDto,
   UserDto,
   UserProgramDto,
   WorkoutChangeDto,
@@ -2801,4 +2807,558 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
         TContext
       > => {
       return useMutation(getResetOverridesMutationOptions(options), queryClient);
+    }
+    export const getListMyWorkoutsUrl = () => {
+
+
+
+
+  return `/api/me/my-workouts`
+}
+
+export const listMyWorkouts = async ( options?: Parameters<typeof http>[1]): Promise<MyWorkoutDto[]> => {
+
+  return http<MyWorkoutDto[]>(getListMyWorkoutsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListMyWorkoutsQueryKey = () => {
+    return [
+    `/api/me/my-workouts`
+    ] as const;
+    }
+
+
+export const getListMyWorkoutsQueryOptions = <TData = Awaited<ReturnType<typeof listMyWorkouts>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMyWorkouts>>, TError, TData>>, request?: SecondParameter<typeof http>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListMyWorkoutsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listMyWorkouts>>> = ({ signal }) => listMyWorkouts({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listMyWorkouts>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListMyWorkoutsQueryResult = NonNullable<Awaited<ReturnType<typeof listMyWorkouts>>>
+export type ListMyWorkoutsQueryError = unknown
+
+
+export function useListMyWorkouts<TData = Awaited<ReturnType<typeof listMyWorkouts>>, TError = unknown>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMyWorkouts>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listMyWorkouts>>,
+          TError,
+          Awaited<ReturnType<typeof listMyWorkouts>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListMyWorkouts<TData = Awaited<ReturnType<typeof listMyWorkouts>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMyWorkouts>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listMyWorkouts>>,
+          TError,
+          Awaited<ReturnType<typeof listMyWorkouts>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListMyWorkouts<TData = Awaited<ReturnType<typeof listMyWorkouts>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMyWorkouts>>, TError, TData>>, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useListMyWorkouts<TData = Awaited<ReturnType<typeof listMyWorkouts>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMyWorkouts>>, TError, TData>>, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListMyWorkoutsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getCreateMyWorkoutUrl = () => {
+
+
+
+
+  return `/api/me/my-workouts`
+}
+
+export const createMyWorkout = async (createMyWorkoutDto: CreateMyWorkoutDto, options?: Parameters<typeof http>[1]): Promise<MyWorkoutDto> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return http<MyWorkoutDto>(getCreateMyWorkoutUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(createMyWorkoutDto)
+  }
+);}
+
+
+
+
+
+export const getCreateMyWorkoutMutationKey = () => ['createMyWorkout'] as const;
+
+export const getCreateMyWorkoutMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createMyWorkout>>, TError,CreateMyWorkoutMutationVariables, TContext>, request?: SecondParameter<typeof http>}
+): UseMutationOptions<Awaited<ReturnType<typeof createMyWorkout>>, TError,CreateMyWorkoutMutationVariables, TContext> => {
+
+const mutationKey = getCreateMyWorkoutMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createMyWorkout>>, CreateMyWorkoutMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createMyWorkout(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateMyWorkoutMutationResult = NonNullable<Awaited<ReturnType<typeof createMyWorkout>>>
+    export type CreateMyWorkoutMutationBody = CreateMyWorkoutDto
+    export type CreateMyWorkoutMutationError = unknown
+    export type CreateMyWorkoutMutationVariables = {data: CreateMyWorkoutDto}
+
+    export const useCreateMyWorkout = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createMyWorkout>>, TError,CreateMyWorkoutMutationVariables, TContext>, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createMyWorkout>>,
+        TError,
+        CreateMyWorkoutMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateMyWorkoutMutationOptions(options), queryClient);
+    }
+    export const getUpdateMyWorkoutUrl = (id: string,) => {
+
+
+
+
+  return `/api/me/my-workouts/${id}`
+}
+
+export const updateMyWorkout = async (id: string,
+    updateMyWorkoutDto: UpdateMyWorkoutDto, options?: Parameters<typeof http>[1]): Promise<MyWorkoutDto> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return http<MyWorkoutDto>(getUpdateMyWorkoutUrl(id),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(updateMyWorkoutDto)
+  }
+);}
+
+
+
+
+
+export const getUpdateMyWorkoutMutationKey = () => ['updateMyWorkout'] as const;
+
+export const getUpdateMyWorkoutMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateMyWorkout>>, TError,UpdateMyWorkoutMutationVariables, TContext>, request?: SecondParameter<typeof http>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateMyWorkout>>, TError,UpdateMyWorkoutMutationVariables, TContext> => {
+
+const mutationKey = getUpdateMyWorkoutMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateMyWorkout>>, UpdateMyWorkoutMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateMyWorkout(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateMyWorkoutMutationResult = NonNullable<Awaited<ReturnType<typeof updateMyWorkout>>>
+    export type UpdateMyWorkoutMutationBody = UpdateMyWorkoutDto
+    export type UpdateMyWorkoutMutationError = unknown
+    export type UpdateMyWorkoutMutationVariables = {id: string;data: UpdateMyWorkoutDto}
+
+    export const useUpdateMyWorkout = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateMyWorkout>>, TError,UpdateMyWorkoutMutationVariables, TContext>, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateMyWorkout>>,
+        TError,
+        UpdateMyWorkoutMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateMyWorkoutMutationOptions(options), queryClient);
+    }
+    export const getDeleteMyWorkoutUrl = (id: string,) => {
+
+
+
+
+  return `/api/me/my-workouts/${id}`
+}
+
+export const deleteMyWorkout = async (id: string, options?: Parameters<typeof http>[1]): Promise<void> => {
+
+  return http<void>(getDeleteMyWorkoutUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteMyWorkoutMutationKey = () => ['deleteMyWorkout'] as const;
+
+export const getDeleteMyWorkoutMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteMyWorkout>>, TError,DeleteMyWorkoutMutationVariables, TContext>, request?: SecondParameter<typeof http>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteMyWorkout>>, TError,DeleteMyWorkoutMutationVariables, TContext> => {
+
+const mutationKey = getDeleteMyWorkoutMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteMyWorkout>>, DeleteMyWorkoutMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteMyWorkout(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteMyWorkoutMutationResult = NonNullable<Awaited<ReturnType<typeof deleteMyWorkout>>>
+
+    export type DeleteMyWorkoutMutationError = unknown
+    export type DeleteMyWorkoutMutationVariables = {id: string}
+
+    export const useDeleteMyWorkout = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteMyWorkout>>, TError,DeleteMyWorkoutMutationVariables, TContext>, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deleteMyWorkout>>,
+        TError,
+        DeleteMyWorkoutMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteMyWorkoutMutationOptions(options), queryClient);
+    }
+    export const getStartMyWorkoutUrl = (id: string,) => {
+
+
+
+
+  return `/api/me/my-workouts/${id}/start`
+}
+
+export const startMyWorkout = async (id: string, options?: Parameters<typeof http>[1]): Promise<MyWorkoutPlanDto> => {
+
+  return http<MyWorkoutPlanDto>(getStartMyWorkoutUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getStartMyWorkoutMutationKey = () => ['startMyWorkout'] as const;
+
+export const getStartMyWorkoutMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startMyWorkout>>, TError,StartMyWorkoutMutationVariables, TContext>, request?: SecondParameter<typeof http>}
+): UseMutationOptions<Awaited<ReturnType<typeof startMyWorkout>>, TError,StartMyWorkoutMutationVariables, TContext> => {
+
+const mutationKey = getStartMyWorkoutMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof startMyWorkout>>, StartMyWorkoutMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  startMyWorkout(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type StartMyWorkoutMutationResult = NonNullable<Awaited<ReturnType<typeof startMyWorkout>>>
+
+    export type StartMyWorkoutMutationError = unknown
+    export type StartMyWorkoutMutationVariables = {id: string}
+
+    export const useStartMyWorkout = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startMyWorkout>>, TError,StartMyWorkoutMutationVariables, TContext>, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof startMyWorkout>>,
+        TError,
+        StartMyWorkoutMutationVariables,
+        TContext
+      > => {
+      return useMutation(getStartMyWorkoutMutationOptions(options), queryClient);
+    }
+    export const getCreateMyProgramUrl = () => {
+
+
+
+
+  return `/api/me/my-programs`
+}
+
+export const createMyProgram = async (createMyProgramDto: CreateMyProgramDto, options?: Parameters<typeof http>[1]): Promise<UserProgramDto> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return http<UserProgramDto>(getCreateMyProgramUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(createMyProgramDto)
+  }
+);}
+
+
+
+
+
+export const getCreateMyProgramMutationKey = () => ['createMyProgram'] as const;
+
+export const getCreateMyProgramMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createMyProgram>>, TError,CreateMyProgramMutationVariables, TContext>, request?: SecondParameter<typeof http>}
+): UseMutationOptions<Awaited<ReturnType<typeof createMyProgram>>, TError,CreateMyProgramMutationVariables, TContext> => {
+
+const mutationKey = getCreateMyProgramMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createMyProgram>>, CreateMyProgramMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createMyProgram(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateMyProgramMutationResult = NonNullable<Awaited<ReturnType<typeof createMyProgram>>>
+    export type CreateMyProgramMutationBody = CreateMyProgramDto
+    export type CreateMyProgramMutationError = unknown
+    export type CreateMyProgramMutationVariables = {data: CreateMyProgramDto}
+
+    export const useCreateMyProgram = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createMyProgram>>, TError,CreateMyProgramMutationVariables, TContext>, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createMyProgram>>,
+        TError,
+        CreateMyProgramMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateMyProgramMutationOptions(options), queryClient);
+    }
+    export const getUpdateMyProgramUrl = (id: string,) => {
+
+
+
+
+  return `/api/me/my-programs/${id}`
+}
+
+export const updateMyProgram = async (id: string,
+    myProgramInputDto: MyProgramInputDto, options?: Parameters<typeof http>[1]): Promise<void> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return http<void>(getUpdateMyProgramUrl(id),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(myProgramInputDto)
+  }
+);}
+
+
+
+
+
+export const getUpdateMyProgramMutationKey = () => ['updateMyProgram'] as const;
+
+export const getUpdateMyProgramMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateMyProgram>>, TError,UpdateMyProgramMutationVariables, TContext>, request?: SecondParameter<typeof http>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateMyProgram>>, TError,UpdateMyProgramMutationVariables, TContext> => {
+
+const mutationKey = getUpdateMyProgramMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateMyProgram>>, UpdateMyProgramMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateMyProgram(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateMyProgramMutationResult = NonNullable<Awaited<ReturnType<typeof updateMyProgram>>>
+    export type UpdateMyProgramMutationBody = MyProgramInputDto
+    export type UpdateMyProgramMutationError = unknown
+    export type UpdateMyProgramMutationVariables = {id: string;data: MyProgramInputDto}
+
+    export const useUpdateMyProgram = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateMyProgram>>, TError,UpdateMyProgramMutationVariables, TContext>, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateMyProgram>>,
+        TError,
+        UpdateMyProgramMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateMyProgramMutationOptions(options), queryClient);
     }
