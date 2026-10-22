@@ -19,10 +19,17 @@ import { emptyText, textOf, type FieldErrors, type LocalizedText } from '@/share
  */
 
 export type RuleType = ProgressionRule['type'];
-export const RULE_TYPES: RuleType[] = ['repWave', 'blockStep', 'straight', 'percentWeeks'];
+export const RULE_TYPES: RuleType[] = [
+  'repWave',
+  'blockStep',
+  'straight',
+  'percentWeeks',
+  'double',
+  'linear',
+];
 
 export type ProgressionType = ProgressionMethod['type'];
-export const PROGRESSION_TYPES: ProgressionType[] = ['waveReview', 'none'];
+export const PROGRESSION_TYPES: ProgressionType[] = ['waveReview', 'none', 'double', 'linear'];
 /** A method of each type; the wave review starts with core's default steps (a fresh copy). */
 export const defaultMethod = (type: ProgressionType): ProgressionMethod =>
   type === 'waveReview'
@@ -89,6 +96,10 @@ export function defaultRule(type: RuleType): ProgressionRule {
       return { type, sets: 3, reps: 8 };
     case 'percentWeeks':
       return { type, sets: 5, reps: 3, percents: [0.7, 0.75, 0.8, 0.6] };
+    case 'double':
+      return { type, sets: 3, repsMin: 8, repsMax: 12 };
+    case 'linear':
+      return { type, sets: 5, reps: 5 };
   }
 }
 
@@ -230,9 +241,16 @@ export function validateProgramForm(f: ProgramForm): FieldErrors {
     });
   });
   // The same check the API runs on what is sent (`progression.strength.increments.1`).
-  for (const err of validateProgression(progressionOf(f), f.variants)) {
+  const slots = f.sessions.flatMap((s, si) =>
+    s.exercises.map((e, ei) => ({
+      path: `sessions.${String(si)}.exercises.${String(ei)}`,
+      rules: e.rules,
+    })),
+  );
+  for (const err of validateProgression(progressionOf(f), f.variants, slots)) {
     const { path, code } = parseRuleError(err);
-    add(path ? `progression.${path}` : 'progression', code);
+    // A slot whose rule does not fit the method is marked at the slot's rule.
+    add(path.startsWith('sessions.') ? path : path ? `progression.${path}` : 'progression', code);
   }
   return errors;
 }

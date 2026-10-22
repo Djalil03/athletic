@@ -1,4 +1,4 @@
-import { programCycle, type Locale } from '@athletic/core';
+import { isOneRepMaxRule, programCycle, type Locale } from '@athletic/core';
 import { Inject, Injectable } from '@nestjs/common';
 import type { Id } from '../../../shared/kernel/index.js';
 import {
@@ -48,7 +48,9 @@ async function context(
   const program = template!;
   const previous = previousOneRepMaxes(decided);
   const lift = (r: CycleReview) => {
-    const rule = slotOf(program, r)?.rules[userProgram.variant] ?? null;
+    const slotRule = slotOf(program, r)?.rules[userProgram.variant];
+    // Only a 1RM rule is reviewed (a weight rule has no wave, task 031).
+    const rule = slotRule && isOneRepMaxRule(slotRule) ? slotRule : null;
     const exercise: ExerciseInfo | undefined = exercises.get(r.exerciseId);
     return { rule, exercise, previousOneRepMax: previous.get(r.exerciseId) ?? null };
   };

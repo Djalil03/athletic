@@ -1,9 +1,10 @@
-import type {
-  BlockStepRule,
-  PercentWeeksRule,
-  ProgressionRule,
-  RepRange,
-  RepWaveRule,
+import {
+  isOneRepMaxRule,
+  type BlockStepRule,
+  type PercentWeeksRule,
+  type ProgressionRule,
+  type RepRange,
+  type RepWaveRule,
 } from '@athletic/core';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -120,7 +121,23 @@ export function RuleEditor({ rule, onChange, errors }: Props) {
           </SelectField>
         </div>
         {sets}
-        {(rule.type === 'straight' || rule.type === 'percentWeeks') && (
+        {rule.type === 'double' && (
+          <>
+            <NumberBox
+              label={t('programForm.repsMin')}
+              value={rule.repsMin}
+              onChange={(v) => onChange({ ...rule, repsMin: v })}
+              error={msg('repsMin')}
+            />
+            <NumberBox
+              label={t('programForm.repsMax')}
+              value={rule.repsMax}
+              onChange={(v) => onChange({ ...rule, repsMax: v })}
+              error={msg('repsMax')}
+            />
+          </>
+        )}
+        {(rule.type === 'straight' || rule.type === 'percentWeeks' || rule.type === 'linear') && (
           <NumberBox
             label={t('programForm.reps')}
             value={rule.reps}
@@ -128,13 +145,20 @@ export function RuleEditor({ rule, onChange, errors }: Props) {
             error={msg('reps')}
           />
         )}
-        {rule.type !== 'percentWeeks' && intensity(rule)}
+        {isOneRepMaxRule(rule) && rule.type !== 'percentWeeks' && intensity(rule)}
       </div>
-      {[msg('sets'), msg('reps'), msg('intensity')].filter(Boolean).map((m) => (
-        <FieldError key={m}>{m}</FieldError>
-      ))}
-      {rule.type !== 'percentWeeks' && (
+      {[msg('sets'), msg('reps'), msg('repsMin'), msg('repsMax'), msg('intensity')]
+        .filter(Boolean)
+        .map((m) => (
+          <FieldError key={m}>{m}</FieldError>
+        ))}
+      {isOneRepMaxRule(rule) && rule.type !== 'percentWeeks' && (
         <p className="-mt-2 text-xs text-ink-muted">{t('programForm.intensityHint')}</p>
+      )}
+      {!isOneRepMaxRule(rule) && (
+        <p className="-mt-2 text-xs text-ink-muted">
+          {t(`programForm.weightRuleHint.${rule.type}`)}
+        </p>
       )}
 
       {rule.type === 'repWave' && <Weeks rule={rule} onChange={onChange} errors={errors} />}

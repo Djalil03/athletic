@@ -1,4 +1,10 @@
-import { cycleOutline, planCycle, validateRule, type ProgressionRule } from '@athletic/core';
+import {
+  cycleOutline,
+  isOneRepMaxRule,
+  planCycle,
+  validateRule,
+  type ProgressionRule,
+} from '@athletic/core';
 import { Fragment, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PHASE_COLOR } from '@/entities/cycle';
@@ -40,7 +46,7 @@ export function CyclePreview({
     oneRepMax > 0 &&
     (!exercise?.bodyweightLoaded || bodyweight > 0);
   const rows =
-    exercise && valid
+    exercise && valid && isOneRepMaxRule(rule)
       ? planCycle(rule, shape, {
           // For weighted pull-ups / dips the test 1RM is the added weight; the plan works on the total.
           oneRepMax: exercise.bodyweightLoaded ? bodyweight + oneRepMax : oneRepMax,

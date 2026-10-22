@@ -54,6 +54,15 @@ export interface ProgramDraftContext {
   slotIds: ReadonlySet<Id>;
 }
 
+/** The slots as validateProgression sees them: a double variant takes only double slots. */
+const slotsOf = (sessions: readonly DraftSession[]) =>
+  sessions.flatMap((s, si) =>
+    s.exercises.map((e, ei) => ({
+      path: `sessions.${String(si)}.exercises.${String(ei)}`,
+      rules: e.rules as Record<string, { type: string } | undefined>,
+    })),
+  );
+
 export const BLOCK_LIMITS = { weeksPerBlock: [1, 12], blocks: [1, 12] } as const;
 const SESSION_KEY = /^[A-Za-z0-9-]{1,20}$/;
 const TEMPO = /^[0-9X]-[0-9X]-[0-9X]-[0-9X]$/;
@@ -76,9 +85,10 @@ export function validateProgramDraft(d: ProgramDraft, ctx: ProgramDraftContext):
   });
   if (!intIn(d.weeksPerBlock, BLOCK_LIMITS.weeksPerBlock)) add('weeksPerBlock', 'out_of_range');
   if (!intIn(d.blocks, BLOCK_LIMITS.blocks)) add('blocks', 'out_of_range');
-  for (const err of validateProgression(d.progression, d.variants)) {
+  for (const err of validateProgression(d.progression, d.variants, slotsOf(d.sessions))) {
     const { path, code } = parseRuleError(err);
-    add(path ? `progression.${path}` : 'progression', code);
+    // A slot whose rule does not fit the method is marked at the slot's rule.
+    add(path.startsWith('sessions.') ? path : path ? `progression.${path}` : 'progression', code);
   }
   errors.push(...checkTranslations(d.translations));
 

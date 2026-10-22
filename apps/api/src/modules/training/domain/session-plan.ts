@@ -1,6 +1,8 @@
 import {
   effectiveRule,
+  isWeightRule,
   planExercise,
+  planWeight,
   previousBlockLoad,
   type CyclePosition,
   type PlannedSlotRef,
@@ -82,10 +84,13 @@ export interface SessionPlanInput {
 
 /** Sets/reps of a rule without a 1RM (so the UI can still show "3 × 6–8"). */
 function planShape(rule: ProgressionRule, position: CyclePosition) {
-  const dummy = planExercise(rule, position, {
-    oneRepMax: 100,
-    exercise: { bodyweightLoaded: false },
-  });
+  // A weight rule plans the same every week; its weights per slot come with task 032.
+  const dummy = isWeightRule(rule)
+    ? planWeight(rule, { slotLoad: null, exercise: { bodyweightLoaded: false } })
+    : planExercise(rule, position, {
+        oneRepMax: 100,
+        exercise: { bodyweightLoaded: false },
+      });
   return { sets: dummy.sets, repsMin: dummy.repsMin, repsMax: dummy.repsMax, deload: dummy.deload };
 }
 
@@ -163,13 +168,18 @@ export class SessionPlan {
       const oneRepMax = oneRepMaxes.get(exercise.id) ?? null;
       const canPlan = oneRepMax !== null && (!exercise.bodyweightLoaded || bodyweight !== null);
 
-      const plan = canPlan
-        ? planExercise(rule, position, { oneRepMax, exercise, bodyweight: bodyweight ?? undefined })
-        : null;
+      const plan =
+        canPlan && !isWeightRule(rule)
+          ? planExercise(rule, position, {
+              oneRepMax,
+              exercise,
+              bodyweight: bodyweight ?? undefined,
+            })
+          : null;
       const shape = plan ?? planShape(rule, position);
       const previous = previousOneRepMaxes.get(exercise.id) ?? null;
       const previousLoad =
-        plan && slot.role === 'main'
+        plan && slot.role === 'main' && !isWeightRule(rule)
           ? previousBlockLoad(rule, previous, position, {
               exercise,
               bodyweight: bodyweight ?? undefined,

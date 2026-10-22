@@ -37,8 +37,37 @@ export interface PercentWeeksRule {
   percents: readonly number[];
 }
 
+/**
+ * Double progression (task 031, SPEC programs 3): a rep range; when every planned set reaches the
+ * top of it, the weight goes up a step. The weight is the athlete's, per slot — no 1RM.
+ */
+export interface DoubleRule {
+  type: 'double';
+  sets: number;
+  repsMin: number;
+  repsMax: number;
+}
+
+/** Linear progression (5×5): every session with all sets done adds a step. No 1RM either. */
+export interface LinearRule {
+  type: 'linear';
+  sets: number;
+  reps: number;
+}
+
+/** Rules that plan from the 1RM: a share of it by week or block. */
+export type OneRepMaxRule = RepWaveRule | BlockStepRule | StraightRule | PercentWeeksRule;
+
+/** Rules that plan from the athlete's working weight in the slot (user_slot_loads, task 032). */
+export type WeightRule = DoubleRule | LinearRule;
+
 /** The rules of a programme template (validateRule, the admin editor, the wave). */
-export type ProgressionRule = RepWaveRule | BlockStepRule | StraightRule | PercentWeeksRule;
+export type ProgressionRule = OneRepMaxRule | WeightRule;
+
+export const isWeightRule = (rule: SlotRule): rule is WeightRule =>
+  rule.type === 'double' || rule.type === 'linear';
+export const isOneRepMaxRule = (rule: SlotRule): rule is OneRepMaxRule =>
+  !isWeightRule(rule) && rule.type !== 'free';
 
 /**
  * A slot the athlete added to their own version of the programme (task 014, SPEC notebook P1):
@@ -87,6 +116,25 @@ export interface PlannedExercise {
 
 export const DEFAULT_DELOAD_PERCENT = 0.6;
 
+/** What a weight rule plans: the slot's working weight, or a weight still to be picked. */
+export interface WeightPlan {
+  sets: number;
+  repsMin: number;
+  repsMax: number;
+  deload: false;
+  /** null: no weight yet (first session, or the exercise was replaced) — see pickWeight. */
+  load: { prescribedLoad: number; totalLoad: number } | null;
+  /** "Подбери вес, с которым сделаешь {targetReps} повторений с запасом 1–2". */
+  pickWeight: { targetReps: number } | null;
+}
+
+export interface WeightPlanContext {
+  /** The athlete's working weight in the slot (on the bar / belt); null when there is none. */
+  slotLoad: number | null;
+  exercise: ExerciseLoadProfile;
+  bodyweight?: number;
+}
+
 const at = <T>(list: readonly T[], index: number): T => {
   if (list.length === 0) throw new Error('empty list in progression rule');
   const item = list[((index % list.length) + list.length) % list.length];
@@ -97,18 +145,18 @@ const at = <T>(list: readonly T[], index: number): T => {
 export const loadTargetReps = ([min, max]: RepRange): number => Math.ceil((min + max) / 2);
 
 export function planExercise(
-  rule: ProgressionRule,
+  rule: OneRepMaxRule,
   position: CyclePosition,
   ctx: PlanContext,
 ): PlannedExercise;
 export function planExercise(
-  rule: SlotRule,
+  rule: OneRepMaxRule | FreeRule,
   position: CyclePosition,
   ctx: PlanContext,
 ): PlannedExercise | FreePlan;
 /** The plan of one week: sets, reps and load; a free rule gives the sets only. */
 export function planExercise(
-  rule: SlotRule,
+  rule: OneRepMaxRule | FreeRule,
   position: CyclePosition,
   ctx: PlanContext,
 ): PlannedExercise | FreePlan {
@@ -188,6 +236,27 @@ export function planExercise(
   }
 }
 
+/**
+ * The plan of a weight rule (task 031): the same every week — the slot's working weight, or, with
+ * none, a weight to pick on the first session (SPEC programs 3, "Старт без 1ПМ").
+ */
+export function planWeight(rule: WeightRule, ctx: WeightPlanContext): WeightPlan {
+  const [repsMin, repsMax] =
+    rule.type === 'double' ? [rule.repsMin, rule.repsMax] : [rule.reps, rule.reps];
+  const body = ctx.exercise.bodyweightLoaded ? (ctx.bodyweight ?? 0) : 0;
+  return {
+    sets: rule.sets,
+    repsMin,
+    repsMax,
+    deload: false,
+    load:
+      ctx.slotLoad === null
+        ? null
+        : { prescribedLoad: ctx.slotLoad, totalLoad: ctx.slotLoad + body },
+    pickWeight: ctx.slotLoad === null ? { targetReps: repsMax } : null,
+  };
+}
+
 function firstRange(rule: RepWaveRule): RepRange {
   for (const w of rule.weeks) if ('reps' in w && w.reps && !('deload' in w)) return w.reps;
   return [5, 5];
@@ -195,6 +264,7 @@ function firstRange(rule: RepWaveRule): RepRange {
 
 /** Number of weeks in one block of this rule (null = block length comes from the programme). */
 export function weeksPerBlock(rule: ProgressionRule): number | null {
+  if (isWeightRule(rule)) return null;
   if (rule.type === 'repWave') return rule.weeks.length;
   if (rule.type === 'percentWeeks') return rule.percents.length;
   return null;
@@ -247,7 +317,7 @@ export interface CycleRow extends PlannedExercise, CyclePosition {}
 
 /** Every week of every block planned with the same 1RM — what the rule prescribes over a cycle. */
 export function planCycle(
-  rule: ProgressionRule,
+  rule: OneRepMaxRule,
   shape: { blocks: number; weeksPerBlock: number },
   ctx: PlanContext,
 ): CycleRow[] {
@@ -283,7 +353,7 @@ const workPhase = (index: number): CyclePhase =>
   WORK_PHASES[Math.min(Math.max(index, 0), WORK_PHASES.length - 1)] ?? 'realization';
 
 /** Which phase a week is in. The only place that decides it — the web gets phases from here. */
-function phaseOf(rule: ProgressionRule, { block, week }: CyclePosition): CyclePhase {
+function phaseOf(rule: OneRepMaxRule, { block, week }: CyclePosition): CyclePhase {
   switch (rule.type) {
     case 'repWave': {
       // Deload weeks are deloads; the work weeks go accumulation → intensification → realization.
@@ -309,6 +379,8 @@ export function cycleOutline(
   weeksPerBlock: number,
   blocks: number,
 ): CycleWeek[] {
+  // A weight rule has no wave: the same week again and again (SPEC programs 5).
+  if (isWeightRule(rule)) return [];
   return planCycle(rule, { blocks, weeksPerBlock }, OUTLINE_CONTEXT).map((row) => ({
     phase: phaseOf(rule, row),
     percent: row.load.percent,

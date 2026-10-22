@@ -18,6 +18,8 @@ const MAX = 20;
 const LABEL: Record<ProgressionType, string> = {
   waveReview: 'programForm.progressionWaveReview',
   none: 'programForm.progressionNone',
+  double: 'programForm.progressionDouble',
+  linear: 'programForm.progressionLinear',
 };
 
 interface Props {

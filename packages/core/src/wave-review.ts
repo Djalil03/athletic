@@ -9,7 +9,7 @@ import {
   weeksPerBlock,
   type CyclePosition,
   type PlanContext,
-  type ProgressionRule,
+  type OneRepMaxRule,
 } from './progression';
 import type { ProgressionMethod } from './progression-method';
 
@@ -157,14 +157,14 @@ export type IncrementContext = Omit<PlanContext, 'oneRepMax'> & { block?: number
 const round1 = (v: number) => Math.round(v * 10) / 10;
 
 /** The weeks of one block of the rule (blockStep: the block of the context). */
-function blockPositions(rule: ProgressionRule, block: number): CyclePosition[] {
+function blockPositions(rule: OneRepMaxRule, block: number): CyclePosition[] {
   const weeks = weeksPerBlock(rule) ?? 1;
   return Array.from({ length: weeks }, (_, week) => ({ block, week }));
 }
 
 /** The heaviest non-deload week of the wave: its position and planned total load. */
 export function topWeek(
-  rule: ProgressionRule,
+  rule: OneRepMaxRule,
   oneRepMax: number,
   ctx: IncrementContext,
 ): { position: CyclePosition; totalLoad: number; percent: number } {
@@ -190,7 +190,7 @@ export function topWeek(
  * by less than 0,1 kg — far inside half a step — so the rounded plan is the target.
  */
 export function oneRepMaxForIncrement(
-  rule: ProgressionRule,
+  rule: OneRepMaxRule,
   oneRepMax: number,
   increment: number,
   ctx: IncrementContext,
@@ -202,7 +202,7 @@ export function oneRepMaxForIncrement(
 
 /** The planned weight of the same week at the 1RM before the last increment; null without it. */
 export function previousBlockLoad(
-  rule: ProgressionRule,
+  rule: OneRepMaxRule,
   previousOneRepMax: number | null,
   position: CyclePosition,
   ctx: Omit<PlanContext, 'oneRepMax'>,

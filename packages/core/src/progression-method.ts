@@ -7,6 +7,8 @@
  * - `waveReview` ("Итог волны"): the 1RM stays the same inside a block; after its last session
  *   the app recommends +increment, the athlete confirms.
  * - `none`: the 1RM only changes when there was none (the first session sets it).
+ * - `double` / `linear` (task 031): no 1RM at all — the athlete's working weight per slot moves
+ *   by the double / linear rules of its slots (weight-progression.ts).
  */
 export type ProgressionMethod =
   | {
@@ -14,13 +16,32 @@ export type ProgressionMethod =
       /** kg, ascending, multiples of 1,25 — e.g. [2.5, 5]. */
       increments: number[];
     }
-  | { type: 'none' };
+  | { type: 'none' }
+  | { type: 'double' }
+  | { type: 'linear' };
 
 export type ProgressionMethodType = ProgressionMethod['type'];
 export const PROGRESSION_METHOD_TYPES = [
   'waveReview',
   'none',
+  'double',
+  'linear',
 ] as const satisfies readonly ProgressionMethodType[];
+
+/** The rule a slot of a variant may have under its method; free (an own slot) goes everywhere. */
+const RULE_FOR_METHOD: Record<ProgressionMethodType, (type: string) => boolean> = {
+  waveReview: (t) => t !== 'double' && t !== 'linear',
+  none: (t) => t !== 'double' && t !== 'linear',
+  double: (t) => t === 'double' || t === 'free',
+  linear: (t) => t === 'linear' || t === 'free',
+};
+
+/** A slot as validateProgression sees it: where it is (for the error) and its rules by variant. */
+export interface ProgressionSlot {
+  /** e.g. `sessions.1.exercises.0`. */
+  path: string;
+  rules: Readonly<Record<string, { type: string } | undefined>>;
+}
 
 /** A method per variant of the programme, e.g. `{ strength: waveReview, volume: none }`. */
 export type ProgramProgression = Record<string, ProgressionMethod>;
@@ -75,7 +96,8 @@ export type ProgressionErrorCode =
   | 'empty'
   | 'not_ascending'
   | 'not_positive'
-  | 'not_a_multiple';
+  | 'not_a_multiple'
+  | 'rule_mismatch';
 
 type Obj = Record<string, unknown>;
 const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -86,9 +108,26 @@ const isMultiple = (v: number, step: number) => Math.abs(v / step - Math.round(v
  * `strength:missing_method`, `extra:unknown_variant`, `strength.increments.1:not_a_multiple`.
  * Every variant needs a method and there are no others.
  */
-export function validateProgression(progression: unknown, variants: readonly string[]): string[] {
+export function validateProgression(
+  progression: unknown,
+  variants: readonly string[],
+  /**
+   * With the slots: a double variant takes double slots only, a linear one linear ones, and the
+   * 1RM methods none of them (`<slot path>.rules.<variant>:rule_mismatch`, task 031).
+   */
+  slots: readonly ProgressionSlot[] = [],
+): string[] {
   if (!isObj(progression)) return [':not_an_object'];
   const errors: string[] = [];
+  for (const slot of slots) {
+    for (const [variant, rule] of Object.entries(slot.rules)) {
+      const method = progression[variant];
+      if (!rule || !isObj(method)) continue;
+      const fits = RULE_FOR_METHOD[method.type as ProgressionMethodType] as
+        ((type: string) => boolean) | undefined;
+      if (fits && !fits(rule.type)) errors.push(`${slot.path}.rules.${variant}:rule_mismatch`);
+    }
+  }
   for (const v of variants) {
     if (!(v in progression)) errors.push(`${v}:missing_method`);
   }

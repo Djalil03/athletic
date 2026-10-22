@@ -28,7 +28,7 @@ describe('exerciseHistory (task 025)', () => {
       sets: [set(100, 5)],
     }));
     expect(exerciseHistory(many).points).toHaveLength(30);
-    expect(exerciseHistory(many).points[0].performedOn).toBe('2026-01-06');
+    expect(exerciseHistory(many).points[0]?.performedOn).toBe('2026-01-06');
     const odd = exerciseHistory([{ performedOn: '2026-10-01', sets: [set(0, 25)] }]);
     expect(odd).toMatchObject({ bestOneRepMax: null, points: [] });
     expect(odd.last?.sets).toHaveLength(1);

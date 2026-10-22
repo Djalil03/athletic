@@ -2596,7 +2596,9 @@
             "type": "string",
             "enum": [
               "waveReview",
-              "none"
+              "none",
+              "double",
+              "linear"
             ]
           },
           "increments": {

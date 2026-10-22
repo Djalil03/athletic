@@ -11,6 +11,8 @@ import {
   type OverridableSlot,
   type PlannedSlotRef,
   type ProgramOverrides,
+  type FreeRule,
+  type OneRepMaxRule,
   type ProgressionRule,
 } from './index';
 
@@ -68,7 +70,7 @@ describe('applyOverrides', () => {
     const rule = effectiveRule(dips!, 'strength')!;
     expect(rule.sets).toBe(4);
     const plan = planExercise(
-      rule,
+      rule as OneRepMaxRule,
       { block: 0, week: 0 },
       {
         oneRepMax: 150,
@@ -96,7 +98,7 @@ describe('applyOverrides', () => {
     expect(rule).toEqual({ type: 'free', sets: 3 });
     expect(
       planExercise(
-        rule,
+        rule as FreeRule,
         { block: 0, week: 0 },
         { oneRepMax: 1, exercise: { bodyweightLoaded: false } },
       ),

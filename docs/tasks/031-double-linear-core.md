@@ -1,6 +1,6 @@
 # 031 — Core: двойная и линейная прогрессия
 
-**Статус:** готово к работе
+**Статус:** сделано
 **Связано:** SPEC [`docs/specs/programs.md`](../specs/programs.md), раздел 3 и решения 1–2; дальше — 032, 036
 
 ## Зачем
@@ -38,12 +38,12 @@
 
 ## Критерии приёмки
 
-- [ ] 3×8–12, 40 кг: 12/12/12 → 42,5, `increase`; 12/11/10 → 40, `hold`; дважды подряд 9/8/7 → `rollback` 35
-- [ ] Гантели шаг 2 и 1 по настройке; присед со штангой — 5; подтягивания — 2,5 к отягощению
-- [ ] 5×5: успешная → +2,5 (присед +5), три неудачи → `rollback` −10%
-- [ ] Лишние подходы не мешают росту; недостающий плановый подход = не дошёл до верха
-- [ ] `validateRule` / `validateProgression` ловят `repsMin > repsMax`, `double`-вариант со слотом `repWave`
-- [ ] `pnpm lint && pnpm build && pnpm test` зелёные
+- [x] 3×8–12, 40 кг: 12/12/12 → 42,5, `increase`; 12/11/10 → 40, `hold`; дважды подряд 9/8/7 → `rollback` 35
+- [x] Гантели шаг 2 и 1 по настройке; присед со штангой — 5; подтягивания — 2,5 к отягощению
+- [x] 5×5: успешная → +2,5 (присед +5), три неудачи → `rollback` −10%
+- [x] Лишние подходы не мешают росту; недостающий плановый подход = не дошёл до верха
+- [x] `validateRule` / `validateProgression` ловят `repsMin > repsMax`, `double`-вариант со слотом `repWave`
+- [x] `pnpm lint && pnpm build && pnpm test` зелёные
 
 ## Открытые вопросы
 
@@ -51,4 +51,58 @@
 
 ## Результат
 
-_Заполняет агент после выполнения: что сделано, отклонения от ТЗ и почему, что осталось._
+**Сделано (core):**
+
+- **Правила слота** (`progression.ts`):
+  - `DoubleRule { type: 'double'; sets; repsMin; repsMax }` и `LinearRule { type: 'linear'; sets; reps }`;
+  - `ProgressionRule = OneRepMaxRule | WeightRule`, где `OneRepMaxRule` — прежние `repWave` / `blockStep` / `straight` / `percentWeeks`;
+  - защитники типа `isWeightRule`, `isOneRepMaxRule`.
+- **План весового правила:** `planWeight(rule, { slotLoad, exercise, bodyweight })`:
+  - каждую неделю одно и то же, без разгрузки;
+  - без веса — `load: null`, `pickWeight: { targetReps: repsMax | reps }`;
+  - для турника и брусьев `totalLoad` = вес тела + отягощение.
+  - `weeksPerBlock` для весовых правил — `null`, `cycleOutline` — пусто (волны нет).
+- **Проверки:**
+  - `validateRule`: `1 ≤ repsMin ≤ repsMax ≤ 30`, подходы 1–10 (`WEIGHT_RULE_LIMITS`);
+  - методы `{ type: 'double' }`, `{ type: 'linear' }` в `ProgressionMethod`;
+  - `validateProgression(progression, variants, slots)` отдаёт `<слот>.rules.<вариант>:rule_mismatch`. У `double` / `linear` слоты только своего типа или `free`; у методов 1ПМ — ни одного весового.
+- **`weight-progression.ts`:**
+  - `loadStep` и `DEFAULT_LOAD_STEP_SETTINGS`:
+    - штанга, тренажёр, блок — 2,5;
+    - ноги (`squat` / `hinge` / `single-leg`) на штанге или тренажёре — 5;
+    - гантели и гири — `dumbbellStep`, по умолчанию 2;
+    - с весом тела — 2,5 к отягощению.
+  - `floorToStep`.
+  - `nextDoubleLoad` и `nextLinearLoad` → `{ load, failuresInRow, suggestion, rollbackLoad }`. Пороги — в `DEFAULT_DOUBLE_SETTINGS` (0,9; 2) и `DEFAULT_LINEAR_SETTINGS` (0,9; 3).
+  - Учитываются только плановые подходы: лишние не мешают, недостающий считается как 0 повторений.
+- **Тесты:** `weight-progression.test.ts` (12) — все критерии приёмки.
+
+**Чтобы всё собиралось и было согласовано (API и веб):**
+
+- **API:**
+  - итог волны (`reviewedSlots`, `GetCycleReview`) берёт только правила 1ПМ;
+  - `SessionPlan` для весового правила даёт подходы и повторения без веса;
+  - `OneRepMax.afterSession` при методах `double` / `linear` 1ПМ не трогает;
+  - `program-draft` передаёт слоты в `validateProgression`, ошибка `rule_mismatch` встаёт на правило слота;
+  - `openapi.json` и клиент обновлены: в `ProgressionMethodDto` есть `double` / `linear`.
+- **Редактор программ (`/admin/programs`):**
+  - типы правил «Двойная» (подходы, повторения от–до) и «Линейная» (подходы × повторения), без интенсивности, с подсказкой;
+  - методы «Двойная» и «Линейная»;
+  - превью цикла для весовых правил не строится;
+  - проверка формы ловит `rule_mismatch` (тест в `draft.test.ts`);
+  - строки на трёх языках, kk помечены для вычитки.
+- `pnpm lint && pnpm build && pnpm test` зелёные: core 117, api 125, web 63. `check:design` — 0.
+
+**Отклонения:**
+
+- **План весового правила — отдельная функция `planWeight`, а не `planExercise`.**
+  - У `planExercise` план всегда с весом от 1ПМ (`load.percent`, `belowBodyweight`), а весовому правилу нужен вес слота или «подбери вес».
+  - Отдельный тип не даёт перепутать одно с другим. `planExercise` теперь принимает только правила 1ПМ и свободное.
+- **`nextDoubleLoad` принимает `reps: number[]`, а не `sets: performed[]`:** для решения нужны только повторения подходов по порядку.
+- **Ноги в шаге 5 кг определяются ещё и по основным мышцам** (квадрицепс, бицепс бедра, ягодицы): у импортированных упражнений (024) нет движений.
+- **Текст ошибки `reps_out_of_range` по-прежнему «от 1 до 20»** — это граница для правил 1ПМ; у весовых правил граница 30.
+
+**Осталось:**
+
+- хранение рабочих весов по слотам, подстановка в план и смена после тренировки — 032. До неё у весового слота в плане `needsOneRepMax: true`, и вес подбирается на глаз;
+- интерфейс атлета — 036.

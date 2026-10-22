@@ -10,19 +10,19 @@ import {
   selectReviewedSlots,
   topWeek,
   validateProgression,
-  type ProgressionRule,
+  type OneRepMaxRule,
   type ReviewFacts,
   type ReviewSession,
 } from './index';
 
 const press = { bodyweightLoaded: false };
 const pullUp = { bodyweightLoaded: true, repTolerance: 0.9 };
-const strength: ProgressionRule = {
+const strength: OneRepMaxRule = {
   type: 'repWave',
   sets: 3,
   weeks: [{ reps: [6, 8] }, { reps: [4, 5] }, { reps: [2, 3] }, { deload: true, percent: 0.6 }],
 };
-const legs: ProgressionRule = { type: 'straight', sets: 3, reps: 10 };
+const legs: OneRepMaxRule = { type: 'straight', sets: 3, reps: 10 };
 const wave = { type: 'waveReview' as const, increments: [2.5, 5] };
 
 /** Same seed, same numbers: Mulberry32. */
@@ -220,7 +220,7 @@ describe('collectReviewFacts', () => {
 
 describe('oneRepMaxForIncrement', () => {
   const plannedAt = (
-    rule: ProgressionRule,
+    rule: OneRepMaxRule,
     oneRepMax: number,
     week: number,
     ctx = { exercise: press },

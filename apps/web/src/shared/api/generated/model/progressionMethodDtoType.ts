@@ -12,4 +12,6 @@ export type ProgressionMethodDtoType = typeof ProgressionMethodDtoType[keyof typ
 export const ProgressionMethodDtoType = {
   waveReview: 'waveReview',
   none: 'none',
+  double: 'double',
+  linear: 'linear',
 } as const;

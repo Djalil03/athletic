@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   defaultMethod,
+  defaultRule,
   emptyProgram,
   newSession,
   newSlot,
@@ -72,6 +73,26 @@ describe('progression in the programme draft', () => {
     };
     expect(validateProgramForm(f)['progression.strength.increments.1']).toBe('not_a_multiple');
     expect(validateProgramForm(program())['progression.strength.increments.1']).toBeUndefined();
+  });
+
+  it('a double variant marks a slot with a 1RM rule at that rule (task 031)', () => {
+    const f: ProgramForm = {
+      ...program(),
+      variants: ['mass'],
+      progression: { mass: { type: 'double' } },
+      sessions: [
+        {
+          ...newSession('A'),
+          exercises: [
+            { ...newSlot(['mass'], 'ex-1'), rules: { mass: defaultRule('double') } },
+            newSlot(['mass'], 'ex-2'),
+          ],
+        },
+      ],
+    };
+    const errors = validateProgramForm(f);
+    expect(errors['sessions.0.exercises.1.rules.mass']).toBe('rule_mismatch');
+    expect(errors['sessions.0.exercises.0.rules.mass']).toBeUndefined();
   });
 });
 

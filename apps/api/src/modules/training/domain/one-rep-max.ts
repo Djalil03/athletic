@@ -91,9 +91,12 @@ export const OneRepMax = {
       performed.map((s) => s.reps),
     );
     if (role === 'accessory') return keep(outcome, missedReps);
+    // A weight method (double, linear) has no 1RM to move: the slot's working weight does (032).
     switch (method.type) {
       case 'waveReview':
       case 'none':
+      case 'double':
+      case 'linear':
         return keep(outcome, missedReps);
     }
   },

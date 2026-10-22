@@ -15,6 +15,12 @@ export const RULE_LIMITS = {
   intensity: [0.5, 1.2],
 } as const satisfies Record<string, readonly [number, number]>;
 
+/** Double and linear rules (task 031): a range up to 30 reps, up to 10 sets. */
+export const WEIGHT_RULE_LIMITS = {
+  sets: [1, 10],
+  reps: [1, 30],
+} as const satisfies Record<string, readonly [number, number]>;
+
 export type RuleErrorCode =
   | 'not_an_object'
   | 'unknown_type'
@@ -114,6 +120,20 @@ export function validateRule(rule: unknown): string[] {
       sets(rule.sets);
       reps(rule.reps, 'reps');
       list(rule.percents, 'percents', percent);
+      break;
+    case 'double': {
+      if (!inRange(rule.sets, WEIGHT_RULE_LIMITS.sets, true)) add('sets', 'sets_out_of_range');
+      const min = inRange(rule.repsMin, WEIGHT_RULE_LIMITS.reps, true);
+      const max = inRange(rule.repsMax, WEIGHT_RULE_LIMITS.reps, true);
+      if (!min) add('repsMin', 'reps_out_of_range');
+      if (!max) add('repsMax', 'reps_out_of_range');
+      if (min && max && (rule.repsMin as number) > (rule.repsMax as number))
+        add('repsMax', 'min_greater_than_max');
+      break;
+    }
+    case 'linear':
+      if (!inRange(rule.sets, WEIGHT_RULE_LIMITS.sets, true)) add('sets', 'sets_out_of_range');
+      if (!inRange(rule.reps, WEIGHT_RULE_LIMITS.reps, true)) add('reps', 'reps_out_of_range');
       break;
     default:
       add('type', 'unknown_type');

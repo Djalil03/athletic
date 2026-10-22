@@ -1,13 +1,14 @@
 import {
   collectReviewFacts,
   oneRepMaxForIncrement,
+  isOneRepMaxRule,
   planExercise,
   recommendReview,
   selectReviewedSlots,
   topWeek,
   type ExerciseLoadProfile,
   type ProgressionMethod,
-  type ProgressionRule,
+  type OneRepMaxRule,
   type Readiness,
   type ReviewFacts,
   type ReviewReason,
@@ -77,7 +78,7 @@ export interface ReviewedSlot {
   sessionId: Id;
   /** The exercise done in the slot now (the user's choice for an "of choice" slot). */
   exerciseId: Id;
-  rule: ProgressionRule;
+  rule: OneRepMaxRule;
 }
 
 /**
@@ -98,13 +99,17 @@ export function reviewedSlots(template: ProgramTemplate, userProgram: UserProgra
   return selectReviewedSlots(sessions, {
     isMain: ({ slot }) => slot.role === 'main',
     hasModifiers: ({ slot }) => slot.modifiers !== null,
-    hasRule: ({ slot }) => slot.rules[variant] !== undefined,
+    // Only a 1RM rule has a wave to review (a weight rule never meets waveReview, task 031).
+    hasRule: ({ slot }) => {
+      const rule = slot.rules[variant];
+      return rule !== undefined && isOneRepMaxRule(rule);
+    },
     exercise: ({ slot }) => slot.exerciseId,
   }).map(({ slot, sessionId }) => ({
     slot,
     sessionId,
     exerciseId: slot.exerciseId,
-    rule: slot.rules[variant],
+    rule: slot.rules[variant] as OneRepMaxRule,
   }));
 }
 
@@ -230,7 +235,7 @@ export function checkDecisions(
  * last increment.
  */
 export function oneRepMaxAfterDecision(input: {
-  rule: ProgressionRule;
+  rule: OneRepMaxRule;
   oneRepMax: number | null;
   increment: number;
   exercise: ExerciseLoadProfile;
@@ -253,7 +258,7 @@ export function oneRepMaxAfterDecision(input: {
  * weighted lift) to plan from.
  */
 export function previewDecision(input: {
-  rule: ProgressionRule;
+  rule: OneRepMaxRule;
   oneRepMax: number | null;
   increment: number;
   exercise: ExerciseLoadProfile;
