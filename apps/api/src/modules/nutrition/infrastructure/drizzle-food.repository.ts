@@ -14,10 +14,13 @@ import {
 import type { OffProduct } from '../domain/off-product.js';
 import type { FoodRepository, OffSaveCount } from '../domain/ports.js';
 
-type Row = typeof foods.$inferSelect & { translations: (typeof foodTranslations.$inferSelect)[] };
+export type Row = typeof foods.$inferSelect & {
+  translations: (typeof foodTranslations.$inferSelect)[];
+};
 
-const toFood = (r: Row): Food => ({
+export const toFood = (r: Row): Food => ({
   id: r.id,
+  slug: r.slug,
   type: r.type,
   source: r.source,
   ownerId: r.ownerId,

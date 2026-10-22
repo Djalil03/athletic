@@ -7,6 +7,7 @@ import {
 } from '@tanstack/react-router';
 import { isAdmin, sessionStore } from '@/entities/session';
 import { AdminExercisesPage, ExerciseEditPage, ExercisePlaceholder } from '@/pages/admin-exercises';
+import { AdminFoodsPage, FoodEditPage, FoodPlaceholder } from '@/pages/admin-foods';
 import { AdminProgramsPage, ProgramEditPage, ProgramPlaceholder } from '@/pages/admin-programs';
 import { AboutPage } from '@/pages/about';
 import { AuthPage } from '@/pages/auth';
@@ -210,6 +211,25 @@ const adminProgram = createRoute({
   },
 });
 
+const adminFoods = createRoute({
+  getParentRoute: () => admin,
+  path: 'foods',
+  component: AdminFoodsPage,
+});
+const adminFoodsIndex = createRoute({
+  getParentRoute: () => adminFoods,
+  path: '/',
+  component: FoodPlaceholder,
+});
+const adminFood = createRoute({
+  getParentRoute: () => adminFoods,
+  path: '$foodId',
+  component: function Food() {
+    const { foodId } = adminFood.useParams();
+    return <FoodEditPage foodId={foodId} />;
+  },
+});
+
 const routeTree = root.addChildren([
   login,
   register,
@@ -236,6 +256,7 @@ const routeTree = root.addChildren([
     adminIndex,
     adminExercises.addChildren([adminExercisesIndex, adminExercise]),
     adminPrograms.addChildren([adminProgramsIndex, adminProgram]),
+    adminFoods.addChildren([adminFoodsIndex, adminFood]),
   ]),
 ]);
 

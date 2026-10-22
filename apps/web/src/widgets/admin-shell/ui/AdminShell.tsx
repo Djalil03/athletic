@@ -37,6 +37,13 @@ export function AdminShell() {
         >
           {t('adminUi.programs')}
         </Link>
+        <Link
+          to="/admin/foods"
+          className={tab}
+          activeProps={{ className: 'bg-surface !text-ink shadow-sm' }}
+        >
+          {t('adminUi.foods')}
+        </Link>
       </nav>
       <main className="flex flex-1 flex-col">
         <Outlet />

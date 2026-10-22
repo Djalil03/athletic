@@ -94,8 +94,9 @@ export function toFoodView(f: Food, userId: Id, locale: Locale, recent = false):
 }
 
 /** The cursor is opaque to clients: base64url of the offset into the ranked list. */
-const encode = (offset: number) => Buffer.from(JSON.stringify({ o: offset })).toString('base64url');
-function decode(cursor: string): number {
+export const encode = (offset: number) =>
+  Buffer.from(JSON.stringify({ o: offset })).toString('base64url');
+export function decode(cursor: string): number {
   try {
     const { o } = JSON.parse(Buffer.from(cursor, 'base64url').toString('utf8')) as { o: unknown };
     if (typeof o === 'number' && Number.isInteger(o) && o >= 0) return o;

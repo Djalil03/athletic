@@ -11,6 +11,7 @@ import type { Food } from './food.js';
 
 const manty: Food = {
   id: 'f1',
+  slug: 'manty',
   type: 'dish',
   source: 'athletic',
   ownerId: null,

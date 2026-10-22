@@ -139,3 +139,19 @@ export class CopySameDayError extends DomainError {
     super('copy_same_day');
   }
 }
+
+/** The diary points at it: it can only be hidden (task 045). details: { entries }. */
+export class FoodInUseError extends DomainError {
+  readonly kind = 'conflict';
+  constructor(entries: number) {
+    super('food_in_use', { entries });
+  }
+}
+
+/** Only an athlete's own food goes into the shared base (task 045). */
+export class NotAUserFoodError extends DomainError {
+  readonly kind = 'conflict';
+  constructor() {
+    super('not_a_user_food');
+  }
+}

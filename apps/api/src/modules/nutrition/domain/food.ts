@@ -18,6 +18,8 @@ export interface FoodTranslation {
 /** A product or a dish (task 040, SPEC nutrition 6): per 100 g, with household measures. */
 export interface Food {
   id: Id;
+  /** Our own base: what the seed knows it by; null for the rest. */
+  slug: string | null;
   type: FoodType;
   source: FoodSource;
   /** source = user: seen by its author only. */

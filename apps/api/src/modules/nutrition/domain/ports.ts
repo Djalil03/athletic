@@ -1,6 +1,7 @@
 import type { Locale, Nutrients } from '@athletic/core';
 import type { Id } from '../../../shared/kernel/index.js';
-import type { Food, FoodSearch, OwnFoodInput } from './food.js';
+import type { AdminFoodFilter, AdminFoodInput } from './admin-food.js';
+import type { Food, FoodSearch, FoodTranslation, OwnFoodInput } from './food.js';
 import type { FoodEntry, Meal, MealsPlan } from './diary.js';
 import type { OffProduct } from './off-product.js';
 import type { BodyWeight, NutritionProfile } from './nutrition-profile.js';
@@ -53,6 +54,22 @@ export interface OffSaveCount {
   kept: number;
 }
 
+/** The foods as the admin area sees them (task 045): every source, hidden ones too. */
+export interface AdminFoodRepository {
+  list(filter: AdminFoodFilter): Promise<{ foods: Food[]; more: boolean; total: number }>;
+  find(id: Id): Promise<Food | null>;
+  /** A food of our own base (source athletic). */
+  create(input: AdminFoodInput): Promise<Id>;
+  /** Everything replaced; the edit time keeps it from the next Open Food Facts import. */
+  replace(id: Id, input: AdminFoodInput): Promise<void>;
+  setTranslation(id: Id, translation: FoodTranslation): Promise<void>;
+  delete(id: Id): Promise<void>;
+  /** An athlete's own food becomes one of our base; its names wait for the read-through. */
+  publish(id: Id): Promise<void>;
+  /** Diary entries (anyone's) pointing at it. */
+  entries(id: Id): Promise<number>;
+}
+
 /** The food diary (task 042): the athlete's meals and entries. */
 export interface DiaryRepository {
   /** The athlete's meals in order, hidden ones too; the defaults are made on the first call. */
@@ -93,3 +110,4 @@ export const BODY_WEIGHT_READER = Symbol('BodyWeightReader');
 export const FOOD_REPOSITORY = Symbol('FoodRepository');
 export const OPEN_FOOD_FACTS_API = Symbol('OpenFoodFactsApi');
 export const DIARY_REPOSITORY = Symbol('DiaryRepository');
+export const ADMIN_FOOD_REPOSITORY = Symbol('AdminFoodRepository');
