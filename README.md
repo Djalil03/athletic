@@ -29,6 +29,7 @@ pnpm db:up                       # Postgres в Docker, ждёт готовнос
 copy apps\api\.env.example apps\api\.env      # macOS/Linux: cp apps/api/.env.example apps/api/.env
 pnpm db:migrate                  # создать таблицы
 pnpm db:seed                     # упражнения + программа «Стритлифтинг»
+pnpm --filter @athletic/api db:import:exercises   # каталог ~880 упражнений с картинками (после сида; можно повторять)
 pnpm dev                         # API :3000 и веб :5173 вместе
 ```
 
@@ -55,18 +56,19 @@ pnpm --filter @athletic/api user:role you@example.com admin   # вернуть �
 
 ## Команды
 
-| Команда                                       | Что делает                                                                            |
-| --------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `pnpm dev`                                    | API (пересборка на лету) + веб + core в watch-режиме                                  |
-| `pnpm build`                                  | Сборка всего                                                                          |
-| `pnpm test`                                   | Тесты core и e2e-тесты API (нужна мигрированная и засиженная БД)                      |
-| `pnpm lint`                                   | ESLint 9 по всем пакетам (typescript-eslint с типами, react-hooks) + steiger для веба |
-| `pnpm format` / `pnpm format:check`           | Prettier: исправить / только проверить (так делает CI)                                |
-| `pnpm db:migrate` / `pnpm db:seed`            | Миграции / стартовые данные (сид добавляет только недостающее, правки админки целы)   |
-| `pnpm api:client`                             | После изменений в API: заново собрать `openapi.json` и типизированный клиент для веба |
-| `pnpm --filter @athletic/api db:generate`     | После изменения `apps/api/src/shared/db/schema.ts`: создать новую миграцию            |
-| `pnpm --filter @athletic/api user:role`       | Назначить роль: `<email> admin` или `<email> user`                                    |
-| `pnpm --filter @athletic/api db:seed:history` | Dev: пересоздать историю тренировок пользователя (`<email> [n]`)                      |
+| Команда                                           | Что делает                                                                                                                                                  |
+| ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm dev`                                        | API (пересборка на лету) + веб + core в watch-режиме                                                                                                        |
+| `pnpm build`                                      | Сборка всего                                                                                                                                                |
+| `pnpm test`                                       | Тесты core и e2e-тесты API (нужна мигрированная и засиженная БД)                                                                                            |
+| `pnpm lint`                                       | ESLint 9 по всем пакетам (typescript-eslint с типами, react-hooks) + steiger для веба                                                                       |
+| `pnpm format` / `pnpm format:check`               | Prettier: исправить / только проверить (так делает CI)                                                                                                      |
+| `pnpm db:migrate` / `pnpm db:seed`                | Миграции / стартовые данные (сид добавляет только недостающее, правки админки целы)                                                                         |
+| `pnpm --filter @athletic/api db:import:exercises` | Каталог free-exercise-db: после `db:seed` и после обновления переводов; повтор ничего не меняет, правки админки не трогает, картинки — в `apps/api/storage` |
+| `pnpm api:client`                                 | После изменений в API: заново собрать `openapi.json` и типизированный клиент для веба                                                                       |
+| `pnpm --filter @athletic/api db:generate`         | После изменения `apps/api/src/shared/db/schema.ts`: создать новую миграцию                                                                                  |
+| `pnpm --filter @athletic/api user:role`           | Назначить роль: `<email> admin` или `<email> user`                                                                                                          |
+| `pnpm --filter @athletic/api db:seed:history`     | Dev: пересоздать историю тренировок пользователя (`<email> [n]`)                                                                                            |
 
 ## Как устроено планирование
 

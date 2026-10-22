@@ -333,7 +333,8 @@ describe.skipIf(!hasDb)('notebook: the workout as it was done', () => {
     expect(ru.body.map((e: { slug: string }) => e.slug)).toContain('weighted-pull-up');
     const en = await http
       .get('/api/exercises')
-      .query({ query: 'pull' })
+      // 'pull' alone matches more than a page of the imported catalogue (task 024).
+      .query({ query: 'weighted pull' })
       .set({ ...auth, 'accept-language': 'en' })
       .expect(200);
     expect(en.body.map((e: { slug: string }) => e.slug)).toContain('weighted-pull-up');

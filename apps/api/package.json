@@ -12,6 +12,7 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsc -p tsconfig.build.json && node --env-file-if-exists=.env dist/shared/db/migrate.js",
     "db:seed": "tsc -p tsconfig.build.json && node --env-file-if-exists=.env dist/shared/db/seed/index.js",
+    "db:import:exercises": "tsc -p tsconfig.build.json && node --env-file-if-exists=.env dist/shared/db/import-exercises.js",
     "db:seed:history": "tsc -p tsconfig.build.json && node --env-file-if-exists=.env dist/scripts/seed-history.js",
     "user:role": "tsc -p tsconfig.build.json && node --env-file-if-exists=.env dist/scripts/set-role.js",
     "openapi": "tsc -p tsconfig.build.json && node dist/openapi.js",
@@ -29,9 +30,11 @@
     "drizzle-orm": "^0.45.4",
     "pg": "^8.23.1",
     "reflect-metadata": "^0.2.2",
-    "rxjs": "^7.8.2"
+    "rxjs": "^7.8.2",
+    "sharp": "^0.35.5"
   },
   "devDependencies": {
+    "@swc/core": "^1.16.18",
     "@types/express": "^5.0.6",
     "@types/node": "^22.15.0",
     "@types/pg": "^8.23.1",
@@ -40,7 +43,6 @@
     "supertest": "^7.3.1",
     "typescript": "~5.9.3",
     "unplugin-swc": "^2.0.0",
-    "@swc/core": "^1.16.18",
     "vitest": "^3.2.7"
   }
 }

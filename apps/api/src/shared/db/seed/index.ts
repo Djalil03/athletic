@@ -43,13 +43,15 @@ for (const e of SEED_EXERCISES) {
       columns: { id: true },
     }))!;
   ids.set(e.slug, row.id);
-  for (const [locale, name] of [
-    ['ru', e.ru],
-    ['en', e.en],
+  // A language already there (edited in the admin area) is left as it is.
+  for (const [locale, name, status] of [
+    ['ru', e.ru, 'reviewed'],
+    ['en', e.en, 'reviewed'],
+    ['kk', e.kk, 'machine'],
   ] as const) {
     await db
       .insert(exerciseTranslations)
-      .values({ exerciseId: row.id, locale, name })
+      .values({ exerciseId: row.id, locale, name, status })
       .onConflictDoNothing();
   }
 }

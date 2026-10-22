@@ -7,3 +7,6 @@ coverage
 *.tsbuildinfo
 
 storybook-static
+
+# Exercise images from the catalogue import (task 024): downloaded, never committed
+apps/api/storage

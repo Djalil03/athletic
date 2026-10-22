@@ -2,6 +2,7 @@
 // generate their typed clients from this file.
 import { writeFileSync } from 'node:fs';
 import { buildOpenApi, createApp } from './app.js';
+import { mediaDir } from './shared/config/config.js';
 
 const app = await createApp({
   databaseUrl: process.env.DATABASE_URL ?? 'postgres://unused@localhost/unused',
@@ -11,6 +12,7 @@ const app = await createApp({
   refreshTtlSeconds: 2592000,
   port: 0,
   webOrigin: [],
+  mediaDir: mediaDir(),
 });
 const doc = buildOpenApi(app);
 writeFileSync('openapi.json', JSON.stringify(doc, null, 2) + '\n');

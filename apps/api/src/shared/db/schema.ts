@@ -183,6 +183,10 @@ export const exercises = pgTable('exercises', {
   hidden: boolean().notNull().default(false),
   /** A user's own exercise (task 028); null = the shared catalogue. */
   ownerId: uuid().references(() => users.id, { onDelete: 'cascade' }),
+  /** Last written by the import (task 024); null = never imported. */
+  importedAt: timestamp({ withTimezone: true }),
+  /** Last written by anyone: an admin edit after importedAt is not overwritten by the import. */
+  updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   createdAt: createdAt(),
 });
 

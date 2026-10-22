@@ -20,6 +20,6 @@ export default defineConfig({
   server: {
     port: 5173,
     // The API runs on :3000; same-origin /api in dev avoids CORS hassle.
-    proxy: { '/api': 'http://localhost:3000' },
+    proxy: { '/api': 'http://localhost:3000', '/media': 'http://localhost:3000' },
   },
 });

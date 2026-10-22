@@ -58,7 +58,7 @@
   - `users.gym_equipment text[] null`;
   - расширение `pg_trgm` и два GIN-индекса `gin_trgm_ops`: по названию и по синонимам;
   - упражнения с `owner_id` получают `source = user`.
-  На dev-базе все 22 упражнения — `strength` / `athletic`, все 46 переводов — `reviewed`.
+    На dev-базе все 22 упражнения — `strength` / `athletic`, все 46 переводов — `reviewed`.
 - **Админ-API (`/admin/exercises`):**
   - принимает `category`, `level`, `mechanic`, `force`, `images`, `hidden`, а у перевода — `aliases` и `status`;
   - отдаёт ещё и `source`, `sourceRef`;
@@ -73,7 +73,7 @@
 **План поиска** (`EXPLAIN`):
 
 - На текущих 46 строках планировщик выбирает seq scan.
-- С `enable_seqscan = off` видно, что оба индекса подходят. План повторю на ~900 упражнениях после импорта (024).
+- С `enable_seqscan = off` видно, что оба индекса подходят. После импорта (024), на 2652 строках переводов, планировщик выбирает оба индекса сам: 0,7 мс.
 
 ```
 Bitmap Heap Scan on exercise_translations

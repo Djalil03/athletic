@@ -123,7 +123,11 @@ export class DrizzleExerciseRepository implements ExerciseRepository {
   async replace(id: Id, draft: Omit<ExerciseDraft, 'slug'>): Promise<void> {
     await this.db.transaction(async (tx) => {
       const { translations, ...fields } = draft;
-      await tx.update(exercises).set(fields).where(eq(exercises.id, id));
+      // updatedAt past importedAt: the import leaves this exercise as the admin made it (024).
+      await tx
+        .update(exercises)
+        .set({ ...fields, updatedAt: new Date() })
+        .where(eq(exercises.id, id));
       await tx.delete(exerciseTranslations).where(eq(exerciseTranslations.exerciseId, id));
       const rows = cleanTranslations(translations);
       if (rows.length)

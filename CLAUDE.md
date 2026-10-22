@@ -74,6 +74,7 @@ pnpm install
 pnpm db:up            # Postgres в Docker
 pnpm db:migrate       # применить миграции
 pnpm db:seed          # упражнения + «Стритлифтинг»: только недостающее, правки из админки не трогает
+pnpm --filter @athletic/api db:import:exercises   # каталог free-exercise-db (024): после db:seed; повтор — 0 изменений; картинки в apps/api/storage
 pnpm --filter @athletic/api db:seed:history <email> [n]   # dev: n тренировок назад от сегодня через настоящие use cases
 pnpm dev              # API :3000 (+ /api/docs) и веб :5173 (прокси /api)
 pnpm lint && pnpm build && pnpm test   # обязательно перед тем, как считать задачу сделанной

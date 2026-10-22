@@ -1,8 +1,8 @@
 import type { Equipment, Movement, Muscle } from '@athletic/core';
 
 /**
- * Starter exercise library. Kazakh names are left empty on purpose — the API falls back to
- * Russian until they are filled in the admin panel.
+ * Starter exercise library. Kazakh names are drafts (task 024): the seed writes them as machine
+ * translations, only where an exercise has no Kazakh name yet.
  *
  * repTolerance values are first guesses (pull-ups tolerate high reps worse than dips, dips worse
  * than presses) and must be calibrated from real logs.
@@ -11,6 +11,8 @@ export interface SeedExercise {
   slug: string;
   ru: string;
   en: string;
+  /** Draft, read through in the admin area (task 029). */
+  kk: string;
   equipment: Equipment[];
   primary: Muscle[];
   secondary?: Muscle[];
@@ -25,6 +27,7 @@ export const SEED_EXERCISES: SeedExercise[] = [
     slug: 'weighted-pull-up',
     ru: 'Подтягивания с отягощением',
     en: 'Weighted pull-up',
+    kk: 'Салмақпен турникте тартылу', // вычитка
     equipment: ['pull-up-bar', 'dip-belt'],
     primary: ['lats'],
     secondary: ['biceps', 'brachioradialis', 'forearm-flexors'],
@@ -36,6 +39,7 @@ export const SEED_EXERCISES: SeedExercise[] = [
     slug: 'weighted-dip',
     ru: 'Отжимания на брусьях с отягощением',
     en: 'Weighted dip',
+    kk: 'Салмақпен брусьяда итерілу', // вычитка
     equipment: ['dip-bars', 'dip-belt'],
     primary: ['chest', 'triceps'],
     secondary: ['front-delts'],
@@ -47,6 +51,7 @@ export const SEED_EXERCISES: SeedExercise[] = [
     slug: 'bench-press',
     ru: 'Жим штанги лёжа',
     en: 'Bench press',
+    kk: 'Жатып штанга жимі', // вычитка
     equipment: ['barbell', 'bench'],
     primary: ['chest'],
     secondary: ['triceps', 'front-delts'],
@@ -57,6 +62,7 @@ export const SEED_EXERCISES: SeedExercise[] = [
     slug: 'back-squat',
     ru: 'Приседания со штангой',
     en: 'Back squat',
+    kk: 'Штангамен отырып-тұру', // вычитка
     equipment: ['barbell', 'rack'],
     primary: ['quads', 'glutes'],
     secondary: ['hamstrings', 'core'],
@@ -66,6 +72,7 @@ export const SEED_EXERCISES: SeedExercise[] = [
     slug: 'leg-press',
     ru: 'Жим ногами в тренажёре',
     en: 'Leg press',
+    kk: 'Тренажёрде аяқпен жим', // вычитка
     equipment: ['machine'],
     primary: ['quads', 'glutes'],
     movements: ['squat'],
@@ -74,6 +81,7 @@ export const SEED_EXERCISES: SeedExercise[] = [
     slug: 'bulgarian-split-squat',
     ru: 'Присед на одной ноге с отягощением',
     en: 'Bulgarian split squat',
+    kk: 'Салмақпен бір аяқпен отырып-тұру', // вычитка
     equipment: ['dumbbells', 'bench'],
     primary: ['quads', 'glutes'],
     secondary: ['hamstrings'],
@@ -83,6 +91,7 @@ export const SEED_EXERCISES: SeedExercise[] = [
     slug: 'walking-lunge',
     ru: 'Выпады',
     en: 'Walking lunge',
+    kk: 'Адымдау (выпад)', // вычитка
     equipment: ['dumbbells'],
     primary: ['quads', 'glutes'],
     movements: ['single-leg'],
@@ -91,6 +100,7 @@ export const SEED_EXERCISES: SeedExercise[] = [
     slug: 'leg-extension',
     ru: 'Разгибание ног в тренажёре',
     en: 'Leg extension',
+    kk: 'Тренажёрде аяқты жазу', // вычитка
     equipment: ['machine'],
     primary: ['quads'],
     movements: ['knee-extension'],
@@ -99,6 +109,7 @@ export const SEED_EXERCISES: SeedExercise[] = [
     slug: 'leg-curl',
     ru: 'Сгибание ног в тренажёре',
     en: 'Leg curl',
+    kk: 'Тренажёрде аяқты бүгу', // вычитка
     equipment: ['machine'],
     primary: ['hamstrings'],
     movements: ['knee-flexion'],
@@ -107,6 +118,7 @@ export const SEED_EXERCISES: SeedExercise[] = [
     slug: 'standing-calf-raise',
     ru: 'Подъёмы на икры',
     en: 'Standing calf raise',
+    kk: 'Аяқ ұшына көтерілу', // вычитка
     equipment: ['machine'],
     primary: ['calves'],
     movements: ['calf-raise'],
@@ -116,6 +128,7 @@ export const SEED_EXERCISES: SeedExercise[] = [
     slug: 'barbell-curl',
     ru: 'Подъём штанги на бицепс',
     en: 'Barbell curl',
+    kk: 'Штанганы бицепске көтеру', // вычитка
     equipment: ['barbell'],
     primary: ['biceps'],
     secondary: ['brachioradialis'],
@@ -125,6 +138,7 @@ export const SEED_EXERCISES: SeedExercise[] = [
     slug: 'hammer-curl',
     ru: 'Молотковые сгибания',
     en: 'Hammer curl',
+    kk: 'Балғалық бүгу', // вычитка
     equipment: ['dumbbells'],
     primary: ['brachioradialis'],
     secondary: ['biceps'],
@@ -134,6 +148,7 @@ export const SEED_EXERCISES: SeedExercise[] = [
     slug: 'wrist-curl',
     ru: 'Сгибание кисти',
     en: 'Wrist curl',
+    kk: 'Білезікті бүгу', // вычитка
     equipment: ['barbell'],
     primary: ['forearm-flexors'],
     movements: ['wrist-flexion'],
@@ -142,6 +157,7 @@ export const SEED_EXERCISES: SeedExercise[] = [
     slug: 'reverse-wrist-curl',
     ru: 'Разгибание кисти',
     en: 'Reverse wrist curl',
+    kk: 'Білезікті жазу', // вычитка
     equipment: ['barbell'],
     primary: ['forearm-extensors'],
     movements: ['wrist-extension'],
@@ -150,6 +166,7 @@ export const SEED_EXERCISES: SeedExercise[] = [
     slug: 'gripper',
     ru: 'Кистевой эспандер',
     en: 'Hand gripper',
+    kk: 'Қол эспандері', // вычитка
     equipment: ['gripper'],
     primary: ['fingers'],
     movements: ['fingers'],
@@ -158,6 +175,7 @@ export const SEED_EXERCISES: SeedExercise[] = [
     slug: 'cable-side-pressure',
     ru: 'Боковое давление на блоке',
     en: 'Cable side pressure',
+    kk: 'Блокта бүйірлік қысым', // вычитка
     equipment: ['cable', 'handle'],
     primary: ['chest', 'biceps'],
     secondary: ['forearm-flexors'],
@@ -167,6 +185,7 @@ export const SEED_EXERCISES: SeedExercise[] = [
     slug: 'cable-pronation',
     ru: 'Пронация на блоке',
     en: 'Cable pronation',
+    kk: 'Блокта пронация', // вычитка
     equipment: ['cable', 'handle'],
     primary: ['forearm-flexors'],
     movements: ['pronation'],
@@ -175,6 +194,7 @@ export const SEED_EXERCISES: SeedExercise[] = [
     slug: 'cable-supination',
     ru: 'Супинация на блоке',
     en: 'Cable supination',
+    kk: 'Блокта супинация', // вычитка
     equipment: ['cable', 'handle'],
     primary: ['biceps', 'forearm-extensors'],
     movements: ['supination'],
@@ -183,6 +203,7 @@ export const SEED_EXERCISES: SeedExercise[] = [
     slug: 'wrist-radial-deviation',
     ru: 'Отведение кисти (подъём)',
     en: 'Radial deviation (rising)',
+    kk: 'Білезікті әкету (көтеру)', // вычитка
     equipment: ['handle', 'loading-pin'],
     primary: ['brachioradialis', 'forearm-extensors'],
     movements: ['radial-deviation'],
@@ -191,6 +212,7 @@ export const SEED_EXERCISES: SeedExercise[] = [
     slug: 'wrist-ulnar-deviation',
     ru: 'Приведение кисти',
     en: 'Ulnar deviation',
+    kk: 'Білезікті әкелу', // вычитка
     equipment: ['handle', 'loading-pin'],
     primary: ['forearm-flexors'],
     movements: ['ulnar-deviation'],
