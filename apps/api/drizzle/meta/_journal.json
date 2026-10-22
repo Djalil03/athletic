@@ -85,6 +85,13 @@
       "when": 1792657919496,
       "tag": "0011_review_priority",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1792661082955,
+      "tag": "0012_slot_loads",
+      "breakpoints": true
     }
   ]
 }

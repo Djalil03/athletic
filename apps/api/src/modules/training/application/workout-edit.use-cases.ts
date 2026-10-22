@@ -1,7 +1,12 @@
 import { totalLoadOf, type Locale } from '@athletic/core';
 import { Inject, Injectable } from '@nestjs/common';
 import type { Id } from '../../../shared/kernel/index.js';
-import { CATALOG_READER, type CatalogReader } from '../domain/catalog-reader.port.js';
+import { ATHLETE_SETTINGS, type AthleteSettings } from '../domain/athlete-settings.port.js';
+import {
+  CATALOG_READER,
+  type CatalogReader,
+  type ExerciseInfo,
+} from '../domain/catalog-reader.port.js';
 import { UnknownSetError, WorkoutLockedError, WorkoutNotFoundError } from '../domain/errors.js';
 import {
   TRAINING_UNIT_OF_WORK,
@@ -9,6 +14,7 @@ import {
   type TrainingRepositories,
   type TrainingUnitOfWork,
 } from '../domain/repositories.js';
+import { SlotLoads, type SlotLoadChange } from '../domain/slot-load.js';
 import type { UserProgram } from '../domain/user-program.js';
 import { correctedResult, isEditable } from '../domain/workout-edit.js';
 import type { ExerciseResult } from '../domain/workout-log.js';
@@ -49,6 +55,50 @@ export async function editContext(
   };
 }
 
+/**
+ * The double / linear slots this workout last moved (task 032), judged again from the weight it
+ * found with the corrected sets, by place in the workout. A slot moved since (a later workout, a
+ * rollback answered) keeps its weight.
+ */
+async function correctSlotLoads(
+  repos: TrainingRepositories,
+  workout: LoggedWorkout,
+  exercises: ReadonlyMap<Id, ExerciseInfo>,
+  dumbbellStep: number,
+): Promise<Map<number, SlotLoadChange>> {
+  const changes = new Map<number, SlotLoadChange>();
+  if (!workout.userProgramId) return changes;
+  const loads = await repos.slotLoads.forProgram(workout.userProgramId);
+  const running = new Map<Id, SlotLoadChange>();
+  for (const entry of workout.exercises) {
+    const load = entry.slotId ? loads.get(entry.slotId) : undefined;
+    const exercise = exercises.get(entry.exerciseId);
+    if (!load || load.workoutId !== workout.id || !exercise) continue;
+    const earlier = running.get(load.slotId);
+    const change = SlotLoads.afterSession({
+      slotId: load.slotId,
+      rule: load.rule,
+      current: earlier ? earlier.after : load.previous,
+      exercise,
+      sets: entry.sets.map((s) => ({ load: s.load, reps: s.reps })),
+      dumbbellStep,
+    });
+    if (!change) continue;
+    running.set(load.slotId, { ...change, before: earlier ? earlier.before : load.previous });
+    changes.set(entry.position, change);
+  }
+  for (const c of running.values()) {
+    await repos.slotLoads.save(workout.userProgramId, {
+      ...c.after,
+      slotId: c.slotId,
+      workoutId: workout.id,
+      previous: c.before,
+      rule: c.rule,
+    });
+  }
+  return changes;
+}
+
 export interface SetCorrection {
   setLogId: Id;
   load: number;
@@ -81,6 +131,7 @@ export class EditWorkout {
   constructor(
     @Inject(TRAINING_UNIT_OF_WORK) private readonly uow: TrainingUnitOfWork,
     @Inject(CATALOG_READER) private readonly catalog: CatalogReader,
+    @Inject(ATHLETE_SETTINGS) private readonly settings: AthleteSettings,
     private readonly clock: Clock,
   ) {}
 
@@ -117,6 +168,12 @@ export class EditWorkout {
       await repos.workouts.updateSets(changed);
       if (input.notes !== undefined) await repos.workouts.updateNotes(workout.id, input.notes);
 
+      const loads = await correctSlotLoads(
+        repos,
+        workout,
+        exercises,
+        await this.settings.dumbbellStep(userId),
+      );
       const points = await repos.oneRepMaxes.pointsOfWorkout(userId, workout.id);
       const results: ExerciseResult[] = [];
       for (const stored of workout.results) {
@@ -130,12 +187,16 @@ export class EditWorkout {
           repsMin: entry.sets[0]?.plannedRepsMin ?? null,
         };
         const point = points.find((p) => p.exerciseId === stored.exerciseId);
-        const next = correctedResult(
-          stored,
-          planned,
-          entry.sets.map((s) => ({ load: s.totalLoad, reps: s.reps })),
-          point !== undefined,
-        );
+        const load = loads.get(stored.position);
+        const next = {
+          ...correctedResult(
+            stored,
+            planned,
+            entry.sets.map((s) => ({ load: s.totalLoad, reps: s.reps })),
+            point !== undefined,
+          ),
+          ...(load && { nextLoad: load.nextLoad, suggestion: load.suggestion }),
+        };
         await repos.workouts.updateResult(workout.id, stored.position, next);
         results.push({ ...stored, ...next });
         if (point && next.oneRepMaxAfter !== null && next.oneRepMaxAfter !== point.value) {
@@ -175,6 +236,22 @@ export class DeleteWorkout {
         if (latest?.id !== point.id) continue; // a later change stands; the point keeps no workout
         await repos.oneRepMaxes.setCurrent(userId, point.exerciseId, previous?.value ?? null);
         await repos.oneRepMaxes.deletePoint(point.id);
+      }
+      // The weights it set in double / linear slots go back to what it found (task 032).
+      if (workout.userProgramId) {
+        for (const load of (await repos.slotLoads.forProgram(workout.userProgramId)).values()) {
+          if (load.workoutId !== workout.id) continue;
+          if (load.previous === null)
+            await repos.slotLoads.delete(workout.userProgramId, load.slotId);
+          else
+            await repos.slotLoads.save(workout.userProgramId, {
+              ...load.previous,
+              slotId: load.slotId,
+              workoutId: null,
+              previous: null,
+              rule: load.rule,
+            });
+        }
       }
       await repos.workouts.delete(workout.id);
 

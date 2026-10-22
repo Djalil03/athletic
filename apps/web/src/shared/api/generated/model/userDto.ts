@@ -20,4 +20,6 @@ export interface UserDto {
      * @nullable
      */
   gymEquipment: UserDtoGymEquipmentItem[] | null;
+  /** Dumbbell / kettlebell weight step, kg per hand (1, 2 or 2,5) */
+  dumbbellStep: number;
 }

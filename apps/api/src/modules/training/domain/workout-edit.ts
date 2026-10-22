@@ -50,6 +50,8 @@ export interface StoredResult {
   missedReps: number;
   oneRepMaxBefore: number | null;
   oneRepMaxAfter: number | null;
+  nextLoad: number | null;
+  suggestion: 'increase' | 'hold' | 'rollback' | null;
 }
 
 /**

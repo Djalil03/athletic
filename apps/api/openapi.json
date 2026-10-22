@@ -1610,6 +1610,51 @@
         ]
       }
     },
+    "/api/me/slot-loads/{slotId}/rollback": {
+      "post": {
+        "operationId": "decideRollback",
+        "parameters": [
+          {
+            "name": "slotId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RollbackDecisionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The slot’s weight after the answer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SlotLoadDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "me"
+        ]
+      }
+    },
     "/api/me/exercises/{exerciseId}/last": {
       "get": {
         "operationId": "getLastTime",
@@ -2171,6 +2216,10 @@
                 "other"
               ]
             }
+          },
+          "dumbbellStep": {
+            "type": "number",
+            "description": "Dumbbell / kettlebell weight step, kg per hand (1, 2 or 2,5)"
           }
         },
         "required": [
@@ -2179,7 +2228,8 @@
           "displayName",
           "locale",
           "role",
-          "gymEquipment"
+          "gymEquipment",
+          "dumbbellStep"
         ]
       },
       "AuthResponseDto": {
@@ -4428,6 +4478,15 @@
                 "other"
               ]
             }
+          },
+          "dumbbellStep": {
+            "type": "number",
+            "enum": [
+              1,
+              2,
+              2.5
+            ],
+            "description": "Dumbbell / kettlebell weight step, kg per hand: the gym’s set of weights"
           }
         }
       },
@@ -4681,6 +4740,17 @@
           "stalled"
         ]
       },
+      "PickWeightDto": {
+        "type": "object",
+        "properties": {
+          "targetReps": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "targetReps"
+        ]
+      },
       "LastSetDto": {
         "type": "object",
         "properties": {
@@ -4808,6 +4878,30 @@
             "type": "number",
             "nullable": true,
             "description": "Main lift: this week at the 1RM before the last increment (the lowering hint); null without one"
+          },
+          "weightRule": {
+            "type": "string",
+            "enum": [
+              "double",
+              "linear"
+            ],
+            "nullable": true,
+            "description": "The slot’s weight grows by its own rule (no 1RM); null — planned from the 1RM"
+          },
+          "pickWeight": {
+            "nullable": true,
+            "description": "A weight slot with no weight for this exercise yet: the athlete picks one",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PickWeightDto"
+              }
+            ]
+          },
+          "pendingRollback": {
+            "type": "number",
+            "nullable": true,
+            "description": "\"Снизить до … кг?\" waiting for an answer (POST /me/slot-loads/:slotId/rollback)"
           },
           "lastTime": {
             "nullable": true,
@@ -4991,6 +5085,21 @@
           "oneRepMaxAfter": {
             "type": "number",
             "nullable": true
+          },
+          "nextLoad": {
+            "type": "number",
+            "nullable": true,
+            "description": "A double / linear slot: the weight of the next session, kg on the bar / belt"
+          },
+          "suggestion": {
+            "type": "string",
+            "enum": [
+              "increase",
+              "hold",
+              "rollback"
+            ],
+            "nullable": true,
+            "description": "rollback: pendingRollback is offered in the plan; the weight waits for the answer"
           }
         },
         "required": [
@@ -5017,6 +5126,46 @@
         "required": [
           "workoutId",
           "results"
+        ]
+      },
+      "RollbackDecisionDto": {
+        "type": "object",
+        "properties": {
+          "accept": {
+            "type": "boolean",
+            "description": "true: go on with the lower weight; false: keep the weight"
+          }
+        },
+        "required": [
+          "accept"
+        ]
+      },
+      "SlotLoadDto": {
+        "type": "object",
+        "properties": {
+          "slotId": {
+            "type": "string"
+          },
+          "exerciseId": {
+            "type": "string"
+          },
+          "load": {
+            "type": "number",
+            "description": "kg on the bar / belt"
+          },
+          "failuresInRow": {
+            "type": "number"
+          },
+          "pendingRollback": {
+            "type": "number",
+            "nullable": true
+          }
+        },
+        "required": [
+          "slotId",
+          "exerciseId",
+          "load",
+          "failuresInRow"
         ]
       },
       "LoggedSetDto": {

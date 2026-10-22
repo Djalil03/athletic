@@ -25,6 +25,7 @@ import { ListOneRepMaxes } from '../../application/list-one-rep-maxes.use-case.j
 import { LogWorkout, type LogWorkoutInput } from '../../application/log-workout.use-case.js';
 import { SetOneRepMaxes } from '../../application/set-one-rep-maxes.use-case.js';
 import { StartProgram } from '../../application/start-program.use-case.js';
+import { DecideRollback } from '../../application/decide-rollback.use-case.js';
 import { DeleteWorkout, EditWorkout } from '../../application/workout-edit.use-cases.js';
 import {
   toAdvanceWeekResultDto,
@@ -43,6 +44,8 @@ import {
   LogWorkoutDto,
   OneRepMaxDto,
   OneRepMaxInputDto,
+  RollbackDecisionDto,
+  SlotLoadDto,
   StartProgramDto,
   TodayDto,
   UserProgramDto,
@@ -66,6 +69,7 @@ export class TrainingController {
     private readonly lastTime: GetLastTime,
     private readonly editWorkout: EditWorkout,
     private readonly removeWorkout: DeleteWorkout,
+    private readonly rollback: DecideRollback,
   ) {}
 
   @Post('body-metrics')
@@ -174,6 +178,24 @@ export class TrainingController {
     @Param('workoutId', ParseUUIDPipe) workoutId: string,
   ): Promise<void> {
     return this.removeWorkout.execute(user.id, workoutId);
+  }
+
+  @Post('slot-loads/:slotId/rollback')
+  @HttpCode(200)
+  @ApiOkResponse({ type: SlotLoadDto, description: 'The slot’s weight after the answer' })
+  async decideRollback(
+    @CurrentUser() user: AuthUser,
+    @Param('slotId', ParseUUIDPipe) slotId: string,
+    @Body() dto: RollbackDecisionDto,
+  ): Promise<SlotLoadDto> {
+    const load = await this.rollback.execute(user.id, slotId, dto.accept);
+    return {
+      slotId: load.slotId,
+      exerciseId: load.exerciseId,
+      load: load.load,
+      failuresInRow: load.failuresInRow,
+      pendingRollback: load.pendingRollback,
+    };
   }
 
   @Get('exercises/:exerciseId/last')

@@ -18,6 +18,9 @@ export interface LoadStepSettings {
   bodyweight: number;
 }
 
+/** The dumbbell steps the athlete can pick in the profile (task 032), kg per hand. */
+export const DUMBBELL_STEPS = [1, 2, 2.5] as const;
+
 export const DEFAULT_LOAD_STEP_SETTINGS: LoadStepSettings = {
   barbell: 2.5,
   legs: 5,

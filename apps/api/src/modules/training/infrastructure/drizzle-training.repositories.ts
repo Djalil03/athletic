@@ -26,6 +26,7 @@ import type {
   LoggedWorkout,
   RecordedWorkout,
   SessionSkipRepository,
+  SlotLoadRepository,
   TrainingRepositories,
   TrainingUnitOfWork,
   UserProgramRepository,
@@ -34,6 +35,7 @@ import type {
 import { UserProgram, type NewUserProgram } from '../domain/user-program.js';
 import type { WorkoutLog } from '../domain/workout-log.js';
 import { DrizzleCycleReviewRepository } from './drizzle-cycle-review.repository.js';
+import { DrizzleSlotLoadRepository } from './drizzle-slot-load.repository.js';
 
 const toUserProgram = (row: typeof userPrograms.$inferSelect): UserProgram =>
   UserProgram.restore({
@@ -385,6 +387,8 @@ class DrizzleWorkoutRepository implements WorkoutRepository {
         missedReps: r.missedReps,
         oneRepMaxBefore: r.oneRepMaxBefore,
         oneRepMaxAfter: r.oneRepMaxAfter,
+        nextLoad: r.nextLoad,
+        suggestion: r.suggestion,
       })),
       plannedSlots: w.plannedSlots,
       exercises,
@@ -434,6 +438,8 @@ class DrizzleWorkoutRepository implements WorkoutRepository {
       missedReps: number;
       oneRepMaxBefore: number | null;
       oneRepMaxAfter: number | null;
+      nextLoad: number | null;
+      suggestion: 'increase' | 'hold' | 'rollback' | null;
     },
   ): Promise<void> {
     await this.db
@@ -486,6 +492,8 @@ class DrizzleWorkoutRepository implements WorkoutRepository {
         missedReps: r.missedReps,
         oneRepMaxBefore: r.oneRepMaxBefore,
         oneRepMaxAfter: r.oneRepMaxAfter,
+        nextLoad: r.nextLoad,
+        suggestion: r.suggestion,
       })),
     };
   }
@@ -524,6 +532,7 @@ class DrizzleTrainingRepositories implements TrainingRepositories {
   readonly workouts: WorkoutRepository;
   readonly reviews: CycleReviewRepository;
   readonly skips: SessionSkipRepository;
+  readonly slotLoads: SlotLoadRepository;
 
   constructor(db: DbOrTx) {
     this.userPrograms = new DrizzleUserProgramRepository(db);
@@ -532,6 +541,7 @@ class DrizzleTrainingRepositories implements TrainingRepositories {
     this.workouts = new DrizzleWorkoutRepository(db);
     this.reviews = new DrizzleCycleReviewRepository(db);
     this.skips = new DrizzleSessionSkipRepository(db);
+    this.slotLoads = new DrizzleSlotLoadRepository(db);
   }
 }
 

@@ -1,4 +1,5 @@
 import {
+  DEFAULT_LOAD_STEP_SETTINGS,
   effectiveRule,
   isWeightRule,
   planExercise,
@@ -6,8 +7,10 @@ import {
   previousBlockLoad,
   type CyclePosition,
   type PlannedSlotRef,
+  type OneRepMaxRule,
   type ProgressionMethod,
   type ProgressionRule,
+  type WeightRule,
 } from '@athletic/core';
 import type { Id } from '../../../shared/kernel/index.js';
 import type {
@@ -18,6 +21,7 @@ import type {
 } from './catalog-reader.port.js';
 import { NoRuleError } from './errors.js';
 import type { LastTime } from './repositories.js';
+import { SlotLoads, type SlotLoadState } from './slot-load.js';
 import type { UserProgram } from './user-program.js';
 
 /** One slot of a template session in the plan (field order = the API response). */
@@ -48,6 +52,12 @@ export interface PlannedTemplateSlot {
    * lowering hint offers after a clear miss (task 010, SPEC R11); null without an increment.
    */
   previousLoad: number | null;
+  /** The slot's weight grows by its own rule (task 032): double or linear; null — from the 1RM. */
+  weightRule: WeightRule['type'] | null;
+  /** A weight slot without a weight for this exercise: pick one for this many reps. */
+  pickWeight: { targetReps: number } | null;
+  /** "Снизить до … кг?" waiting for the athlete (POST /me/slot-loads/:slotId/rollback). */
+  pendingRollback: number | null;
   /** "В прошлый раз": the sets of the last workout (any kind) with this exercise (task 016). */
   lastTime: LastTime | null;
 }
@@ -80,17 +90,18 @@ export interface SessionPlanInput {
   previousOneRepMaxes?: ReadonlyMap<Id, number>;
   /** "В прошлый раз" per exercise. */
   lastTimes?: ReadonlyMap<Id, LastTime>;
+  /** Working weights of double / linear slots, by slot id (task 032). */
+  slotLoads?: ReadonlyMap<Id, SlotLoadState>;
+  /** The athlete's dumbbell step, kg (task 032). */
+  dumbbellStep?: number;
 }
 
 /** Sets/reps of a rule without a 1RM (so the UI can still show "3 × 6–8"). */
-function planShape(rule: ProgressionRule, position: CyclePosition) {
-  // A weight rule plans the same every week; its weights per slot come with task 032.
-  const dummy = isWeightRule(rule)
-    ? planWeight(rule, { slotLoad: null, exercise: { bodyweightLoaded: false } })
-    : planExercise(rule, position, {
-        oneRepMax: 100,
-        exercise: { bodyweightLoaded: false },
-      });
+function planShape(rule: OneRepMaxRule, position: CyclePosition) {
+  const dummy = planExercise(rule, position, {
+    oneRepMax: 100,
+    exercise: { bodyweightLoaded: false },
+  });
   return { sets: dummy.sets, repsMin: dummy.repsMin, repsMax: dummy.repsMax, deload: dummy.deload };
 }
 
@@ -107,6 +118,10 @@ export class SessionPlan {
     /** The 1RMs the plan was made from — the "before" values of a workout. */
     readonly oneRepMaxes: ReadonlyMap<Id, number>,
     readonly method: ProgressionMethod,
+    /** Weight rules by slot and the weights they planned from — what a workout moves. */
+    readonly weightRules: ReadonlyMap<Id, WeightRule>,
+    readonly slotLoads: ReadonlyMap<Id, SlotLoadState>,
+    readonly dumbbellStep: number,
   ) {}
 
   /** Exercises the plan needs: every slot's default, its exercise as the athlete does it, alternatives. */
@@ -128,7 +143,10 @@ export class SessionPlan {
     method,
     previousOneRepMaxes = new Map(),
     lastTimes = new Map(),
+    slotLoads = new Map(),
+    dumbbellStep = DEFAULT_LOAD_STEP_SETTINGS.dumbbellStep,
   }: SessionPlanInput): SessionPlan {
+    const weightRules = new Map<Id, WeightRule>();
     const position = userProgram.position;
     const defaults = new Map(session.exercises.map((s) => [s.id, s.exerciseId]));
     const planned: PlannedSlot[] = [];
@@ -156,6 +174,9 @@ export class SessionPlan {
           belowBodyweight: false,
           oneRepMax: oneRepMaxes.get(exercise.id) ?? null,
           previousLoad: null,
+          weightRule: null,
+          pickWeight: null,
+          pendingRollback: null,
           lastTime: lastTimes.get(exercise.id) ?? null,
         });
         continue;
@@ -166,29 +187,9 @@ export class SessionPlan {
         ProgressionRule | undefined;
       if (!rule) throw new NoRuleError(slot.id);
       const oneRepMax = oneRepMaxes.get(exercise.id) ?? null;
-      const canPlan = oneRepMax !== null && (!exercise.bodyweightLoaded || bodyweight !== null);
-
-      const plan =
-        canPlan && !isWeightRule(rule)
-          ? planExercise(rule, position, {
-              oneRepMax,
-              exercise,
-              bodyweight: bodyweight ?? undefined,
-            })
-          : null;
-      const shape = plan ?? planShape(rule, position);
-      const previous = previousOneRepMaxes.get(exercise.id) ?? null;
-      const previousLoad =
-        plan && slot.role === 'main' && !isWeightRule(rule)
-          ? previousBlockLoad(rule, previous, position, {
-              exercise,
-              bodyweight: bodyweight ?? undefined,
-            })
-          : null;
-
-      planned.push({
+      const common = {
         sessionExerciseId: slot.id,
-        source: 'template',
+        source: 'template' as const,
         exercise,
         alternatives: slot.alternativeIds
           .map((id) => exercises.get(id))
@@ -196,6 +197,54 @@ export class SessionPlan {
         role: slot.role,
         groupId: slot.groupId,
         modifiers: slot.modifiers ?? null,
+      };
+
+      if (isWeightRule(rule)) {
+        // The slot's own weight, if it is for this exercise; else it is picked again (SPEC 8).
+        const load = SlotLoads.usable(slotLoads.get(slot.id), exercise.id);
+        const plan = planWeight(rule, {
+          slotLoad: load?.load ?? null,
+          exercise,
+          bodyweight: bodyweight ?? undefined,
+        });
+        weightRules.set(slot.id, rule);
+        planned.push({
+          ...common,
+          sets: plan.sets,
+          repsMin: plan.repsMin,
+          repsMax: plan.repsMax,
+          deload: false,
+          needsOneRepMax: false,
+          prescribedLoad: plan.load?.prescribedLoad ?? null,
+          totalLoad: plan.load?.totalLoad ?? null,
+          percent: null,
+          belowBodyweight: false,
+          oneRepMax,
+          previousLoad: null,
+          weightRule: rule.type,
+          pickWeight: plan.pickWeight,
+          pendingRollback: load?.pendingRollback ?? null,
+          lastTime: lastTimes.get(exercise.id) ?? null,
+        });
+        continue;
+      }
+
+      const canPlan = oneRepMax !== null && (!exercise.bodyweightLoaded || bodyweight !== null);
+      const plan = canPlan
+        ? planExercise(rule, position, { oneRepMax, exercise, bodyweight: bodyweight ?? undefined })
+        : null;
+      const shape = plan ?? planShape(rule, position);
+      const previous = previousOneRepMaxes.get(exercise.id) ?? null;
+      const previousLoad =
+        plan && slot.role === 'main'
+          ? previousBlockLoad(rule, previous, position, {
+              exercise,
+              bodyweight: bodyweight ?? undefined,
+            })
+          : null;
+
+      planned.push({
+        ...common,
         sets: shape.sets,
         repsMin: shape.repsMin,
         repsMax: shape.repsMax,
@@ -207,10 +256,22 @@ export class SessionPlan {
         belowBodyweight: plan?.load.belowBodyweight ?? false,
         oneRepMax,
         previousLoad,
+        weightRule: null,
+        pickWeight: null,
+        pendingRollback: null,
         lastTime: lastTimes.get(exercise.id) ?? null,
       });
     }
-    return new SessionPlan(session, planned, bodyweight, oneRepMaxes, method);
+    return new SessionPlan(
+      session,
+      planned,
+      bodyweight,
+      oneRepMaxes,
+      method,
+      weightRules,
+      slotLoads,
+      dumbbellStep,
+    );
   }
 
   get sessionId(): Id {

@@ -5,6 +5,7 @@ import {
   ArrayMaxSize,
   IsArray,
   IsDateString,
+  IsBoolean,
   IsIn,
   IsInt,
   IsNumber,
@@ -246,6 +247,11 @@ export class LastTimeDto {
   @ApiProperty({ type: [LastSetDto] }) sets: LastSetDto[];
 }
 
+/** A weight slot without a weight for its exercise: "Подбери вес на {targetReps} повторений". */
+export class PickWeightDto {
+  @ApiProperty() targetReps: number;
+}
+
 export class PlannedExerciseDto {
   @ApiProperty({
     description: 'The slot id: a template slot, or an own slot of their version (source: added)',
@@ -285,6 +291,24 @@ export class PlannedExerciseDto {
       'Main lift: this week at the 1RM before the last increment (the lowering hint); null without one',
   })
   previousLoad: number | null;
+  @ApiPropertyOptional({
+    enum: ['double', 'linear'],
+    nullable: true,
+    description: 'The slot’s weight grows by its own rule (no 1RM); null — planned from the 1RM',
+  })
+  weightRule: 'double' | 'linear' | null;
+  @ApiPropertyOptional({
+    type: PickWeightDto,
+    nullable: true,
+    description: 'A weight slot with no weight for this exercise yet: the athlete picks one',
+  })
+  pickWeight: PickWeightDto | null;
+  @ApiPropertyOptional({
+    type: Number,
+    nullable: true,
+    description: '"Снизить до … кг?" waiting for an answer (POST /me/slot-loads/:slotId/rollback)',
+  })
+  pendingRollback: number | null;
   @ApiPropertyOptional({ type: LastTimeDto, nullable: true }) lastTime: LastTimeDto | null;
 }
 
@@ -348,6 +372,19 @@ export class ExerciseResultDto {
   @ApiProperty() missedReps: number;
   @ApiPropertyOptional({ type: Number, nullable: true }) oneRepMaxBefore: number | null;
   @ApiPropertyOptional({ type: Number, nullable: true }) oneRepMaxAfter: number | null;
+  @ApiPropertyOptional({
+    type: Number,
+    nullable: true,
+    description: 'A double / linear slot: the weight of the next session, kg on the bar / belt',
+  })
+  nextLoad: number | null;
+  @ApiPropertyOptional({
+    enum: ['increase', 'hold', 'rollback'],
+    nullable: true,
+    description:
+      'rollback: pendingRollback is offered in the plan; the weight waits for the answer',
+  })
+  suggestion: 'increase' | 'hold' | 'rollback' | null;
 }
 
 export class WorkoutResultDto {
@@ -375,6 +412,21 @@ export class AdvanceWeekResultDto {
   @ApiProperty({ type: UserProgramDto }) userProgram: UserProgramDto;
   @ApiProperty({ type: [String], description: 'Sessions of that week marked as skipped' })
   skipped: string[];
+}
+
+export class RollbackDecisionDto {
+  @ApiProperty({ description: 'true: go on with the lower weight; false: keep the weight' })
+  @IsBoolean()
+  accept: boolean;
+}
+
+/** A slot's working weight (double / linear, task 032). */
+export class SlotLoadDto {
+  @ApiProperty() slotId: string;
+  @ApiProperty() exerciseId: string;
+  @ApiProperty({ description: 'kg on the bar / belt' }) load: number;
+  @ApiProperty() failuresInRow: number;
+  @ApiPropertyOptional({ type: Number, nullable: true }) pendingRollback: number | null;
 }
 
 export class OneRepMaxDto {

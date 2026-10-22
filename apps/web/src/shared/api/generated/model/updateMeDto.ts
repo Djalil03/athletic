@@ -5,6 +5,7 @@
  * Training periodisation, logs and nutrition. Clients are generated from this spec.
  * OpenAPI spec version: 0.1.0
  */
+import type { UpdateMeDtoDumbbellStep } from './updateMeDtoDumbbellStep';
 import type { UpdateMeDtoGymEquipmentItem } from './updateMeDtoGymEquipmentItem';
 import type { UpdateMeDtoLocale } from './updateMeDtoLocale';
 
@@ -16,4 +17,6 @@ export interface UpdateMeDto {
      * @nullable
      */
   gymEquipment?: UpdateMeDtoGymEquipmentItem[] | null;
+  /** Dumbbell / kettlebell weight step, kg per hand: the gym’s set of weights */
+  dumbbellStep?: UpdateMeDtoDumbbellStep;
 }

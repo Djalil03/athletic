@@ -1,4 +1,4 @@
-import { EQUIPMENT, LOCALES, type Equipment, type Locale } from '@athletic/core';
+import { DUMBBELL_STEPS, EQUIPMENT, LOCALES, type Equipment, type Locale } from '@athletic/core';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { ArrayMaxSize, IsArray, IsIn, IsOptional, IsString, MaxLength } from 'class-validator';
 
@@ -17,4 +17,12 @@ export class UpdateMeDto {
   @ArrayMaxSize(EQUIPMENT.length)
   @IsIn(EQUIPMENT, { each: true })
   gymEquipment?: Equipment[] | null;
+
+  @ApiPropertyOptional({
+    enum: DUMBBELL_STEPS,
+    description: 'Dumbbell / kettlebell weight step, kg per hand: the gym’s set of weights',
+  })
+  @IsOptional()
+  @IsIn(DUMBBELL_STEPS)
+  dumbbellStep?: number;
 }

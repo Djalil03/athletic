@@ -17,8 +17,35 @@ import { WorkoutLog, type FreeWorkoutInput, type WorkoutInput } from '../domain/
 import { Clock } from './clock.js';
 import { CycleReviewer } from './cycle-reviewer.js';
 import { SessionPlanner } from './session-planner.js';
+import type { SlotLoadChange } from '../domain/slot-load.js';
 import type { WorkoutResultView } from './views.js';
 import { WeekCloser } from './week-closer.js';
+
+/**
+ * The weights a workout left in its double / linear slots (task 032). A slot done twice keeps the
+ * state from before the first time, so deleting the workout brings back the weight it found.
+ */
+export async function saveSlotLoads(
+  repos: TrainingRepositories,
+  userProgramId: Id,
+  workoutId: Id,
+  changes: readonly SlotLoadChange[],
+): Promise<void> {
+  const bySlot = new Map<Id, SlotLoadChange>();
+  for (const c of changes) {
+    const first = bySlot.get(c.slotId);
+    bySlot.set(c.slotId, first ? { ...c, before: first.before } : c);
+  }
+  for (const c of bySlot.values()) {
+    await repos.slotLoads.save(userProgramId, {
+      ...c.after,
+      slotId: c.slotId,
+      workoutId,
+      previous: c.before,
+      rule: c.rule,
+    });
+  }
+}
 
 export type LogWorkoutInput =
   | (WorkoutInput & { kind?: 'program'; userProgramId: Id; bodyweightKg?: number })
@@ -113,6 +140,7 @@ export class LogWorkout {
       for (const [exerciseId, value] of log.oneRepMaxUpdates) {
         await repos.oneRepMaxes.upsert(userId, exerciseId, value, { source: 'workout', workoutId });
       }
+      await saveSlotLoads(repos, userProgram.id, workoutId, log.slotLoadChanges);
 
       userProgram.startWeek(input.performedOn);
       // This was the last session left: the week closes (and maybe the block, with its review).

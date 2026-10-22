@@ -7,8 +7,10 @@
  */
 import type { ExerciseDto } from './exerciseDto';
 import type { LastTimeDto } from './lastTimeDto';
+import type { PickWeightDto } from './pickWeightDto';
 import type { PlannedExerciseDtoRole } from './plannedExerciseDtoRole';
 import type { PlannedExerciseDtoSource } from './plannedExerciseDtoSource';
+import type { PlannedExerciseDtoWeightRule } from './plannedExerciseDtoWeightRule';
 import type { SetModifiersDto } from './setModifiersDto';
 
 export interface PlannedExerciseDto {
@@ -57,6 +59,21 @@ export interface PlannedExerciseDto {
      * @nullable
      */
   previousLoad?: number | null;
+  /**
+     * The slot’s weight grows by its own rule (no 1RM); null — planned from the 1RM
+     * @nullable
+     */
+  weightRule?: PlannedExerciseDtoWeightRule;
+  /**
+     * A weight slot with no weight for this exercise yet: the athlete picks one
+     * @nullable
+     */
+  pickWeight?: PickWeightDto | null;
+  /**
+     * "Снизить до … кг?" waiting for an answer (POST /me/slot-loads/:slotId/rollback)
+     * @nullable
+     */
+  pendingRollback?: number | null;
   /** @nullable */
   lastTime?: LastTimeDto | null;
 }

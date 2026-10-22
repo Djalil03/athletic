@@ -6,6 +6,7 @@ import {
   type CatalogReader,
   type ProgramTemplate,
 } from '../domain/catalog-reader.port.js';
+import { ATHLETE_SETTINGS, type AthleteSettings } from '../domain/athlete-settings.port.js';
 import { ProgramHasNoSessionsError } from '../domain/errors.js';
 import type { TrainingRepositories } from '../domain/repositories.js';
 import { previousOneRepMaxes } from './cycle-reviewer.js';
@@ -18,7 +19,10 @@ import type { UserProgram } from '../domain/user-program.js';
  */
 @Injectable()
 export class SessionPlanner {
-  constructor(@Inject(CATALOG_READER) private readonly catalog: CatalogReader) {}
+  constructor(
+    @Inject(CATALOG_READER) private readonly catalog: CatalogReader,
+    @Inject(ATHLETE_SETTINGS) private readonly settings: AthleteSettings,
+  ) {}
 
   /** The programme's template; templates in use are never deleted. */
   async template(userProgram: UserProgram, locale: Locale): Promise<ProgramTemplate> {
@@ -53,13 +57,16 @@ export class SessionPlanner {
     if (!session) throw new ProgramHasNoSessionsError();
 
     const ids = SessionPlan.exerciseIds(session, userProgram);
-    const [exercises, oneRepMaxes, bodyweight, decided, lastTimes] = await Promise.all([
-      this.catalog.exercisesByIds(ids, locale),
-      repos.oneRepMaxes.forExercises(userProgram.userId, ids),
-      repos.bodyMetrics.latest(userProgram.userId),
-      repos.reviews.decided(userProgram.id),
-      repos.workouts.lastSets(userProgram.userId, ids),
-    ]);
+    const [exercises, oneRepMaxes, bodyweight, decided, lastTimes, slotLoads, dumbbellStep] =
+      await Promise.all([
+        this.catalog.exercisesByIds(ids, locale),
+        repos.oneRepMaxes.forExercises(userProgram.userId, ids),
+        repos.bodyMetrics.latest(userProgram.userId),
+        repos.reviews.decided(userProgram.id),
+        repos.workouts.lastSets(userProgram.userId, ids),
+        repos.slotLoads.forProgram(userProgram.id),
+        this.settings.dumbbellStep(userProgram.userId),
+      ]);
     // A variant without a method (should not happen: programmes are validated) changes nothing.
     const method = template.progression[userProgram.variant] ?? { type: 'none' };
     return SessionPlan.build({
@@ -71,6 +78,8 @@ export class SessionPlanner {
       method,
       previousOneRepMaxes: previousOneRepMaxes(decided),
       lastTimes,
+      slotLoads,
+      dumbbellStep,
     });
   }
 }

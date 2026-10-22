@@ -1,4 +1,10 @@
-import { restToStore, totalLoadOf, type PlannedSlotRef, type Readiness } from '@athletic/core';
+import {
+  restToStore,
+  totalLoadOf,
+  type LoadSuggestion,
+  type PlannedSlotRef,
+  type Readiness,
+} from '@athletic/core';
 import type { Id } from '../../../shared/kernel/index.js';
 import type { ExerciseInfo } from './catalog-reader.port.js';
 import {
@@ -9,6 +15,7 @@ import {
 } from './errors.js';
 import { OneRepMax, type ResultOutcome } from './one-rep-max.js';
 import type { SessionPlan } from './session-plan.js';
+import { SlotLoads, type SlotLoadChange } from './slot-load.js';
 import type { UserProgram } from './user-program.js';
 
 export interface LoggedSet {
@@ -70,6 +77,9 @@ export interface ExerciseResult {
   missedReps: number;
   oneRepMaxBefore: number | null;
   oneRepMaxAfter: number | null;
+  /** A double / linear slot (task 032): the weight of the next session and why; else null. */
+  nextLoad: number | null;
+  suggestion: LoadSuggestion | null;
 }
 
 export type WorkoutKind = 'program' | 'free';
@@ -99,6 +109,8 @@ export class WorkoutLog {
     readonly oneRepMaxUpdates: ReadonlyMap<Id, number>,
     /** The plan it was logged against, for "remember in the programme" (task 017). */
     readonly plannedSlots: readonly PlannedSlotRef[] | null,
+    /** What the session did to the weights of its double / linear slots (task 032). */
+    readonly slotLoadChanges: readonly SlotLoadChange[],
   ) {}
 
   /** The exercise behind an id; any exercise of the catalogue can be done (task 016). */
@@ -155,6 +167,8 @@ export class WorkoutLog {
     const updates = new Map<Id, number>();
     const sets: SetRecord[] = [];
     const results: ExerciseResult[] = [];
+    const slotLoads = new Map(plan.slotLoads);
+    const slotLoadChanges: SlotLoadChange[] = [];
 
     input.exercises.forEach((logged, position) => {
       const exercise = WorkoutLog.exercise(exercises, logged.exerciseId, bodyweight);
@@ -198,6 +212,24 @@ export class WorkoutLog {
         oneRepMaxes.set(exercise.id, change.after);
         updates.set(exercise.id, change.after);
       }
+      // A double / linear slot: its own weight moves (task 032), only with the exercise the plan
+      // names — a one-off swap keeps the slot's weight; a slot logged twice sees the first time.
+      const rule = plan.weightRules.get(planned.sessionExerciseId);
+      const load =
+        rule && !swapped
+          ? SlotLoads.afterSession({
+              slotId: planned.sessionExerciseId,
+              rule,
+              current: slotLoads.get(planned.sessionExerciseId) ?? null,
+              exercise,
+              sets: recorded.map((s) => ({ load: s.load, reps: s.reps })),
+              dumbbellStep: plan.dumbbellStep,
+            })
+          : null;
+      if (load) {
+        slotLoads.set(load.slotId, load.after);
+        slotLoadChanges.push(load);
+      }
       results.push({
         exerciseId: exercise.id,
         position,
@@ -205,6 +237,8 @@ export class WorkoutLog {
         missedReps: change.missedReps,
         oneRepMaxBefore: change.before,
         oneRepMaxAfter: change.after,
+        nextLoad: load?.nextLoad ?? null,
+        suggestion: load?.suggestion ?? null,
       });
     });
 
@@ -224,6 +258,7 @@ export class WorkoutLog {
       results,
       updates,
       plan.slotRefs,
+      slotLoadChanges,
     );
   }
 
@@ -260,6 +295,7 @@ export class WorkoutLog {
       [],
       new Map(),
       null,
+      [],
     );
   }
 }

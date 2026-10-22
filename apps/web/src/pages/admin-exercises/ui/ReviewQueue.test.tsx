@@ -127,7 +127,7 @@ describe('ReviewQueue (task 029)', () => {
     await waitFor(() => expect(screen.queryByRole('article', { name: 'Exercise 10' })).toBeNull());
     expect(screen.getAllByRole('article')).toHaveLength(2);
     expect(document.activeElement).toBe(within(card(11)).getByLabelText('Название'));
-  });
+  }, 15_000); // ten cards typed through: slow when the whole repo is tested at once
 
   it('Esc skips to the next one and puts it at the end; an error stays at the field', async () => {
     serve();

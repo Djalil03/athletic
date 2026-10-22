@@ -6,6 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { ExerciseResultDtoOutcome } from './exerciseResultDtoOutcome';
+import type { ExerciseResultDtoSuggestion } from './exerciseResultDtoSuggestion';
 
 export interface ExerciseResultDto {
   exerciseId: string;
@@ -17,4 +18,14 @@ export interface ExerciseResultDto {
   oneRepMaxBefore?: number | null;
   /** @nullable */
   oneRepMaxAfter?: number | null;
+  /**
+     * A double / linear slot: the weight of the next session, kg on the bar / belt
+     * @nullable
+     */
+  nextLoad?: number | null;
+  /**
+     * rollback: pendingRollback is offered in the plan; the weight waits for the answer
+     * @nullable
+     */
+  suggestion?: ExerciseResultDtoSuggestion;
 }

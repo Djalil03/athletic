@@ -2,6 +2,7 @@ import type { HistoryWorkout, PlannedSlotRef, Readiness } from '@athletic/core';
 import type { Id } from '../../../shared/kernel/index.js';
 import type { BlockWorkout, CycleReview, NewCycleReview } from './cycle-review.js';
 import type { ResultOutcome } from './one-rep-max.js';
+import type { SlotLoad } from './slot-load.js';
 import type { NewUserProgram, UserProgram } from './user-program.js';
 import type { ExerciseResult, WorkoutLog } from './workout-log.js';
 
@@ -97,7 +98,10 @@ export interface WorkoutRepository {
   updateResult(
     workoutId: Id,
     position: number,
-    result: Pick<ExerciseResult, 'outcome' | 'missedReps' | 'oneRepMaxBefore' | 'oneRepMaxAfter'>,
+    result: Pick<
+      ExerciseResult,
+      'outcome' | 'missedReps' | 'oneRepMaxBefore' | 'oneRepMaxAfter' | 'nextLoad' | 'suggestion'
+    >,
   ): Promise<void>;
   /** The workout, its sets and results. */
   delete(workoutId: Id): Promise<void>;
@@ -155,6 +159,16 @@ export interface CycleReviewRepository {
   closePending(userProgramId: Id): Promise<number>;
 }
 
+/** Working weights of double / linear slots (task 032). */
+export interface SlotLoadRepository {
+  /** Every slot of the programme that has a weight, by slot id. */
+  forProgram(userProgramId: Id): Promise<Map<Id, SlotLoad>>;
+  find(userProgramId: Id, slotId: Id): Promise<SlotLoad | null>;
+  /** Inserts or replaces the slot's row. */
+  save(userProgramId: Id, load: SlotLoad): Promise<void>;
+  delete(userProgramId: Id, slotId: Id): Promise<void>;
+}
+
 export interface RecordedWorkout {
   workoutId: Id;
   kind: 'program' | 'free';
@@ -170,6 +184,7 @@ export interface TrainingRepositories {
   workouts: WorkoutRepository;
   reviews: CycleReviewRepository;
   skips: SessionSkipRepository;
+  slotLoads: SlotLoadRepository;
 }
 
 /** Repositories on the plain connection, plus the same set bound to one transaction. */

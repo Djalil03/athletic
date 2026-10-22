@@ -135,9 +135,12 @@ describe.skipIf(!hasDb)('catalogue search', () => {
     const everything = await all(auth, {});
     expect(everything.some((e) => e.equipment.includes('machine'))).toBe(true);
 
-    // Cleared: everything again.
+    // Cleared: everything again. Not compared by count: other test files add and remove shared
+    // exercises at the same time.
     await http.patch('/api/me').set(auth).send({ gymEquipment: null }).expect(200);
-    expect((await all(auth, { myGym: true })).length).toBe(everything.length);
+    const cleared = await all(auth, { myGym: true });
+    expect(cleared.length).toBeGreaterThan(gym.length);
+    expect(cleared.some((e) => e.equipment.includes('machine'))).toBe(true);
   });
 
   it('strength kinds by default; stretching only when asked', async () => {

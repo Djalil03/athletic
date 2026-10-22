@@ -183,3 +183,11 @@ export class DecisionsIncompleteError extends DomainError {
     super('decisions_incomplete');
   }
 }
+
+/** "Снизить до … кг?" was not offered for this slot, or was already answered (task 032). */
+export class NoPendingRollbackError extends DomainError {
+  readonly kind = 'conflict';
+  constructor() {
+    super('no_pending_rollback');
+  }
+}

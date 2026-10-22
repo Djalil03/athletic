@@ -49,6 +49,8 @@ export class UserDto {
   @ApiProperty({ enum: ['user', 'admin'] }) role: 'user' | 'admin';
   @ApiProperty({ enum: EQUIPMENT, isArray: true, nullable: true, description: '«Мой зал»' })
   gymEquipment: Equipment[] | null;
+  @ApiProperty({ description: 'Dumbbell / kettlebell weight step, kg per hand (1, 2 or 2,5)' })
+  dumbbellStep: number;
 }
 
 export class AuthResponseDto {

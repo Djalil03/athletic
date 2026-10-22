@@ -16,6 +16,7 @@ const toUser = (row: typeof users.$inferSelect): User => ({
   locale: row.locale,
   role: row.role,
   gymEquipment: (row.gymEquipment as Equipment[] | null) ?? null,
+  dumbbellStep: row.dumbbellStep,
 });
 
 @Injectable()

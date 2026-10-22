@@ -12,10 +12,14 @@ export interface User {
   role: Role;
   /** «Что есть в моём зале» (task 025); null = not set, the search shows everything. */
   gymEquipment: Equipment[] | null;
+  /** The weight step of dumbbells and kettlebells, kg per hand (task 032). */
+  dumbbellStep: number;
 }
 
 export type NewUser = Pick<User, 'email' | 'passwordHash' | 'displayName' | 'locale'>;
-export type ProfilePatch = Partial<Pick<User, 'displayName' | 'locale' | 'gymEquipment'>>;
+export type ProfilePatch = Partial<
+  Pick<User, 'displayName' | 'locale' | 'gymEquipment' | 'dumbbellStep'>
+>;
 
 /** Emails are unique regardless of case and stored trimmed and lowercased. */
 export const normalizeEmail = (email: string): string => email.trim().toLowerCase();

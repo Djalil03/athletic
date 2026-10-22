@@ -4,6 +4,7 @@ import type {
   ProgramProgression,
   ProgressionRule,
   ReviewFacts,
+  WeightRule,
 } from '@athletic/core';
 import { relations, sql } from 'drizzle-orm';
 import {
@@ -75,6 +76,8 @@ export const exerciseSourceEnum = pgEnum('exercise_source', [
   'user',
 ]);
 export const translationStatusEnum = pgEnum('translation_status', ['machine', 'reviewed']);
+/** What a weight rule's session did to the slot's weight (task 032, core weight-progression). */
+export const loadSuggestionEnum = pgEnum('load_suggestion', ['increase', 'hold', 'rollback']);
 export const exerciseOutcomeEnum = pgEnum('exercise_outcome', [
   'complete',
   'nearMiss',
@@ -105,6 +108,8 @@ export const users = pgTable(
     activity: activityEnum(),
     /** "Что есть в моём зале" (task 023): equipment keys; null = not set, search shows all. */
     gymEquipment: text().array(),
+    /** The weight step of dumbbells and kettlebells, kg per hand: 1 / 2 / 2,5 (task 032). */
+    dumbbellStep: real().notNull().default(2),
     createdAt: createdAt(),
   },
   (t) => [uniqueIndex('users_email_unique').on(sql`lower(${t.email})`)],
@@ -469,8 +474,50 @@ export const workoutExerciseResults = pgTable(
     missedReps: integer().notNull(),
     oneRepMaxBefore: real(),
     oneRepMaxAfter: real(),
+    /** A double / linear slot (task 032): the weight of the next session and why. */
+    nextLoad: real(),
+    suggestion: loadSuggestionEnum(),
   },
   (t) => [index('workout_exercise_results_workout_idx').on(t.workoutId)],
+);
+
+/** A slot's weight as a weight rule left it; the state before the last workout that moved it. */
+export interface SlotLoadState {
+  exerciseId: string;
+  load: number;
+  failuresInRow: number;
+  pendingRollback: number | null;
+}
+
+/**
+ * The athlete's working weight per slot of a double / linear programme (task 032, SPEC programs
+ * 3): not per exercise — one exercise in two sessions may go with different weights. `slotId` is a
+ * template slot or an own one of their version (no foreign key: own slots live in overrides).
+ */
+export const userSlotLoads = pgTable(
+  'user_slot_loads',
+  {
+    userProgramId: uuid()
+      .notNull()
+      .references(() => userPrograms.id, { onDelete: 'cascade' }),
+    slotId: uuid().notNull(),
+    /** The exercise the weight is for: another one in the slot picks its weight again. */
+    exerciseId: uuid()
+      .notNull()
+      .references(() => exercises.id, { onDelete: 'cascade' }),
+    load: real().notNull(),
+    failuresInRow: integer().notNull().default(0),
+    /** "Снизить до … кг?" waits for the athlete; the weight stays until they agree. */
+    pendingRollback: real(),
+    /** The workout that set this state; null once the athlete decided on a rollback. */
+    workoutId: uuid().references(() => workouts.id, { onDelete: 'set null' }),
+    /** The state before that workout (null: it was the slot's first) — editing or deleting it. */
+    previous: jsonb().$type<SlotLoadState>(),
+    /** The rule that workout was judged by (its sets may be the athlete's version). */
+    rule: jsonb().$type<WeightRule>().notNull(),
+    updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userProgramId, t.slotId] })],
 );
 
 /**

@@ -36,6 +36,7 @@ export class MeController {
           dto.gymEquipment === undefined
             ? undefined
             : dto.gymEquipment && EQUIPMENT.filter((e) => dto.gymEquipment!.includes(e)),
+        dumbbellStep: dto.dumbbellStep,
       }),
     );
   }
