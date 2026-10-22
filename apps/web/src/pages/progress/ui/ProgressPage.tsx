@@ -93,6 +93,14 @@ function StrengthCard({ exercise: e }: { exercise: ProgressExerciseDto }) {
   return (
     <Card tone="raised" className="flex flex-col gap-5">
       <div className="flex flex-col gap-4">
+        {/* How it is done and my history of it (task 027). */}
+        <Link
+          to="/exercises/$slug"
+          params={{ slug: e.exerciseId }}
+          className="label self-start text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink"
+        >
+          {t('card.open')}: {e.name}
+        </Link>
         <StatNumber
           size="xl"
           tone="accent"

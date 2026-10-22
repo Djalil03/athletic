@@ -28,6 +28,7 @@ import {
   updateSet,
   type Notebook,
 } from '@/entities/workout';
+import { ExerciseCardSheet } from '@/entities/exercise';
 import { ExercisePicker } from '@/features/pick-exercise';
 import { LogWorkoutBar, type LoggedExercises } from '@/features/log-workout';
 import { ReadinessLights } from '@/features/rate-readiness';
@@ -72,6 +73,7 @@ export function WorkoutNotebook({ plan, onLogged }: Props) {
   const [asking, setAsking] = useState(draft !== null);
   const [nb, setNb] = useState<Notebook>(fresh);
   const [picker, setPicker] = useState<Picker | null>(null);
+  const [info, setInfo] = useState<ExerciseDto | null>(null);
   const [noting, setNoting] = useState(false);
   const [warn, setWarn] = useState<string | null>(null);
   const restOn = useRestTimerOn();
@@ -239,6 +241,7 @@ export function WorkoutNotebook({ plan, onLogged }: Props) {
                 onRemove={() => setNb((n) => setRemoved(n, item.key, true))}
                 onRestore={() => setNb((n) => setRemoved(n, item.key, false))}
                 onMove={(delta) => setNb((n) => move(n, item.key, delta))}
+                onInfo={() => setInfo(item.exercise)}
               />
             ))}
           </ol>
@@ -283,8 +286,12 @@ export function WorkoutNotebook({ plan, onLogged }: Props) {
         }
         alternatives={replacingPlan ? [replacingPlan.exercise, ...replacingPlan.alternatives] : []}
         exclude={replacing ? [replacing.exercise.id] : []}
+        pickLabel={replacing ? t('card.replaceWith') : t('card.add')}
         onPick={(e) => void pick(e)}
       />
+
+      {/* Opened by the name: closing it returns to the notebook as it was. */}
+      <ExerciseCardSheet exercise={info} onClose={() => setInfo(null)} />
 
       <Sheet
         open={noting}

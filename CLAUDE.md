@@ -48,7 +48,7 @@ app.ts        корневой модуль; порядок модулей = п�
 
 ```
 app/        точка входа, провайдеры, роутер, глобальные стили, привязка сессии к API-клиенту
-pages/      auth, today (неделя), workout (тетрадь: тренировка недели и свободная), programs, start-program,
+pages/      auth, today (неделя), workout (тетрадь: тренировка недели и свободная), exercise (карточка), programs, start-program,
             progress (график 1ПМ, вес тела, история),
             admin-exercises, admin-programs
 widgets/    app-shell (шапка, меню профиля, BottomNav), admin-shell, cycle-wave, week-strip, workout-notebook,

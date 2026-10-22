@@ -32,6 +32,8 @@ interface Props {
   onRemove: () => void;
   onRestore: () => void;
   onMove: (delta: -1 | 1) => void;
+  /** The exercise card over the notebook (task 027). */
+  onInfo: () => void;
 }
 
 /**
@@ -56,6 +58,7 @@ export function NotebookExerciseCard({
   onRemove,
   onRestore,
   onMove,
+  onInfo,
 }: Props) {
   const { t } = useTranslation();
   const locale = currentLocale();
@@ -166,7 +169,17 @@ export function NotebookExerciseCard({
             <GripVertical size={20} strokeWidth={2.2} aria-hidden />
           </button>
           <div className="flex min-w-0 flex-1 flex-col gap-1 pt-1.5">
-            <h3 className="heading m-0">{name}</h3>
+            <h3 className="heading m-0">
+              {/* The name opens the card: how it is done, my history (task 027). */}
+              <button
+                type="button"
+                onClick={onInfo}
+                aria-haspopup="dialog"
+                className="cursor-pointer text-left underline decoration-line-strong decoration-1 underline-offset-4 hover:decoration-ink"
+              >
+                {name}
+              </button>
+            </h3>
             {planLine && <span className="body-sm text-ink-muted">{planLine}</span>}
             <span className="flex flex-wrap items-center gap-2">
               {planned?.modifiers?.pause && (

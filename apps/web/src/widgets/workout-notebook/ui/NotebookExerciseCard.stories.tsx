@@ -66,6 +66,7 @@ const meta = {
     onRemove: noop,
     onRestore: noop,
     onMove: noop,
+    onInfo: noop,
   },
   decorators: [
     (Story) => (

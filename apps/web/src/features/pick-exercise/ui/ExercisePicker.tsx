@@ -1,7 +1,8 @@
 import { useInfiniteQuery } from '@tanstack/react-query';
-import { Dumbbell, Search } from 'lucide-react';
+import { Dumbbell, Info, Search } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ExerciseCardSheet } from '@/entities/exercise';
 import { getListExercisesQueryKey, listExercises, type ExerciseDto } from '@/shared/api';
 import { cn, errorText, mediaUrl } from '@/shared/lib';
 import { Badge, Button, ErrorNote, Sheet } from '@/shared/ui';
@@ -28,6 +29,8 @@ interface Props {
   onPick: (exercise: PickedExercise) => void;
   /** «Мой зал» on from the start when the profile has one; off for the programme editor. */
   gymFirst?: boolean;
+  /** The button of the exercise card opened from a row: "Добавить в тренировку", … */
+  pickLabel?: string;
 }
 
 const SEARCH_DELAY_MS = 200;
@@ -71,6 +74,7 @@ function PickerBody({
   exclude = [],
   onPick,
   gymFirst = true,
+  pickLabel,
   input,
 }: Omit<Props, 'open' | 'onOpenChange' | 'title'> & { input: RefObject<HTMLInputElement | null> }) {
   const { t } = useTranslation();
@@ -82,6 +86,8 @@ function PickerBody({
   const [text, setText] = useState('');
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0);
+  // The card of a row (task 027): over the picker, its button picks.
+  const [info, setInfo] = useState<PickedExercise | null>(null);
   useEffect(() => {
     const timer = window.setTimeout(() => setQuery(text.trim()), SEARCH_DELAY_MS);
     return () => window.clearTimeout(timer);
@@ -139,7 +145,8 @@ function PickerBody({
       move(current - 1);
     } else if (e.key === 'Enter' && options[current]) {
       e.preventDefault();
-      onPick(options[current]);
+      if (e.shiftKey) setInfo(options[current]);
+      else onPick(options[current]);
     }
   };
 
@@ -170,6 +177,19 @@ function PickerBody({
       ) : e.recent ? (
         <Badge className="shrink-0">{t('picker.recent')}</Badge>
       ) : null}
+      {/* For the pointer; the keyboard has Shift+Enter (an option holds no buttons of its own). */}
+      <button
+        type="button"
+        aria-hidden
+        tabIndex={-1}
+        onClick={(ev) => {
+          ev.stopPropagation();
+          setInfo(e);
+        }}
+        className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-pill text-ink-muted hover:bg-surface hover:text-ink"
+      >
+        <Info size={20} strokeWidth={2.2} />
+      </button>
     </div>
   );
 
@@ -187,6 +207,7 @@ function PickerBody({
           aria-controls={`${id}-list`}
           aria-autocomplete="list"
           aria-activedescendant={options.length > 0 ? optionId(current) : undefined}
+          aria-describedby={`${id}-hint`}
           value={text}
           onChange={(e) => {
             setText(e.target.value);
@@ -199,6 +220,9 @@ function PickerBody({
           className="body h-full min-w-0 flex-1 bg-transparent text-ink outline-none placeholder:text-ink-muted"
         />
       </div>
+      <span id={`${id}-hint`} className="sr-only">
+        {t('card.infoHint')}
+      </span>
 
       <FilterBar
         filters={filters}
@@ -251,6 +275,22 @@ function PickerBody({
         </p>
       )}
       <div ref={sentinel} aria-hidden className="h-px" />
+
+      <ExerciseCardSheet
+        exercise={info}
+        onClose={() => setInfo(null)}
+        action={
+          info
+            ? {
+                label: pickLabel ?? t('card.choose'),
+                onClick: () => {
+                  setInfo(null);
+                  onPick(info);
+                },
+              }
+            : undefined
+        }
+      />
     </div>
   );
 }

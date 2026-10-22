@@ -10,6 +10,7 @@ import { AdminExercisesPage, ExerciseEditPage, ExercisePlaceholder } from '@/pag
 import { AdminProgramsPage, ProgramEditPage, ProgramPlaceholder } from '@/pages/admin-programs';
 import { AuthPage } from '@/pages/auth';
 import { CycleReviewPage } from '@/pages/cycle-review';
+import { ExercisePage } from '@/pages/exercise';
 import { ProgramsPage } from '@/pages/programs';
 import { ProgressPage } from '@/pages/progress';
 import { StartProgramPage } from '@/pages/start-program';
@@ -82,6 +83,15 @@ const correctWorkout = createRoute({
   component: function Correct() {
     const { workoutId } = correctWorkout.useParams();
     return <CorrectWorkoutPage key={workoutId} workoutId={workoutId} />;
+  },
+});
+// The exercise card as a page (task 027): by slug, or by id from «Прогресс».
+const exercise = createRoute({
+  getParentRoute: () => app,
+  path: '/exercises/$slug',
+  component: function Exercise() {
+    const { slug } = exercise.useParams();
+    return <ExercisePage key={slug} idOrSlug={slug} />;
   },
 });
 const programs = createRoute({
@@ -159,6 +169,7 @@ const routeTree = root.addChildren([
     review,
     progress,
     correctWorkout,
+    exercise,
     programs,
     startProgram,
   ]),
