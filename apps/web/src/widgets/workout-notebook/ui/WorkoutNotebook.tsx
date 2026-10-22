@@ -40,13 +40,22 @@ import {
   ResumeDraftCard,
   saveDraft,
 } from '@/features/workout-draft';
-import { getLastTime, type ExerciseDto, type TodayDto, type WorkoutResultDto } from '@/shared/api';
+import { SaveMyWorkoutSheet } from '@/features/save-my-workout';
+import {
+  getLastTime,
+  type ExerciseDto,
+  type MyWorkoutPlanDto,
+  type TodayDto,
+  type WorkoutResultDto,
+} from '@/shared/api';
 import { Badge, Button, Card, IconButton, Menu, MenuItem, Sheet, TextArea } from '@/shared/ui';
 import { NotebookExerciseCard } from './NotebookExerciseCard';
 
 interface Props {
   /** The session's plan; null for a free workout. */
   plan: TodayDto | null;
+  /** «Моя тренировка» run on its own (task 038): a free workout with this plan. */
+  own?: MyWorkoutPlanDto | null;
   onLogged: (result: WorkoutResultDto, exercises: LoggedExercises) => void;
 }
 
@@ -65,10 +74,13 @@ const lastTimeOf = (exerciseId: string) => getLastTime(exerciseId).catch(() => n
  * leave out, add, reorder exercises, add or remove sets, rest between them, a note — then
  * "Записать тренировку". Kept on the device after every change. A free workout starts empty.
  */
-export function WorkoutNotebook({ plan, onLogged }: Props) {
+export function WorkoutNotebook({ plan, own = null, onLogged }: Props) {
   const { t } = useTranslation();
-  const key = draftKey(plan);
-  const [fresh] = useState(() => notebookOf(plan, crypto.randomUUID()));
+  const key = draftKey(plan, own?.sessionId);
+  // The plan the cards and sets go by: the programme's session, or «моя тренировка».
+  const planned = plan ?? own;
+  const [saving, setSaving] = useState(false);
+  const [fresh] = useState(() => notebookOf(planned, crypto.randomUUID()));
   const [draft] = useState(() => loadDraft(key));
   const [asking, setAsking] = useState(draft !== null);
   const [nb, setNb] = useState<Notebook>(fresh);
@@ -80,7 +92,7 @@ export function WorkoutNotebook({ plan, onLogged }: Props) {
   const [rest, setRest] = useState<{ key: string; index: number; since: number } | null>(null);
   const phase: Phase = plan ? phaseAt(plan.cycle, plan.userProgram.position) : 'accumulation';
   const plannedOf = (slotId: string | null) =>
-    plan?.exercises.find((p) => p.sessionExerciseId === slotId) ?? null;
+    planned?.exercises.find((p) => p.sessionExerciseId === slotId) ?? null;
 
   // The draft after every change, once something happened (an untouched plan is no draft).
   useEffect(() => {
@@ -157,17 +169,26 @@ export function WorkoutNotebook({ plan, onLogged }: Props) {
         <div className="flex min-w-0 flex-col gap-2">
           {plan && position && (
             <div className="flex flex-wrap items-center gap-2">
-              <Badge tone={phase}>{t(`phase.${phase}`)}</Badge>
-              <span className="body-sm text-ink-muted">
-                {t('week.position', {
-                  block: position.block + 1,
-                  week: position.week + 1,
-                  total: position.weeksPerBlock,
-                })}
-              </span>
+              {/* One's own programme is endless: no wave, no phase — just the week (task 038). */}
+              {position.blocks === null || position.blocks === undefined ? (
+                <span className="body-sm text-ink-muted">
+                  {t('week.endless', { n: position.block + 1 })}
+                </span>
+              ) : (
+                <>
+                  <Badge tone={phase}>{t(`phase.${phase}`)}</Badge>
+                  <span className="body-sm text-ink-muted">
+                    {t('week.position', {
+                      block: position.block + 1,
+                      week: position.week + 1,
+                      total: position.weeksPerBlock,
+                    })}
+                  </span>
+                </>
+              )}
             </div>
           )}
-          <h1 className="display m-0">{plan?.sessionName ?? t('notebook.free')}</h1>
+          <h1 className="display m-0">{plan?.sessionName ?? own?.name ?? t('notebook.free')}</h1>
         </div>
         <Menu
           trigger={
@@ -177,11 +198,15 @@ export function WorkoutNotebook({ plan, onLogged }: Props) {
           }
         >
           <MenuItem onSelect={() => setNoting(true)}>{t('notebook.note')}</MenuItem>
+          {/* A free workout: keep what is in it as «моя тренировка» (task 038). */}
+          {!plan && !own && nb.exercises.some((e) => !e.removed) && (
+            <MenuItem onSelect={() => setSaving(true)}>{t('saveMine.title')}</MenuItem>
+          )}
           <MenuItem
             onSelect={() => {
               clearDraft(key);
               setRest(null);
-              setNb(notebookOf(plan, crypto.randomUUID()));
+              setNb(notebookOf(planned, crypto.randomUUID()));
             }}
           >
             {t('notebook.reset')}
@@ -258,8 +283,19 @@ export function WorkoutNotebook({ plan, onLogged }: Props) {
         {t('notebook.addExercise')}
       </Button>
 
+      {saving && (
+        <SaveMyWorkoutSheet
+          open
+          onOpenChange={setSaving}
+          exercises={nb.exercises
+            .filter((e) => !e.removed)
+            .map((e) => ({ exercise: e.exercise, sets: Math.max(1, e.sets.length) }))}
+        />
+      )}
+
       <LogWorkoutBar
         plan={plan}
+        sourceSessionId={own?.sessionId}
         notebook={nb}
         warn={warn}
         onNeedReadiness={() => {

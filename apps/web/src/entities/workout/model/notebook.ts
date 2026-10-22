@@ -56,8 +56,11 @@ function setsFor(planned: PlannedExerciseDto, exercise: ExerciseDto): NotebookSe
   }));
 }
 
-/** A fresh notebook: the session's plan, or empty for a free workout. */
-export function notebookOf(plan: TodayDto | null, clientId: string): Notebook {
+/**
+ * A fresh notebook: the session's plan — of the programme, or of «моя тренировка» run on its
+ * own (task 038) — or empty for a free workout.
+ */
+export function notebookOf(plan: Pick<TodayDto, 'exercises'> | null, clientId: string): Notebook {
   return {
     clientId,
     readiness: null,

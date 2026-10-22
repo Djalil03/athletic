@@ -1,9 +1,15 @@
 import { Link, useNavigate } from '@tanstack/react-router';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { LoggedExercises } from '@/features/log-workout';
 import { RememberChangesSheet } from '@/features/remember-changes';
-import { useGetTodaySession, type WorkoutResultDto } from '@/shared/api';
+import { SaveMyWorkoutSheet } from '@/features/save-my-workout';
+import {
+  useGetTodaySession,
+  useStartMyWorkout,
+  type MyWorkoutPlanDto,
+  type WorkoutResultDto,
+} from '@/shared/api';
 import { errorText } from '@/shared/lib';
 import { Button, ErrorNote, Spinner, toast } from '@/shared/ui';
 import { WorkoutNotebook } from '@/widgets/workout-notebook';
@@ -67,16 +73,68 @@ export function WorkoutPage({ sessionId }: { sessionId: string }) {
   );
 }
 
-/** A workout outside the programme (SPEC notebook F1): an empty notebook, then back to Today. */
+/**
+ * A workout outside the programme (SPEC notebook F1): an empty notebook, then «Сохранить как мою
+ * тренировку?» (task 038) and back to Today.
+ */
 export function FreeWorkoutPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const [logged, setLogged] = useState<{ workoutId: string; exercises: LoggedExercises } | null>(
+    null,
+  );
+  const home = () => void navigate({ to: '/' });
+  return (
+    <>
+      <WorkoutNotebook
+        plan={null}
+        onLogged={(result, exercises) => {
+          toast(t('notebook.logged'));
+          setLogged({ workoutId: result.workoutId, exercises });
+        }}
+      />
+      {logged && (
+        <SaveMyWorkoutSheet
+          open
+          onOpenChange={(open) => !open && home()}
+          fromWorkoutId={logged.workoutId}
+          exercises={Object.entries(logged.exercises).map(([id, e]) => ({
+            exercise: { id, name: e.name, primaryMuscles: e.primaryMuscles },
+            sets: null,
+          }))}
+          onSaved={home}
+        />
+      )}
+    </>
+  );
+}
+
+/**
+ * «Моя тренировка» run on its own (task 038): its plan — sets, range, «в прошлый раз», the weights
+ * by double progression — in the notebook, logged as a free workout that moves those weights.
+ */
+export function OwnWorkoutPage({ sessionId }: { sessionId: string }) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const start = useStartMyWorkout();
+  const [plan, setPlan] = useState<MyWorkoutPlanDto | null>(null);
+  const { mutateAsync } = start;
+  useEffect(() => {
+    void mutateAsync({ id: sessionId })
+      .then(setPlan)
+      .catch(() => undefined);
+  }, [mutateAsync, sessionId]);
+
+  if (start.error) return <ErrorNote>{errorText(t, start.error)}</ErrorNote>;
+  if (!plan) return <Spinner />;
   return (
     <WorkoutNotebook
+      key={plan.sessionId}
       plan={null}
+      own={plan}
       onLogged={() => {
         toast(t('notebook.logged'));
-        void navigate({ to: '/' });
+        void navigate({ to: '/my-workouts' });
       }}
     />
   );

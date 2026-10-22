@@ -16,7 +16,9 @@ import { ProgramsPage } from '@/pages/programs';
 import { ProgressPage } from '@/pages/progress';
 import { StartProgramPage } from '@/pages/start-program';
 import { TodayPage } from '@/pages/today';
-import { CorrectWorkoutPage, FreeWorkoutPage, WorkoutPage } from '@/pages/workout';
+import { CorrectWorkoutPage, FreeWorkoutPage, OwnWorkoutPage, WorkoutPage } from '@/pages/workout';
+import { MyProgramBuilderPage } from '@/pages/my-program-builder';
+import { MyWorkoutEditPage, MyWorkoutsPage } from '@/pages/my-workouts';
 import { AdminShell } from '@/widgets/admin-shell';
 import { AppShell } from '@/widgets/app-shell';
 
@@ -58,6 +60,32 @@ const freeWorkout = createRoute({
   getParentRoute: () => app,
   path: '/workout/free',
   component: FreeWorkoutPage,
+});
+const ownWorkout = createRoute({
+  getParentRoute: () => app,
+  path: '/workout/own/$sessionId',
+  component: function OwnWorkout() {
+    const { sessionId } = ownWorkout.useParams();
+    return <OwnWorkoutPage key={sessionId} sessionId={sessionId} />;
+  },
+});
+const myWorkouts = createRoute({
+  getParentRoute: () => app,
+  path: '/my-workouts',
+  component: MyWorkoutsPage,
+});
+const myWorkout = createRoute({
+  getParentRoute: () => app,
+  path: '/my-workouts/$id',
+  component: function MyWorkout() {
+    const { id } = myWorkout.useParams();
+    return <MyWorkoutEditPage key={id} id={id} />;
+  },
+});
+const myProgramBuilder = createRoute({
+  getParentRoute: () => app,
+  path: '/my-program/new',
+  component: MyProgramBuilderPage,
 });
 const workout = createRoute({
   getParentRoute: () => app,
@@ -174,6 +202,10 @@ const routeTree = root.addChildren([
   app.addChildren([
     today,
     freeWorkout,
+    ownWorkout,
+    myWorkouts,
+    myWorkout,
+    myProgramBuilder,
     workout,
     review,
     progress,

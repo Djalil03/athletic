@@ -46,6 +46,9 @@ export default defineConfig([
       './src/features/program-version/**',
       // Task 022: correcting and deleting a saved workout, from the feed and its notebook.
       './src/features/correct-workout/**',
+      // Task 038: «Сохранить как мою тренировку» after a free workout and in its notebook's menu
+      // (both inside the workout page, so steiger sees one consumer).
+      './src/features/save-my-workout/**',
     ],
     rules: { 'fsd/insignificant-slice': 'off' },
   },

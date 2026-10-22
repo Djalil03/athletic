@@ -99,19 +99,30 @@ function WeekOverview({ today }: { today: TodayDto }) {
     week.days !== undefined &&
     !isStalledWeekHidden(userProgram.id, week.block, week.week);
 
+  const endless = position.blocks === null || position.blocks === undefined;
+
   return (
     <div className="flex flex-col gap-6">
       <Card tone="flat" className="flex flex-col gap-3">
         <div className="flex items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
-            <Badge tone={phase}>{t(`phase.${phase}`)}</Badge>
-            <h1 className="body-sm m-0 font-normal text-ink-muted">
-              {t('week.position', {
-                block: position.block + 1,
-                week: position.week + 1,
-                total: position.weeksPerBlock,
-              })}
-            </h1>
+            {/* One's own programme is endless: no phase, no wave — «Неделя n» (task 038). */}
+            {endless ? (
+              <h1 className="body-sm m-0 font-normal text-ink-muted">
+                {t('week.endless', { n: position.block + 1 })}
+              </h1>
+            ) : (
+              <>
+                <Badge tone={phase}>{t(`phase.${phase}`)}</Badge>
+                <h1 className="body-sm m-0 font-normal text-ink-muted">
+                  {t('week.position', {
+                    block: position.block + 1,
+                    week: position.week + 1,
+                    total: position.weeksPerBlock,
+                  })}
+                </h1>
+              </>
+            )}
           </div>
           <Menu
             trigger={

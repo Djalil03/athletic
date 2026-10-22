@@ -108,10 +108,22 @@ export function ProgramsPage() {
       {/* The running programme as the athlete changed it, if they did (021). */}
       <ProgramVersionCard />
 
-      <Button variant="primary" size="lg" block onClick={() => setPicking(true)}>
-        <Sparkles aria-hidden strokeWidth={2.2} className="size-5" />
-        {t('programs.pickCta')}
-      </Button>
+      <div className="flex flex-col gap-2 sm:flex-row">
+        <Button
+          variant="primary"
+          size="lg"
+          className="sm:flex-1"
+          block
+          onClick={() => setPicking(true)}
+        >
+          <Sparkles aria-hidden strokeWidth={2.2} className="size-5" />
+          {t('programs.pickCta')}
+        </Button>
+        {/* One's own: workouts saved from free ones, and a programme of them (task 038). */}
+        <Button asChild variant="secondary" size="lg" className="sm:flex-1" block>
+          <Link to="/my-workouts">{t('myWorkouts.title')}</Link>
+        </Button>
+      </div>
       <RecommendSheet
         open={picking}
         onOpenChange={setPicking}

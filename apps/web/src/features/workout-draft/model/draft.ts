@@ -9,10 +9,12 @@ import type { TodayDto } from '@/shared/api';
  */
 const PREFIX = 'athletic.draft:';
 
-export const draftKey = (plan: TodayDto | null): string =>
+export const draftKey = (plan: TodayDto | null, ownSessionId?: string): string =>
   plan
     ? `${PREFIX}${plan.userProgram.id}:${String(plan.week.block)}:${String(plan.week.week)}:${plan.sessionId}`
-    : `${PREFIX}free`;
+    : ownSessionId
+      ? `${PREFIX}own:${ownSessionId}`
+      : `${PREFIX}free`;
 
 const isNotebook = (v: unknown): v is Notebook =>
   typeof v === 'object' &&

@@ -14,11 +14,16 @@ import { errorText, localIsoDate } from '@/shared/lib';
 import { Button, ErrorNote } from '@/shared/ui';
 
 /** What the result screen needs to know about each exercise of the session. */
-export type LoggedExercises = Record<string, { name: string; bodyweightLoaded: boolean }>;
+export type LoggedExercises = Record<
+  string,
+  { name: string; bodyweightLoaded: boolean; primaryMuscles?: string[] }
+>;
 
 interface Props {
   /** The session's plan; null for a free workout. */
   plan: TodayDto | null;
+  /** A free workout started from «моя тренировка»: its slots move their weights (task 037). */
+  sourceSessionId?: string;
   notebook: Notebook;
   /** Shown above the button (e.g. "rate your readiness first"). */
   warn: string | null;
@@ -32,7 +37,14 @@ interface Props {
  * clientId lives in the notebook (and its draft), so a retry after a dropped connection — even
  * after a reload — is recognised and recorded only once (task 007).
  */
-export function LogWorkoutBar({ plan, notebook, warn, onNeedReadiness, onLogged }: Props) {
+export function LogWorkoutBar({
+  plan,
+  sourceSessionId,
+  notebook,
+  warn,
+  onNeedReadiness,
+  onLogged,
+}: Props) {
   const { t } = useTranslation();
   const log = useLogWorkout();
   const qc = useQueryClient();
@@ -60,6 +72,7 @@ export function LogWorkoutBar({ plan, notebook, warn, onNeedReadiness, onLogged 
           ...common,
           kind: 'free' as const,
           ...(notebook.readiness && { readiness: notebook.readiness }),
+          ...(sourceSessionId && { sourceSessionId }),
         };
     const res = await log.mutateAsync({ data }).catch(() => null);
     if (!res) return;
@@ -77,6 +90,7 @@ export function LogWorkoutBar({ plan, notebook, warn, onNeedReadiness, onLogged 
       exercisesById[e.exercise.id] = {
         name: e.exercise.name,
         bodyweightLoaded: e.exercise.bodyweightLoaded,
+        primaryMuscles: e.exercise.primaryMuscles,
       };
     }
     for (const p of plan?.exercises ?? []) {
