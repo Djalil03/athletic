@@ -66,3 +66,75 @@ export class InvalidCursorError extends DomainError {
     super('invalid_cursor');
   }
 }
+
+/** Not a positive number of grams, an unknown measure of the food, or not in halves. */
+export class InvalidAmountError extends DomainError {
+  readonly kind = 'invalid';
+  constructor() {
+    super('invalid_amount');
+  }
+}
+
+/** Over 3 kg in one entry: «Точно {n} г?» — send it again with confirm (SPEC nutrition 8). */
+export class AmountTooLargeError extends DomainError {
+  readonly kind = 'invalid';
+  constructor(grams: number) {
+    super('amount_too_large', { grams });
+  }
+}
+
+/** More than 8 meals shown (SPEC nutrition decision 2). */
+export class TooManyMealsError extends DomainError {
+  readonly kind = 'invalid';
+  constructor() {
+    super('too_many_meals');
+  }
+}
+
+/** details: FieldError[] — a meal without a name, an unknown one, none at all. */
+export class InvalidMealsError extends DomainError {
+  readonly kind = 'invalid';
+  constructor(errors: FieldError[]) {
+    super('invalid_meals', errors);
+  }
+}
+
+/** A local date outside what the diary takes: entries up to tomorrow (as workouts, 007). */
+export class DateOutOfRangeError extends DomainError {
+  readonly kind = 'invalid';
+  constructor() {
+    super('date_out_of_range');
+  }
+}
+
+/** No such entry, or someone else's. */
+export class EntryNotFoundError extends DomainError {
+  readonly kind = 'notFound';
+  constructor() {
+    super('entry_not_found');
+  }
+}
+
+/** No such meal of the athlete (or a hidden one) to write into. */
+export class MealNotFoundError extends DomainError {
+  readonly kind = 'notFound';
+  constructor() {
+    super('meal_not_found');
+  }
+}
+
+/** The clientId was used for another entry. */
+export class ClientIdReusedError extends DomainError {
+  readonly kind = 'conflict';
+  constructor() {
+    super('client_id_reused');
+  }
+}
+
+/** A day copied onto itself. */
+export class CopySameDayError extends DomainError {
+  readonly kind = 'invalid';
+  constructor() {
+    super('copy_same_day');
+  }
+}

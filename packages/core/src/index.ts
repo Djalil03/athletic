@@ -24,3 +24,4 @@ export * from './weight-progression';
 export * from './program-catalog';
 export * from './gym';
 export * from './foods';
+export * from './diary';

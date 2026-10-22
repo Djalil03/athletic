@@ -73,6 +73,8 @@ export interface FoodSearch {
 export const FOOD_SEARCH_SETTINGS = {
   /** pg_trgm similarity (or word similarity) a name or alias needs to match. */
   similarity: 0.3,
+  /** Days a food in the diary counts as one of «мои недавние». */
+  recentDays: 30,
   limit: 20,
   maxLimit: 50,
 };

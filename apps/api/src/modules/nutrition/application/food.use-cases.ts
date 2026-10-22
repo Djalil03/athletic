@@ -15,8 +15,10 @@ import {
 } from '../domain/food.js';
 import { BARCODE, offProduct, OFF_SETTINGS, RequestBudget } from '../domain/off-product.js';
 import {
+  DIARY_REPOSITORY,
   FOOD_REPOSITORY,
   OPEN_FOOD_FACTS_API,
+  type DiaryRepository,
   type FoodRepository,
   type OpenFoodFactsApi,
 } from '../domain/ports.js';
@@ -38,6 +40,8 @@ export interface FoodView {
   translationStatus: 'machine' | 'reviewed';
   /** The user's own food. */
   own: boolean;
+  /** In the user's diary of the last 30 days (the search only). */
+  recent: boolean;
   /** Where the data comes from, to be shown with it: Open Food Facts asks for it (ODbL). */
   attribution: Attribution | null;
 }
@@ -66,7 +70,7 @@ export interface FoodSearchInput {
   limit?: number;
 }
 
-function toFoodView(f: Food, userId: Id, locale: Locale): FoodView {
+export function toFoodView(f: Food, userId: Id, locale: Locale, recent = false): FoodView {
   const t = pickTranslation(f.translations, locale);
   return {
     id: f.id,
@@ -82,6 +86,7 @@ function toFoodView(f: Food, userId: Id, locale: Locale): FoodView {
     measures: f.measures,
     translationStatus: t?.status ?? 'reviewed',
     own: f.ownerId === userId,
+    recent,
     attribution: f.source === 'off' ? OPEN_FOOD_FACTS_ATTRIBUTION : null,
   };
 }
@@ -112,14 +117,14 @@ export class SearchFoods {
       input.limit ?? FOOD_SEARCH_SETTINGS.limit,
       FOOD_SEARCH_SETTINGS.maxLimit,
     );
-    const { foods, more } = await this.foods.search(userId, locale, {
+    const { foods, recent, more } = await this.foods.search(userId, locale, {
       query: input.query ?? null,
       type: input.type ?? null,
       offset,
       limit,
     });
     return {
-      items: foods.map((f) => toFoodView(f, userId, locale)),
+      items: foods.map((f) => toFoodView(f, userId, locale, recent.includes(f.id))),
       nextCursor: more ? encode(offset + limit) : null,
     };
   }
@@ -181,16 +186,20 @@ export class UpdateOwnFood {
 }
 
 /**
- * DELETE /me/foods/:id. Nothing points at a food until the diary (042); from then on one with
- * entries is hidden instead (SPEC nutrition 6).
+ * DELETE /me/foods/:id. One the diary points at is hidden instead: gone from the search and the
+ * card, its entries keep their name and snapshot (SPEC nutrition 6).
  */
 @Injectable()
 export class DeleteOwnFood {
-  constructor(@Inject(FOOD_REPOSITORY) private readonly foods: FoodRepository) {}
+  constructor(
+    @Inject(FOOD_REPOSITORY) private readonly foods: FoodRepository,
+    @Inject(DIARY_REPOSITORY) private readonly diary: DiaryRepository,
+  ) {}
 
   async execute(userId: Id, id: Id): Promise<void> {
     if (!(await this.foods.findOwn(userId, id))) throw new FoodNotFoundError();
-    await this.foods.deleteOwn(id);
+    if (await this.diary.foodUsed(id)) await this.foods.hideOwn(id);
+    else await this.foods.deleteOwn(id);
   }
 }
 

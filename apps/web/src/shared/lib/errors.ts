@@ -23,6 +23,14 @@ const KNOWN = [
   'invalid_food',
   'invalid_barcode',
   'try_later',
+  'invalid_amount',
+  'amount_too_large',
+  'too_many_meals',
+  'invalid_meals',
+  'date_out_of_range',
+  'entry_not_found',
+  'meal_not_found',
+  'copy_same_day',
 ] as const;
 
 /** API error codes → human text in the current language. */

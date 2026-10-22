@@ -35,6 +35,8 @@ export interface FoodDto {
   translationStatus: FoodDtoTranslationStatus;
   /** My own food */
   own: boolean;
+  /** In my diary of the last 30 days (the search; false on the card) */
+  recent: boolean;
   /**
      * For Open Food Facts: show «Данные: Open Food Facts (ODbL)» with the food
      * @nullable

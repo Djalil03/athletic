@@ -80,6 +80,8 @@ export class FoodDto {
   @ApiProperty({ enum: ['machine', 'reviewed'], description: 'Of the shown name' })
   translationStatus: 'machine' | 'reviewed';
   @ApiProperty({ description: 'My own food' }) own: boolean;
+  @ApiProperty({ description: 'In my diary of the last 30 days (the search; false on the card)' })
+  recent: boolean;
   @ApiProperty({
     type: AttributionDto,
     nullable: true,

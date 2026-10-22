@@ -25,11 +25,21 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  CopyDayInputDto,
+  CopyDayResultDto,
   DailyTargetsDto,
+  DayDto,
+  EntryDto,
+  EntryInputDto,
+  EntryPatchDto,
   FoodDto,
   FoodPageDto,
+  GetNutritionHistoryParams,
   GetNutritionTargetsParams,
+  HistoryDayDto,
   ListFoodsParams,
+  MealDto,
+  MealsInputDto,
   NutritionProfileDto,
   NutritionProfileInputDto,
   OwnFoodInputDto,
@@ -853,3 +863,685 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       > => {
       return useMutation(getDeleteOwnFoodMutationOptions(options), queryClient);
     }
+    export const getGetNutritionDayUrl = (date: string,) => {
+
+
+
+
+  return `/api/me/nutrition/days/${date}`
+}
+
+export const getNutritionDay = async (date: string, options?: Parameters<typeof http>[1]): Promise<DayDto> => {
+
+  return http<DayDto>(getGetNutritionDayUrl(date),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetNutritionDayQueryKey = (date: string,) => {
+    return [
+    `/api/me/nutrition/days/${date}`
+    ] as const;
+    }
+
+
+export const getGetNutritionDayQueryOptions = <TData = Awaited<ReturnType<typeof getNutritionDay>>, TError = unknown>(date: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNutritionDay>>, TError, TData>>, request?: SecondParameter<typeof http>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetNutritionDayQueryKey(date);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getNutritionDay>>> = ({ signal }) => getNutritionDay(date, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: date !== null && date !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getNutritionDay>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetNutritionDayQueryResult = NonNullable<Awaited<ReturnType<typeof getNutritionDay>>>
+export type GetNutritionDayQueryError = unknown
+
+
+export function useGetNutritionDay<TData = Awaited<ReturnType<typeof getNutritionDay>>, TError = unknown>(
+ date: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNutritionDay>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getNutritionDay>>,
+          TError,
+          Awaited<ReturnType<typeof getNutritionDay>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetNutritionDay<TData = Awaited<ReturnType<typeof getNutritionDay>>, TError = unknown>(
+ date: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNutritionDay>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getNutritionDay>>,
+          TError,
+          Awaited<ReturnType<typeof getNutritionDay>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetNutritionDay<TData = Awaited<ReturnType<typeof getNutritionDay>>, TError = unknown>(
+ date: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNutritionDay>>, TError, TData>>, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetNutritionDay<TData = Awaited<ReturnType<typeof getNutritionDay>>, TError = unknown>(
+ date: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNutritionDay>>, TError, TData>>, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetNutritionDayQueryOptions(date,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getCopyNutritionDayUrl = (date: string,) => {
+
+
+
+
+  return `/api/me/nutrition/days/${date}/copy`
+}
+
+export const copyNutritionDay = async (date: string,
+    copyDayInputDto: CopyDayInputDto, options?: Parameters<typeof http>[1]): Promise<CopyDayResultDto> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return http<CopyDayResultDto>(getCopyNutritionDayUrl(date),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(copyDayInputDto)
+  }
+);}
+
+
+
+
+
+export const getCopyNutritionDayMutationKey = () => ['copyNutritionDay'] as const;
+
+export const getCopyNutritionDayMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof copyNutritionDay>>, TError,CopyNutritionDayMutationVariables, TContext>, request?: SecondParameter<typeof http>}
+): UseMutationOptions<Awaited<ReturnType<typeof copyNutritionDay>>, TError,CopyNutritionDayMutationVariables, TContext> => {
+
+const mutationKey = getCopyNutritionDayMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof copyNutritionDay>>, CopyNutritionDayMutationVariables> = (props) => {
+          const {date,data} = props ?? {};
+
+          return  copyNutritionDay(date,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CopyNutritionDayMutationResult = NonNullable<Awaited<ReturnType<typeof copyNutritionDay>>>
+    export type CopyNutritionDayMutationBody = CopyDayInputDto
+    export type CopyNutritionDayMutationError = unknown
+    export type CopyNutritionDayMutationVariables = {date: string;data: CopyDayInputDto}
+
+    export const useCopyNutritionDay = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof copyNutritionDay>>, TError,CopyNutritionDayMutationVariables, TContext>, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof copyNutritionDay>>,
+        TError,
+        CopyNutritionDayMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCopyNutritionDayMutationOptions(options), queryClient);
+    }
+    export const getAddFoodEntryUrl = () => {
+
+
+
+
+  return `/api/me/nutrition/entries`
+}
+
+export const addFoodEntry = async (entryInputDto: EntryInputDto, options?: Parameters<typeof http>[1]): Promise<EntryDto> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return http<EntryDto>(getAddFoodEntryUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(entryInputDto)
+  }
+);}
+
+
+
+
+
+export const getAddFoodEntryMutationKey = () => ['addFoodEntry'] as const;
+
+export const getAddFoodEntryMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addFoodEntry>>, TError,AddFoodEntryMutationVariables, TContext>, request?: SecondParameter<typeof http>}
+): UseMutationOptions<Awaited<ReturnType<typeof addFoodEntry>>, TError,AddFoodEntryMutationVariables, TContext> => {
+
+const mutationKey = getAddFoodEntryMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof addFoodEntry>>, AddFoodEntryMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  addFoodEntry(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AddFoodEntryMutationResult = NonNullable<Awaited<ReturnType<typeof addFoodEntry>>>
+    export type AddFoodEntryMutationBody = EntryInputDto
+    export type AddFoodEntryMutationError = unknown
+    export type AddFoodEntryMutationVariables = {data: EntryInputDto}
+
+    export const useAddFoodEntry = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addFoodEntry>>, TError,AddFoodEntryMutationVariables, TContext>, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof addFoodEntry>>,
+        TError,
+        AddFoodEntryMutationVariables,
+        TContext
+      > => {
+      return useMutation(getAddFoodEntryMutationOptions(options), queryClient);
+    }
+    export const getUpdateFoodEntryUrl = (id: string,) => {
+
+
+
+
+  return `/api/me/nutrition/entries/${id}`
+}
+
+export const updateFoodEntry = async (id: string,
+    entryPatchDto: EntryPatchDto, options?: Parameters<typeof http>[1]): Promise<EntryDto> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return http<EntryDto>(getUpdateFoodEntryUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(entryPatchDto)
+  }
+);}
+
+
+
+
+
+export const getUpdateFoodEntryMutationKey = () => ['updateFoodEntry'] as const;
+
+export const getUpdateFoodEntryMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateFoodEntry>>, TError,UpdateFoodEntryMutationVariables, TContext>, request?: SecondParameter<typeof http>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateFoodEntry>>, TError,UpdateFoodEntryMutationVariables, TContext> => {
+
+const mutationKey = getUpdateFoodEntryMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateFoodEntry>>, UpdateFoodEntryMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateFoodEntry(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateFoodEntryMutationResult = NonNullable<Awaited<ReturnType<typeof updateFoodEntry>>>
+    export type UpdateFoodEntryMutationBody = EntryPatchDto
+    export type UpdateFoodEntryMutationError = unknown
+    export type UpdateFoodEntryMutationVariables = {id: string;data: EntryPatchDto}
+
+    export const useUpdateFoodEntry = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateFoodEntry>>, TError,UpdateFoodEntryMutationVariables, TContext>, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateFoodEntry>>,
+        TError,
+        UpdateFoodEntryMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateFoodEntryMutationOptions(options), queryClient);
+    }
+    export const getDeleteFoodEntryUrl = (id: string,) => {
+
+
+
+
+  return `/api/me/nutrition/entries/${id}`
+}
+
+export const deleteFoodEntry = async (id: string, options?: Parameters<typeof http>[1]): Promise<void> => {
+
+  return http<void>(getDeleteFoodEntryUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteFoodEntryMutationKey = () => ['deleteFoodEntry'] as const;
+
+export const getDeleteFoodEntryMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteFoodEntry>>, TError,DeleteFoodEntryMutationVariables, TContext>, request?: SecondParameter<typeof http>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteFoodEntry>>, TError,DeleteFoodEntryMutationVariables, TContext> => {
+
+const mutationKey = getDeleteFoodEntryMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteFoodEntry>>, DeleteFoodEntryMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteFoodEntry(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteFoodEntryMutationResult = NonNullable<Awaited<ReturnType<typeof deleteFoodEntry>>>
+
+    export type DeleteFoodEntryMutationError = unknown
+    export type DeleteFoodEntryMutationVariables = {id: string}
+
+    export const useDeleteFoodEntry = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteFoodEntry>>, TError,DeleteFoodEntryMutationVariables, TContext>, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deleteFoodEntry>>,
+        TError,
+        DeleteFoodEntryMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteFoodEntryMutationOptions(options), queryClient);
+    }
+    export const getGetMealsUrl = () => {
+
+
+
+
+  return `/api/me/nutrition/meals`
+}
+
+export const getMeals = async ( options?: Parameters<typeof http>[1]): Promise<MealDto[]> => {
+
+  return http<MealDto[]>(getGetMealsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetMealsQueryKey = () => {
+    return [
+    `/api/me/nutrition/meals`
+    ] as const;
+    }
+
+
+export const getGetMealsQueryOptions = <TData = Awaited<ReturnType<typeof getMeals>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMeals>>, TError, TData>>, request?: SecondParameter<typeof http>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMealsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMeals>>> = ({ signal }) => getMeals({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMeals>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetMealsQueryResult = NonNullable<Awaited<ReturnType<typeof getMeals>>>
+export type GetMealsQueryError = unknown
+
+
+export function useGetMeals<TData = Awaited<ReturnType<typeof getMeals>>, TError = unknown>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMeals>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getMeals>>,
+          TError,
+          Awaited<ReturnType<typeof getMeals>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetMeals<TData = Awaited<ReturnType<typeof getMeals>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMeals>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getMeals>>,
+          TError,
+          Awaited<ReturnType<typeof getMeals>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetMeals<TData = Awaited<ReturnType<typeof getMeals>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMeals>>, TError, TData>>, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetMeals<TData = Awaited<ReturnType<typeof getMeals>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMeals>>, TError, TData>>, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetMealsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSaveMealListUrl = () => {
+
+
+
+
+  return `/api/me/nutrition/meals`
+}
+
+export const saveMealList = async (mealsInputDto: MealsInputDto, options?: Parameters<typeof http>[1]): Promise<MealDto[]> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return http<MealDto[]>(getSaveMealListUrl(),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(mealsInputDto)
+  }
+);}
+
+
+
+
+
+export const getSaveMealListMutationKey = () => ['saveMealList'] as const;
+
+export const getSaveMealListMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveMealList>>, TError,SaveMealListMutationVariables, TContext>, request?: SecondParameter<typeof http>}
+): UseMutationOptions<Awaited<ReturnType<typeof saveMealList>>, TError,SaveMealListMutationVariables, TContext> => {
+
+const mutationKey = getSaveMealListMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof saveMealList>>, SaveMealListMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  saveMealList(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SaveMealListMutationResult = NonNullable<Awaited<ReturnType<typeof saveMealList>>>
+    export type SaveMealListMutationBody = MealsInputDto
+    export type SaveMealListMutationError = unknown
+    export type SaveMealListMutationVariables = {data: MealsInputDto}
+
+    export const useSaveMealList = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveMealList>>, TError,SaveMealListMutationVariables, TContext>, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof saveMealList>>,
+        TError,
+        SaveMealListMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSaveMealListMutationOptions(options), queryClient);
+    }
+    export const getGetNutritionHistoryUrl = (params: GetNutritionHistoryParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/me/nutrition/history?${stringifiedParams}` : `/api/me/nutrition/history`
+}
+
+export const getNutritionHistory = async (params: GetNutritionHistoryParams, options?: Parameters<typeof http>[1]): Promise<HistoryDayDto[]> => {
+
+  return http<HistoryDayDto[]>(getGetNutritionHistoryUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetNutritionHistoryQueryKey = (params?: GetNutritionHistoryParams,) => {
+    return [
+    `/api/me/nutrition/history`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetNutritionHistoryQueryOptions = <TData = Awaited<ReturnType<typeof getNutritionHistory>>, TError = unknown>(params: GetNutritionHistoryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNutritionHistory>>, TError, TData>>, request?: SecondParameter<typeof http>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetNutritionHistoryQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getNutritionHistory>>> = ({ signal }) => getNutritionHistory(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getNutritionHistory>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetNutritionHistoryQueryResult = NonNullable<Awaited<ReturnType<typeof getNutritionHistory>>>
+export type GetNutritionHistoryQueryError = unknown
+
+
+export function useGetNutritionHistory<TData = Awaited<ReturnType<typeof getNutritionHistory>>, TError = unknown>(
+ params: GetNutritionHistoryParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNutritionHistory>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getNutritionHistory>>,
+          TError,
+          Awaited<ReturnType<typeof getNutritionHistory>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetNutritionHistory<TData = Awaited<ReturnType<typeof getNutritionHistory>>, TError = unknown>(
+ params: GetNutritionHistoryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNutritionHistory>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getNutritionHistory>>,
+          TError,
+          Awaited<ReturnType<typeof getNutritionHistory>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetNutritionHistory<TData = Awaited<ReturnType<typeof getNutritionHistory>>, TError = unknown>(
+ params: GetNutritionHistoryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNutritionHistory>>, TError, TData>>, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetNutritionHistory<TData = Awaited<ReturnType<typeof getNutritionHistory>>, TError = unknown>(
+ params: GetNutritionHistoryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNutritionHistory>>, TError, TData>>, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetNutritionHistoryQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+

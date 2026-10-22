@@ -50,12 +50,12 @@ export class DrizzleFoodRepository implements FoodRepository {
     userId: Id,
     locale: Locale,
     q: FoodSearch,
-  ): Promise<{ foods: Food[]; more: boolean }> {
+  ): Promise<{ foods: Food[]; recent: Id[]; more: boolean }> {
     const text = q.query?.trim() ? q.query.trim() : null;
     const filters: SQL[] = [sql`(f.owner_id is null or f.owner_id = ${userId})`, sql`not f.hidden`];
     if (q.type) filters.push(sql`f.type = ${q.type}`);
-    // Without a text the list is mine and our base; the Open Food Facts set is only searched.
-    if (!text) filters.push(sql`f.source <> 'off'`);
+    // Without a text the list is the recent ones, mine and our base; Open Food Facts is searched.
+    if (!text) filters.push(sql`(f.source <> 'off' or r.food_id is not null)`);
 
     const term = sql`exercise_search_text(${text}::text)`;
     const scored = text
@@ -85,28 +85,42 @@ export class DrizzleFoodRepository implements FoodRepository {
       await tx.execute(sql`
         select set_config('pg_trgm.similarity_threshold', ${threshold}, true),
           set_config('pg_trgm.word_similarity_threshold', ${threshold}, true)`);
-      return tx.execute<{ id: Id }>(sql`
-        with scored as (${scored})
-        select f.id
+      return tx.execute<{ id: Id; recent: boolean }>(sql`
+        with scored as (${scored}),
+        recent as (
+          select e.food_id, max(e.date) as last
+          from food_entries e
+          where e.user_id = ${userId}
+            and e.date >= current_date - ${FOOD_SEARCH_SETTINGS.recentDays}::int
+          group by e.food_id
+        )
+        select f.id, (r.food_id is not null) as recent
         from foods f
         ${text ? sql`join` : sql`left join`} scored s on s.food_id = f.id
+        left join recent r on r.food_id = f.id
         left join food_translations tl on tl.food_id = f.id and tl.locale = ${locale}
         left join food_translations tr on tr.food_id = f.id and tr.locale = 'ru'
         where ${sql.join(filters, sql` and `)}
         order by
+          (r.food_id is not null) desc,
           (f.owner_id is not null) desc,
           (f.source = 'athletic') desc,
           coalesce(s.exact, false) desc,
           (coalesce(tl.status, tr.status) = 'reviewed') desc,
           coalesce(s.sim, 0) desc,
+          r.last desc nulls last,
           coalesce(tl.name, tr.name) asc,
           f.id
         offset ${q.offset} limit ${q.limit + 1}`);
     });
 
-    const page = rows.rows.slice(0, q.limit).map((r) => r.id);
-    const byId = new Map((await this.byIds(page)).map((f) => [f.id, f]));
-    return { foods: page.map((id) => byId.get(id)!), more: rows.rows.length > q.limit };
+    const page = rows.rows.slice(0, q.limit);
+    const byId = new Map((await this.byIds(page.map((r) => r.id))).map((f) => [f.id, f]));
+    return {
+      foods: page.map((r) => byId.get(r.id)!),
+      recent: page.filter((r) => r.recent).map((r) => r.id),
+      more: rows.rows.length > q.limit,
+    };
   }
 
   async findVisible(userId: Id, id: Id): Promise<Food | null> {
@@ -165,6 +179,13 @@ export class DrizzleFoodRepository implements FoodRepository {
       await tx.delete(foodTranslations).where(eq(foodTranslations.foodId, id));
       await tx.insert(foodTranslations).values({ foodId: id, locale, name: input.name });
     });
+  }
+
+  async hideOwn(id: Id): Promise<void> {
+    await this.db
+      .update(foods)
+      .set({ hidden: true, updatedAt: new Date() })
+      .where(eq(foods.id, id));
   }
 
   async deleteOwn(id: Id): Promise<void> {
@@ -244,7 +265,7 @@ export class DrizzleFoodRepository implements FoodRepository {
     });
   }
 
-  private async byIds(ids: readonly Id[]): Promise<Food[]> {
+  async byIds(ids: readonly Id[]): Promise<Food[]> {
     if (!ids.length) return [];
     const rows = await this.db.query.foods.findMany({
       where: inArray(foods.id, [...ids]),

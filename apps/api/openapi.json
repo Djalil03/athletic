@@ -2815,6 +2815,319 @@
         ]
       }
     },
+    "/api/me/nutrition/days/{date}": {
+      "get": {
+        "operationId": "getNutritionDay",
+        "parameters": [
+          {
+            "name": "date",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "2026-10-22",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "400 date_out_of_range — after tomorrow",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DayDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "nutrition"
+        ]
+      }
+    },
+    "/api/me/nutrition/days/{date}/copy": {
+      "post": {
+        "operationId": "copyNutritionDay",
+        "parameters": [
+          {
+            "name": "date",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "2026-10-22",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CopyDayInputDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Each entry is copied to a date once: a repeat adds nothing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CopyDayResultDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "nutrition"
+        ]
+      }
+    },
+    "/api/me/nutrition/entries": {
+      "post": {
+        "operationId": "addFoodEntry",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EntryInputDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Already written under this clientId: the same answer. 400 invalid_amount, amount_too_large (over 3000 g without confirm), date_out_of_range; 404 food_not_found, meal_not_found; 409 client_id_reused",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntryDto"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Written",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntryDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "nutrition"
+        ]
+      }
+    },
+    "/api/me/nutrition/entries/{id}": {
+      "patch": {
+        "operationId": "updateFoodEntry",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EntryPatchDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "404 entry_not_found, meal_not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntryDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "nutrition"
+        ]
+      },
+      "delete": {
+        "operationId": "deleteFoodEntry",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "404 entry_not_found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "nutrition"
+        ]
+      }
+    },
+    "/api/me/nutrition/meals": {
+      "get": {
+        "operationId": "getMeals",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Breakfast, lunch, dinner, a snack at first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MealDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "nutrition"
+        ]
+      },
+      "put": {
+        "operationId": "saveMealList",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MealsInputDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "400 too_many_meals (over 8 shown); 400 invalid_meals with field errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MealDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "nutrition"
+        ]
+      }
+    },
+    "/api/me/nutrition/history": {
+      "get": {
+        "operationId": "getNutritionHistory",
+        "parameters": [
+          {
+            "name": "from",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "example": "2026-09-22",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "example": "2026-10-22",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Days with entries; at most a year",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/HistoryDayDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "nutrition"
+        ]
+      }
+    },
     "/api/admin/ping": {
       "get": {
         "operationId": "pingAdmin",
@@ -7754,6 +8067,10 @@
             "type": "boolean",
             "description": "My own food"
           },
+          "recent": {
+            "type": "boolean",
+            "description": "In my diary of the last 30 days (the search; false on the card)"
+          },
           "attribution": {
             "nullable": true,
             "description": "For Open Food Facts: show «Данные: Open Food Facts (ODbL)» with the food",
@@ -7779,6 +8096,7 @@
           "measures",
           "translationStatus",
           "own",
+          "recent",
           "attribution"
         ]
       },
@@ -7865,6 +8183,397 @@
             }
           }
         }
+      },
+      "NutrientsDto": {
+        "type": "object",
+        "properties": {
+          "kcal": {
+            "type": "number"
+          },
+          "protein": {
+            "type": "number",
+            "description": "g"
+          },
+          "fat": {
+            "type": "number",
+            "description": "g"
+          },
+          "carbs": {
+            "type": "number",
+            "description": "g"
+          }
+        },
+        "required": [
+          "kcal",
+          "protein",
+          "fat",
+          "carbs"
+        ]
+      },
+      "EntryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "mealId": {
+            "type": "string"
+          },
+          "food": {
+            "$ref": "#/components/schemas/FoodDto"
+          },
+          "grams": {
+            "type": "number"
+          },
+          "measureKey": {
+            "type": "string",
+            "enum": [
+              "portion",
+              "piece",
+              "tbsp",
+              "tsp",
+              "cup",
+              "pack",
+              "slice"
+            ],
+            "nullable": true,
+            "description": "As entered: «2 штуки»"
+          },
+          "measureAmount": {
+            "type": "number",
+            "nullable": true
+          },
+          "nutrients": {
+            "description": "As it was when written",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NutrientsDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "mealId",
+          "food",
+          "grams",
+          "measureKey",
+          "measureAmount",
+          "nutrients"
+        ]
+      },
+      "DayMealDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string",
+            "enum": [
+              "breakfast",
+              "lunch",
+              "dinner",
+              "snack"
+            ],
+            "nullable": true,
+            "description": "A default meal: shown translated while name is null"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true,
+            "description": "Own name (or a renamed default)"
+          },
+          "hidden": {
+            "type": "boolean",
+            "description": "Removed from the list; kept for the entries of past days"
+          },
+          "position": {
+            "type": "number"
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EntryDto"
+            }
+          },
+          "total": {
+            "$ref": "#/components/schemas/NutrientsDto"
+          }
+        },
+        "required": [
+          "id",
+          "key",
+          "name",
+          "hidden",
+          "position",
+          "entries",
+          "total"
+        ]
+      },
+      "DayDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "example": "2026-10-22"
+          },
+          "meals": {
+            "description": "Shown meals; a hidden one with entries too",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DayMealDto"
+            }
+          },
+          "total": {
+            "$ref": "#/components/schemas/NutrientsDto"
+          },
+          "targets": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NutrientsDto"
+              }
+            ]
+          },
+          "against": {
+            "nullable": true,
+            "description": "Eaten − targets: positive = over, negative = still to eat",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NutrientsDto"
+              }
+            ]
+          },
+          "targetsMissing": {
+            "type": "string",
+            "enum": [
+              "profile_required",
+              "weight_required"
+            ],
+            "nullable": true
+          }
+        },
+        "required": [
+          "date",
+          "meals",
+          "total",
+          "targets",
+          "against",
+          "targetsMissing"
+        ]
+      },
+      "CopyDayInputDto": {
+        "type": "object",
+        "properties": {
+          "fromDate": {
+            "type": "string",
+            "example": "2026-10-21"
+          },
+          "mealId": {
+            "type": "string",
+            "description": "One meal; the whole day when left out"
+          }
+        },
+        "required": [
+          "fromDate"
+        ]
+      },
+      "CopyDayResultDto": {
+        "type": "object",
+        "properties": {
+          "copied": {
+            "type": "number",
+            "description": "Entries added (0 when copied before)"
+          },
+          "day": {
+            "$ref": "#/components/schemas/DayDto"
+          }
+        },
+        "required": [
+          "copied",
+          "day"
+        ]
+      },
+      "EntryInputDto": {
+        "type": "object",
+        "properties": {
+          "clientId": {
+            "type": "string",
+            "description": "Made once per entry by the client: a repeat writes nothing"
+          },
+          "date": {
+            "type": "string",
+            "example": "2026-10-22",
+            "description": "Local date, up to tomorrow"
+          },
+          "mealId": {
+            "type": "string"
+          },
+          "foodId": {
+            "type": "string"
+          },
+          "grams": {
+            "type": "number",
+            "example": 150
+          },
+          "measureKey": {
+            "type": "string",
+            "enum": [
+              "portion",
+              "piece",
+              "tbsp",
+              "tsp",
+              "cup",
+              "pack",
+              "slice"
+            ]
+          },
+          "amount": {
+            "type": "number",
+            "example": 1,
+            "description": "So many of the measure"
+          },
+          "confirm": {
+            "type": "boolean",
+            "description": "Over 3000 g: «Точно {n} г?» answered yes"
+          }
+        },
+        "required": [
+          "clientId",
+          "date",
+          "mealId",
+          "foodId"
+        ]
+      },
+      "EntryPatchDto": {
+        "type": "object",
+        "properties": {
+          "grams": {
+            "type": "number"
+          },
+          "measureKey": {
+            "type": "string",
+            "enum": [
+              "portion",
+              "piece",
+              "tbsp",
+              "tsp",
+              "cup",
+              "pack",
+              "slice"
+            ]
+          },
+          "amount": {
+            "type": "number"
+          },
+          "mealId": {
+            "type": "string"
+          },
+          "confirm": {
+            "type": "boolean"
+          }
+        }
+      },
+      "MealDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string",
+            "enum": [
+              "breakfast",
+              "lunch",
+              "dinner",
+              "snack"
+            ],
+            "nullable": true,
+            "description": "A default meal: shown translated while name is null"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true,
+            "description": "Own name (or a renamed default)"
+          },
+          "hidden": {
+            "type": "boolean",
+            "description": "Removed from the list; kept for the entries of past days"
+          },
+          "position": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "key",
+          "name",
+          "hidden",
+          "position"
+        ]
+      },
+      "MealInputDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "An existing meal; a new one without"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true,
+            "description": "null: back to the default name"
+          }
+        }
+      },
+      "MealsInputDto": {
+        "type": "object",
+        "properties": {
+          "meals": {
+            "description": "The shown meals in order, up to 8",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MealInputDto"
+            }
+          }
+        },
+        "required": [
+          "meals"
+        ]
+      },
+      "HistoryDayDto": {
+        "type": "object",
+        "properties": {
+          "kcal": {
+            "type": "number"
+          },
+          "protein": {
+            "type": "number",
+            "description": "g"
+          },
+          "fat": {
+            "type": "number",
+            "description": "g"
+          },
+          "carbs": {
+            "type": "number",
+            "description": "g"
+          },
+          "date": {
+            "type": "string",
+            "example": "2026-10-22"
+          }
+        },
+        "required": [
+          "kcal",
+          "protein",
+          "fat",
+          "carbs",
+          "date"
+        ]
       },
       "AdminPingDto": {
         "type": "object",

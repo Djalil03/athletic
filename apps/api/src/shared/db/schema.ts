@@ -260,6 +260,73 @@ export const foodTranslations = pgTable(
   ],
 );
 
+/** The athlete's meals (task 042, SPEC nutrition decision 2): up to 8 shown, in this order. */
+export const meals = pgTable(
+  'meals',
+  {
+    id: id(),
+    userId: uuid()
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    /** A default meal (core DEFAULT_MEALS) the clients translate while it has no name. */
+    key: text(),
+    /** The athlete's own name, or a default one renamed. */
+    name: text(),
+    position: integer().notNull(),
+    /** Removed from the list but kept: entries of past days point at it. */
+    hidden: boolean().notNull().default(false),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index('meals_user_idx').on(t.userId),
+    // The defaults are made once, even by two first requests at the same time.
+    uniqueIndex('meals_user_key')
+      .on(t.userId, t.key)
+      .where(sql`key is not null`),
+  ],
+);
+
+/**
+ * What was eaten (task 042, SPEC nutrition 5 and 7): the grams, the measure as entered (to show
+ * «2 штуки»), and the nutrients as they were at the time — a later edit of the food leaves
+ * them alone (SPEC 8).
+ */
+export const foodEntries = pgTable(
+  'food_entries',
+  {
+    id: id(),
+    userId: uuid()
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    /** The athlete's local date. */
+    date: date().notNull(),
+    mealId: uuid()
+      .notNull()
+      .references(() => meals.id),
+    foodId: uuid()
+      .notNull()
+      .references(() => foods.id),
+    grams: real().notNull(),
+    measureKey: text(),
+    measureAmount: real(),
+    kcal: real().notNull(),
+    protein: real().notNull(),
+    fat: real().notNull(),
+    carbs: real().notNull(),
+    /** Made by the client once per entry: a repeat of the request writes nothing. */
+    clientId: uuid().notNull(),
+    /** «Повторить вчерашний завтрак»: the entry this one is a copy of (once per date). */
+    copiedFrom: uuid(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index('food_entries_user_date_idx').on(t.userId, t.date),
+    index('food_entries_food_idx').on(t.foodId),
+    uniqueIndex('food_entries_client_id').on(t.userId, t.clientId),
+    uniqueIndex('food_entries_copy').on(t.userId, t.date, t.copiedFrom),
+  ],
+);
+
 // ---------------------------------------------------------------------------
 // Exercises
 // ---------------------------------------------------------------------------
