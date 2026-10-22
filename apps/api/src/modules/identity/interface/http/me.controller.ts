@@ -1,3 +1,4 @@
+import { EQUIPMENT } from '@athletic/core';
 import { Body, Controller, Get, Patch } from '@nestjs/common';
 import { ApiBearerAuth, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { CurrentUser, type AuthUser } from '../../../../shared/http/auth.js';
@@ -27,7 +28,15 @@ export class MeController {
   @ApiOkResponse({ type: UserDto })
   async updateMe(@CurrentUser() user: AuthUser, @Body() dto: UpdateMeDto): Promise<UserDto> {
     return toUserDto(
-      await this.update.execute(user.id, { displayName: dto.displayName, locale: dto.locale }),
+      await this.update.execute(user.id, {
+        displayName: dto.displayName,
+        locale: dto.locale,
+        // Unique and in the vocabulary's order, so the profile reads the same however it was picked.
+        gymEquipment:
+          dto.gymEquipment === undefined
+            ? undefined
+            : dto.gymEquipment && EQUIPMENT.filter((e) => dto.gymEquipment!.includes(e)),
+      }),
     );
   }
 }

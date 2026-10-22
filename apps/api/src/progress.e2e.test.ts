@@ -10,6 +10,7 @@ import { inArray } from 'drizzle-orm';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from './app.js';
+import { exerciseIds } from './exercise-ids.test-helpers.js';
 import type { Db } from './shared/db/client.js';
 import { DB } from './shared/db/db.module.js';
 import { users } from './shared/db/schema.js';
@@ -129,9 +130,7 @@ describe.skipIf(!hasDb)('progress', () => {
     app = await createApp();
     await app.init();
     http = request(app.getHttpServer());
-    const probe = await register('probe');
-    const list = await http.get('/api/exercises').set(probe).expect(200);
-    ex = Object.fromEntries(list.body.map((e: { slug: string; id: string }) => [e.slug, e.id]));
+    ex = await exerciseIds(app);
   });
 
   afterAll(async () => {

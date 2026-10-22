@@ -19,3 +19,4 @@ export const READINESS_VALUES = ['green', 'orange', 'red'] as const satisfies re
 export const LOCALES = ['ru', 'kk', 'en'] as const;
 export type Locale = (typeof LOCALES)[number];
 export const DEFAULT_LOCALE: Locale = 'ru';
+export * from './exercise-history';

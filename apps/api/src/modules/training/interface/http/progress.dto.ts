@@ -155,3 +155,34 @@ export class WorkoutHistoryDto {
   @ApiPropertyOptional({ type: String, nullable: true, description: 'Null on the last page' })
   nextCursor: string | null;
 }
+
+export class ExerciseHistorySetDto {
+  @ApiProperty({ description: 'On the bar / belt' }) load: number;
+  @ApiProperty({ description: 'Body weight included for pull-ups and dips' }) totalLoad: number;
+  @ApiProperty() reps: number;
+}
+
+export class ExerciseHistoryWorkoutDto {
+  @ApiProperty({ example: '2026-10-14' }) performedOn: string;
+  @ApiProperty({ type: [ExerciseHistorySetDto] }) sets: ExerciseHistorySetDto[];
+}
+
+export class ExerciseHistoryPointDto {
+  @ApiProperty() performedOn: string;
+  @ApiProperty({ description: 'Best e1RM of that workout, from the total load' })
+  oneRepMax: number;
+}
+
+/** "Моя история" of the exercise card (task 025). */
+export class ExerciseHistoryDto {
+  @ApiPropertyOptional({ type: ExerciseHistoryWorkoutDto, nullable: true })
+  last: ExerciseHistoryWorkoutDto | null;
+  @ApiPropertyOptional({
+    type: Number,
+    nullable: true,
+    description: 'Best estimated 1RM over every set (mean of Epley, Brzycki, Lombardi)',
+  })
+  bestOneRepMax: number | null;
+  @ApiProperty({ type: [ExerciseHistoryPointDto], description: 'Up to 30, oldest first' })
+  points: ExerciseHistoryPointDto[];
+}

@@ -9,6 +9,7 @@ import { asc, eq, inArray } from 'drizzle-orm';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from './app.js';
+import { exerciseIds } from './exercise-ids.test-helpers.js';
 import type { Db } from './shared/db/client.js';
 import { DB } from './shared/db/db.module.js';
 import { setLogs, users } from './shared/db/schema.js';
@@ -133,8 +134,7 @@ describe.skipIf(!hasDb)('correcting a saved workout', () => {
     http = request(app.getHttpServer());
     db = app.get<Db>(DB);
     const probe = await register('probe');
-    const list = await http.get('/api/exercises').set(probe).expect(200);
-    ex = Object.fromEntries(list.body.map((e: { slug: string; id: string }) => [e.slug, e.id]));
+    ex = await exerciseIds(app);
     const programs = await http.get('/api/programs').set(probe).expect(200);
     streetId = programs.body.find((p: { slug: string }) => p.slug === 'streetlifting').id;
     const detail = await http.get(`/api/programs/${streetId}`).set(probe).expect(200);

@@ -1,6 +1,17 @@
 import { Inject, Injectable } from '@nestjs/common';
-import type { Locale } from '@athletic/core';
-import { and, arrayContains, asc, count, eq, inArray, isNull, or, type SQL } from 'drizzle-orm';
+import { ALWAYS_AVAILABLE, type Locale } from '@athletic/core';
+import {
+  and,
+  arrayContains,
+  asc,
+  count,
+  eq,
+  inArray,
+  isNull,
+  or,
+  sql,
+  type SQL,
+} from 'drizzle-orm';
 import type { Db } from '../../../shared/db/client.js';
 import { DB } from '../../../shared/db/db.module.js';
 import {
@@ -12,11 +23,19 @@ import {
   setLogs,
 } from '../../../shared/db/schema.js';
 import { pickTranslation, type Id } from '../../../shared/kernel/index.js';
-import type { Exercise, ExerciseDraft, ExerciseFilter, ExerciseUsage } from '../domain/exercise.js';
+import type { Exercise, ExerciseDraft, ExerciseUsage } from '../domain/exercise.js';
+import {
+  groupMuscles,
+  SEARCH_SETTINGS,
+  type ExerciseHit,
+  type ExerciseSearch,
+} from '../domain/exercise-search.js';
 import { cleanTranslations } from '../domain/translations.js';
 import type { ExerciseRepository } from '../domain/ports.js';
 
 type Row = typeof exercises.$inferSelect & { translations: Exercise['translations'] };
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const toExercise = (r: Row): Exercise => ({
   id: r.id,
@@ -35,6 +54,7 @@ const toExercise = (r: Row): Exercise => ({
   source: r.source,
   sourceRef: r.sourceRef,
   hidden: r.hidden,
+  ownerId: r.ownerId,
   translations: r.translations,
 });
 
@@ -42,27 +62,101 @@ const toExercise = (r: Row): Exercise => ({
 export class DrizzleExerciseRepository implements ExerciseRepository {
   constructor(@Inject(DB) private readonly db: Db) {}
 
-  async listVisible(userId: Id, filter: ExerciseFilter): Promise<Exercise[]> {
+  /**
+   * One query ranks the page (S1–S3); the exercises themselves are loaded after it. Recent
+   * exercises come from the user's workouts and the gym from the profile: read here like `usage`
+   * reads the logged sets, so the search stays one round trip.
+   */
+  async search(
+    userId: Id,
+    locale: Locale,
+    q: ExerciseSearch,
+  ): Promise<{ hits: ExerciseHit[]; more: boolean }> {
+    const list = (values: readonly string[]) =>
+      sql`array[${sql.join(
+        values.map((v) => sql`${v}`),
+        sql`, `,
+      )}]::text[]`;
+    const text = q.query?.trim() ? q.query.trim() : null;
     const filters: SQL[] = [
-      or(isNull(exercises.ownerId), eq(exercises.ownerId, userId))!,
-      eq(exercises.hidden, false),
+      sql`(e.owner_id is null or e.owner_id = ${userId})`,
+      sql`not e.hidden`,
+      sql`e.category::text = any(${list(q.categories)})`,
     ];
-    if (filter.muscle)
+    if (q.level) filters.push(sql`e.level = ${q.level}`);
+    if (q.muscle)
       filters.push(
-        or(
-          arrayContains(exercises.primaryMuscles, [filter.muscle]),
-          arrayContains(exercises.secondaryMuscles, [filter.muscle]),
-        )!,
+        sql`(${q.muscle} = any(e.primary_muscles) or ${q.muscle} = any(e.secondary_muscles))`,
       );
-    if (filter.movement) filters.push(arrayContains(exercises.movements, [filter.movement]));
-    if (filter.equipment) filters.push(arrayContains(exercises.equipment, [filter.equipment]));
+    if (q.muscleGroup) filters.push(sql`e.primary_muscles && ${list(groupMuscles(q.muscleGroup))}`);
+    if (q.equipment.length) filters.push(sql`e.equipment && ${list(q.equipment)}`);
+    if (q.myGym)
+      filters.push(
+        sql`(g.gym_equipment is null or e.equipment <@ (g.gym_equipment || ${list(ALWAYS_AVAILABLE)}))`,
+      );
+    if (text) filters.push(sql`(s.exact or s.sim >= ${SEARCH_SETTINGS.similarity})`);
 
-    const rows = await this.db.query.exercises.findMany({
-      where: and(...filters),
+    // Names and aliases in the user's language, Russian and English; ё = е, case ignored.
+    const scored = text
+      ? sql`
+        select t.exercise_id,
+          max(greatest(
+            similarity(exercise_search_text(t.name), p.q),
+            word_similarity(p.q, exercise_search_text(t.name)),
+            similarity(exercise_search_text(t.aliases), p.q),
+            word_similarity(p.q, exercise_search_text(t.aliases))
+          )) as sim,
+          bool_or(
+            exercise_search_text(t.name) = p.q
+            or exists (select 1 from unnest(t.aliases) a where exercise_search_text(a) = p.q)
+          ) as exact
+        from exercise_translations t, (select exercise_search_text(${text}::text) as q) p
+        where t.locale in (${locale}, 'ru', 'en')
+        group by t.exercise_id`
+      : sql`select null::uuid as exercise_id, 0::real as sim, false as exact where false`;
+
+    const rows = await this.db.execute<{ id: Id; recent: boolean }>(sql`
+      with scored as (${scored}),
+      recent as (
+        select distinct l.exercise_id
+        from set_logs l join workouts w on w.id = l.workout_id
+        where w.user_id = ${userId}
+          and w.performed_on >= current_date - ${SEARCH_SETTINGS.recentDays}::int
+      )
+      select e.id, (r.exercise_id is not null) as recent
+      from exercises e
+      cross join (select gym_equipment from users where id = ${userId}) g
+      left join scored s on s.exercise_id = e.id
+      left join recent r on r.exercise_id = e.id
+      left join exercise_translations tl on tl.exercise_id = e.id and tl.locale = ${locale}
+      left join exercise_translations tr on tr.exercise_id = e.id and tr.locale = 'ru'
+      where ${sql.join(filters, sql` and `)}
+      order by
+        (r.exercise_id is not null) desc,
+        coalesce(s.exact, false) desc,
+        coalesce(s.sim, 0) desc,
+        (coalesce(tl.status, tr.status) = 'reviewed') desc,
+        coalesce(tl.name, tr.name, e.slug) asc,
+        e.id
+      offset ${q.offset} limit ${q.limit + 1}`);
+
+    const page = rows.rows.slice(0, q.limit);
+    const byId = new Map((await this.byIds(page.map((r) => r.id))).map((e) => [e.id, e]));
+    return {
+      hits: page.map((r) => ({ exercise: byId.get(r.id)!, recent: r.recent })),
+      more: rows.rows.length > q.limit,
+    };
+  }
+
+  async findVisible(userId: Id, idOrSlug: string): Promise<Exercise | null> {
+    const row = await this.db.query.exercises.findFirst({
+      where: and(
+        UUID.test(idOrSlug) ? eq(exercises.id, idOrSlug) : eq(exercises.slug, idOrSlug),
+        or(isNull(exercises.ownerId), eq(exercises.ownerId, userId)),
+      ),
       with: { translations: true },
-      orderBy: asc(exercises.slug),
     });
-    return rows.map(toExercise);
+    return row ? toExercise(row) : null;
   }
 
   async byIds(ids: readonly Id[]): Promise<Exercise[]> {

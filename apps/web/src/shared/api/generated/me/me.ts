@@ -34,6 +34,7 @@ import type {
   DecideCycleReviewDto,
   EditWorkoutDto,
   EditedWorkoutDto,
+  ExerciseHistoryDto,
   GetOneRepMaxHistoryParams,
   LastTimeDto,
   ListBodyMetricsParams,
@@ -1852,6 +1853,100 @@ export function useGetOneRepMaxHistory<TData = Awaited<ReturnType<typeof getOneR
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getGetOneRepMaxHistoryQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getGetExerciseHistoryUrl = (exerciseId: string,) => {
+
+
+
+
+  return `/api/me/exercises/${exerciseId}/history`
+}
+
+export const getExerciseHistory = async (exerciseId: string, options?: Parameters<typeof http>[1]): Promise<ExerciseHistoryDto> => {
+
+  return http<ExerciseHistoryDto>(getGetExerciseHistoryUrl(exerciseId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetExerciseHistoryQueryKey = (exerciseId: string,) => {
+    return [
+    `/api/me/exercises/${exerciseId}/history`
+    ] as const;
+    }
+
+
+export const getGetExerciseHistoryQueryOptions = <TData = Awaited<ReturnType<typeof getExerciseHistory>>, TError = unknown>(exerciseId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getExerciseHistory>>, TError, TData>>, request?: SecondParameter<typeof http>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetExerciseHistoryQueryKey(exerciseId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getExerciseHistory>>> = ({ signal }) => getExerciseHistory(exerciseId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: exerciseId !== null && exerciseId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getExerciseHistory>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetExerciseHistoryQueryResult = NonNullable<Awaited<ReturnType<typeof getExerciseHistory>>>
+export type GetExerciseHistoryQueryError = unknown
+
+
+export function useGetExerciseHistory<TData = Awaited<ReturnType<typeof getExerciseHistory>>, TError = unknown>(
+ exerciseId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getExerciseHistory>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getExerciseHistory>>,
+          TError,
+          Awaited<ReturnType<typeof getExerciseHistory>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetExerciseHistory<TData = Awaited<ReturnType<typeof getExerciseHistory>>, TError = unknown>(
+ exerciseId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getExerciseHistory>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getExerciseHistory>>,
+          TError,
+          Awaited<ReturnType<typeof getExerciseHistory>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetExerciseHistory<TData = Awaited<ReturnType<typeof getExerciseHistory>>, TError = unknown>(
+ exerciseId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getExerciseHistory>>, TError, TData>>, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetExerciseHistory<TData = Awaited<ReturnType<typeof getExerciseHistory>>, TError = unknown>(
+ exerciseId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getExerciseHistory>>, TError, TData>>, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetExerciseHistoryQueryOptions(exerciseId,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

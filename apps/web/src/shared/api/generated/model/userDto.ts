@@ -5,6 +5,7 @@
  * Training periodisation, logs and nutrition. Clients are generated from this spec.
  * OpenAPI spec version: 0.1.0
  */
+import type { UserDtoGymEquipmentItem } from './userDtoGymEquipmentItem';
 import type { UserDtoLocale } from './userDtoLocale';
 import type { UserDtoRole } from './userDtoRole';
 
@@ -14,4 +15,9 @@ export interface UserDto {
   displayName: string;
   locale: UserDtoLocale;
   role: UserDtoRole;
+  /**
+     * «Мой зал»
+     * @nullable
+     */
+  gymEquipment: UserDtoGymEquipmentItem[] | null;
 }

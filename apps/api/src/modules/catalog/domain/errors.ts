@@ -47,3 +47,11 @@ export class ProgramInUseError extends DomainError {
     super('program_in_use', usage);
   }
 }
+
+/** A page cursor the server did not hand out. */
+export class InvalidCursorError extends DomainError {
+  readonly kind = 'invalid';
+  constructor() {
+    super('invalid_cursor');
+  }
+}

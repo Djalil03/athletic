@@ -12,6 +12,7 @@ import { asc, eq, inArray } from 'drizzle-orm';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from './app.js';
+import { exerciseIds } from './exercise-ids.test-helpers.js';
 import type { Db } from './shared/db/client.js';
 import { DB } from './shared/db/db.module.js';
 import { setLogs, users, workouts } from './shared/db/schema.js';
@@ -119,8 +120,7 @@ describe.skipIf(!hasDb)('notebook: the workout as it was done', () => {
     http = request(app.getHttpServer());
     db = app.get<Db>(DB);
     const probe = await register('probe');
-    const list = await http.get('/api/exercises').set(probe).expect(200);
-    ex = Object.fromEntries(list.body.map((e: { slug: string; id: string }) => [e.slug, e.id]));
+    ex = await exerciseIds(app);
     const programs = await http.get('/api/programs').set(probe).expect(200);
     streetId = programs.body.find((p: { slug: string }) => p.slug === 'streetlifting').id;
     const detail = await http.get(`/api/programs/${streetId}`).set(probe).expect(200);
@@ -330,15 +330,15 @@ describe.skipIf(!hasDb)('notebook: the workout as it was done', () => {
   it('searches the catalogue by name in the user language, Russian as a fallback', async () => {
     const auth = await register('search');
     const ru = await http.get('/api/exercises').query({ query: 'подтяг' }).set(auth).expect(200);
-    expect(ru.body.map((e: { slug: string }) => e.slug)).toContain('weighted-pull-up');
+    expect(ru.body.items.map((e: { slug: string }) => e.slug)).toContain('weighted-pull-up');
     const en = await http
       .get('/api/exercises')
-      // 'pull' alone matches more than a page of the imported catalogue (task 024).
+      // 'pull' alone matches dozens of the imported catalogue equally well (task 024).
       .query({ query: 'weighted pull' })
       .set({ ...auth, 'accept-language': 'en' })
       .expect(200);
-    expect(en.body.map((e: { slug: string }) => e.slug)).toContain('weighted-pull-up');
+    expect(en.body.items.map((e: { slug: string }) => e.slug)).toContain('weighted-pull-up');
     const none = await http.get('/api/exercises').query({ query: 'zzz' }).set(auth).expect(200);
-    expect(none.body).toEqual([]);
+    expect(none.body).toEqual({ items: [], nextCursor: null });
   });
 });

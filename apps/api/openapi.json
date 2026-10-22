@@ -137,36 +137,160 @@
         "operationId": "listExercises",
         "parameters": [
           {
-            "name": "muscle",
+            "name": "query",
             "required": false,
             "in": "query",
+            "description": "Name or gym alias; typos forgiven (pg_trgm)",
             "schema": {
               "type": "string"
             }
           },
           {
-            "name": "movement",
+            "name": "muscleGroup",
             "required": false,
             "in": "query",
+            "description": "Primary muscles in the group",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "enum": [
+                "chest",
+                "back",
+                "shoulders",
+                "arms",
+                "forearms",
+                "core",
+                "legs"
+              ]
+            }
+          },
+          {
+            "name": "muscle",
+            "required": false,
+            "in": "query",
+            "description": "Primary or secondary",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "chest",
+                "front-delts",
+                "side-delts",
+                "rear-delts",
+                "triceps",
+                "biceps",
+                "brachioradialis",
+                "forearm-flexors",
+                "forearm-extensors",
+                "fingers",
+                "lats",
+                "upper-back",
+                "traps",
+                "lower-back",
+                "core",
+                "glutes",
+                "quads",
+                "hamstrings",
+                "adductors",
+                "calves",
+                "abductors",
+                "neck"
+              ]
             }
           },
           {
             "name": "equipment",
             "required": false,
             "in": "query",
+            "description": "Uses any of these",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "barbell",
+                  "dumbbells",
+                  "kettlebell",
+                  "machine",
+                  "cable",
+                  "handle",
+                  "loading-pin",
+                  "bench",
+                  "rack",
+                  "pull-up-bar",
+                  "dip-bars",
+                  "dip-belt",
+                  "gripper",
+                  "bands",
+                  "ez-bar",
+                  "medicine-ball",
+                  "exercise-ball",
+                  "foam-roll",
+                  "body-only",
+                  "other"
+                ]
+              }
+            }
+          },
+          {
+            "name": "myGym",
+            "required": false,
+            "in": "query",
+            "description": "Only what the gym of the profile has (body-only always)",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "category",
+            "required": false,
+            "in": "query",
+            "description": "Strength, powerlifting, olympic and strongman when left out",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "strength",
+                  "powerlifting",
+                  "olympic",
+                  "strongman",
+                  "plyometrics",
+                  "stretching",
+                  "cardio"
+                ]
+              }
+            }
+          },
+          {
+            "name": "level",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "beginner",
+                "intermediate",
+                "expert"
+              ]
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "nextCursor of the previous page",
             "schema": {
               "type": "string"
             }
           },
           {
-            "name": "query",
+            "name": "limit",
             "required": false,
             "in": "query",
-            "description": "Part of the name (the user language, Russian as a fallback); up to 20 results",
             "schema": {
-              "type": "string"
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20,
+              "type": "number"
             }
           },
           {
@@ -185,14 +309,46 @@
         ],
         "responses": {
           "200": {
+            "description": "Mine of the last 30 days first, then exact, closer, read-through, by name",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExercisePageDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "catalog"
+        ]
+      }
+    },
+    "/api/exercises/{idOrSlug}": {
+      "get": {
+        "operationId": "getExercise",
+        "parameters": [
+          {
+            "name": "idOrSlug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
             "description": "",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/ExerciseDto"
-                  }
+                  "$ref": "#/components/schemas/ExerciseCardDto"
                 }
               }
             }
@@ -1360,6 +1516,41 @@
         ]
       }
     },
+    "/api/me/exercises/{exerciseId}/history": {
+      "get": {
+        "operationId": "getExerciseHistory",
+        "parameters": [
+          {
+            "name": "exerciseId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "«Моя история» of the exercise card",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExerciseHistoryDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "me"
+        ]
+      }
+    },
     "/api/me/cycle-review": {
       "get": {
         "operationId": "getCycleReview",
@@ -1663,6 +1854,36 @@
               "user",
               "admin"
             ]
+          },
+          "gymEquipment": {
+            "type": "array",
+            "nullable": true,
+            "description": "«Мой зал»",
+            "items": {
+              "type": "string",
+              "enum": [
+                "barbell",
+                "dumbbells",
+                "kettlebell",
+                "machine",
+                "cable",
+                "handle",
+                "loading-pin",
+                "bench",
+                "rack",
+                "pull-up-bar",
+                "dip-bars",
+                "dip-belt",
+                "gripper",
+                "bands",
+                "ez-bar",
+                "medicine-ball",
+                "exercise-ball",
+                "foam-roll",
+                "body-only",
+                "other"
+              ]
+            }
           }
         },
         "required": [
@@ -1670,7 +1891,8 @@
           "email",
           "displayName",
           "locale",
-          "role"
+          "role",
+          "gymEquipment"
         ]
       },
       "AuthResponseDto": {
@@ -1723,7 +1945,7 @@
           "refreshToken"
         ]
       },
-      "ExerciseDto": {
+      "ExerciseListItemDto": {
         "type": "object",
         "properties": {
           "id": {
@@ -1769,6 +1991,57 @@
           },
           "repTolerance": {
             "type": "number"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "strength",
+              "powerlifting",
+              "olympic",
+              "strongman",
+              "plyometrics",
+              "stretching",
+              "cardio"
+            ]
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "beginner",
+              "intermediate",
+              "expert"
+            ],
+            "nullable": true
+          },
+          "images": {
+            "description": "Paths under /media: start and end of the movement",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "aliases": {
+            "description": "Gym names in the shown language",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "translationStatus": {
+            "type": "string",
+            "enum": [
+              "machine",
+              "reviewed"
+            ],
+            "description": "machine = «перевод проверяется»"
+          },
+          "recent": {
+            "type": "boolean",
+            "description": "In my workouts of the last 30 days"
+          },
+          "own": {
+            "type": "boolean",
+            "description": "My own exercise"
           }
         },
         "required": [
@@ -1780,7 +2053,169 @@
           "secondaryMuscles",
           "movements",
           "bodyweightLoaded",
-          "repTolerance"
+          "repTolerance",
+          "category",
+          "level",
+          "images",
+          "aliases",
+          "translationStatus",
+          "recent",
+          "own"
+        ]
+      },
+      "ExercisePageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExerciseListItemDto"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
+      "ExerciseCardDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "technique": {
+            "type": "string",
+            "nullable": true
+          },
+          "equipment": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "primaryMuscles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "secondaryMuscles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "movements": {
+            "description": "Movement tags (pronation, supination, side-pressure, …)",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "bodyweightLoaded": {
+            "type": "boolean"
+          },
+          "repTolerance": {
+            "type": "number"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "strength",
+              "powerlifting",
+              "olympic",
+              "strongman",
+              "plyometrics",
+              "stretching",
+              "cardio"
+            ]
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "beginner",
+              "intermediate",
+              "expert"
+            ],
+            "nullable": true
+          },
+          "mechanic": {
+            "type": "string",
+            "enum": [
+              "compound",
+              "isolation"
+            ],
+            "nullable": true
+          },
+          "force": {
+            "type": "string",
+            "enum": [
+              "push",
+              "pull",
+              "static"
+            ],
+            "nullable": true
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "aliases": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "translationStatus": {
+            "type": "string",
+            "enum": [
+              "machine",
+              "reviewed"
+            ]
+          },
+          "own": {
+            "type": "boolean"
+          },
+          "steps": {
+            "description": "How it is done, step by step",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "name",
+          "equipment",
+          "primaryMuscles",
+          "secondaryMuscles",
+          "movements",
+          "bodyweightLoaded",
+          "repTolerance",
+          "category",
+          "level",
+          "mechanic",
+          "force",
+          "images",
+          "aliases",
+          "translationStatus",
+          "own",
+          "steps"
         ]
       },
       "ProgramSummaryDto": {
@@ -1858,6 +2293,66 @@
         },
         "required": [
           "type"
+        ]
+      },
+      "ExerciseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "technique": {
+            "type": "string",
+            "nullable": true
+          },
+          "equipment": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "primaryMuscles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "secondaryMuscles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "movements": {
+            "description": "Movement tags (pronation, supination, side-pressure, …)",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "bodyweightLoaded": {
+            "type": "boolean"
+          },
+          "repTolerance": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "name",
+          "equipment",
+          "primaryMuscles",
+          "secondaryMuscles",
+          "movements",
+          "bodyweightLoaded",
+          "repTolerance"
         ]
       },
       "PauseDto": {
@@ -3317,6 +3812,36 @@
               "kk",
               "en"
             ]
+          },
+          "gymEquipment": {
+            "type": "array",
+            "nullable": true,
+            "description": "«Мой зал»; null clears it (the search then shows everything)",
+            "items": {
+              "type": "string",
+              "enum": [
+                "barbell",
+                "dumbbells",
+                "kettlebell",
+                "machine",
+                "cable",
+                "handle",
+                "loading-pin",
+                "bench",
+                "rack",
+                "pull-up-bar",
+                "dip-bars",
+                "dip-belt",
+                "gripper",
+                "bands",
+                "ez-bar",
+                "medicine-ball",
+                "exercise-ball",
+                "foam-roll",
+                "body-only",
+                "other"
+              ]
+            }
           }
         }
       },
@@ -4214,6 +4739,91 @@
         "required": [
           "measuredOn",
           "weightKg"
+        ]
+      },
+      "ExerciseHistorySetDto": {
+        "type": "object",
+        "properties": {
+          "load": {
+            "type": "number",
+            "description": "On the bar / belt"
+          },
+          "totalLoad": {
+            "type": "number",
+            "description": "Body weight included for pull-ups and dips"
+          },
+          "reps": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "load",
+          "totalLoad",
+          "reps"
+        ]
+      },
+      "ExerciseHistoryWorkoutDto": {
+        "type": "object",
+        "properties": {
+          "performedOn": {
+            "type": "string",
+            "example": "2026-10-14"
+          },
+          "sets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExerciseHistorySetDto"
+            }
+          }
+        },
+        "required": [
+          "performedOn",
+          "sets"
+        ]
+      },
+      "ExerciseHistoryPointDto": {
+        "type": "object",
+        "properties": {
+          "performedOn": {
+            "type": "string"
+          },
+          "oneRepMax": {
+            "type": "number",
+            "description": "Best e1RM of that workout, from the total load"
+          }
+        },
+        "required": [
+          "performedOn",
+          "oneRepMax"
+        ]
+      },
+      "ExerciseHistoryDto": {
+        "type": "object",
+        "properties": {
+          "last": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ExerciseHistoryWorkoutDto"
+              }
+            ]
+          },
+          "bestOneRepMax": {
+            "type": "number",
+            "nullable": true,
+            "description": "Best estimated 1RM over every set (mean of Epley, Brzycki, Lombardi)"
+          },
+          "points": {
+            "description": "Up to 30, oldest first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExerciseHistoryPointDto"
+            }
+          }
+        },
+        "required": [
+          "points"
         ]
       },
       "HistorySetDto": {

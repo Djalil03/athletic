@@ -1,3 +1,4 @@
+import type { HistoryWorkout } from '@athletic/core';
 import { Inject, Injectable } from '@nestjs/common';
 import { and, asc, count, desc, eq, gte, inArray, lte, sql } from 'drizzle-orm';
 import type { Db } from '../../../shared/db/client.js';
@@ -185,6 +186,28 @@ export class DrizzleProgressReader implements ProgressReader {
   }
 
   /** One of the user's workouts as a line of the feed (to correct it, task 022); null if none. */
+  async exerciseWorkouts(userId: Id, exerciseId: Id): Promise<HistoryWorkout[]> {
+    const rows = await this.db
+      .select({
+        workoutId: workouts.id,
+        performedOn: workouts.performedOn,
+        load: setLogs.load,
+        totalLoad: setLogs.totalLoad,
+        reps: setLogs.reps,
+      })
+      .from(setLogs)
+      .innerJoin(workouts, eq(workouts.id, setLogs.workoutId))
+      .where(and(eq(workouts.userId, userId), eq(setLogs.exerciseId, exerciseId)))
+      .orderBy(asc(workouts.performedOn), asc(workouts.createdAt), asc(setLogs.setIndex));
+    const byWorkout = new Map<Id, HistoryWorkout & { sets: HistoryWorkout['sets'][number][] }>();
+    for (const r of rows) {
+      const w = byWorkout.get(r.workoutId) ?? { performedOn: r.performedOn, sets: [] };
+      w.sets.push({ load: r.load, totalLoad: r.totalLoad, reps: r.reps });
+      byWorkout.set(r.workoutId, w);
+    }
+    return [...byWorkout.values()];
+  }
+
   async workout(userId: Id, workoutId: Id): Promise<WorkoutHistoryEntry | null> {
     const rows = await this.db
       .select()

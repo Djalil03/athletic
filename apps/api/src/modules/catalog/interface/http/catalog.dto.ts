@@ -1,11 +1,40 @@
 import {
   CYCLE_PHASES,
+  EQUIPMENT,
+  EXERCISE_CATEGORIES,
+  EXERCISE_LEVELS,
+  FORCES,
+  MECHANICS,
+  MUSCLE_GROUP_KEYS,
+  MUSCLES,
   PROGRESSION_METHOD_TYPES,
   type CyclePhase,
+  type Equipment,
+  type ExerciseCategory,
+  type ExerciseLevel,
+  type Force,
+  type Mechanic,
+  type Muscle,
+  type MuscleGroup,
   type ProgressionMethodType,
 } from '@athletic/core';
 import { ApiExtraModels, ApiProperty, ApiPropertyOptional, getSchemaPath } from '@nestjs/swagger';
-import { IsIn, IsOptional, IsString, MaxLength } from 'class-validator';
+import { Transform, Type } from 'class-transformer';
+import {
+  IsArray,
+  IsBoolean,
+  IsIn,
+  IsInt,
+  IsOptional,
+  IsString,
+  Max,
+  MaxLength,
+  Min,
+} from 'class-validator';
+
+/** A query parameter given once arrives as a string, given twice as an array. */
+const toArray = ({ value }: { value: unknown }): unknown =>
+  value === undefined ? undefined : Array.isArray(value) ? value : [value];
 
 export class ExerciseDto {
   @ApiProperty() id: string;
@@ -24,21 +53,103 @@ export class ExerciseDto {
   @ApiProperty() repTolerance: number;
 }
 
+/** GET /exercises (task 025): search, filters, a page at a time. */
 export class ExerciseQueryDto {
-  @ApiPropertyOptional() @IsOptional() @IsString() muscle?: string;
-  @ApiPropertyOptional() @IsOptional() @IsString() movement?: string;
-  @ApiPropertyOptional() @IsOptional() @IsString() equipment?: string;
-  @ApiPropertyOptional({
-    description: 'Part of the name (the user language, Russian as a fallback); up to 20 results',
-  })
+  @ApiPropertyOptional({ description: 'Name or gym alias; typos forgiven (pg_trgm)' })
   @IsOptional()
   @IsString()
   @MaxLength(60)
   query?: string;
+
+  @ApiPropertyOptional({ enum: MUSCLE_GROUP_KEYS, description: 'Primary muscles in the group' })
+  @IsOptional()
+  @IsIn(MUSCLE_GROUP_KEYS)
+  muscleGroup?: MuscleGroup;
+
+  @ApiPropertyOptional({ enum: MUSCLES, description: 'Primary or secondary' })
+  @IsOptional()
+  @IsIn(MUSCLES)
+  muscle?: Muscle;
+
+  @ApiPropertyOptional({ enum: EQUIPMENT, isArray: true, description: 'Uses any of these' })
+  @IsOptional()
+  @Transform(toArray)
+  @IsArray()
+  @IsIn(EQUIPMENT, { each: true })
+  equipment?: Equipment[];
+
+  @ApiPropertyOptional({ description: 'Only what the gym of the profile has (body-only always)' })
+  @IsOptional()
+  @Transform(({ value }: { value: unknown }) =>
+    value === 'true' ? true : value === 'false' ? false : value,
+  )
+  @IsBoolean()
+  myGym?: boolean;
+
+  @ApiPropertyOptional({
+    enum: EXERCISE_CATEGORIES,
+    isArray: true,
+    description: 'Strength, powerlifting, olympic and strongman when left out',
+  })
+  @IsOptional()
+  @Transform(toArray)
+  @IsArray()
+  @IsIn(EXERCISE_CATEGORIES, { each: true })
+  category?: ExerciseCategory[];
+
+  @ApiPropertyOptional({ enum: EXERCISE_LEVELS })
+  @IsOptional()
+  @IsIn(EXERCISE_LEVELS)
+  level?: ExerciseLevel;
+
+  @ApiPropertyOptional({ description: 'nextCursor of the previous page' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  cursor?: string;
+
+  @ApiPropertyOptional({ minimum: 1, maximum: 50, default: 20 })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(50)
+  limit?: number;
+
   @ApiPropertyOptional({ enum: ['ru', 'kk', 'en'] })
   @IsOptional()
   @IsIn(['ru', 'kk', 'en'])
   locale?: string;
+}
+
+export class ExerciseListItemDto extends ExerciseDto {
+  @ApiProperty({ enum: EXERCISE_CATEGORIES }) category: ExerciseCategory;
+  @ApiProperty({ enum: EXERCISE_LEVELS, nullable: true }) level: ExerciseLevel | null;
+  @ApiProperty({ type: [String], description: 'Paths under /media: start and end of the movement' })
+  images: string[];
+  @ApiProperty({ type: [String], description: 'Gym names in the shown language' })
+  aliases: string[];
+  @ApiProperty({ enum: ['machine', 'reviewed'], description: 'machine = «перевод проверяется»' })
+  translationStatus: 'machine' | 'reviewed';
+  @ApiProperty({ description: 'In my workouts of the last 30 days' }) recent: boolean;
+  @ApiProperty({ description: 'My own exercise' }) own: boolean;
+}
+
+export class ExercisePageDto {
+  @ApiProperty({ type: [ExerciseListItemDto] }) items: ExerciseListItemDto[];
+  @ApiProperty({ type: String, nullable: true }) nextCursor: string | null;
+}
+
+export class ExerciseCardDto extends ExerciseDto {
+  @ApiProperty({ enum: EXERCISE_CATEGORIES }) category: ExerciseCategory;
+  @ApiProperty({ enum: EXERCISE_LEVELS, nullable: true }) level: ExerciseLevel | null;
+  @ApiProperty({ enum: MECHANICS, nullable: true }) mechanic: Mechanic | null;
+  @ApiProperty({ enum: FORCES, nullable: true }) force: Force | null;
+  @ApiProperty({ type: [String] }) images: string[];
+  @ApiProperty({ type: [String] }) aliases: string[];
+  @ApiProperty({ enum: ['machine', 'reviewed'] }) translationStatus: 'machine' | 'reviewed';
+  @ApiProperty() own: boolean;
+  @ApiProperty({ type: [String], description: 'How it is done, step by step' }) steps: string[];
 }
 
 export class ProgramSummaryDto {

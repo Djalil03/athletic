@@ -3,6 +3,7 @@ import { Controller, Get, Param, ParseUUIDPipe, Query } from '@nestjs/common';
 import { ApiBearerAuth, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { CurrentUser, type AuthUser } from '../../../../shared/http/auth.js';
 import { RequestLocale } from '../../../../shared/http/locale.js';
+import { GetExerciseHistory } from '../../application/get-exercise-history.use-case.js';
 import { GetOneRepMaxHistory } from '../../application/get-one-rep-max-history.use-case.js';
 import { ListBodyMetrics } from '../../application/list-body-metrics.use-case.js';
 import { ListProgressExercises } from '../../application/list-progress-exercises.use-case.js';
@@ -10,6 +11,7 @@ import { GetWorkout, ListWorkouts } from '../../application/list-workouts.use-ca
 import {
   BodyMetricDto,
   BodyMetricsQueryDto,
+  ExerciseHistoryDto,
   OneRepMaxHistoryQueryDto,
   OneRepMaxPointDto,
   ProgressExerciseDto,
@@ -32,6 +34,7 @@ export class ProgressController {
     private readonly bodyMetrics: ListBodyMetrics,
     private readonly workouts: ListWorkouts,
     private readonly workout: GetWorkout,
+    private readonly exerciseHistory: GetExerciseHistory,
   ) {}
 
   @Get('progress/exercises')
@@ -60,6 +63,16 @@ export class ProgressController {
     @Query() query: BodyMetricsQueryDto,
   ): Promise<BodyMetricDto[]> {
     return this.bodyMetrics.execute(user.id, query);
+  }
+
+  @Get('exercises/:exerciseId/history')
+  @ApiOkResponse({ type: ExerciseHistoryDto, description: '«Моя история» of the exercise card' })
+  async getExerciseHistory(
+    @CurrentUser() user: AuthUser,
+    @Param('exerciseId', ParseUUIDPipe) exerciseId: string,
+  ): Promise<ExerciseHistoryDto> {
+    const h = await this.exerciseHistory.execute(user.id, exerciseId);
+    return { ...h, last: h.last && { ...h.last, sets: [...h.last.sets] } };
   }
 
   @Get('workouts/:workoutId')

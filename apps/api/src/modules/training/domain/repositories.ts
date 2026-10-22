@@ -1,4 +1,4 @@
-import type { PlannedSlotRef, Readiness } from '@athletic/core';
+import type { HistoryWorkout, PlannedSlotRef, Readiness } from '@athletic/core';
 import type { Id } from '../../../shared/kernel/index.js';
 import type { BlockWorkout, CycleReview, NewCycleReview } from './cycle-review.js';
 import type { ResultOutcome } from './one-rep-max.js';
@@ -255,6 +255,8 @@ export interface ProgressReader {
   workouts(userId: Id, after: WorkoutCursor | null, limit: number): Promise<WorkoutHistoryEntry[]>;
   /** One workout as a line of the feed; null when the user has none with that id. */
   workout(userId: Id, workoutId: Id): Promise<WorkoutHistoryEntry | null>;
+  /** Every workout of any kind with this exercise, its sets in order (task 025). */
+  exerciseWorkouts(userId: Id, exerciseId: Id): Promise<HistoryWorkout[]>;
 }
 
 export const PROGRESS_READER = Symbol('ProgressReader');

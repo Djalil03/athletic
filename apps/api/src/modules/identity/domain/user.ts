@@ -1,4 +1,4 @@
-import type { Locale } from '@athletic/core';
+import type { Equipment, Locale } from '@athletic/core';
 import type { Id } from '../../../shared/kernel/index.js';
 
 export type Role = 'user' | 'admin';
@@ -10,10 +10,12 @@ export interface User {
   displayName: string;
   locale: Locale;
   role: Role;
+  /** «Что есть в моём зале» (task 025); null = not set, the search shows everything. */
+  gymEquipment: Equipment[] | null;
 }
 
 export type NewUser = Pick<User, 'email' | 'passwordHash' | 'displayName' | 'locale'>;
-export type ProfilePatch = Partial<Pick<User, 'displayName' | 'locale'>>;
+export type ProfilePatch = Partial<Pick<User, 'displayName' | 'locale' | 'gymEquipment'>>;
 
 /** Emails are unique regardless of case and stored trimmed and lowercased. */
 export const normalizeEmail = (email: string): string => email.trim().toLowerCase();

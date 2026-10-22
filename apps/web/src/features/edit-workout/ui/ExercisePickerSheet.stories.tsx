@@ -26,7 +26,7 @@ const client = () => {
   const qc = new QueryClient({
     defaultOptions: { queries: { staleTime: Infinity, retry: false } },
   });
-  qc.setQueryData(getListExercisesQueryKey(), catalog);
+  qc.setQueryData(getListExercisesQueryKey(), { items: catalog, nextCursor: null });
   return qc;
 };
 

@@ -5,15 +5,47 @@
  * Training periodisation, logs and nutrition. Clients are generated from this spec.
  * OpenAPI spec version: 0.1.0
  */
+import type { ListExercisesCategoryItem } from './listExercisesCategoryItem';
+import type { ListExercisesEquipmentItem } from './listExercisesEquipmentItem';
+import type { ListExercisesLevel } from './listExercisesLevel';
 import type { ListExercisesLocale } from './listExercisesLocale';
+import type { ListExercisesMuscle } from './listExercisesMuscle';
+import type { ListExercisesMuscleGroup } from './listExercisesMuscleGroup';
 
 export type ListExercisesParams = {
-muscle?: string;
-movement?: string;
-equipment?: string;
 /**
- * Part of the name (the user language, Russian as a fallback); up to 20 results
+ * Name or gym alias; typos forgiven (pg_trgm)
  */
 query?: string;
+/**
+ * Primary muscles in the group
+ */
+muscleGroup?: ListExercisesMuscleGroup;
+/**
+ * Primary or secondary
+ */
+muscle?: ListExercisesMuscle;
+/**
+ * Uses any of these
+ */
+equipment?: ListExercisesEquipmentItem[];
+/**
+ * Only what the gym of the profile has (body-only always)
+ */
+myGym?: boolean;
+/**
+ * Strength, powerlifting, olympic and strongman when left out
+ */
+category?: ListExercisesCategoryItem[];
+level?: ListExercisesLevel;
+/**
+ * nextCursor of the previous page
+ */
+cursor?: string;
+/**
+ * @minimum 1
+ * @maximum 50
+ */
+limit?: number;
 locale?: ListExercisesLocale;
 };

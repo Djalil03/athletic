@@ -5,9 +5,15 @@
  * Training periodisation, logs and nutrition. Clients are generated from this spec.
  * OpenAPI spec version: 0.1.0
  */
+import type { UpdateMeDtoGymEquipmentItem } from './updateMeDtoGymEquipmentItem';
 import type { UpdateMeDtoLocale } from './updateMeDtoLocale';
 
 export interface UpdateMeDto {
   displayName?: string;
   locale?: UpdateMeDtoLocale;
+  /**
+     * «Мой зал»; null clears it (the search then shows everything)
+     * @nullable
+     */
+  gymEquipment?: UpdateMeDtoGymEquipmentItem[] | null;
 }

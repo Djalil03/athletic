@@ -40,7 +40,7 @@ export function ExercisePickerSheet({
     return () => window.clearTimeout(id);
   }, [text]);
   const found = useListExercises(query ? { query } : undefined, { query: { enabled: open } });
-  const others = (found.data ?? []).filter(
+  const others = (found.data?.items ?? []).filter(
     (e) => e.id !== exclude && !alternatives.some((a) => a.id === e.id),
   );
   const pick = (e: ExerciseDto) => {

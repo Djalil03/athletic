@@ -54,7 +54,9 @@ describe('free-exercise-db mapping (task 024)', () => {
       'other',
       'pull-up-bar',
     ]);
-    expect(equipmentOf(ex({ name: 'Mixed Grip Chin', equipment: 'other' }))).toContain('pull-up-bar');
+    expect(equipmentOf(ex({ name: 'Mixed Grip Chin', equipment: 'other' }))).toContain(
+      'pull-up-bar',
+    );
     // Not on a bar despite the name.
     expect(equipmentOf(ex({ name: 'Hanging Bar Good Morning', equipment: 'barbell' }))).toEqual([
       'barbell',

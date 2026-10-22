@@ -5,10 +5,11 @@ import { CurrentUser, type AuthUser } from '../../../../shared/http/auth.js';
 import { RequestLocale } from '../../../../shared/http/locale.js';
 import { CopyProgram } from '../../application/copy-program.use-case.js';
 import { GetProgram } from '../../application/get-program.use-case.js';
-import { ListExercises } from '../../application/list-exercises.use-case.js';
+import { GetExercise, SearchExercises } from '../../application/search-exercises.use-case.js';
 import { ListPrograms } from '../../application/list-programs.use-case.js';
 import {
-  ExerciseDto,
+  ExerciseCardDto,
+  ExercisePageDto,
   ExerciseQueryDto,
   ProgramDetailDto,
   ProgramSummaryDto,
@@ -20,20 +21,34 @@ import {
 @Controller()
 export class CatalogController {
   constructor(
-    private readonly exercises: ListExercises,
+    private readonly exercises: SearchExercises,
+    private readonly exercise: GetExercise,
     private readonly programs: ListPrograms,
     private readonly program: GetProgram,
     private readonly copy: CopyProgram,
   ) {}
 
   @Get('exercises')
-  @ApiOkResponse({ type: [ExerciseDto] })
+  @ApiOkResponse({
+    type: ExercisePageDto,
+    description: 'Mine of the last 30 days first, then exact, closer, read-through, by name',
+  })
   listExercises(
     @CurrentUser() user: AuthUser,
     @Query() query: ExerciseQueryDto,
     @RequestLocale() locale: Locale,
-  ): Promise<ExerciseDto[]> {
+  ): Promise<ExercisePageDto> {
     return this.exercises.execute(user.id, query, locale);
+  }
+
+  @Get('exercises/:idOrSlug')
+  @ApiOkResponse({ type: ExerciseCardDto })
+  getExercise(
+    @CurrentUser() user: AuthUser,
+    @Param('idOrSlug') idOrSlug: string,
+    @RequestLocale() locale: Locale,
+  ): Promise<ExerciseCardDto> {
+    return this.exercise.execute(user.id, idOrSlug, locale);
   }
 
   @Get('programs')

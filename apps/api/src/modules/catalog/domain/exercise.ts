@@ -54,20 +54,13 @@ export interface Exercise {
   sourceRef: string | null;
   /** Out of the search, kept for the history that points at it. */
   hidden: boolean;
+  /** An athlete's own exercise (task 028); null = the shared catalogue. */
+  ownerId: Id | null;
   translations: ExerciseTranslation[];
 }
 
-export interface ExerciseFilter {
-  /** Primary or secondary muscle. */
-  muscle?: string;
-  movement?: string;
-  equipment?: string;
-  /** Part of the name in the user's language or in Russian (the search of the notebook). */
-  query?: string;
-}
-
 /** An exercise as the admin submits it (the slug is fixed after creation; the origin is not edited). */
-export type ExerciseDraft = Omit<Exercise, 'id' | 'source' | 'sourceRef'>;
+export type ExerciseDraft = Omit<Exercise, 'id' | 'source' | 'sourceRef' | 'ownerId'>;
 
 /** Where images live under /media: exercises/<slug>/<n>.webp (task 024). */
 export const IMAGE_PATH = /^exercises\/[a-z0-9]+(?:-[a-z0-9]+)*\/\d+\.webp$/;

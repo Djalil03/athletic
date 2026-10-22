@@ -1,13 +1,20 @@
 import type { Locale } from '@athletic/core';
 import type { Id } from '../../../shared/kernel/index.js';
-import type { Exercise, ExerciseDraft, ExerciseFilter, ExerciseUsage } from './exercise.js';
+import type { Exercise, ExerciseDraft, ExerciseUsage } from './exercise.js';
+import type { ExerciseHit, ExerciseSearch } from './exercise-search.js';
 import type { ProgramDraft, ProgramUsage } from './program-draft.js';
 import type { Program, ProgramCopy, ProgramHeader } from './program.js';
 
 export interface ExerciseRepository {
-  /** Shared exercises plus the user's own, ordered by slug. */
-  listVisible(userId: Id, filter: ExerciseFilter): Promise<Exercise[]>;
   byIds(ids: readonly Id[]): Promise<Exercise[]>;
+  /** Ranked as SPEC exercise-catalog S3 says; `more`: there is a next page. */
+  search(
+    userId: Id,
+    locale: Locale,
+    search: ExerciseSearch,
+  ): Promise<{ hits: ExerciseHit[]; more: boolean }>;
+  /** By id or slug: shared ones and the user's own, hidden ones too (history points at them). */
+  findVisible(userId: Id, idOrSlug: string): Promise<Exercise | null>;
 
   // Editing the shared catalogue (admin)
   /** Shared exercises (no owner), ordered by slug. */

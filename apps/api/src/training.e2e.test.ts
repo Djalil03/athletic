@@ -7,6 +7,7 @@ import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from './app.js';
+import { exerciseIds } from './exercise-ids.test-helpers.js';
 
 const hasDb = Boolean(process.env.DATABASE_URL);
 /** Local dates are checked against UTC today (−2 / +1 days); UTC today is always inside. */
@@ -31,8 +32,7 @@ describe.skipIf(!hasDb)('training loop', () => {
       .expect(201);
     auth = { authorization: `Bearer ${reg.body.accessToken}` };
 
-    const list = await http.get('/api/exercises').set(auth).expect(200);
-    ex = Object.fromEntries(list.body.map((e: { slug: string; id: string }) => [e.slug, e.id]));
+    ex = await exerciseIds(app);
   });
 
   afterAll(async () => {

@@ -5,6 +5,7 @@ import { DB } from '../../../shared/db/db.module.js';
 import { users } from '../../../shared/db/schema.js';
 import type { Id } from '../../../shared/kernel/index.js';
 import type { UserRepository } from '../domain/ports.js';
+import type { Equipment } from '@athletic/core';
 import type { NewUser, ProfilePatch, User } from '../domain/user.js';
 
 const toUser = (row: typeof users.$inferSelect): User => ({
@@ -14,6 +15,7 @@ const toUser = (row: typeof users.$inferSelect): User => ({
   displayName: row.displayName,
   locale: row.locale,
   role: row.role,
+  gymEquipment: (row.gymEquipment as Equipment[] | null) ?? null,
 });
 
 @Injectable()

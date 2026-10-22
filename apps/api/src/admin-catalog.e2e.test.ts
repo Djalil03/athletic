@@ -150,8 +150,12 @@ describe.skipIf(!hasDb)('admin catalogue', () => {
         ],
       }),
     );
-    const kk = await http.get('/api/exercises?locale=kk').set(user).expect(200);
-    expect(kk.body.find((e: { id: string }) => e.id === row.id).name).toBe(
+    const kk = await http
+      .get('/api/exercises')
+      .query({ locale: 'kk', query: 'Блокта бір қолмен' })
+      .set(user)
+      .expect(200);
+    expect(kk.body.items.find((e: { id: string }) => e.id === row.id).name).toBe(
       'Блокта бір қолмен тарту',
     );
     const list = await http.get('/api/admin/exercises').set(admin).expect(200);

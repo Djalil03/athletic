@@ -8,6 +8,7 @@ export const toUserDto = (u: User): UserDto => ({
   displayName: u.displayName,
   locale: u.locale,
   role: u.role,
+  gymEquipment: u.gymEquipment,
 });
 
 export const toAuthResponseDto = (s: Session): AuthResponseDto => ({

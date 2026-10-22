@@ -25,7 +25,8 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
-  ExerciseDto,
+  ExerciseCardDto,
+  ExercisePageDto,
   ListExercisesParams,
   ProgramDetailDto,
   ProgramSummaryDto
@@ -57,6 +58,14 @@ export const getListExercisesUrl = (params?: ListExercisesParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
+    const explodeParameters = ["equipment","category"];
+
+    if (Array.isArray(value) && explodeParameters.includes(key)) {
+      value.forEach((v) => {
+        normalizedParams.append(key, v === null ? 'null' : String(v));
+      });
+      return;
+    }
 
     if (value !== undefined) {
       normalizedParams.append(key, value === null ? 'null' : String(value))
@@ -68,9 +77,9 @@ export const getListExercisesUrl = (params?: ListExercisesParams,) => {
   return stringifiedParams.length > 0 ? `/api/exercises?${stringifiedParams}` : `/api/exercises`
 }
 
-export const listExercises = async (params?: ListExercisesParams, options?: Parameters<typeof http>[1]): Promise<ExerciseDto[]> => {
+export const listExercises = async (params?: ListExercisesParams, options?: Parameters<typeof http>[1]): Promise<ExercisePageDto> => {
 
-  return http<ExerciseDto[]>(getListExercisesUrl(params),
+  return http<ExercisePageDto>(getListExercisesUrl(params),
   {
     ...options,
     method: 'GET'
@@ -143,6 +152,100 @@ export function useListExercises<TData = Awaited<ReturnType<typeof listExercises
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getListExercisesQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getGetExerciseUrl = (idOrSlug: string,) => {
+
+
+
+
+  return `/api/exercises/${idOrSlug}`
+}
+
+export const getExercise = async (idOrSlug: string, options?: Parameters<typeof http>[1]): Promise<ExerciseCardDto> => {
+
+  return http<ExerciseCardDto>(getGetExerciseUrl(idOrSlug),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetExerciseQueryKey = (idOrSlug: string,) => {
+    return [
+    `/api/exercises/${idOrSlug}`
+    ] as const;
+    }
+
+
+export const getGetExerciseQueryOptions = <TData = Awaited<ReturnType<typeof getExercise>>, TError = unknown>(idOrSlug: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getExercise>>, TError, TData>>, request?: SecondParameter<typeof http>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetExerciseQueryKey(idOrSlug);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getExercise>>> = ({ signal }) => getExercise(idOrSlug, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: idOrSlug !== null && idOrSlug !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getExercise>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetExerciseQueryResult = NonNullable<Awaited<ReturnType<typeof getExercise>>>
+export type GetExerciseQueryError = unknown
+
+
+export function useGetExercise<TData = Awaited<ReturnType<typeof getExercise>>, TError = unknown>(
+ idOrSlug: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getExercise>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getExercise>>,
+          TError,
+          Awaited<ReturnType<typeof getExercise>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetExercise<TData = Awaited<ReturnType<typeof getExercise>>, TError = unknown>(
+ idOrSlug: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getExercise>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getExercise>>,
+          TError,
+          Awaited<ReturnType<typeof getExercise>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetExercise<TData = Awaited<ReturnType<typeof getExercise>>, TError = unknown>(
+ idOrSlug: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getExercise>>, TError, TData>>, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetExercise<TData = Awaited<ReturnType<typeof getExercise>>, TError = unknown>(
+ idOrSlug: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getExercise>>, TError, TData>>, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetExerciseQueryOptions(idOrSlug,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

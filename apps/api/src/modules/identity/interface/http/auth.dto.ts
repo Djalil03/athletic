@@ -1,4 +1,4 @@
-import { LOCALES, type Locale } from '@athletic/core';
+import { EQUIPMENT, LOCALES, type Equipment, type Locale } from '@athletic/core';
 import { ApiProperty } from '@nestjs/swagger';
 import { IsEmail, IsIn, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
 
@@ -47,6 +47,8 @@ export class UserDto {
   @ApiProperty() displayName: string;
   @ApiProperty({ enum: LOCALES }) locale: Locale;
   @ApiProperty({ enum: ['user', 'admin'] }) role: 'user' | 'admin';
+  @ApiProperty({ enum: EQUIPMENT, isArray: true, nullable: true, description: '«Мой зал»' })
+  gymEquipment: Equipment[] | null;
 }
 
 export class AuthResponseDto {
