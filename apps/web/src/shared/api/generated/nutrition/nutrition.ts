@@ -435,6 +435,100 @@ export function useListFoods<TData = Awaited<ReturnType<typeof listFoods>>, TErr
 
 
 
+export const getGetFoodByBarcodeUrl = (code: string,) => {
+
+
+
+
+  return `/api/foods/barcode/${code}`
+}
+
+export const getFoodByBarcode = async (code: string, options?: Parameters<typeof http>[1]): Promise<FoodDto> => {
+
+  return http<FoodDto>(getGetFoodByBarcodeUrl(code),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetFoodByBarcodeQueryKey = (code: string,) => {
+    return [
+    `/api/foods/barcode/${code}`
+    ] as const;
+    }
+
+
+export const getGetFoodByBarcodeQueryOptions = <TData = Awaited<ReturnType<typeof getFoodByBarcode>>, TError = unknown>(code: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFoodByBarcode>>, TError, TData>>, request?: SecondParameter<typeof http>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetFoodByBarcodeQueryKey(code);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getFoodByBarcode>>> = ({ signal }) => getFoodByBarcode(code, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: code !== null && code !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getFoodByBarcode>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetFoodByBarcodeQueryResult = NonNullable<Awaited<ReturnType<typeof getFoodByBarcode>>>
+export type GetFoodByBarcodeQueryError = unknown
+
+
+export function useGetFoodByBarcode<TData = Awaited<ReturnType<typeof getFoodByBarcode>>, TError = unknown>(
+ code: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFoodByBarcode>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getFoodByBarcode>>,
+          TError,
+          Awaited<ReturnType<typeof getFoodByBarcode>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetFoodByBarcode<TData = Awaited<ReturnType<typeof getFoodByBarcode>>, TError = unknown>(
+ code: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFoodByBarcode>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getFoodByBarcode>>,
+          TError,
+          Awaited<ReturnType<typeof getFoodByBarcode>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetFoodByBarcode<TData = Awaited<ReturnType<typeof getFoodByBarcode>>, TError = unknown>(
+ code: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFoodByBarcode>>, TError, TData>>, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetFoodByBarcode<TData = Awaited<ReturnType<typeof getFoodByBarcode>>, TError = unknown>(
+ code: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getFoodByBarcode>>, TError, TData>>, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetFoodByBarcodeQueryOptions(code,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 export const getGetFoodUrl = (id: string,) => {
 
 

@@ -23,6 +23,7 @@ import { RequestLocale } from '../../../../shared/http/locale.js';
 import {
   CreateOwnFood,
   DeleteOwnFood,
+  FindFoodByBarcode,
   GetFood,
   SearchFoods,
   UpdateOwnFood,
@@ -44,6 +45,7 @@ export class FoodsController {
   constructor(
     private readonly search: SearchFoods,
     private readonly food: GetFood,
+    private readonly barcode: FindFoodByBarcode,
     private readonly create: CreateOwnFood,
     private readonly update: UpdateOwnFood,
     private readonly remove: DeleteOwnFood,
@@ -60,6 +62,22 @@ export class FoodsController {
     @RequestLocale() locale: Locale,
   ): Promise<FoodPageDto> {
     return this.search.execute(user.id, query, locale);
+  }
+
+  @Get('foods/barcode/:code')
+  @ApiOkResponse({
+    type: FoodDto,
+    description:
+      'Ours at once; an unknown one is asked of Open Food Facts and kept. 404 food_not_found ' +
+      'with details.offFound (true: the product is there, its nutrients are not); ' +
+      '400 invalid_barcode; 429 try_later — the 10 requests a minute are spent',
+  })
+  getFoodByBarcode(
+    @CurrentUser() user: AuthUser,
+    @Param('code') code: string,
+    @RequestLocale() locale: Locale,
+  ): Promise<FoodDto> {
+    return this.barcode.execute(user.id, code, locale);
   }
 
   @Get('foods/:id')

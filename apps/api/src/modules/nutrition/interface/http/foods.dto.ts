@@ -58,6 +58,12 @@ export class FoodQueryDto {
   locale?: string;
 }
 
+export class AttributionDto {
+  @ApiProperty({ example: 'Open Food Facts' }) name: string;
+  @ApiProperty({ example: 'ODbL' }) license: string;
+  @ApiProperty({ example: 'https://world.openfoodfacts.org' }) url: string;
+}
+
 export class FoodDto {
   @ApiProperty() id: string;
   @ApiProperty({ enum: FOOD_TYPES }) type: FoodType;
@@ -74,6 +80,12 @@ export class FoodDto {
   @ApiProperty({ enum: ['machine', 'reviewed'], description: 'Of the shown name' })
   translationStatus: 'machine' | 'reviewed';
   @ApiProperty({ description: 'My own food' }) own: boolean;
+  @ApiProperty({
+    type: AttributionDto,
+    nullable: true,
+    description: 'For Open Food Facts: show «Данные: Open Food Facts (ODbL)» with the food',
+  })
+  attribution: AttributionDto | null;
 }
 
 export class FoodPageDto {

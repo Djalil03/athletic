@@ -11,7 +11,8 @@ import {
   type FoodSearch,
   type OwnFoodInput,
 } from '../domain/food.js';
-import type { FoodRepository } from '../domain/ports.js';
+import type { OffProduct } from '../domain/off-product.js';
+import type { FoodRepository, OffSaveCount } from '../domain/ports.js';
 
 type Row = typeof foods.$inferSelect & { translations: (typeof foodTranslations.$inferSelect)[] };
 
@@ -168,6 +169,79 @@ export class DrizzleFoodRepository implements FoodRepository {
 
   async deleteOwn(id: Id): Promise<void> {
     await this.db.delete(foods).where(eq(foods.id, id));
+  }
+
+  async findByBarcode(barcode: string): Promise<Food | null> {
+    const row = await this.db.query.foods.findFirst({
+      where: and(eq(foods.barcode, barcode), isNull(foods.ownerId), eq(foods.hidden, false)),
+      with: { translations: true },
+    });
+    return row ? toFood(row) : null;
+  }
+
+  /**
+   * One insert … on conflict per batch. A row is updated only while it is an Open Food Facts one
+   * nobody edited since its import (updated_at ≤ imported_at); `xmax = 0` tells a new row.
+   */
+  async saveOff(products: readonly OffProduct[], at: Date): Promise<OffSaveCount> {
+    // A barcode twice in one batch cannot be upserted by one statement: the last line wins.
+    const unique = new Map(products.map((p) => [p.barcode, p]));
+    if (!unique.size) return { inserted: 0, updated: 0, kept: 0 };
+    return this.db.transaction(async (tx) => {
+      const rows = await tx
+        .insert(foods)
+        .values(
+          [...unique.values()].map((p) => ({
+            type: 'product' as const,
+            source: 'off' as const,
+            barcode: p.barcode,
+            brand: p.brand,
+            kcal: p.kcal,
+            protein: p.protein,
+            fat: p.fat,
+            carbs: p.carbs,
+            measures: p.measures,
+            importedAt: at,
+            updatedAt: at,
+          })),
+        )
+        .onConflictDoUpdate({
+          target: foods.barcode,
+          set: {
+            brand: sql`excluded.brand`,
+            kcal: sql`excluded.kcal`,
+            protein: sql`excluded.protein`,
+            fat: sql`excluded.fat`,
+            carbs: sql`excluded.carbs`,
+            measures: sql`excluded.measures`,
+            importedAt: at,
+            updatedAt: at,
+          },
+          setWhere: sql`${foods.source} = 'off' and ${foods.updatedAt} <= ${foods.importedAt}`,
+        })
+        .returning({
+          id: foods.id,
+          barcode: foods.barcode,
+          inserted: sql<boolean>`(xmax = 0)`,
+        });
+      const names = rows.flatMap((r) =>
+        Object.entries(unique.get(r.barcode!)!.names).map(([locale, name]) => ({
+          foodId: r.id,
+          locale: locale as Locale,
+          name,
+        })),
+      );
+      if (names.length)
+        await tx
+          .insert(foodTranslations)
+          .values(names)
+          .onConflictDoUpdate({
+            target: [foodTranslations.foodId, foodTranslations.locale],
+            set: { name: sql`excluded.name` },
+          });
+      const inserted = rows.filter((r) => r.inserted).length;
+      return { inserted, updated: rows.length - inserted, kept: unique.size - rows.length };
+    });
   }
 
   private async byIds(ids: readonly Id[]): Promise<Food[]> {

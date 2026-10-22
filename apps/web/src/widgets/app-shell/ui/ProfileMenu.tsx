@@ -1,5 +1,5 @@
 import { useNavigate } from '@tanstack/react-router';
-import { Dumbbell, LogOut, Settings } from 'lucide-react';
+import { Dumbbell, Info, LogOut, Settings } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isAdmin, useSession } from '@/entities/session';
@@ -10,7 +10,10 @@ import { LanguageMenuGroup } from '@/features/select-language';
 import { ThemeMenuGroup } from '@/features/select-theme';
 import { Menu, MenuItem, MenuLabel, MenuSeparator } from '@/shared/ui';
 
-/** The round button with the user's initial: theme, language, «Мой зал», the admin area, sign out. */
+/**
+ * The round button with the user's initial: theme, language, «Мой зал», «О приложении», the admin
+ * area, sign out.
+ */
 export function ProfileMenu() {
   const { t } = useTranslation();
   const session = useSession();
@@ -40,6 +43,12 @@ export function ProfileMenu() {
         <RestTimerMenuItem />
         <MenuItem onSelect={() => setGym(true)} icon={<Dumbbell size={18} aria-hidden />}>
           {t('picker.myGym')}
+        </MenuItem>
+        <MenuItem
+          onSelect={() => void navigate({ to: '/about' })}
+          icon={<Info size={18} aria-hidden />}
+        >
+          {t('nav.about')}
         </MenuItem>
         <MenuSeparator />
         {isAdmin(session) && (

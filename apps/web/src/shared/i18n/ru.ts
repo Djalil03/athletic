@@ -15,6 +15,10 @@ export const ru = {
     noAccount: 'Нет аккаунта?',
   },
   errors: {
+    food_not_found: 'Продукт не найден',
+    invalid_food: 'Проверьте продукт',
+    invalid_barcode: 'Штрихкод — от 8 до 14 цифр',
+    try_later: 'Сервис продуктов занят — попробуйте через минуту',
     my_workout_not_found: 'Такой тренировки нет в «Моих тренировках»',
     session_in_program: 'Тренировка есть в вашей программе — сначала уберите её оттуда',
     invalid_session: 'Проверьте тренировку',
@@ -52,6 +56,14 @@ export const ru = {
     progress: 'Прогресс',
     signOut: 'Выйти',
     sections: 'Разделы',
+    about: 'О приложении',
+  },
+  about: {
+    title: 'О приложении',
+    text: 'Athletic — тренировки с периодизацией, журнал подходов и питание.',
+    data: 'Данные',
+    foods: 'Данные о продуктах:',
+    license: 'лицензия',
   },
   adminUi: {
     draft: 'Черновик',

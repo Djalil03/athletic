@@ -41,7 +41,7 @@ app.ts        корневой модуль; порядок модулей = п�
 - `application/` зависит от портов домена, а не от Drizzle. Реализации подставляются через DI-токены в `<module>.module.ts`. Транзакции в training — через `TrainingUnitOfWork.transaction()`.
 - Контроллеры тонкие: DTO → use case → маппер в ответный DTO. Запросов к БД в контроллерах нет.
 - Модули общаются через публичный `index.ts` и порты, не через чужие таблицы: `training` читает каталог через порт `CatalogReader`, его реализует `CatalogReaderService` из `catalog`.
-- Доменные ошибки — классы с `code` и `kind` (`invalid` → 400, `notFound` → 404, `conflict` → 409, `unauthorized` → 401). `DomainErrorFilter` отдаёт их с тем же телом, что отдавал бы Nest.
+- Доменные ошибки — классы с `code` и `kind` (`invalid` → 400, `notFound` → 404, `conflict` → 409, `unauthorized` → 401, `tooMany` → 429). `DomainErrorFilter` отдаёт их с тем же телом, что отдавал бы Nest.
 - Новый модуль подключается в `app.ts` с оглядкой на порядок: от него зависят `openapi.json` и сгенерированные клиенты.
 
 ### Веб — Feature-Sliced Design (`apps/web/src`)

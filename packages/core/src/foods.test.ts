@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { gramsOf, kcalMismatch, validateFood } from './foods';
+import { gramsOf, kcalMismatch, packGrams, validateFood } from './foods';
 
 describe('foods (task 040)', () => {
   it('flags a label whose macros do not add up to its kcal (±15 %, ±10 kcal at least)', () => {
@@ -48,5 +48,25 @@ describe('foods (task 040)', () => {
     expect(gramsOf({ measure: { key: 'piece', grams: 45 }, count: 2 })).toBe(90);
     expect(gramsOf({ measure: { key: 'portion', grams: 300 }, count: 1.5 })).toBe(450);
     expect(gramsOf({ grams: 150 })).toBe(150);
+  });
+});
+
+describe('packGrams (task 041)', () => {
+  it('reads a label quantity as grams', () => {
+    expect(packGrams('500 g')).toBe(500);
+    expect(packGrams('500г')).toBe(500);
+    expect(packGrams('400 g e')).toBe(400);
+    expect(packGrams('400 g ℮')).toBe(400);
+    expect(packGrams('1 кг')).toBe(1000);
+    expect(packGrams('0,9 л')).toBe(900);
+    expect(packGrams('930 мл')).toBe(930);
+    expect(packGrams('33 cl')).toBe(330);
+    expect(packGrams('6 x 30 g')).toBe(180);
+    expect(packGrams('200 g (4 x 50 g)')).toBe(200);
+    expect(packGrams('гр. 450')).toBeNull();
+    expect(packGrams('1 шт')).toBeNull();
+    expect(packGrams('25 kg')).toBeNull();
+    expect(packGrams('')).toBeNull();
+    expect(packGrams(null)).toBeNull();
   });
 });

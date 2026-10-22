@@ -16,6 +16,8 @@ export interface AppConfig {
   webOrigin: string[];
   /** Served at /media (exercise images, task 024); apps/api/storage unless MEDIA_DIR says otherwise. */
   mediaDir: string;
+  /** Open Food Facts (task 041): the API and the contact our User-Agent names. */
+  openFoodFacts: { url: string; contact: string };
 }
 
 export function loadConfig(): AppConfig {
@@ -28,6 +30,10 @@ export function loadConfig(): AppConfig {
     port: Number(process.env.PORT ?? 3000),
     webOrigin: (process.env.WEB_ORIGIN ?? 'http://localhost:5173').split(','),
     mediaDir: mediaDir(),
+    openFoodFacts: {
+      url: process.env.OFF_API_URL ?? 'https://world.openfoodfacts.org',
+      contact: process.env.OFF_CONTACT ?? '',
+    },
   };
 }
 

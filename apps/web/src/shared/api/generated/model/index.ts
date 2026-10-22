@@ -30,6 +30,7 @@ export * from './adminSlotDtoRole';
 export * from './adminSlotDtoRules';
 export * from './advanceWeekDto';
 export * from './advanceWeekResultDto';
+export * from './attributionDto';
 export * from './authResponseDto';
 export * from './bodyMetricDto';
 export * from './bodyMetricInputDto';

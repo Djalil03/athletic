@@ -5,6 +5,7 @@
  * Training periodisation, logs and nutrition. Clients are generated from this spec.
  * OpenAPI spec version: 0.1.0
  */
+import type { AttributionDto } from './attributionDto';
 import type { FoodDtoSource } from './foodDtoSource';
 import type { FoodDtoTranslationStatus } from './foodDtoTranslationStatus';
 import type { FoodDtoType } from './foodDtoType';
@@ -34,4 +35,9 @@ export interface FoodDto {
   translationStatus: FoodDtoTranslationStatus;
   /** My own food */
   own: boolean;
+  /**
+     * For Open Food Facts: show «Данные: Open Food Facts (ODbL)» with the food
+     * @nullable
+     */
+  attribution: AttributionDto | null;
 }

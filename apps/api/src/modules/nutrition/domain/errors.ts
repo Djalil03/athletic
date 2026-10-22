@@ -32,11 +32,30 @@ export class InvalidFoodError extends DomainError {
   }
 }
 
-/** No such food, someone else's own one, or hidden from the search and the card. */
+/**
+ * No such food, someone else's own one, or hidden from the search and the card. By barcode:
+ * details.offFound says whether Open Food Facts has the product (but without its nutrients).
+ */
 export class FoodNotFoundError extends DomainError {
   readonly kind = 'notFound';
+  constructor(details?: { offFound: boolean }) {
+    super('food_not_found', details);
+  }
+}
+
+/** Not a barcode: 8 to 14 digits. */
+export class InvalidBarcodeError extends DomainError {
+  readonly kind = 'invalid';
   constructor() {
-    super('food_not_found');
+    super('invalid_barcode');
+  }
+}
+
+/** The server's budget of Open Food Facts requests is spent, or it did not answer. */
+export class TryLaterError extends DomainError {
+  readonly kind = 'tooMany';
+  constructor() {
+    super('try_later');
   }
 }
 

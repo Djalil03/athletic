@@ -13,6 +13,7 @@
     "db:migrate": "tsc -p tsconfig.build.json && node --env-file-if-exists=.env dist/shared/db/migrate.js",
     "db:seed": "tsc -p tsconfig.build.json && node --env-file-if-exists=.env dist/shared/db/seed/index.js",
     "db:import:exercises": "tsc -p tsconfig.build.json && node --env-file-if-exists=.env dist/shared/db/import-exercises.js",
+    "db:import:off": "tsc -p tsconfig.build.json && node --env-file-if-exists=.env dist/scripts/import-off.js",
     "db:seed:history": "tsc -p tsconfig.build.json && node --env-file-if-exists=.env dist/scripts/seed-history.js",
     "user:role": "tsc -p tsconfig.build.json && node --env-file-if-exists=.env dist/scripts/set-role.js",
     "openapi": "tsc -p tsconfig.build.json && node dist/openapi.js",

@@ -19,6 +19,10 @@ const KNOWN = [
   'workout_locked',
   'workout_not_found',
   'unknown_set',
+  'food_not_found',
+  'invalid_food',
+  'invalid_barcode',
+  'try_later',
 ] as const;
 
 /** API error codes → human text in the current language. */

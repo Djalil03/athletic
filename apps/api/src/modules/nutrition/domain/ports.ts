@@ -1,6 +1,7 @@
 import type { Locale } from '@athletic/core';
 import type { Id } from '../../../shared/kernel/index.js';
 import type { Food, FoodSearch, OwnFoodInput } from './food.js';
+import type { OffProduct } from './off-product.js';
 import type { BodyWeight, NutritionProfile } from './nutrition-profile.js';
 
 export interface NutritionProfileRepository {
@@ -27,8 +28,29 @@ export interface FoodRepository {
   createOwn(userId: Id, locale: Locale, input: OwnFoodInput): Promise<Id>;
   updateOwn(id: Id, locale: Locale, input: OwnFoodInput): Promise<void>;
   deleteOwn(id: Id): Promise<void>;
+  /** A shared food (our base or Open Food Facts) with this barcode, not hidden. */
+  findByBarcode(barcode: string): Promise<Food | null>;
+  /**
+   * Inserts the Open Food Facts products or updates them by barcode — except those edited in the
+   * admin area since their last import, which are kept as they are.
+   */
+  saveOff(products: readonly OffProduct[], at: Date): Promise<OffSaveCount>;
+}
+
+export interface OffSaveCount {
+  inserted: number;
+  updated: number;
+  /** Edited in the admin area: left alone. */
+  kept: number;
+}
+
+/** The Open Food Facts API: one product by barcode, its fields flat as in the export. */
+export interface OpenFoodFactsApi {
+  /** null: no such product. Throws when the API cannot be reached. */
+  product(barcode: string): Promise<Record<string, unknown> | null>;
 }
 
 export const NUTRITION_PROFILE_REPOSITORY = Symbol('NutritionProfileRepository');
 export const BODY_WEIGHT_READER = Symbol('BodyWeightReader');
 export const FOOD_REPOSITORY = Symbol('FoodRepository');
+export const OPEN_FOOD_FACTS_API = Symbol('OpenFoodFactsApi');

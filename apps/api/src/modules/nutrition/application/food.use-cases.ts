@@ -1,14 +1,25 @@
 import type { FoodSource, FoodType, Locale, Measure } from '@athletic/core';
 import { Inject, Injectable } from '@nestjs/common';
 import { pickTranslation, type Id } from '../../../shared/kernel/index.js';
-import { FoodNotFoundError, InvalidCursorError } from '../domain/errors.js';
+import {
+  FoodNotFoundError,
+  InvalidBarcodeError,
+  InvalidCursorError,
+  TryLaterError,
+} from '../domain/errors.js';
 import {
   checkOwnFood,
   FOOD_SEARCH_SETTINGS,
   type Food,
   type OwnFoodDraft,
 } from '../domain/food.js';
-import { FOOD_REPOSITORY, type FoodRepository } from '../domain/ports.js';
+import { BARCODE, offProduct, OFF_SETTINGS, RequestBudget } from '../domain/off-product.js';
+import {
+  FOOD_REPOSITORY,
+  OPEN_FOOD_FACTS_API,
+  type FoodRepository,
+  type OpenFoodFactsApi,
+} from '../domain/ports.js';
 
 /** A food as the search and the card show it, in the user's language. */
 export interface FoodView {
@@ -27,7 +38,21 @@ export interface FoodView {
   translationStatus: 'machine' | 'reviewed';
   /** The user's own food. */
   own: boolean;
+  /** Where the data comes from, to be shown with it: Open Food Facts asks for it (ODbL). */
+  attribution: Attribution | null;
 }
+
+export interface Attribution {
+  name: string;
+  license: string;
+  url: string;
+}
+
+export const OPEN_FOOD_FACTS_ATTRIBUTION: Attribution = {
+  name: 'Open Food Facts',
+  license: 'ODbL',
+  url: 'https://world.openfoodfacts.org',
+};
 
 export interface FoodPageView {
   items: FoodView[];
@@ -57,6 +82,7 @@ function toFoodView(f: Food, userId: Id, locale: Locale): FoodView {
     measures: f.measures,
     translationStatus: t?.status ?? 'reviewed',
     own: f.ownerId === userId,
+    attribution: f.source === 'off' ? OPEN_FOOD_FACTS_ATTRIBUTION : null,
   };
 }
 
@@ -165,5 +191,49 @@ export class DeleteOwnFood {
   async execute(userId: Id, id: Id): Promise<void> {
     if (!(await this.foods.findOwn(userId, id))) throw new FoodNotFoundError();
     await this.foods.deleteOwn(id);
+  }
+}
+
+/** The server's budget of Open Food Facts requests (one per process: the API runs as one). */
+@Injectable()
+export class OpenFoodFactsBudget {
+  private readonly budget = new RequestBudget(OFF_SETTINGS.requestsPerMinute, 60_000);
+
+  take(): boolean {
+    return this.budget.take(Date.now());
+  }
+}
+
+/**
+ * GET /foods/barcode/:code (task 041): from the table at once; one we do not know is asked of
+ * Open Food Facts within the budget and kept when it has the nutrients.
+ */
+@Injectable()
+export class FindFoodByBarcode {
+  constructor(
+    @Inject(FOOD_REPOSITORY) private readonly foods: FoodRepository,
+    @Inject(OPEN_FOOD_FACTS_API) private readonly api: OpenFoodFactsApi,
+    private readonly budget: OpenFoodFactsBudget,
+  ) {}
+
+  async execute(userId: Id, code: string, locale: Locale): Promise<FoodView> {
+    if (!BARCODE.test(code)) throw new InvalidBarcodeError();
+    const known = await this.foods.findByBarcode(code);
+    if (known) return toFoodView(known, userId, locale);
+    if (!this.budget.take()) throw new TryLaterError();
+    let raw: Record<string, unknown> | null;
+    try {
+      raw = await this.api.product(code);
+    } catch {
+      throw new TryLaterError();
+    }
+    if (!raw) throw new FoodNotFoundError({ offFound: false });
+    const product = offProduct((key) => (key === 'code' ? code : raw[key]));
+    if (typeof product === 'string') throw new FoodNotFoundError({ offFound: true });
+    await this.foods.saveOff([product], new Date());
+    const saved = await this.foods.findByBarcode(code);
+    // Edited in the admin area and hidden meanwhile: as if it were not there.
+    if (!saved) throw new FoodNotFoundError({ offFound: true });
+    return toFoodView(saved, userId, locale);
   }
 }

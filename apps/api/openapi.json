@@ -2638,6 +2638,41 @@
         ]
       }
     },
+    "/api/foods/barcode/{code}": {
+      "get": {
+        "operationId": "getFoodByBarcode",
+        "parameters": [
+          {
+            "name": "code",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ours at once; an unknown one is asked of Open Food Facts and kept. 404 food_not_found with details.offFound (true: the product is there, its nutrients are not); 400 invalid_barcode; 429 try_later — the 10 requests a minute are spent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FoodDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "nutrition"
+        ]
+      }
+    },
     "/api/foods/{id}": {
       "get": {
         "operationId": "getFood",
@@ -7629,6 +7664,28 @@
           "grams"
         ]
       },
+      "AttributionDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Open Food Facts"
+          },
+          "license": {
+            "type": "string",
+            "example": "ODbL"
+          },
+          "url": {
+            "type": "string",
+            "example": "https://world.openfoodfacts.org"
+          }
+        },
+        "required": [
+          "name",
+          "license",
+          "url"
+        ]
+      },
       "FoodDto": {
         "type": "object",
         "properties": {
@@ -7696,6 +7753,16 @@
           "own": {
             "type": "boolean",
             "description": "My own food"
+          },
+          "attribution": {
+            "nullable": true,
+            "description": "For Open Food Facts: show «Данные: Open Food Facts (ODbL)» with the food",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AttributionDto"
+              }
+            ]
           }
         },
         "required": [
@@ -7711,7 +7778,8 @@
           "carbs",
           "measures",
           "translationStatus",
-          "own"
+          "own",
+          "attribution"
         ]
       },
       "FoodPageDto": {

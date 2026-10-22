@@ -8,6 +8,7 @@ import {
 import { isAdmin, sessionStore } from '@/entities/session';
 import { AdminExercisesPage, ExerciseEditPage, ExercisePlaceholder } from '@/pages/admin-exercises';
 import { AdminProgramsPage, ProgramEditPage, ProgramPlaceholder } from '@/pages/admin-programs';
+import { AboutPage } from '@/pages/about';
 import { AuthPage } from '@/pages/auth';
 import { CycleReviewPage } from '@/pages/cycle-review';
 import { ExercisePage } from '@/pages/exercise';
@@ -123,6 +124,8 @@ const exercise = createRoute({
     return <ExercisePage key={slug} idOrSlug={slug} />;
   },
 });
+const about = createRoute({ getParentRoute: () => app, path: '/about', component: AboutPage });
+
 const programs = createRoute({
   getParentRoute: () => app,
   path: '/programs',
@@ -214,6 +217,7 @@ const routeTree = root.addChildren([
     programs,
     program,
     startProgram,
+    about,
   ]),
   admin.addChildren([
     adminIndex,

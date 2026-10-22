@@ -13,6 +13,7 @@ const app = await createApp({
   port: 0,
   webOrigin: [],
   mediaDir: mediaDir(),
+  openFoodFacts: { url: 'http://unused', contact: '' },
 });
 const doc = buildOpenApi(app);
 writeFileSync('openapi.json', JSON.stringify(doc, null, 2) + '\n');

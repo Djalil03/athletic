@@ -223,6 +223,8 @@ export const foods = pgTable(
       .default(sql`'[]'::jsonb`),
     /** Out of the search instead of deleted: the diary still points at it. */
     hidden: boolean().notNull().default(false),
+    /** Last written by the Open Food Facts import (041); an admin edit after it is kept. */
+    importedAt: timestamp({ withTimezone: true }),
     updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     createdAt: createdAt(),
   },

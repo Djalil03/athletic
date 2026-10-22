@@ -1,0 +1,1 @@
+ALTER TABLE "foods" ADD COLUMN "imported_at" timestamp with time zone;

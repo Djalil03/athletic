@@ -2,20 +2,32 @@ import {
   BadRequestException,
   Catch,
   ConflictException,
+  HttpException,
+  HttpStatus,
   NotFoundException,
   UnauthorizedException,
   type ArgumentsHost,
   type ExceptionFilter,
-  type HttpException,
 } from '@nestjs/common';
 import type { Response } from 'express';
 import { DomainError, type DomainErrorKind } from '../kernel/index.js';
+
+/** Nest has no class of its own for 429; this one gives the same body shape as the others. */
+class TooManyRequestsException extends HttpException {
+  constructor(message = 'Too Many Requests') {
+    super(
+      { message, error: 'Too Many Requests', statusCode: HttpStatus.TOO_MANY_REQUESTS },
+      HttpStatus.TOO_MANY_REQUESTS,
+    );
+  }
+}
 
 const EXCEPTION: Record<DomainErrorKind, new (message?: string) => HttpException> = {
   invalid: BadRequestException,
   notFound: NotFoundException,
   conflict: ConflictException,
   unauthorized: UnauthorizedException,
+  tooMany: TooManyRequestsException,
 };
 
 /** Domain errors → the HTTP status and body Nest would give for the matching HttpException. */

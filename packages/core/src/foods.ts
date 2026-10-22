@@ -87,3 +87,40 @@ export function gramsOf(amount: { grams: number } | { measure: Measure; count: n
     ? amount.grams
     : Math.round(amount.measure.grams * amount.count * 10) / 10;
 }
+
+const UNIT_GRAMS: Record<string, number> = {
+  g: 1,
+  gr: 1,
+  г: 1,
+  гр: 1,
+  kg: 1000,
+  кг: 1000,
+  // Liquids at 1 g per ml: close enough for a pack of milk or kefir.
+  ml: 1,
+  мл: 1,
+  cl: 10,
+  l: 1000,
+  л: 1000,
+};
+
+/**
+ * Grams in a pack from a label's quantity (Open Food Facts `quantity`, task 041): «500 g»,
+ * «0,9 л», «400 g ℮», «6 x 30 г» (the whole pack). null when it does not read as a weight or a
+ * volume.
+ */
+export function packGrams(quantity: string | null | undefined): number | null {
+  if (!quantity) return null;
+  // The ℮ after the unit is the EU «estimated» mark, written as «e» too.
+  const m =
+    /^\s*(?:(\d+)\s*[x×х*]\s*)?(\d+(?:[.,]\d+)?)\s*([a-zа-я]+)\.?(?:\s*[e℮])?\s*(?:\(|$)/i.exec(
+      quantity.toLowerCase(),
+    );
+  if (!m) return null;
+  const [, count, amount = '', unit = ''] = m;
+  const per = UNIT_GRAMS[unit];
+  if (per === undefined) return null;
+  const grams =
+    Math.round(Number(amount.replace(',', '.')) * per * (count ? Number(count) : 1) * 10) / 10;
+  const [min, max] = FOOD_LIMITS.measureGrams;
+  return grams >= min && grams <= max ? grams : null;
+}

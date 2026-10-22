@@ -18,6 +18,10 @@ export const en: Messages = {
     noAccount: 'No account yet?',
   },
   errors: {
+    food_not_found: 'Food not found',
+    invalid_food: 'Check the food',
+    invalid_barcode: 'A barcode is 8 to 14 digits',
+    try_later: 'The food service is busy — try again in a minute',
     my_workout_not_found: 'No such workout in My workouts',
     session_in_program: 'This workout is in your programme — take it out there first',
     invalid_session: 'Check the workout',
@@ -55,6 +59,14 @@ export const en: Messages = {
     progress: 'Progress',
     signOut: 'Sign out',
     sections: 'Sections',
+    about: 'About',
+  },
+  about: {
+    title: 'About',
+    text: 'Athletic — periodised training, a set log and nutrition.',
+    data: 'Data',
+    foods: 'Food data:',
+    license: 'licence',
   },
   adminUi: {
     draft: 'Draft',
