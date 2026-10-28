@@ -33,6 +33,7 @@ export const toFood = (r: Row): Food => ({
   carbs: r.carbs,
   measures: r.measures,
   hidden: r.hidden,
+  ingredients: r.ingredients,
   translations: r.translations.map((t) => ({
     locale: t.locale,
     name: t.name,
@@ -156,9 +157,10 @@ export class DrizzleFoodRepository implements FoodRepository {
       const [row] = await tx
         .insert(foods)
         .values({
-          type: 'product',
+          type: input.type ?? 'product',
           source: 'user',
           ownerId: userId,
+          ingredients: input.ingredients ?? null,
           kcal: input.kcal,
           protein: input.protein,
           fat: input.fat,
@@ -226,6 +228,13 @@ export class DrizzleFoodRepository implements FoodRepository {
           exercise_search_text(t.name) = ${term}
           or exists (select 1 from unnest(t.aliases) a where exercise_search_text(a) = ${term})
         ) as exact,
+        -- The first words alike (the thing itself, not its «варёная»): «картошка вареная» is not
+        -- «Колбаса варёная», «курицей» is not «Гречка с курицей».
+        max(greatest(
+          similarity(split_part(exercise_search_text(t.name), ' ', 1), split_part(${term}, ' ', 1)),
+          coalesce((select max(similarity(split_part(exercise_search_text(a), ' ', 1),
+            split_part(${term}, ' ', 1))) from unnest(t.aliases) a), 0)
+        ))::float8 as head,
         bool_or(f.owner_id is not null) as own,
         bool_or(f.source = 'athletic') as ours
       from foods f
@@ -237,6 +246,8 @@ export class DrizzleFoodRepository implements FoodRepository {
           or ${term} <% exercise_search_text(t.aliases))
       group by f.id)
       select id, sim from scored
+      where head >= ${sql.raw(String(MEAL_PARSE.headSimilarity))}
+        and (ours or own or sim >= ${sql.raw(String(MEAL_PARSE.offSimilarity))})
       -- Among the good matches: one's own, then our base (with its measures), then the same name
       -- said, then the closest — «кефир» is our «Кефир 1 %», not a bare Open Food Facts «Кефир».
       order by (sim >= ${good}) desc, own desc, ours desc, exact desc, sim desc, id

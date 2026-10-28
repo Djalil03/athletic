@@ -169,6 +169,13 @@
       "when": 1793191314039,
       "tag": "0023_ai_counters",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1793192125749,
+      "tag": "0024_dish_ingredients",
+      "breakpoints": true
     }
   ]
 }

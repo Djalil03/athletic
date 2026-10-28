@@ -8902,6 +8902,25 @@
           "url"
         ]
       },
+      "IngredientDto": {
+        "type": "object",
+        "properties": {
+          "foodId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "grams": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "foodId",
+          "name",
+          "grams"
+        ]
+      },
       "FoodDto": {
         "type": "object",
         "properties": {
@@ -8983,6 +9002,14 @@
                 "$ref": "#/components/schemas/AttributionDto"
               }
             ]
+          },
+          "ingredients": {
+            "nullable": true,
+            "description": "«Моё блюдо» on its card: what it is made of",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IngredientDto"
+            }
           }
         },
         "required": [
@@ -9022,6 +9049,22 @@
           "nextCursor"
         ]
       },
+      "IngredientInputDto": {
+        "type": "object",
+        "properties": {
+          "foodId": {
+            "type": "string"
+          },
+          "grams": {
+            "type": "number",
+            "example": 200
+          }
+        },
+        "required": [
+          "foodId",
+          "grams"
+        ]
+      },
       "OwnFoodInputDto": {
         "type": "object",
         "properties": {
@@ -9032,7 +9075,7 @@
           "kcal": {
             "type": "number",
             "example": 121,
-            "description": "Per 100 g, as on the label"
+            "description": "Per 100 g, as on the label; worked out from ingredients for a dish"
           },
           "protein": {
             "type": "number",
@@ -9046,6 +9089,13 @@
             "type": "number",
             "example": 1.8
           },
+          "ingredients": {
+            "description": "«Моё блюдо» (056): a dish of these; its values per 100 g and «1 порция» follow",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IngredientInputDto"
+            }
+          },
           "measures": {
             "type": "array",
             "items": {
@@ -9054,11 +9104,7 @@
           }
         },
         "required": [
-          "name",
-          "kcal",
-          "protein",
-          "fat",
-          "carbs"
+          "name"
         ]
       },
       "OwnFoodPatchDto": {
@@ -9640,6 +9686,10 @@
           "needsConfirm": {
             "type": "boolean",
             "description": "Over 3 kg: to be confirmed, as an entry is"
+          },
+          "amountEstimated": {
+            "type": "boolean",
+            "description": "No amount said: the usual portion («примерно»)"
           }
         },
         "required": [
@@ -9651,7 +9701,8 @@
           "fat",
           "carbs",
           "source",
-          "needsConfirm"
+          "needsConfirm",
+          "amountEstimated"
         ]
       },
       "MealParseDto": {

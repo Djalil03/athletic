@@ -5,14 +5,17 @@
  * Training periodisation, logs and nutrition. Clients are generated from this spec.
  * OpenAPI spec version: 0.1.0
  */
+import type { IngredientInputDto } from './ingredientInputDto';
 import type { MeasureDto } from './measureDto';
 
 export interface OwnFoodInputDto {
   name: string;
-  /** Per 100 g, as on the label */
-  kcal: number;
-  protein: number;
-  fat: number;
-  carbs: number;
+  /** Per 100 g, as on the label; worked out from ingredients for a dish */
+  kcal?: number;
+  protein?: number;
+  fat?: number;
+  carbs?: number;
+  /** «Моё блюдо» (056): a dish of these; its values per 100 g and «1 порция» follow */
+  ingredients?: IngredientInputDto[];
   measures?: MeasureDto[];
 }

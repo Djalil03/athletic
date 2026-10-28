@@ -9,6 +9,7 @@ import type { AttributionDto } from './attributionDto';
 import type { FoodDtoSource } from './foodDtoSource';
 import type { FoodDtoTranslationStatus } from './foodDtoTranslationStatus';
 import type { FoodDtoType } from './foodDtoType';
+import type { IngredientDto } from './ingredientDto';
 import type { MeasureDto } from './measureDto';
 
 export interface FoodDto {
@@ -42,4 +43,9 @@ export interface FoodDto {
      * @nullable
      */
   attribution: AttributionDto | null;
+  /**
+     * «Моё блюдо» on its card: what it is made of
+     * @nullable
+     */
+  ingredients?: IngredientDto[] | null;
 }

@@ -36,6 +36,8 @@ export class ParsedFoodDto {
   })
   source: 'base' | 'estimate' | 'unknown';
   @ApiProperty({ description: 'Over 3 kg: to be confirmed, as an entry is' }) needsConfirm: boolean;
+  @ApiProperty({ description: 'No amount said: the usual portion («примерно»)' })
+  amountEstimated: boolean;
 }
 
 export class MealParseDto {

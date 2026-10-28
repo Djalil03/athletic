@@ -144,6 +144,8 @@ export * from './historyExerciseDto';
 export * from './historyExerciseDtoOutcome';
 export * from './historySetDto';
 export * from './historySetDtoKind';
+export * from './ingredientDto';
+export * from './ingredientInputDto';
 export * from './invalidDraftDto';
 export * from './invalidDraftDtoMessage';
 export * from './lastSetDto';

@@ -53,3 +53,29 @@ export const OurDish: Story = {
     },
   },
 };
+
+/** «Моё блюдо» (056): what it is made of. */
+export const MyDish: Story = {
+  args: {
+    food: {
+      ...kefir,
+      id: 'dish',
+      type: 'dish',
+      source: 'user',
+      name: 'Картошка с курицей',
+      brand: null,
+      barcode: null,
+      kcal: 112.4,
+      protein: 13.9,
+      fat: 1.8,
+      carbs: 9.5,
+      measures: [{ key: 'portion', grams: 350 }],
+      own: true,
+      attribution: null,
+      ingredients: [
+        { foodId: 'potato', name: 'Картофель отварной', grams: 200 },
+        { foodId: 'chicken', name: 'Куриная грудка отварная', grams: 150 },
+      ],
+    },
+  },
+};

@@ -10,7 +10,9 @@ import {
 import {
   checkOwnFood,
   FOOD_SEARCH_SETTINGS,
+  dishOf,
   type Food,
+  type FoodIngredient,
   type FoodScope,
   type OwnFoodDraft,
 } from '../domain/food.js';
@@ -45,6 +47,8 @@ export interface FoodView {
   recent: boolean;
   /** Where the data comes from, to be shown with it: Open Food Facts asks for it (ODbL). */
   attribution: Attribution | null;
+  /** «Моё блюдо» on its card (task 056): what it is made of; null elsewhere. */
+  ingredients: { foodId: Id; name: string; grams: number }[] | null;
 }
 
 export interface Attribution {
@@ -90,6 +94,7 @@ export function toFoodView(f: Food, userId: Id, locale: Locale, recent = false):
     own: f.ownerId === userId,
     recent,
     attribution: f.source === 'off' ? OPEN_FOOD_FACTS_ATTRIBUTION : null,
+    ingredients: null,
   };
 }
 
@@ -142,7 +147,23 @@ export class GetFood {
   async execute(userId: Id, id: Id, locale: Locale): Promise<FoodView> {
     const f = await this.foods.findVisible(userId, id);
     if (!f) throw new FoodNotFoundError();
-    return toFoodView(f, userId, locale);
+    const view = toFoodView(f, userId, locale);
+    if (!f.ingredients?.length) return view;
+    // The card of a dish of one's own shows what it is made of (056).
+    const parts = new Map(
+      (await this.foods.byIds(f.ingredients.map((i) => i.foodId))).map((p) => [p.id, p]),
+    );
+    return {
+      ...view,
+      ingredients: f.ingredients.map((i) => {
+        const part = parts.get(i.foodId);
+        return {
+          foodId: i.foodId,
+          name: part ? toFoodView(part, userId, locale).name : '',
+          grams: i.grams,
+        };
+      }),
+    };
   }
 }
 
@@ -155,8 +176,26 @@ export class CreateOwnFood {
   ) {}
 
   async execute(userId: Id, input: OwnFoodDraft, locale: Locale): Promise<FoodView> {
-    const id = await this.foods.createOwn(userId, locale, checkOwnFood(input));
+    const id = await this.foods.createOwn(
+      userId,
+      locale,
+      input.ingredients?.length
+        ? await this.dish(userId, input.name, input.ingredients)
+        : checkOwnFood(input),
+    );
     return this.card.execute(userId, id, locale);
+  }
+
+  /** «Моё блюдо» (056): its parts must be foods the athlete sees; the values are worked out. */
+  private async dish(userId: Id, name: string, ingredients: readonly FoodIngredient[]) {
+    const parts = await Promise.all(
+      ingredients.map(async (i) => {
+        const food = await this.foods.findVisible(userId, i.foodId);
+        if (!food) throw new FoodNotFoundError();
+        return { food, grams: i.grams };
+      }),
+    );
+    return dishOf(name, parts);
   }
 }
 

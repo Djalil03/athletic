@@ -14,6 +14,10 @@ export const MEAL_PARSE = {
   maxText: 300,
   /** A base food matches a name from this similarity on. */
   matchSimilarity: 0.45,
+  /** …and its first word alike that of the name, from this on (the thing, not «варёная»). */
+  headSimilarity: 0.3,
+  /** An Open Food Facts product (long, branded names) needs this much to stand for a word. */
+  offSimilarity: 0.7,
   /** More than this on one line asks to be confirmed (as an entry, 042). */
   confirmGrams: 3000,
   /** Grams of a unit for a food not in the base. */
@@ -56,6 +60,8 @@ export interface ParsedFood {
   carbs: number;
   source: ParsedSource;
   needsConfirm: boolean;
+  /** The amount was not said: the usual portion, «примерно» (056). */
+  amountEstimated: boolean;
 }
 
 /** A unit of the phrase as a measure of a food. */
@@ -102,7 +108,11 @@ export function resolveMealItem(
   item: MealItem,
   match: { food: Food; name: string } | null,
 ): ParsedFood {
-  const said = { amount: item.amount ?? null, unit: item.unit ?? null };
+  const said = {
+    amount: item.amount ?? null,
+    unit: item.unit ?? null,
+    amountEstimated: item.amountEstimated,
+  };
   const line = (grams: number, per100: Per100 | null) => {
     const n = per100 ? nutrientsOf(per100, grams) : { kcal: 0, protein: 0, fat: 0, carbs: 0 };
     return {

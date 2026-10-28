@@ -5,12 +5,13 @@ import { useTranslation } from 'react-i18next';
 import { invalidateDiary } from '@/entities/nutrition';
 import { ApiError, useAddFoodEntry, type FoodDto } from '@/shared/api';
 import { errorText } from '@/shared/lib';
-import { IconButton, Sheet, toast } from '@/shared/ui';
+import { IconButton, SegmentedControl, Sheet, toast } from '@/shared/ui';
 import { BarcodeScan } from './BarcodeScan';
 import { FoodAmount, type EntryAmount } from './FoodAmount';
 import { FoodCardSheet } from './FoodCardSheet';
 import { FoodSearch } from './FoodSearch';
 import { OwnFoodForm } from './OwnFoodForm';
+import { SayFood } from './SayFood';
 
 type Step =
   | { kind: 'search' }
@@ -19,8 +20,9 @@ type Step =
   | { kind: 'scan' };
 
 /**
- * «Добавить» of a meal (task 044, SPEC nutrition 6): find a food (or scan it, or make one's own),
- * say how much, and it is in the meal. One clientId per sheet: a repeat writes nothing twice.
+ * «Добавить» of a meal (task 044, SPEC nutrition 6; app-v2 N2): «Словами» first (056) — the meal
+ * as one says it — or «Поиск»: find a food (or scan it, or make one's own), say how much, and it
+ * is in the meal. One clientId per entry: a repeat writes nothing twice.
  */
 export function AddFoodSheet({
   open,
@@ -73,6 +75,7 @@ function AddFoodBody({
   const qc = useQueryClient();
   const add = useAddFoodEntry();
   const [step, setStep] = useState<Step>({ kind: 'search' });
+  const [tab, setTab] = useState<'say' | 'search'>('say');
   const [info, setInfo] = useState<FoodDto | null>(null);
   const [clientId] = useState(() => crypto.randomUUID());
   const [confirmGrams, setConfirmGrams] = useState<number | null>(null);
@@ -138,6 +141,26 @@ function AddFoodBody({
         </div>
       )}
       {step.kind === 'search' && (
+        <SegmentedControl
+          label={t('say.tabs')}
+          value={tab}
+          onChange={setTab}
+          options={[
+            { value: 'say', label: t('say.tab') },
+            { value: 'search', label: t('say.search') },
+          ]}
+        />
+      )}
+      {step.kind === 'search' && tab === 'say' && (
+        <SayFood
+          mealId={mealId}
+          mealTitle={mealTitle}
+          date={date}
+          onCreate={(name) => setStep({ kind: 'create', name })}
+          onDone={onDone}
+        />
+      )}
+      {step.kind === 'search' && tab === 'search' && (
         <FoodSearch
           onPick={toAmount}
           onInfo={setInfo}

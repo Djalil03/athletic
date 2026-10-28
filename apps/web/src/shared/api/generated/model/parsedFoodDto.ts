@@ -30,4 +30,6 @@ export interface ParsedFoodDto {
   source: ParsedFoodDtoSource;
   /** Over 3 kg: to be confirmed, as an entry is */
   needsConfirm: boolean;
+  /** No amount said: the usual portion («примерно») */
+  amountEstimated: boolean;
 }

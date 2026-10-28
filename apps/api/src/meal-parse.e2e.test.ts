@@ -233,6 +233,9 @@ describe.skipIf(!hasDb)('food in words', () => {
     expect(res.mode).toBe('basic');
     expect(res.items).toHaveLength(2);
     expect(res.items[0]).toMatchObject({ grams: 200, source: 'base' });
+    // A shared word is no match: not «Колбаса варёная», not «Гречка с курицей».
+    const words = await parse(auth, 'картошка вареная с курицей', plainHttp);
+    expect(words.items.map((i) => i.name).join(' ')).not.toMatch(/Колбаса|Гречка/);
     for (const text of ['   ', 'а'.repeat(301)]) {
       const bad = await plainHttp
         .post('/api/me/nutrition/parse')

@@ -72,6 +72,22 @@ export function FoodCardSheet({
               </ul>
             </section>
           )}
+          {/* «Моё блюдо» (056): what it is made of. */}
+          {food.ingredients && food.ingredients.length > 0 && (
+            <section className="flex flex-col gap-1">
+              <h3 className="label m-0 text-ink-muted">{t('say.ingredients')}</h3>
+              <ul className="m-0 list-none p-0">
+                {food.ingredients.map((i) => (
+                  <li key={i.foodId} className="body flex justify-between gap-3">
+                    <span className="min-w-0">{i.name}</span>
+                    <span className="shrink-0 tabular-nums text-ink-muted">
+                      {t('nutrition.gramsOnly', { grams: formatKg(i.grams, locale) })}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
           <section className="flex flex-col gap-1">
             <h3 className="label m-0 text-ink-muted">{t('addFood.card.source')}</h3>
             <p className="body m-0">{t(`addFood.card.${food.source}`)}</p>

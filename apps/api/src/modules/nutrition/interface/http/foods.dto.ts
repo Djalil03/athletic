@@ -8,6 +8,7 @@ import {
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
+  ArrayMaxSize,
   IsArray,
   IsIn,
   IsInt,
@@ -17,6 +18,8 @@ import {
   Max,
   MaxLength,
   Min,
+  IsUUID,
+  ValidateIf,
   ValidateNested,
 } from 'class-validator';
 
@@ -72,6 +75,17 @@ export class AttributionDto {
   @ApiProperty({ example: 'https://world.openfoodfacts.org' }) url: string;
 }
 
+export class IngredientDto {
+  @ApiProperty() foodId: string;
+  @ApiProperty() name: string;
+  @ApiProperty() grams: number;
+}
+
+export class IngredientInputDto {
+  @ApiProperty() @IsUUID() foodId: string;
+  @ApiProperty({ example: 200 }) @IsNumber() grams: number;
+}
+
 export class FoodDto {
   @ApiProperty() id: string;
   @ApiProperty({ enum: FOOD_TYPES }) type: FoodType;
@@ -96,6 +110,12 @@ export class FoodDto {
     description: 'For Open Food Facts: show «Данные: Open Food Facts (ODbL)» with the food',
   })
   attribution: AttributionDto | null;
+  @ApiPropertyOptional({
+    type: [IngredientDto],
+    nullable: true,
+    description: '«Моё блюдо» on its card: what it is made of',
+  })
+  ingredients: IngredientDto[] | null;
 }
 
 export class FoodPageDto {
@@ -106,12 +126,36 @@ export class FoodPageDto {
 /** «Мой продукт» (checked by core: 400 invalid_food with field errors). */
 export class OwnFoodInputDto {
   @ApiProperty({ example: 'Творог 5 %' }) @IsString() name: string;
-  @ApiProperty({ example: 121, description: 'Per 100 g, as on the label' })
+  @ApiPropertyOptional({
+    example: 121,
+    description: 'Per 100 g, as on the label; worked out from ingredients for a dish',
+  })
+  @ValidateIf((o: OwnFoodInputDto) => !o.ingredients?.length)
   @IsNumber()
   kcal: number;
-  @ApiProperty({ example: 17.2 }) @IsNumber() protein: number;
-  @ApiProperty({ example: 5 }) @IsNumber() fat: number;
-  @ApiProperty({ example: 1.8 }) @IsNumber() carbs: number;
+  @ApiPropertyOptional({ example: 17.2 })
+  @ValidateIf((o: OwnFoodInputDto) => !o.ingredients?.length)
+  @IsNumber()
+  protein: number;
+  @ApiPropertyOptional({ example: 5 })
+  @ValidateIf((o: OwnFoodInputDto) => !o.ingredients?.length)
+  @IsNumber()
+  fat: number;
+  @ApiPropertyOptional({ example: 1.8 })
+  @ValidateIf((o: OwnFoodInputDto) => !o.ingredients?.length)
+  @IsNumber()
+  carbs: number;
+
+  @ApiPropertyOptional({
+    type: [IngredientInputDto],
+    description: '«Моё блюдо» (056): a dish of these; its values per 100 g and «1 порция» follow',
+  })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(20)
+  @ValidateNested({ each: true })
+  @Type(() => IngredientInputDto)
+  ingredients?: IngredientInputDto[];
 
   @ApiPropertyOptional({ type: [MeasureDto] })
   @IsOptional()

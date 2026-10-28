@@ -225,6 +225,8 @@ export const foods = pgTable(
       .$type<Measure[]>()
       .notNull()
       .default(sql`'[]'::jsonb`),
+    /** «Моё блюдо» (task 056): the foods and grams it is made of; null for the rest. */
+    ingredients: jsonb().$type<{ foodId: string; grams: number }[]>(),
     /** Out of the search instead of deleted: the diary still points at it. */
     hidden: boolean().notNull().default(false),
     /** Last written by the Open Food Facts import (041); an admin edit after it is kept. */

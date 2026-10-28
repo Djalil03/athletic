@@ -1,4 +1,6 @@
 import {
+  nutrientsOf,
+  sumNutrients,
   validateFood,
   type FoodSource,
   type FoodType,
@@ -33,7 +35,17 @@ export interface Food {
   measures: Measure[];
   hidden: boolean;
   translations: FoodTranslation[];
+  /** «Моё блюдо» (task 056): what it is made of; none for the rest. */
+  ingredients?: FoodIngredient[] | null;
 }
+
+export interface FoodIngredient {
+  foodId: Id;
+  grams: number;
+}
+
+/** «Моё блюдо» (SPEC app-v2 N6): up to so many parts, each up to so many grams. */
+export const DISH = { maxIngredients: 20, maxGrams: 3000 } as const;
 
 /** «Мой продукт»: a name, the label's values per 100 g, measures if the athlete wants them. */
 export interface OwnFoodInput {
@@ -43,6 +55,42 @@ export interface OwnFoodInput {
   fat: number;
   carbs: number;
   measures: Measure[];
+  /** «Моё блюдо» (056): a dish, with what it is made of. */
+  type?: FoodType;
+  ingredients?: FoodIngredient[] | null;
+}
+
+/**
+ * A dish of one's own from its parts (task 056, SPEC app-v2 N6): the values per 100 g of the
+ * whole, and «1 порция» = all its grams. 400 invalid_food when the parts do not make a dish.
+ */
+export function dishOf(
+  name: string,
+  parts: readonly { food: Food; grams: number }[],
+): OwnFoodInput {
+  if (parts.length === 0 || parts.length > DISH.maxIngredients)
+    throw new InvalidFoodError([{ path: 'ingredients', code: 'out_of_range' }]);
+  parts.forEach((p, i) => {
+    if (!(p.grams > 0) || p.grams > DISH.maxGrams)
+      throw new InvalidFoodError([
+        { path: `ingredients.${String(i)}.grams`, code: 'out_of_range' },
+      ]);
+  });
+  const grams = parts.reduce((sum, p) => sum + p.grams, 0);
+  const total = sumNutrients(parts.map((p) => nutrientsOf(p.food, p.grams)));
+  const per100 = (v: number) => Math.round((v / grams) * 1000) / 10;
+  return {
+    ...checkOwnFood({
+      name,
+      kcal: per100(total.kcal),
+      protein: per100(total.protein),
+      fat: per100(total.fat),
+      carbs: per100(total.carbs),
+      measures: [{ key: 'portion', grams: Math.round(grams) }],
+    }),
+    type: 'dish',
+    ingredients: parts.map((p) => ({ foodId: p.food.id, grams: p.grams })),
+  };
 }
 
 /** What the client sent: the measure keys are checked by core. */
