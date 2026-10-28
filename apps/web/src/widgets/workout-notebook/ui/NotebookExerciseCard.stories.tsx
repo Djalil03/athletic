@@ -62,18 +62,22 @@ const meta = {
     isLast: false,
     current: true,
     expanded: true,
-    restSince: null,
+    record: null,
+    restTarget: 120,
     onToggleExpanded: noop,
     onTick: noop,
     onTickAll: noop,
     onEdit: noop,
     onLower: noop,
-    onAddSet: noop,
-    onRemoveLastSet: noop,
-    onReplace: noop,
-    onRemove: noop,
+    actions: {
+      onReplace: noop,
+      onRemove: noop,
+      onAddSet: noop,
+      onRemoveLastSet: noop,
+      onMove: noop,
+      onRestTarget: noop,
+    },
     onRestore: noop,
-    onMove: noop,
     onInfo: noop,
   },
   decorators: [
@@ -110,8 +114,8 @@ type Story = StoryObj<typeof meta>;
 /** The current exercise, open: the plan, last time by each set; tick the discs. */
 export const ToPlan: Story = {};
 
-/** Two sets done, the rest clock under the second. */
-export const Resting: Story = {
+/** Two sets done, one of them a record. */
+export const Record: Story = {
   args: {
     item: item({
       sets: [
@@ -120,7 +124,8 @@ export const Resting: Story = {
         { load: '25', reps: 6, done: false, restSeconds: null },
       ],
     }),
-    restSince: { index: 1, since: Date.now() - 72_000 },
+    // Above the best estimate: the badge.
+    record: 33.5,
   },
 };
 

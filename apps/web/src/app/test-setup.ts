@@ -15,5 +15,14 @@ globalThis.ResizeObserver ??= class {
   unobserve() {}
   disconnect() {}
 };
+// Nor pointer events: «Фокус» drags its numbers and swipes by them (task 050). A mouse event
+// with a pointer id is enough for the coordinates.
+globalThis.PointerEvent ??= class extends MouseEvent {
+  readonly pointerId: number;
+  constructor(type: string, init: PointerEventInit = {}) {
+    super(type, init);
+    this.pointerId = init.pointerId ?? 0;
+  }
+} as unknown as typeof PointerEvent;
 
 afterEach(cleanup);

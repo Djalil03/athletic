@@ -1,4 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { workoutExercises, type Notebook } from '@/entities/workout';
 import {
@@ -29,6 +30,10 @@ interface Props {
   warn: string | null;
   onNeedReadiness: () => void;
   onLogged: (result: WorkoutResultDto, exercises: LoggedExercises) => void;
+  /** Over the button, in the same glass: the rest bar, «Фокус»'s «Сделал» (task 050). */
+  extra?: ReactNode;
+  /** Not the main action right now («Фокус» with sets left): a secondary button. */
+  quiet?: boolean;
 }
 
 /**
@@ -44,6 +49,8 @@ export function LogWorkoutBar({
   warn,
   onNeedReadiness,
   onLogged,
+  extra,
+  quiet = false,
 }: Props) {
   const { t } = useTranslation();
   const log = useLogWorkout();
@@ -104,12 +111,13 @@ export function LogWorkoutBar({
 
   return (
     // Glass over the scrolling sets, right above the bottom navigation (--nav-h from AppShell).
-    <div className="sticky bottom-[calc(var(--nav-h)+var(--space-3))] z-20 -mx-2 flex flex-col gap-3 rounded-xl bg-glass p-2 shadow-lg [-webkit-backdrop-filter:var(--glass-blur)] [backdrop-filter:var(--glass-blur)] md:bottom-4">
+    <div className="sticky bottom-[calc(var(--nav-h)+var(--space-3))] z-20 -mx-2 flex flex-col gap-2 rounded-xl bg-glass p-2 shadow-lg [-webkit-backdrop-filter:var(--glass-blur)] [backdrop-filter:var(--glass-blur)] md:bottom-4">
       {warn && <ErrorNote>{warn}</ErrorNote>}
       {log.error ? <ErrorNote>{errorText(t, log.error)}</ErrorNote> : null}
+      {extra}
       <Button
-        variant="primary"
-        size="lg"
+        variant={quiet ? 'secondary' : 'primary'}
+        size={quiet ? 'md' : 'lg'}
         block
         onClick={() => void submit()}
         loading={log.isPending}

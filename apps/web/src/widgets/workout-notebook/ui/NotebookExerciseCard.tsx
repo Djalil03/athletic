@@ -1,7 +1,7 @@
 import { lastTime as lastOf, setsVerdict } from '@athletic/core';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { Check, ChevronDown, GripVertical, Info, MoreHorizontal } from 'lucide-react';
+import { Check, ChevronDown, GripVertical, Info } from 'lucide-react';
 import { useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Phase } from '@/entities/cycle';
@@ -13,11 +13,12 @@ import {
   type NotebookSet,
 } from '@/entities/workout';
 import { LowerHint, loweringFor, RollbackHint, topOfRange } from '@/features/log-set';
-import { RestClock } from '@/features/rest-timer';
 import type { PlannedExerciseDto } from '@/shared/api';
 import { currentLocale } from '@/shared/i18n';
 import { cn, formatKg, parseDecimal } from '@/shared/lib';
-import { Badge, Button, Card, IconButton, Menu, MenuItem, MenuSeparator } from '@/shared/ui';
+import { Badge, Button, Card, IconButton } from '@/shared/ui';
+import { isUnweighted, kgOf, planFor, planLine as planLineOf } from '../lib/plan';
+import { ExerciseMenu, type ExerciseMenuActions } from './ExerciseMenu';
 
 interface Props {
   item: NotebookExercise;
@@ -30,8 +31,10 @@ interface Props {
   current: boolean;
   /** The table is shown (the current one, or opened by its name). */
   expanded: boolean;
-  /** The rest clock runs under this set (the last one ticked), if any. */
-  restSince: { index: number; since: number } | null;
+  /** A record so far (W8): its 1RM estimate; null with none. */
+  record: number | null;
+  /** The rest target of this exercise, seconds (its «⋯»). */
+  restTarget: number;
   onToggleExpanded: () => void;
   onTick: (index: number) => void;
   /** «Всё по плану»: every set not ticked yet, as planned. */
@@ -40,12 +43,9 @@ interface Props {
   onEdit: (index: number) => void;
   /** The hint's "lower": these weights for the sets not ticked yet. */
   onLower: (load: string) => void;
-  onAddSet: () => void;
-  onRemoveLastSet: () => void;
-  onReplace: () => void;
-  onRemove: () => void;
+  /** «⋯»: replace, leave out, sets, the rest target, up / down. */
+  actions: ExerciseMenuActions;
   onRestore: () => void;
-  onMove: (delta: -1 | 1) => void;
   /** The exercise card over the notebook (task 027). */
   onInfo: () => void;
 }
@@ -65,18 +65,15 @@ export function NotebookExerciseCard({
   isLast,
   current,
   expanded,
-  restSince,
+  record,
+  restTarget,
   onToggleExpanded,
   onTick,
   onTickAll,
   onEdit,
   onLower,
-  onAddSet,
-  onRemoveLastSet,
-  onReplace,
-  onRemove,
+  actions,
   onRestore,
-  onMove,
   onInfo,
 }: Props) {
   const { t } = useTranslation();
@@ -114,38 +111,12 @@ export function NotebookExerciseCard({
     );
   }
 
-  // The plan applies to the planned exercise only (a replacement is done by eye).
-  const plan = planned && item.exercise.id === planned.exercise.id ? planned : null;
+  const plan = planFor(item, planned);
   const hasReps = plan !== null && plan.repsMin !== null && plan.repsMin !== undefined;
-  const reps = hasReps
-    ? plan.repsMin === plan.repsMax
-      ? String(plan.repsMin)
-      : `${String(plan.repsMin)}–${String(plan.repsMax)}`
-    : null;
-  const unweighted =
-    plan !== null &&
-    item.exercise.bodyweightLoaded &&
-    (plan.belowBodyweight || plan.prescribedLoad === 0);
+  const unweighted = isUnweighted(item, plan);
   const plus = (v: number) => `${item.exercise.bodyweightLoaded && v > 0 ? '+' : ''}`;
-  const kg = (v: number) => `${plus(v)}${formatKg(v, locale)}`;
-  const load =
-    plan &&
-    plan.prescribedLoad !== null &&
-    plan.prescribedLoad !== undefined &&
-    !plan.needsOneRepMax
-      ? unweighted
-        ? t('today.unweighted')
-        : `${kg(plan.prescribedLoad)} ${t('today.kg')}`
-      : null;
-  const planLine = [
-    reps ? `${String(plan!.sets)} × ${reps}` : null,
-    load,
-    plan && plan.percent !== null && plan.percent !== undefined && !plan.needsOneRepMax
-      ? t('today.percentOf1rm', { p: Math.round(plan.percent * 100) })
-      : null,
-  ]
-    .filter(Boolean)
-    .join(' · ');
+  const kg = (v: number) => kgOf(item, v, locale);
+  const planLine = planLineOf(item, planned, t, locale);
 
   // Double progression: how far from the top of the range (task 036); otherwise the plan's verdict.
   const top =
@@ -269,24 +240,21 @@ export function NotebookExerciseCard({
               </span>
             )
           )}
-          <Menu
-            trigger={
-              <IconButton variant="ghost" aria-label={t('notebook.exerciseMenu', { name })}>
-                <MoreHorizontal size={20} strokeWidth={2.2} aria-hidden />
-              </IconButton>
-            }
-          >
-            <MenuItem onSelect={onReplace}>{t('notebook.replace')}</MenuItem>
-            <MenuItem onSelect={onRemove}>{t('notebook.remove')}</MenuItem>
-            <MenuItem onSelect={onAddSet}>{t('notebook.addSet')}</MenuItem>
-            {item.sets.length > 0 && (
-              <MenuItem onSelect={onRemoveLastSet}>{t('notebook.removeSet')}</MenuItem>
-            )}
-            <MenuSeparator />
-            {!isFirst && <MenuItem onSelect={() => onMove(-1)}>{t('notebook.up')}</MenuItem>}
-            {!isLast && <MenuItem onSelect={() => onMove(1)}>{t('notebook.down')}</MenuItem>}
-          </Menu>
+          <ExerciseMenu
+            name={name}
+            hasSets={item.sets.length > 0}
+            isFirst={isFirst}
+            isLast={isLast}
+            restTarget={restTarget}
+            actions={actions}
+          />
         </header>
+
+        {record !== null && (
+          <span className="-mt-2 flex">
+            <Badge tone="accent">{t('notebook.record')}</Badge>
+          </span>
+        )}
 
         {!expanded ? (
           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
@@ -299,7 +267,6 @@ export function NotebookExerciseCard({
               ) : (
                 <span className="body-sm text-ink-muted">{lastLine ?? planLine}</span>
               )}
-              {restSince && <RestClock since={restSince.since} />}
             </span>
             {canTickAll && (
               <Button variant="secondary" onClick={onTickAll}>
@@ -383,7 +350,7 @@ export function NotebookExerciseCard({
                     const below =
                       plannedLoad !== null && typed !== null && typed < plannedLoad && !s.done;
                     const n = i + 1;
-                    return [
+                    return (
                       <tr key={i} className={cn(s.done && 'text-ink-muted')}>
                         <td className="numeral-md text-base text-ink-muted">{n}</td>
                         <td className="caption text-ink-muted">
@@ -437,16 +404,8 @@ export function NotebookExerciseCard({
                             <Check size={22} strokeWidth={2.4} aria-hidden />
                           </button>
                         </td>
-                      </tr>,
-                      restSince?.index === i && (
-                        <tr key={`rest-${String(i)}`}>
-                          <td />
-                          <td colSpan={4}>
-                            <RestClock since={restSince.since} />
-                          </td>
-                        </tr>
-                      ),
-                    ];
+                      </tr>
+                    );
                   })}
                 </tbody>
               </table>
@@ -460,7 +419,7 @@ export function NotebookExerciseCard({
                 )}
               </span>
               <span className="flex flex-wrap gap-2">
-                <Button variant="ghost" onClick={onAddSet}>
+                <Button variant="ghost" onClick={actions.onAddSet}>
                   {t('notebook.addSet')}
                 </Button>
                 {canTickAll && (

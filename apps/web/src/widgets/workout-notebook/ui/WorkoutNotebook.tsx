@@ -1,4 +1,9 @@
-import { lastTime as lastOf, restToStore } from '@athletic/core';
+import {
+  lastTime as lastOf,
+  loadStep,
+  restTarget as restTargetOf,
+  restToStore,
+} from '@athletic/core';
 import {
   closestCenter,
   DndContext,
@@ -10,8 +15,8 @@ import {
   type DragEndEvent,
 } from '@dnd-kit/core';
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable';
-import { Check, ChevronDown, MoreHorizontal, Plus } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { Check, ChevronDown, ChevronLeft, ChevronRight, MoreHorizontal, Plus } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { phaseAt, type Phase } from '@/entities/cycle';
 import {
@@ -23,12 +28,15 @@ import {
   isComplete,
   isTouched,
   move,
+  nextUndone,
   notebookOf,
   progressOf,
+  recordOf,
   removeSet,
   reorder,
   replaceExercise,
   setRemoved,
+  setRestTarget,
   tickAll,
   toggleSet,
   updateSet,
@@ -40,7 +48,7 @@ import { EditSetSheet, type SetValues } from '@/features/edit-set';
 import { ExercisePicker, OwnExerciseActions } from '@/features/pick-exercise';
 import { LogWorkoutBar, type LoggedExercises } from '@/features/log-workout';
 import { ReadinessButton, ReadinessLights } from '@/features/rate-readiness';
-import { useRestTimerOn } from '@/features/rest-timer';
+import { RestBar, useRestTimerOn } from '@/features/rest-timer';
 import {
   clearDraft,
   draftKey,
@@ -51,13 +59,14 @@ import {
 import { SaveMyWorkoutSheet } from '@/features/save-my-workout';
 import {
   getLastTime,
+  useGetMe,
   type ExerciseDto,
   type MyWorkoutPlanDto,
   type TodayDto,
   type WorkoutResultDto,
 } from '@/shared/api';
 import { currentLocale } from '@/shared/i18n';
-import { cn, formatKg } from '@/shared/lib';
+import { cn, formatKg, parseDecimal } from '@/shared/lib';
 import {
   Badge,
   Button,
@@ -70,6 +79,9 @@ import {
   toast,
 } from '@/shared/ui';
 import { loadMode, saveMode, type NotebookMode } from '../model/mode';
+import { planFor } from '../lib/plan';
+import { ExerciseMenu, type ExerciseMenuActions } from './ExerciseMenu';
+import { FocusView, focusSetOf } from './FocusView';
 import { NotebookExerciseCard } from './NotebookExerciseCard';
 
 interface Props {
@@ -87,8 +99,16 @@ interface Props {
 type Picker = { mode: 'add' } | { mode: 'replace'; key: string };
 
 const NOTE_MAX = 1000;
-/** «Фокус» comes with task 050; until then the control shows it, not chosen. */
-const FOCUS_READY = false;
+/** The API takes weights up to 1000 kg and reps up to 50 a set. */
+const LOAD_MAX = 1000;
+const REPS_MAX = 50;
+/** After the last set of an exercise in «Фокус», the next one comes this much later (W3). */
+const NEXT_DELAY_MS = 600;
+/** Reps a set is reckoned by when the plan gives none (the rest target of an added exercise). */
+const OWN_REPS = 10;
+
+/** Arrow keys in these are theirs, not the screen's (the mode switch, menus, sheets, fields). */
+const OWN_ARROWS = 'input, textarea, select, [role="radiogroup"], [role="menu"], [role="dialog"]';
 
 /** The moment a set is ticked (read in event handlers only). */
 const moment = () => Date.now();
@@ -103,8 +123,10 @@ const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce
  * the lights as a lamp, «Обзор / Фокус» and the exercises as chips; then the exercises read top
  * to bottom — the current one open, a set as planned is one tap, «Всё по плану» one tap for an
  * exercise, a number opens the edit sheet and a new weight goes on to the sets below. Replace,
- * leave out, add, reorder, sets, rest, a note, then "Записать тренировку". Kept on the device
- * after every change. A free workout starts empty.
+ * leave out, add, reorder, sets, rest, a note, then "Записать тренировку". «Фокус» (050) shows one
+ * exercise and one set at a time with «Сделал»; the rest bar runs over the button in both, and a
+ * set over the best estimate is a record. Kept on the device after every change. A free workout
+ * starts empty.
  */
 export function WorkoutNotebook({ plan, own = null, resume = false, onCollapse, onLogged }: Props) {
   const { t } = useTranslation();
@@ -123,7 +145,14 @@ export function WorkoutNotebook({ plan, own = null, resume = false, onCollapse, 
   const [rating, setRating] = useState(false);
   const [editing, setEditing] = useState<{ key: string; index: number } | null>(null);
   const [warn, setWarn] = useState<string | null>(null);
-  const [mode, setMode] = useState<NotebookMode>(() => (FOCUS_READY ? loadMode() : 'overview'));
+  const [mode, setMode] = useState<NotebookMode>(loadMode);
+  // «Фокус» is on this exercise; null — the current one.
+  const [focusKey, setFocusKey] = useState<string | null>(null);
+  const [restHidden, setRestHidden] = useState(false);
+  // One record toast per exercise in a workout (W8).
+  const recorded = useRef(new Set<string>());
+  const advance = useRef<number | null>(null);
+  const me = useGetMe({ query: { staleTime: 5 * 60_000 } });
   // Opened or closed by the name; otherwise the current exercise is the open one.
   const [open, setOpen] = useState<Record<string, boolean>>({});
   const restOn = useRestTimerOn();
@@ -133,6 +162,53 @@ export function WorkoutNotebook({ plan, own = null, resume = false, onCollapse, 
     planned?.exercises.find((p) => p.sessionExerciseId === slotId) ?? null;
   const current = currentOf(nb);
   const expanded = (k: string) => open[k] ?? k === current;
+  const bodyweight = plan?.bodyweightKg ?? own?.bodyweightKg ?? null;
+  const planOf = (item: NotebookExercise) => planFor(item, plannedOf(item.slotId));
+  const recordFor = (item: NotebookExercise) =>
+    recordOf(item, planOf(item)?.bestOneRepMaxBefore, bodyweight);
+  /** The rest target of the exercise (W7): chosen in «⋯», the plan's, or by its kind. */
+  const restTargetFor = (item: NotebookExercise) =>
+    item.restTarget ??
+    planOf(item)?.restTarget ??
+    restTargetOf({ mechanic: item.exercise.mechanic ?? null }, item.sets[0]?.reps || OWN_REPS);
+  const stepFor = (item: NotebookExercise) =>
+    loadStep(item.exercise, { dumbbellStep: me.data?.dumbbellStep ?? 2 });
+
+  // «Фокус» on an exercise still there; otherwise the current one, or the first.
+  const active = nb.exercises.filter((e) => !e.removed);
+  const focused =
+    active.find((e) => e.key === focusKey) ??
+    active.find((e) => e.key === current) ??
+    active[0] ??
+    null;
+  const focusIndex = focused ? active.indexOf(focused) : -1;
+  const goFocus = (delta: -1 | 1) => {
+    const target = active[focusIndex + delta];
+    if (target) setFocusKey(target.key);
+  };
+  const goFocusRef = useRef(goFocus);
+  // The latest one for the key handler below, set after each render.
+  useEffect(() => {
+    goFocusRef.current = goFocus;
+  });
+  useEffect(() => {
+    if (mode !== 'focus') return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      if ((e.target as HTMLElement | null)?.closest?.(OWN_ARROWS)) return;
+      e.preventDefault();
+      goFocusRef.current(e.key === 'ArrowLeft' ? -1 : 1);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [mode]);
+  useEffect(
+    () => () => {
+      if (advance.current !== null) window.clearTimeout(advance.current);
+    },
+    [],
+  );
 
   // The draft after every change, once something happened (an untouched plan is no draft).
   useEffect(() => {
@@ -171,6 +247,15 @@ export function WorkoutNotebook({ plan, own = null, resume = false, onCollapse, 
     toast(t('notebook.carried', { kg: `${item.exercise.bodyweightLoaded ? '+' : ''}${load}` }));
   };
 
+  /** W8: a toast the first time an exercise's sets make a record in this workout. */
+  const announce = (before: NotebookExercise, after: NotebookExercise | undefined) => {
+    const value = after ? recordFor(after) : null;
+    if (!after || value === null || recorded.current.has(after.key) || recordFor(before) !== null)
+      return;
+    recorded.current.add(after.key);
+    toast(t('notebook.recordToast', { kg: formatKg(value, locale) }));
+  };
+
   const tick = (exKey: string, index: number) => {
     const item = nb.exercises.find((e) => e.key === exKey);
     const set = item?.sets[index];
@@ -185,13 +270,38 @@ export function WorkoutNotebook({ plan, own = null, resume = false, onCollapse, 
     const seconds = restOn && rest ? restToStore((now - rest.since) / 1000) : null;
     setNb((n) => toggleSet(n, exKey, index, seconds));
     setRest(restOn ? { key: exKey, index, since: now } : null);
+    setRestHidden(false);
+    const after = toggleSet(nb, exKey, index, seconds);
+    const afterItem = after.exercises.find((e) => e.key === exKey);
+    announce(item, afterItem);
+    // «Фокус»: the exercise done, the next one not done comes after a moment (W3).
+    if (mode === 'focus' && afterItem && isComplete(afterItem)) {
+      const next = nextUndone(after, exKey);
+      if (advance.current !== null) window.clearTimeout(advance.current);
+      if (next)
+        advance.current = window.setTimeout(() => {
+          advance.current = null;
+          setFocusKey(next);
+        }, NEXT_DELAY_MS);
+    }
     // A set ticked off the plan's weight: that weight for the ones left (W5).
     const planLoad = planLoadOf(item);
     if (planLoad !== null && set.load !== planLoad) carry(item, index, set.load);
   };
 
   const tickAllOf = (exKey: string) => {
+    const item = nb.exercises.find((e) => e.key === exKey);
+    const after = tickAll(nb, exKey);
+    if (item)
+      announce(
+        item,
+        after.exercises.find((e) => e.key === exKey),
+      );
     setNb((n) => tickAll(n, exKey));
+    if (mode === 'focus') {
+      const next = nextUndone(after, exKey);
+      if (next) setFocusKey(next);
+    }
     // Done, so it folds into its line, and the next one opens (W2).
     setOpen(({ [exKey]: _, ...o }) => o);
   };
@@ -205,7 +315,47 @@ export function WorkoutNotebook({ plan, own = null, resume = false, onCollapse, 
     if (!item || !before) return;
     setNb((n) => updateSet(n, target.key, target.index, (s) => ({ ...s, ...values })));
     if (values.load !== before.load) carry(item, target.index, values.load);
+    if (before.done)
+      announce(
+        item,
+        updateSet(nb, target.key, target.index, (s) => ({ ...s, ...values })).exercises.find(
+          (e) => e.key === target.key,
+        ),
+      );
   };
+
+  /** «Фокус»: a big number dragged by steps (W3); a new weight goes on to the sets below. */
+  const scrub = (item: NotebookExercise, index: number, field: 'load' | 'reps', steps: number) => {
+    const set = item.sets[index];
+    if (!set) return;
+    if (field === 'reps') {
+      const reps = Math.min(REPS_MAX, Math.max(0, set.reps + steps));
+      setNb((n) => updateSet(n, item.key, index, (s) => ({ ...s, reps })));
+      return;
+    }
+    const step = stepFor(item);
+    const typed = parseDecimal(set.load);
+    const base = Number.isNaN(typed) ? (planOf(item)?.prescribedLoad ?? 0) : typed;
+    const value = Math.min(LOAD_MAX, Math.max(0, Math.round((base + steps * step) / step) * step));
+    const load = formatKg(value, locale);
+    setNb((n) =>
+      carryLoad(
+        updateSet(n, item.key, index, (s) => ({ ...s, load })),
+        item.key,
+        index,
+        load,
+      ),
+    );
+  };
+
+  const actionsFor = (item: NotebookExercise): ExerciseMenuActions => ({
+    onReplace: () => setPicker({ mode: 'replace', key: item.key }),
+    onRemove: () => setNb((n) => setRemoved(n, item.key, true)),
+    onAddSet: () => setNb((n) => addSet(n, item.key)),
+    onRemoveLastSet: () => setNb((n) => removeSet(n, item.key, item.sets.length - 1)),
+    onMove: (delta) => setNb((n) => move(n, item.key, delta)),
+    onRestTarget: (seconds) => setNb((n) => setRestTarget(n, item.key, seconds)),
+  });
 
   const jump = (exKey: string) => {
     setOpen((o) => ({ ...o, [exKey]: true }));
@@ -247,7 +397,25 @@ export function WorkoutNotebook({ plan, own = null, resume = false, onCollapse, 
     picker?.mode === 'replace' ? nb.exercises.find((e) => e.key === picker.key) : null;
   const replacingPlan = replacing ? plannedOf(replacing.slotId) : null;
   const position = plan?.userProgram.position;
-  const active = nb.exercises.filter((e) => !e.removed);
+  const restItem = rest ? nb.exercises.find((e) => e.key === rest.key) : null;
+  // «дальше …» only when the next set is another exercise's (W7).
+  const restNext =
+    restItem && rest && !restItem.sets.some((x) => !x.done)
+      ? (nb.exercises.find((e) => e.key === nextUndone(nb, rest.key))?.exercise.name ?? null)
+      : null;
+  const restBar =
+    restOn && rest && restItem && !restHidden ? (
+      <RestBar
+        key={rest.since}
+        since={rest.since}
+        target={restTargetFor(restItem)}
+        next={restNext}
+        onHide={() => setRestHidden(true)}
+      />
+    ) : null;
+  const focusedSet = focused ? focused.sets[focusSetOf(focused)] : undefined;
+  const focusedNeedsLoad =
+    Boolean(focused && planOf(focused)?.pickWeight) && focusedSet?.load.trim() === '';
   const editingItem = editing ? nb.exercises.find((e) => e.key === editing.key) : null;
   const editingSet = editing && editingItem ? editingItem.sets[editing.index] : null;
   const editingPlan = editingItem ? plannedOf(editingItem.slotId) : null;
@@ -323,7 +491,7 @@ export function WorkoutNotebook({ plan, own = null, resume = false, onCollapse, 
           }}
           options={[
             { value: 'overview', label: t('notebook.overview') },
-            { value: 'focus', label: t('notebook.focus'), disabled: !FOCUS_READY },
+            { value: 'focus', label: t('notebook.focus') },
           ]}
         />
 
@@ -333,12 +501,13 @@ export function WorkoutNotebook({ plan, own = null, resume = false, onCollapse, 
             <ol className="-mx-4 m-0 flex list-none gap-2 overflow-x-auto px-4 py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {active.map((e) => {
                 const { done, total } = progressOf(e);
-                const now = e.key === current;
+                // The chip of what is in front: the current one, or «Фокус»'s.
+                const now = e.key === (mode === 'focus' ? focused?.key : current);
                 return (
                   <li key={e.key} className="shrink-0">
                     <button
                       type="button"
-                      onClick={() => jump(e.key)}
+                      onClick={() => (mode === 'focus' ? setFocusKey(e.key) : jump(e.key))}
                       aria-current={now ? 'step' : undefined}
                       className={cn(
                         'label inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-pill px-3 whitespace-nowrap',
@@ -376,54 +545,91 @@ export function WorkoutNotebook({ plan, own = null, resume = false, onCollapse, 
         <p className="body m-0 text-ink-muted">{t('notebook.freeHint')}</p>
       )}
 
-      <DndContext
-        sensors={sensors}
-        collisionDetection={closestCenter}
-        onDragEnd={onDragEnd}
-        accessibility={{ announcements }}
-      >
-        <SortableContext
-          items={nb.exercises.map((e) => e.key)}
-          strategy={verticalListSortingStrategy}
-        >
-          <ol className="m-0 flex list-none flex-col gap-3 p-0">
-            {nb.exercises.map((item, i) => (
-              <NotebookExerciseCard
-                key={item.key}
-                item={item}
-                planned={plannedOf(item.slotId)}
-                phase={phase}
-                isFirst={i === 0}
-                isLast={i === nb.exercises.length - 1}
-                current={item.key === current}
-                expanded={expanded(item.key)}
-                restSince={rest?.key === item.key ? { index: rest.index, since: rest.since } : null}
-                onToggleExpanded={() => setOpen((o) => ({ ...o, [item.key]: !expanded(item.key) }))}
-                onTick={(index) => tick(item.key, index)}
-                onTickAll={() => tickAllOf(item.key)}
-                onEdit={(index) => setEditing({ key: item.key, index })}
-                onLower={(load) =>
-                  setNb((n) => ({
-                    ...n,
-                    exercises: n.exercises.map((e) =>
-                      e.key === item.key
-                        ? { ...e, sets: e.sets.map((s) => (s.done ? s : { ...s, load })) }
-                        : e,
-                    ),
-                  }))
-                }
-                onAddSet={() => setNb((n) => addSet(n, item.key))}
-                onRemoveLastSet={() => setNb((n) => removeSet(n, item.key, item.sets.length - 1))}
-                onReplace={() => setPicker({ mode: 'replace', key: item.key })}
-                onRemove={() => setNb((n) => setRemoved(n, item.key, true))}
-                onRestore={() => setNb((n) => setRemoved(n, item.key, false))}
-                onMove={(delta) => setNb((n) => move(n, item.key, delta))}
-                onInfo={() => setInfo(item.exercise)}
+      {mode === 'focus' ? (
+        focused && (
+          <FocusView
+            key={focused.key}
+            item={focused}
+            planned={plannedOf(focused.slotId)}
+            phase={phase}
+            record={recordFor(focused)}
+            next={
+              active[focusIndex + 1]
+                ? {
+                    item: active[focusIndex + 1],
+                    planned: plannedOf(active[focusIndex + 1].slotId),
+                  }
+                : null
+            }
+            onSteps={(index, field, steps) => scrub(focused, index, field, steps)}
+            onEdit={(index) => setEditing({ key: focused.key, index })}
+            onTickAll={() => tickAllOf(focused.key)}
+            onReplace={() => setPicker({ mode: 'replace', key: focused.key })}
+            onInfo={() => setInfo(focused.exercise)}
+            onNext={() => goFocus(1)}
+            onPrev={() => goFocus(-1)}
+            onGoNext={() => goFocus(1)}
+            menu={
+              <ExerciseMenu
+                name={focused.exercise.name}
+                hasSets={focused.sets.length > 0}
+                isFirst={focusIndex === 0}
+                isLast={focusIndex === active.length - 1}
+                restTarget={restTargetFor(focused)}
+                actions={actionsFor(focused)}
               />
-            ))}
-          </ol>
-        </SortableContext>
-      </DndContext>
+            }
+          />
+        )
+      ) : (
+        <DndContext
+          sensors={sensors}
+          collisionDetection={closestCenter}
+          onDragEnd={onDragEnd}
+          accessibility={{ announcements }}
+        >
+          <SortableContext
+            items={nb.exercises.map((e) => e.key)}
+            strategy={verticalListSortingStrategy}
+          >
+            <ol className="m-0 flex list-none flex-col gap-3 p-0">
+              {nb.exercises.map((item, i) => (
+                <NotebookExerciseCard
+                  key={item.key}
+                  item={item}
+                  planned={plannedOf(item.slotId)}
+                  phase={phase}
+                  isFirst={i === 0}
+                  isLast={i === nb.exercises.length - 1}
+                  current={item.key === current}
+                  expanded={expanded(item.key)}
+                  record={recordFor(item)}
+                  restTarget={restTargetFor(item)}
+                  onToggleExpanded={() =>
+                    setOpen((o) => ({ ...o, [item.key]: !expanded(item.key) }))
+                  }
+                  onTick={(index) => tick(item.key, index)}
+                  onTickAll={() => tickAllOf(item.key)}
+                  onEdit={(index) => setEditing({ key: item.key, index })}
+                  onLower={(load) =>
+                    setNb((n) => ({
+                      ...n,
+                      exercises: n.exercises.map((e) =>
+                        e.key === item.key
+                          ? { ...e, sets: e.sets.map((s) => (s.done ? s : { ...s, load })) }
+                          : e,
+                      ),
+                    }))
+                  }
+                  actions={actionsFor(item)}
+                  onRestore={() => setNb((n) => setRemoved(n, item.key, false))}
+                  onInfo={() => setInfo(item.exercise)}
+                />
+              ))}
+            </ol>
+          </SortableContext>
+        </DndContext>
+      )}
 
       <Button
         variant="ghost"
@@ -451,6 +657,43 @@ export function WorkoutNotebook({ plan, own = null, resume = false, onCollapse, 
         sourceSessionId={own?.sessionId}
         notebook={nb}
         warn={warn}
+        quiet={mode === 'focus' && active.some((e) => e.sets.some((x) => !x.done))}
+        extra={
+          <>
+            {restBar}
+            {mode === 'focus' && focused && (
+              <div className="flex items-center gap-2">
+                <IconButton
+                  variant="secondary"
+                  className="size-14"
+                  aria-label={t('focus.prev')}
+                  disabled={focusIndex <= 0}
+                  onClick={() => goFocus(-1)}
+                >
+                  <ChevronLeft size={24} strokeWidth={2.4} aria-hidden />
+                </IconButton>
+                <Button
+                  variant="primary"
+                  size="lg"
+                  className="flex-1"
+                  disabled={!focusedSet || focusedSet.done || focusedNeedsLoad}
+                  onClick={() => tick(focused.key, focusSetOf(focused))}
+                >
+                  {t('focus.done')}
+                </Button>
+                <IconButton
+                  variant="secondary"
+                  className="size-14"
+                  aria-label={t('focus.nextExercise')}
+                  disabled={focusIndex >= active.length - 1}
+                  onClick={() => goFocus(1)}
+                >
+                  <ChevronRight size={24} strokeWidth={2.4} aria-hidden />
+                </IconButton>
+              </div>
+            )}
+          </>
+        }
         onNeedReadiness={() => {
           setWarn(t('today.needReadiness'));
           setRating(true);

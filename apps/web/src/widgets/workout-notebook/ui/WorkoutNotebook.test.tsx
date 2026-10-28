@@ -271,7 +271,8 @@ describe('WorkoutNotebook', () => {
     renderNotebook();
     const user = userEvent.setup();
     await user.click(disc(PULL.name, 1));
-    expect(within(card(PULL.name)).getByRole('timer')).toBeTruthy();
+    // The bar over the button, against the plan's target (W7).
+    expect(screen.getByRole('timer').textContent).toBe('отдых 0:00 / 2:00');
     now.mockReturnValue(1_000_000 + 130_000);
     await user.click(disc(PULL.name, 2));
     await log();

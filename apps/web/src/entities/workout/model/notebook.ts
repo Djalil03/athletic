@@ -1,4 +1,9 @@
-import { lastTime as lastOf, type Readiness } from '@athletic/core';
+import {
+  bestOneRepMax,
+  isPersonalRecord,
+  lastTime as lastOf,
+  type Readiness,
+} from '@athletic/core';
 import type { ExerciseDto, LastTimeDto, PlannedExerciseDto, TodayDto } from '@/shared/api';
 import { currentLocale } from '@/shared/i18n';
 import { formatKg, parseDecimal } from '@/shared/lib';
@@ -26,6 +31,8 @@ export interface NotebookExercise {
   removed: boolean;
   /** "В прошлый раз" for this exercise, if known. */
   lastTime: LastTimeDto | null;
+  /** The rest target chosen in «⋯» for this workout, seconds (task 050); else the plan's. */
+  restTarget?: number;
 }
 
 export interface Notebook {
@@ -289,4 +296,44 @@ export function workoutExercises(nb: Notebook) {
         })),
     }))
     .filter((e) => e.sets.length > 0);
+}
+
+/** «Отдых: 2:00» in «⋯» (W7): for this workout only. */
+export const setRestTarget = (nb: Notebook, key: string, seconds: number): Notebook =>
+  change(nb, key, (e) => ({ ...e, restTarget: seconds }));
+
+/**
+ * A record so far (W8): the best 1RM estimate of the ticked sets, when it beats the best one of
+ * the exercise before this workout (core isPersonalRecord); null otherwise, and with no history.
+ * Pull-ups and dips count with the body weight. The server says the last word when it is logged.
+ */
+export function recordOf(
+  e: NotebookExercise,
+  bestBefore: number | null | undefined,
+  bodyweight: number | null | undefined,
+): number | null {
+  if (bestBefore === null || bestBefore === undefined) return null;
+  let best: number | null = null;
+  for (const s of e.sets) {
+    if (!s.done) continue;
+    const load =
+      (parseDecimal(s.load) || 0) + (e.exercise.bodyweightLoaded ? (bodyweight ?? 0) : 0);
+    const set = { load, reps: s.reps };
+    if (!isPersonalRecord(set, bestBefore)) continue;
+    const value = bestOneRepMax([set]);
+    if (best === null || value > best) best = value;
+  }
+  // Shown as the 1RM is: to 0,5 kg.
+  return best === null ? null : Math.round(best * 2) / 2;
+}
+
+/**
+ * After an exercise is done in «Фокус» (W3): the next one not done yet, in order after it and then
+ * from the top; null when everything is done.
+ */
+export function nextUndone(nb: Notebook, key: string): string | null {
+  const list = nb.exercises.filter((e) => !e.removed);
+  const at = list.findIndex((e) => e.key === key);
+  const ordered = [...list.slice(at + 1), ...list.slice(0, Math.max(0, at))];
+  return ordered.find((e) => e.sets.some((s) => !s.done))?.key ?? null;
 }
