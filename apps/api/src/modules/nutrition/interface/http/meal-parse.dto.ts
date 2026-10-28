@@ -1,0 +1,45 @@
+import { LOCALES, MEAL_UNITS, type Locale, type MealUnit } from '@athletic/core';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { IsIn, IsOptional, IsString, MaxLength } from 'class-validator';
+
+export class MealParseInputDto {
+  @ApiProperty({ maxLength: 300, example: 'картошка вареная с курицей' })
+  @IsString()
+  // The domain says invalid_text over 300; this only stops a huge body.
+  @MaxLength(2000)
+  text: string;
+
+  @ApiPropertyOptional({
+    enum: LOCALES,
+    description: 'The language of the phrase; else the request’s',
+  })
+  @IsOptional()
+  @IsIn(LOCALES)
+  locale?: Locale;
+}
+
+export class ParsedFoodDto {
+  @ApiProperty({ description: 'The words of the phrase it comes from' }) text: string;
+  @ApiPropertyOptional({ type: String, nullable: true, description: 'Found in the base' })
+  foodId: string | null;
+  @ApiProperty() name: string;
+  @ApiProperty() grams: number;
+  @ApiPropertyOptional({ type: Number, nullable: true }) amount: number | null;
+  @ApiPropertyOptional({ enum: MEAL_UNITS, nullable: true }) unit: MealUnit | null;
+  @ApiProperty() kcal: number;
+  @ApiProperty() protein: number;
+  @ApiProperty() fat: number;
+  @ApiProperty() carbs: number;
+  @ApiProperty({
+    enum: ['base', 'estimate', 'unknown'],
+    description: 'base — from our base; estimate — the model’s «примерно»; unknown — «не нашли»',
+  })
+  source: 'base' | 'estimate' | 'unknown';
+  @ApiProperty({ description: 'Over 3 kg: to be confirmed, as an entry is' }) needsConfirm: boolean;
+}
+
+export class MealParseDto {
+  @ApiProperty({ enum: ['ai', 'basic'], description: 'basic — the phrase split by its words' })
+  mode: 'ai' | 'basic';
+  @ApiProperty({ type: [ParsedFoodDto] }) items: ParsedFoodDto[];
+}

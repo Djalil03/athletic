@@ -30,10 +30,12 @@ import {
   UpdateOwnFood,
 } from './application/food.use-cases.js';
 import { Frequent } from './application/frequent.use-cases.js';
+import { ParseMeal } from './application/meal-parse.use-case.js';
 import { NutritionProfiles } from './application/nutrition-profile.use-cases.js';
 import { Water } from './application/water.use-cases.js';
 import {
   ADMIN_FOOD_REPOSITORY,
+  AI_LIMITS,
   DIARY_REPOSITORY,
   FOOD_PIN_REPOSITORY,
   FOOD_REPOSITORY,
@@ -41,6 +43,8 @@ import {
   OPEN_FOOD_FACTS_API,
   WATER_REPOSITORY,
 } from './domain/ports.js';
+import { DrizzleAiLimits } from './infrastructure/ai/drizzle-ai-limits.js';
+import { mealParserProvider } from './infrastructure/ai/meal-parsers.js';
 import { bodyWeightProvider } from './infrastructure/body-weight.binding.js';
 import { DrizzleAdminFoodRepository } from './infrastructure/drizzle-admin-food.repository.js';
 import { DrizzleDiaryRepository } from './infrastructure/drizzle-diary.repository.js';
@@ -54,10 +58,11 @@ import { AdminFoodsController } from './interface/http/admin-foods.controller.js
 import { DiaryController } from './interface/http/diary.controller.js';
 import { FoodsController } from './interface/http/foods.controller.js';
 import { FrequentController } from './interface/http/frequent.controller.js';
+import { MealParseController } from './interface/http/meal-parse.controller.js';
 import { NutritionController } from './interface/http/nutrition.controller.js';
 import { WaterController } from './interface/http/water.controller.js';
 
-/** «Питание»: the profile and the targets (039), foods and their search (040), Open Food Facts (041), the diary (042), the admin area (045), water (052), «Частое» (054). */
+/** «Питание»: the profile and the targets (039), foods and their search (040), Open Food Facts (041), the diary (042), the admin area (045), water (052), «Частое» (054), food in words (055). */
 @Module({
   imports: [TrainingModule, IdentityModule],
   controllers: [
@@ -65,6 +70,7 @@ import { WaterController } from './interface/http/water.controller.js';
     FoodsController,
     DiaryController,
     FrequentController,
+    MealParseController,
     WaterController,
     AdminFoodsController,
   ],
@@ -80,6 +86,9 @@ import { WaterController } from './interface/http/water.controller.js';
     Water,
     { provide: FOOD_PIN_REPOSITORY, useClass: DrizzleFoodPinRepository },
     Frequent,
+    mealParserProvider,
+    { provide: AI_LIMITS, useClass: DrizzleAiLimits },
+    ParseMeal,
     NutritionProfiles,
     SearchFoods,
     GetFood,

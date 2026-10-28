@@ -315,6 +315,21 @@ export const foodPins = pgTable(
   (t) => [uniqueIndex('food_pins_meal_food').on(t.userId, t.mealId, t.foodId)],
 );
 
+/**
+ * How many phrases the model read (task 055): a row per user and day, and one per minute for
+ * everyone — the limits live in the database, so they hold across server processes.
+ */
+export const aiCounters = pgTable(
+  'ai_counters',
+  {
+    /** «user:<id>:<date>» or «global:<minute>». */
+    key: text().primaryKey(),
+    count: integer().notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index('ai_counters_created_idx').on(t.createdAt)],
+);
+
 /** Glasses of water a day (task 052, SPEC app-v2 N8): one row per local date, 0–20. */
 export const waterLogs = pgTable(
   'water_logs',

@@ -3330,6 +3330,42 @@
         ]
       }
     },
+    "/api/me/nutrition/parse": {
+      "post": {
+        "operationId": "parseMeal",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MealParseInputDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "400 invalid_text — empty or over 300",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MealParseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "nutrition"
+        ]
+      }
+    },
     "/api/me/water/{date}": {
       "get": {
         "operationId": "getWater",
@@ -9522,6 +9558,123 @@
           "mealId",
           "foodId",
           "position"
+        ]
+      },
+      "MealParseInputDto": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 300,
+            "example": "картошка вареная с курицей"
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "ru",
+              "kk",
+              "en"
+            ],
+            "description": "The language of the phrase; else the request’s"
+          }
+        },
+        "required": [
+          "text"
+        ]
+      },
+      "ParsedFoodDto": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "The words of the phrase it comes from"
+          },
+          "foodId": {
+            "type": "string",
+            "nullable": true,
+            "description": "Found in the base"
+          },
+          "name": {
+            "type": "string"
+          },
+          "grams": {
+            "type": "number"
+          },
+          "amount": {
+            "type": "number",
+            "nullable": true
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "g",
+              "pcs",
+              "portion",
+              "tbsp",
+              "tsp",
+              "cup"
+            ],
+            "nullable": true
+          },
+          "kcal": {
+            "type": "number"
+          },
+          "protein": {
+            "type": "number"
+          },
+          "fat": {
+            "type": "number"
+          },
+          "carbs": {
+            "type": "number"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "base",
+              "estimate",
+              "unknown"
+            ],
+            "description": "base — from our base; estimate — the model’s «примерно»; unknown — «не нашли»"
+          },
+          "needsConfirm": {
+            "type": "boolean",
+            "description": "Over 3 kg: to be confirmed, as an entry is"
+          }
+        },
+        "required": [
+          "text",
+          "name",
+          "grams",
+          "kcal",
+          "protein",
+          "fat",
+          "carbs",
+          "source",
+          "needsConfirm"
+        ]
+      },
+      "MealParseDto": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "ai",
+              "basic"
+            ],
+            "description": "basic — the phrase split by its words"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ParsedFoodDto"
+            }
+          }
+        },
+        "required": [
+          "mode",
+          "items"
         ]
       },
       "WaterDto": {

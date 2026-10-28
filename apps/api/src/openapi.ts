@@ -14,6 +14,7 @@ const app = await createApp({
   webOrigin: [],
   mediaDir: mediaDir(),
   openFoodFacts: { url: 'http://unused', contact: '' },
+  ai: { provider: 'none', apiKey: '', model: null },
 });
 const doc = buildOpenApi(app);
 writeFileSync('openapi.json', JSON.stringify(doc, null, 2) + '\n');

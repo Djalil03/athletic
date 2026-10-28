@@ -4,6 +4,7 @@ import type { AdminFoodFilter, AdminFoodInput } from './admin-food.js';
 import type { Food, FoodSearch, FoodTranslation, OwnFoodInput } from './food.js';
 import type { FoodEntry, Meal, MealsPlan } from './diary.js';
 import type { FoodPin } from './frequent.js';
+import type { MealItem } from './meal-parse.js';
 import type { OffProduct } from './off-product.js';
 import type { BodyWeight, NutritionProfile } from './nutrition-profile.js';
 
@@ -41,6 +42,15 @@ export interface FoodRepository {
   byIds(ids: readonly Id[]): Promise<Food[]>;
   /** A shared food (our base or Open Food Facts) with this barcode, not hidden. */
   findByBarcode(barcode: string): Promise<Food | null>;
+  /**
+   * The food visible to the user whose name or alias is closest to this one (the user's
+   * language, then Russian), and how close (task 055); null with nothing near.
+   */
+  bestMatch(
+    userId: Id,
+    locale: Locale,
+    name: string,
+  ): Promise<{ food: Food; similarity: number } | null>;
   /**
    * Inserts the Open Food Facts products or updates them by barcode — except those edited in the
    * admin area since their last import, which are kept as they are.
@@ -104,6 +114,21 @@ export interface DiaryRepository {
   latestEntries(userId: Id, foodIds: readonly Id[]): Promise<Map<Id, FoodEntry>>;
 }
 
+/**
+ * A model that reads a meal in words (task 055, SPEC app-v2 N5): Groq, OpenRouter or Gemini.
+ * Throws on anything but a good answer (an error, a timeout, not the JSON asked for).
+ */
+export interface MealParser {
+  readonly provider: string;
+  parse(text: string, locale: Locale): Promise<MealItem[]>;
+}
+
+/** How often the model may be asked (SPEC app-v2 N5): per user and day, for everyone per minute. */
+export interface AiLimits {
+  /** Counts one more reading; false — over a limit (then it is the basic reading). */
+  take(userId: Id, day: string, minute: string): Promise<boolean>;
+}
+
 /** «Частое» pinned by hand (task 054). */
 export interface FoodPinRepository {
   pins(userId: Id, mealId: Id): Promise<FoodPin[]>;
@@ -141,4 +166,6 @@ export const DIARY_REPOSITORY = Symbol('DiaryRepository');
 export const ADMIN_FOOD_REPOSITORY = Symbol('AdminFoodRepository');
 export const WATER_REPOSITORY = Symbol('WaterRepository');
 export const FOOD_PIN_REPOSITORY = Symbol('FoodPinRepository');
+export const MEAL_PARSER = Symbol('MealParser');
+export const AI_LIMITS = Symbol('AiLimits');
 export const WATER_GOAL_READER = Symbol('WaterGoalReader');

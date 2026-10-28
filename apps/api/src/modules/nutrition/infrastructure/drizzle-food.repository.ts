@@ -11,6 +11,7 @@ import {
   type FoodSearch,
   type OwnFoodInput,
 } from '../domain/food.js';
+import { MEAL_PARSE } from '../domain/meal-parse.js';
 import type { OffProduct } from '../domain/off-product.js';
 import type { FoodRepository, OffSaveCount } from '../domain/ports.js';
 
@@ -197,6 +198,54 @@ export class DrizzleFoodRepository implements FoodRepository {
 
   async deleteOwn(id: Id): Promise<void> {
     await this.db.delete(foods).where(eq(foods.id, id));
+  }
+
+  async bestMatch(
+    userId: Id,
+    locale: Locale,
+    name: string,
+  ): Promise<{ food: Food; similarity: number } | null> {
+    const term = sql`exercise_search_text(${name}::text)`;
+    const good = sql.raw(String(MEAL_PARSE.matchSimilarity));
+    const rows = await this.db.transaction(async (tx) => {
+      // As the search does: the trigram operators at our threshold, for this transaction only.
+      const threshold = String(FOOD_SEARCH_SETTINGS.similarity);
+      await tx.execute(sql`
+        select set_config('pg_trgm.similarity_threshold', ${threshold}, true),
+          set_config('pg_trgm.word_similarity_threshold', ${threshold}, true)`);
+      return tx.execute<{ id: Id; sim: number }>(sql`
+      with scored as (
+      select f.id,
+        max(greatest(
+          similarity(exercise_search_text(t.name), ${term}),
+          word_similarity(${term}, exercise_search_text(t.name)),
+          similarity(exercise_search_text(t.aliases), ${term}),
+          word_similarity(${term}, exercise_search_text(t.aliases))
+        ))::float8 as sim,
+        bool_or(
+          exercise_search_text(t.name) = ${term}
+          or exists (select 1 from unnest(t.aliases) a where exercise_search_text(a) = ${term})
+        ) as exact,
+        bool_or(f.owner_id is not null) as own,
+        bool_or(f.source = 'athletic') as ours
+      from foods f
+      join food_translations t on t.food_id = f.id and t.locale in (${locale}, 'ru')
+      where (f.owner_id is null or f.owner_id = ${userId}) and not f.hidden
+        and (exercise_search_text(t.name) % ${term}
+          or ${term} <% exercise_search_text(t.name)
+          or exercise_search_text(t.aliases) % ${term}
+          or ${term} <% exercise_search_text(t.aliases))
+      group by f.id)
+      select id, sim from scored
+      -- Among the good matches: one's own, then our base (with its measures), then the same name
+      -- said, then the closest — «кефир» is our «Кефир 1 %», not a bare Open Food Facts «Кефир».
+      order by (sim >= ${good}) desc, own desc, ours desc, exact desc, sim desc, id
+      limit 1`);
+    });
+    const best = rows.rows[0];
+    if (!best) return null;
+    const [food] = await this.byIds([best.id]);
+    return food ? { food, similarity: Number(best.sim) } : null;
   }
 
   async findByBarcode(barcode: string): Promise<Food | null> {

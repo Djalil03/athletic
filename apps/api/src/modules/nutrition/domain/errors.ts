@@ -116,6 +116,14 @@ export class EntryNotFoundError extends DomainError {
   }
 }
 
+/** The phrase is empty or longer than 300 characters (task 055). */
+export class InvalidTextError extends DomainError {
+  readonly kind = 'invalid';
+  constructor() {
+    super('invalid_text');
+  }
+}
+
 /** No such pin of the athlete (task 054). */
 export class PinNotFoundError extends DomainError {
   readonly kind = 'notFound';
