@@ -12,9 +12,9 @@ export interface ExerciseHistoryDto {
   /** @nullable */
   last?: ExerciseHistoryWorkoutDto | null;
   /**
-     * Best estimated 1RM over every set (mean of Epley, Brzycki, Lombardi)
-     * @nullable
-     */
+   * Best estimated 1RM over every set (mean of Epley, Brzycki, Lombardi)
+   * @nullable
+   */
   bestOneRepMax?: number | null;
   /** Up to 30, oldest first */
   points: ExerciseHistoryPointDto[];

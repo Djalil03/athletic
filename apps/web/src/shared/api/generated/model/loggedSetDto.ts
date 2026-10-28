@@ -12,9 +12,9 @@ export interface LoggedSetDto {
   load: number;
   reps: number;
   /**
-     * Rest before the set, seconds; kept only within 15–900
-     * @nullable
-     */
+   * Rest before the set, seconds; kept only within 15–900
+   * @nullable
+   */
   restSeconds?: number | null;
   /** warmup: kept, but not in the 1RM, the progression, records or the tonnage */
   kind?: LoggedSetDtoKind;

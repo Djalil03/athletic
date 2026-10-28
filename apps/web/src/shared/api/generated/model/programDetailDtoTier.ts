@@ -6,8 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type ProgramDetailDtoTier = typeof ProgramDetailDtoTier[keyof typeof ProgramDetailDtoTier];
-
+export type ProgramDetailDtoTier = (typeof ProgramDetailDtoTier)[keyof typeof ProgramDetailDtoTier];
 
 export const ProgramDetailDtoTier = {
   author: 'author',

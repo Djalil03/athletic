@@ -9,8 +9,8 @@
 /**
  * under1 / 1to3 / over3 years
  */
-export type RecommendInputDtoExperience = typeof RecommendInputDtoExperience[keyof typeof RecommendInputDtoExperience];
-
+export type RecommendInputDtoExperience =
+  (typeof RecommendInputDtoExperience)[keyof typeof RecommendInputDtoExperience];
 
 export const RecommendInputDtoExperience = {
   under1: 'under1',

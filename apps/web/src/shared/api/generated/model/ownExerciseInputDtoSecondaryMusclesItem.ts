@@ -6,8 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type OwnExerciseInputDtoSecondaryMusclesItem = typeof OwnExerciseInputDtoSecondaryMusclesItem[keyof typeof OwnExerciseInputDtoSecondaryMusclesItem];
-
+export type OwnExerciseInputDtoSecondaryMusclesItem =
+  (typeof OwnExerciseInputDtoSecondaryMusclesItem)[keyof typeof OwnExerciseInputDtoSecondaryMusclesItem];
 
 export const OwnExerciseInputDtoSecondaryMusclesItem = {
   chest: 'chest',

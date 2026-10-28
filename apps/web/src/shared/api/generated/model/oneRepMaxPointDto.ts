@@ -18,9 +18,9 @@ export interface OneRepMaxPointDto {
   value: number;
   source: OneRepMaxPointDtoSource;
   /**
-     * For source = review: the choice and the recommendation
-     * @nullable
-     */
+   * For source = review: the choice and the recommendation
+   * @nullable
+   */
   review?: ReviewChoiceDto | null;
   /** @nullable */
   readiness?: OneRepMaxPointDtoReadiness;

@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { workoutExercises, type Notebook } from '@/entities/workout';
+import { setsLine, workoutExercises, type Notebook } from '@/entities/workout';
 import {
   getGetOneRepMaxHistoryQueryKey,
   getGetTodayQueryKey,
@@ -11,13 +11,20 @@ import {
   type TodayDto,
   type WorkoutResultDto,
 } from '@/shared/api';
+import { currentLocale } from '@/shared/i18n';
 import { errorText, localIsoDate } from '@/shared/lib';
 import { Button, ErrorNote } from '@/shared/ui';
 
 /** What the result screen needs to know about each exercise of the session. */
 export type LoggedExercises = Record<
   string,
-  { name: string; bodyweightLoaded: boolean; primaryMuscles?: string[] }
+  {
+    name: string;
+    bodyweightLoaded: boolean;
+    primaryMuscles?: string[];
+    /** The sets done, «3 × 50 × 12» (the result screen, task 051). */
+    line?: string;
+  }
 >;
 
 interface Props {
@@ -100,6 +107,7 @@ export function LogWorkoutBar({
         name: e.exercise.name,
         bodyweightLoaded: e.exercise.bodyweightLoaded,
         primaryMuscles: e.exercise.primaryMuscles,
+        ...(!e.removed && e.sets.some((s) => s.done) && { line: setsLine(e, currentLocale()) }),
       };
     }
     for (const p of plan?.exercises ?? []) {

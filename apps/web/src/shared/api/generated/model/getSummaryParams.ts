@@ -8,5 +8,5 @@
 import type { GetSummaryPeriod } from './getSummaryPeriod';
 
 export type GetSummaryParams = {
-period: GetSummaryPeriod;
+  period: GetSummaryPeriod;
 };

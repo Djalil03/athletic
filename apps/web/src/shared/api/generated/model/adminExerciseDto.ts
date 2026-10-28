@@ -43,9 +43,9 @@ export interface AdminExerciseDto {
   reviewPriority: boolean;
   translations: ExerciseTranslationViewDto[];
   /**
-     * An athlete’s own exercise (?source=user)
-     * @nullable
-     */
+   * An athlete’s own exercise (?source=user)
+   * @nullable
+   */
   owner?: ExerciseOwnerDto | null;
   /** Workouts of the author with it (?source=user) */
   workouts?: number;

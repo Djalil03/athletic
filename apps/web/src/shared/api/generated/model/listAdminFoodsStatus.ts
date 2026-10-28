@@ -6,8 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type ListAdminFoodsStatus = typeof ListAdminFoodsStatus[keyof typeof ListAdminFoodsStatus];
-
+export type ListAdminFoodsStatus = (typeof ListAdminFoodsStatus)[keyof typeof ListAdminFoodsStatus];
 
 export const ListAdminFoodsStatus = {
   machine: 'machine',

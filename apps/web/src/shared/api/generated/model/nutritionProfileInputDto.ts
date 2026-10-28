@@ -18,8 +18,8 @@ export interface NutritionProfileInputDto {
   /** cut −15 %, maintain, bulk +10 % */
   goal: NutritionProfileInputDtoGoal;
   /**
-     * «Своя норма»; null — worked out from the profile and the body weight
-     * @nullable
-     */
+   * «Своя норма»; null — worked out from the profile and the body weight
+   * @nullable
+   */
   customTargets?: TargetsInputDto | null;
 }

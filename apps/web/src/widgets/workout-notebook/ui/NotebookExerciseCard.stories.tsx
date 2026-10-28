@@ -66,6 +66,7 @@ const meta = {
     restTarget: 120,
     onToggleExpanded: noop,
     onTick: noop,
+    onTickWarmup: noop,
     onTickAll: noop,
     onEdit: noop,
     onLower: noop,
@@ -76,6 +77,7 @@ const meta = {
       onRemoveLastSet: noop,
       onMove: noop,
       onRestTarget: noop,
+      warmup: null,
     },
     onRestore: noop,
     onInfo: noop,
@@ -150,6 +152,18 @@ export const Done: Story = {
     expanded: false,
     item: item({
       sets: [0, 1, 2].map(() => ({ load: '25', reps: 7, done: true, restSeconds: null })),
+    }),
+  },
+};
+
+/** A squat-like first lift: its warm-up rows over the work, paler. */
+export const WithWarmup: Story = {
+  args: {
+    item: item({
+      warmup: [
+        { load: '0', reps: 5, percent: 0, done: true },
+        { load: '12,5', reps: 3, percent: 50, done: false },
+      ],
     }),
   },
 };

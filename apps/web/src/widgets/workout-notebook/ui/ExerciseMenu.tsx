@@ -14,6 +14,8 @@ export interface ExerciseMenuActions {
   onMove: (delta: -1 | 1) => void;
   /** The rest target of this exercise for this workout, seconds. */
   onRestTarget: (seconds: number) => void;
+  /** «Добавить разминку» / «Убрать разминку» (W6); null — no warm-up to give (no weight yet). */
+  warmup: { kind: 'add' | 'remove'; run: () => void } | null;
 }
 
 /**
@@ -47,6 +49,11 @@ export function ExerciseMenu({
       <MenuItem onSelect={actions.onReplace}>{t('notebook.replace')}</MenuItem>
       <MenuItem onSelect={actions.onRemove}>{t('notebook.remove')}</MenuItem>
       <MenuItem onSelect={actions.onAddSet}>{t('notebook.addSet')}</MenuItem>
+      {actions.warmup && (
+        <MenuItem onSelect={actions.warmup.run}>
+          {actions.warmup.kind === 'add' ? t('notebook.warmupAdd') : t('notebook.warmupRemove')}
+        </MenuItem>
+      )}
       {hasSets && <MenuItem onSelect={actions.onRemoveLastSet}>{t('notebook.removeSet')}</MenuItem>}
       <MenuSeparator />
       <MenuRadioGroup

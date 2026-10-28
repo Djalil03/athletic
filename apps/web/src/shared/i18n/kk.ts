@@ -592,6 +592,13 @@ export const kk: Messages = {
     readinessNone: 'Әл-ауқат: белгіленбеген', // вычитка
     record: 'Рекорд', // вычитка
     recordToast: 'Рекорд: 1ҚМ бағасы {{kg}} кг', // вычитка
+    warmup: 'Қыздыру', // вычитка
+    warmupAdd: 'Қыздыру қосу', // вычитка
+    warmupRemove: 'Қыздыруды алып тастау', // вычитка
+    warmupShort: 'қ', // вычитка
+    warmupSet: '{{n}}-қыздыру: {{w}} × {{r}}', // вычитка
+    resumeYesterday: 'Кешегі жаттығуды жалғастыру керек пе?', // вычитка
+    drop: 'Тастау', // вычитка
   },
   focus: {
     setOf: '{{n}}-тәсіл, барлығы {{m}}', // вычитка
@@ -818,6 +825,16 @@ export const kk: Messages = {
     oneRepMax: '1ПМ',
     next: 'Келесі: {{name}}',
     done: 'Дайын',
+    minutes: '{{n}} мин', // вычитка
+    tonnes: 'тонна', // вычитка
+    recordsWord_one: 'рекорд', // вычитка
+    recordsWord_few: 'рекорд', // вычитка
+    recordsWord_many: 'рекорд', // вычитка
+    recordsWord_other: 'рекорд', // вычитка
+    gainsWord_one: 'қосылым', // вычитка
+    gainsWord_few: 'қосылым', // вычитка
+    gainsWord_many: 'қосылым', // вычитка
+    gainsWord_other: 'қосылым', // вычитка
   },
   programs: {
     pickCta: 'Бағдарлама таңдау', // вычитка

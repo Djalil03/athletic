@@ -65,6 +65,7 @@ const meta = {
     next: { item: item(BENCH, '40', 0), planned: plan(BENCH, 40) },
     onSteps: noop,
     onEdit: noop,
+    onTickWarmup: noop,
     onTickAll: noop,
     onReplace: noop,
     onInfo: noop,
@@ -100,6 +101,20 @@ export const Interactive: Story = {
         }
       />
     );
+  },
+};
+
+/** The warm-up before the work: two done, one to go. */
+export const Warmup: Story = {
+  args: {
+    item: {
+      ...item(SQUAT, '55', 0),
+      warmup: [
+        { load: '20', reps: 10, percent: 36, done: true },
+        { load: '32,5', reps: 5, percent: 59, done: true },
+        { load: '42,5', reps: 3, percent: 77, done: false },
+      ],
+    },
   },
 };
 

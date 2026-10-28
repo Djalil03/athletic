@@ -11,8 +11,8 @@ import type { RecommendationDtoReason } from './recommendationDtoReason';
 export interface RecommendationDto {
   program: ProgramSummaryDto;
   /**
-     * Why the first one fits best; null for the others
-     * @nullable
-     */
+   * Why the first one fits best; null for the others
+   * @nullable
+   */
   reason?: RecommendationDtoReason;
 }

@@ -6,8 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type ListProgramsLevel = typeof ListProgramsLevel[keyof typeof ListProgramsLevel];
-
+export type ListProgramsLevel = (typeof ListProgramsLevel)[keyof typeof ListProgramsLevel];
 
 export const ListProgramsLevel = {
   novice: 'novice',

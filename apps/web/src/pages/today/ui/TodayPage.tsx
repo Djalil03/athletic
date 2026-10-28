@@ -1,6 +1,6 @@
 import { Link, useNavigate } from '@tanstack/react-router';
 import { MoreHorizontal } from 'lucide-react';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { phaseAt, weekIndex } from '@/entities/cycle';
 import {
@@ -11,6 +11,7 @@ import {
 } from '@/features/advance-week';
 import { isReviewPostponed, postponeReview, ReviewInvite } from '@/features/decide-review';
 import { RecommendSheet } from '@/features/recommend-program';
+import { RememberChangesSheet } from '@/features/remember-changes';
 import { draftKey, loadDraft } from '@/features/workout-draft';
 import { useGetToday, useGetTodaySession, useListPrograms, type TodayDto } from '@/shared/api';
 import { errorText } from '@/shared/lib';
@@ -53,11 +54,18 @@ function NoProgram() {
   );
 }
 
-export function TodayPage() {
+export function TodayPage({ remember }: { remember?: string }) {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const today = useGetToday();
   // Re-renders after "later" (the choice itself lives in localStorage until the end of the day).
   const [, setLater] = useState(0);
+  // «Запомнить в программе?» once, after the result's «Готово» (021, 051); then off the address.
+  const asked = useCallback(
+    () => void navigate({ to: '/', search: {}, replace: true }),
+    [navigate],
+  );
+  const sheet = remember ? <RememberChangesSheet workoutId={remember} onClose={asked} /> : null;
 
   if (today.error) return <ErrorNote>{errorText(t, today.error)}</ErrorNote>;
   if (today.isPending) return <Spinner />;
@@ -67,16 +75,24 @@ export function TodayPage() {
   // A block ended and its review waits: show it instead of the week, unless put off today.
   if (plan.hasPendingReview && !isReviewPostponed(userProgramId, position.block)) {
     return (
-      <ReviewInvite
-        block={position.block}
-        onLater={() => {
-          postponeReview(userProgramId, position.block);
-          setLater((n) => n + 1);
-        }}
-      />
+      <>
+        {sheet}
+        <ReviewInvite
+          block={position.block}
+          onLater={() => {
+            postponeReview(userProgramId, position.block);
+            setLater((n) => n + 1);
+          }}
+        />
+      </>
     );
   }
-  return <WeekOverview key={`${String(plan.week.block)}-${String(plan.week.week)}`} today={plan} />;
+  return (
+    <>
+      {sheet}
+      <WeekOverview key={`${String(plan.week.block)}-${String(plan.week.week)}`} today={plan} />
+    </>
+  );
 }
 
 /**

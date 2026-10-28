@@ -6,8 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type ListAdminFoodsLocale = typeof ListAdminFoodsLocale[keyof typeof ListAdminFoodsLocale];
-
+export type ListAdminFoodsLocale = (typeof ListAdminFoodsLocale)[keyof typeof ListAdminFoodsLocale];
 
 export const ListAdminFoodsLocale = {
   ru: 'ru',

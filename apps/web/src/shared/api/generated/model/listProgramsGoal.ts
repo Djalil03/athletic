@@ -6,8 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type ListProgramsGoal = typeof ListProgramsGoal[keyof typeof ListProgramsGoal];
-
+export type ListProgramsGoal = (typeof ListProgramsGoal)[keyof typeof ListProgramsGoal];
 
 export const ListProgramsGoal = {
   mass: 'mass',

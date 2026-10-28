@@ -10,8 +10,8 @@ import type { WorkoutHistoryItemDto } from './workoutHistoryItemDto';
 export interface WorkoutHistoryDto {
   items: WorkoutHistoryItemDto[];
   /**
-     * Null on the last page
-     * @nullable
-     */
+   * Null on the last page
+   * @nullable
+   */
   nextCursor?: string | null;
 }

@@ -3,6 +3,8 @@ import {
   loadStep,
   restTarget as restTargetOf,
   restToStore,
+  warmupSets,
+  type Equipment,
 } from '@athletic/core';
 import {
   closestCenter,
@@ -37,8 +39,10 @@ import {
   replaceExercise,
   setRemoved,
   setRestTarget,
+  setWarmup,
   tickAll,
   toggleSet,
+  toggleWarmup,
   updateSet,
   type Notebook,
   type NotebookExercise,
@@ -66,7 +70,7 @@ import {
   type WorkoutResultDto,
 } from '@/shared/api';
 import { currentLocale } from '@/shared/i18n';
-import { cn, formatKg, parseDecimal } from '@/shared/lib';
+import { cn, formatKg, localIsoDate, parseDecimal } from '@/shared/lib';
 import {
   Badge,
   Button,
@@ -137,8 +141,13 @@ export function WorkoutNotebook({ plan, own = null, resume = false, onCollapse, 
   const [saving, setSaving] = useState(false);
   const [fresh] = useState(() => notebookOf(planned, crypto.randomUUID()));
   const [draft] = useState(() => loadDraft(key));
-  const [asking, setAsking] = useState(draft !== null && !resume);
-  const [nb, setNb] = useState<Notebook>(() => (resume && draft ? draft : fresh));
+  // Begun on an earlier day: asked about even when «Продолжить» was chosen (SPEC app-v2 7).
+  const [stale] = useState(
+    () =>
+      draft?.startedAt !== undefined && localIsoDate(new Date(draft.startedAt)) < localIsoDate(),
+  );
+  const [asking, setAsking] = useState(draft !== null && (!resume || stale));
+  const [nb, setNb] = useState<Notebook>(() => (resume && draft && !stale ? draft : fresh));
   const [picker, setPicker] = useState<Picker | null>(null);
   const [info, setInfo] = useState<ExerciseDto | null>(null);
   const [noting, setNoting] = useState(false);
@@ -355,7 +364,26 @@ export function WorkoutNotebook({ plan, own = null, resume = false, onCollapse, 
     onRemoveLastSet: () => setNb((n) => removeSet(n, item.key, item.sets.length - 1)),
     onMove: (delta) => setNb((n) => move(n, item.key, delta)),
     onRestTarget: (seconds) => setNb((n) => setRestTarget(n, item.key, seconds)),
+    warmup: warmupAction(item),
   });
+
+  /** «Добавить разминку» from the working weight (core warmupSets), «Убрать» once there is one. */
+  const warmupAction = (item: NotebookExercise): ExerciseMenuActions['warmup'] => {
+    if ((item.warmup?.length ?? 0) > 0)
+      return { kind: 'remove', run: () => setNb((n) => setWarmup(n, item.key, [])) };
+    const typed = parseDecimal(item.sets.find((s) => s.load.trim() !== '')?.load ?? '');
+    const load = Number.isNaN(typed) ? (planOf(item)?.prescribedLoad ?? null) : typed;
+    if (load === null || load <= 0) return null;
+    const sets = warmupSets({
+      equipment: item.exercise.equipment as Equipment[],
+      bodyweightLoaded: item.exercise.bodyweightLoaded,
+      load,
+      step: stepFor(item),
+    });
+    return sets.length > 0
+      ? { kind: 'add', run: () => setNb((n) => setWarmup(n, item.key, sets)) }
+      : null;
+  };
 
   const jump = (exKey: string) => {
     setOpen((o) => ({ ...o, [exKey]: true }));
@@ -381,6 +409,7 @@ export function WorkoutNotebook({ plan, own = null, resume = false, onCollapse, 
   if (asking && draft) {
     return (
       <ResumeDraftCard
+        yesterday={stale}
         onContinue={() => {
           setNb(draft);
           setAsking(false);
@@ -563,6 +592,7 @@ export function WorkoutNotebook({ plan, own = null, resume = false, onCollapse, 
             }
             onSteps={(index, field, steps) => scrub(focused, index, field, steps)}
             onEdit={(index) => setEditing({ key: focused.key, index })}
+            onTickWarmup={(index) => setNb((n) => toggleWarmup(n, focused.key, index))}
             onTickAll={() => tickAllOf(focused.key)}
             onReplace={() => setPicker({ mode: 'replace', key: focused.key })}
             onInfo={() => setInfo(focused.exercise)}
@@ -609,6 +639,7 @@ export function WorkoutNotebook({ plan, own = null, resume = false, onCollapse, 
                     setOpen((o) => ({ ...o, [item.key]: !expanded(item.key) }))
                   }
                   onTick={(index) => tick(item.key, index)}
+                  onTickWarmup={(index) => setNb((n) => toggleWarmup(n, item.key, index))}
                   onTickAll={() => tickAllOf(item.key)}
                   onEdit={(index) => setEditing({ key: item.key, index })}
                   onLower={(load) =>

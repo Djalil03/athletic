@@ -12,14 +12,14 @@ import type { NutrientsDto } from './nutrientsDto';
 export interface DayMealDto {
   id: string;
   /**
-     * A default meal: shown translated while name is null
-     * @nullable
-     */
+   * A default meal: shown translated while name is null
+   * @nullable
+   */
   key: DayMealDtoKey;
   /**
-     * Own name (or a renamed default)
-     * @nullable
-     */
+   * Own name (or a renamed default)
+   * @nullable
+   */
   name: string | null;
   /** Removed from the list; kept for the entries of past days */
   hidden: boolean;

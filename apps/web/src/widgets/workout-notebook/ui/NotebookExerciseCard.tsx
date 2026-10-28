@@ -37,6 +37,8 @@ interface Props {
   restTarget: number;
   onToggleExpanded: () => void;
   onTick: (index: number) => void;
+  /** A warm-up set ticked or not (W6). */
+  onTickWarmup: (index: number) => void;
   /** «Всё по плану»: every set not ticked yet, as planned. */
   onTickAll: () => void;
   /** A number of the table tapped: the edit sheet for this set. */
@@ -69,6 +71,7 @@ export function NotebookExerciseCard({
   restTarget,
   onToggleExpanded,
   onTick,
+  onTickWarmup,
   onTickAll,
   onEdit,
   onLower,
@@ -321,7 +324,7 @@ export function NotebookExerciseCard({
               )}
             </div>
 
-            {item.sets.length > 0 && (
+            {(item.sets.length > 0 || (item.warmup?.length ?? 0) > 0) && (
               <table id={tableId} className="w-full border-separate border-spacing-y-1">
                 <caption className="sr-only">{t('notebook.setsOf', { name })}</caption>
                 <thead>
@@ -344,6 +347,40 @@ export function NotebookExerciseCard({
                   </tr>
                 </thead>
                 <tbody>
+                  {/* The warm-up first, paler, with its own tick (W6). */}
+                  {(item.warmup ?? []).map((w, i) => (
+                    <tr key={`w${String(i)}`} className="text-ink-muted">
+                      <td className="label">
+                        <abbr title={t('notebook.warmup')} className="no-underline">
+                          {t('notebook.warmupShort')}
+                        </abbr>
+                      </td>
+                      <td className="caption">{w.percent}%</td>
+                      <td className="body-sm text-center tabular-nums">
+                        {kg(parseDecimal(w.load) || 0)}
+                      </td>
+                      <td className="body-sm text-center tabular-nums">{w.reps}</td>
+                      <td className="text-right">
+                        <button
+                          type="button"
+                          role="checkbox"
+                          aria-checked={w.done}
+                          aria-label={t('notebook.warmupSet', {
+                            n: i + 1,
+                            w: kg(parseDecimal(w.load) || 0),
+                            r: w.reps,
+                          })}
+                          onClick={() => onTickWarmup(i)}
+                          className={cn(
+                            'ml-auto grid size-10 cursor-pointer place-items-center rounded-pill shadow-[inset_0_0_0_2px_var(--line-strong)]',
+                            w.done ? 'bg-surface-sunken text-ink' : 'text-transparent',
+                          )}
+                        >
+                          <Check size={18} strokeWidth={2.4} aria-hidden />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
                   {item.sets.map((s, i) => {
                     const last = lastAt(i);
                     const typed = s.load.trim() === '' ? null : parseDecimal(s.load);

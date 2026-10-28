@@ -1,8 +1,7 @@
 import { Link, useNavigate } from '@tanstack/react-router';
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { LoggedExercises } from '@/features/log-workout';
-import { RememberChangesSheet } from '@/features/remember-changes';
 import { SaveMyWorkoutSheet } from '@/features/save-my-workout';
 import {
   useGetTodaySession,
@@ -19,6 +18,7 @@ interface Logged {
   result: WorkoutResultDto;
   exercises: LoggedExercises;
   position: { block: number; week: number };
+  sessionName: string;
 }
 
 /**
@@ -36,24 +36,18 @@ export function WorkoutPage({
   const navigate = useNavigate();
   const day = useGetTodaySession(sessionId);
   const [logged, setLogged] = useState<Logged | null>(null);
-  // "Запомнить в программе?" goes over the result once, then is gone (021).
-  const [asked, setAsked] = useState(false);
-  const closeSheet = useCallback(() => setAsked(true), []);
 
   if (logged) {
     return (
-      <>
-        <WorkoutResult
-          result={logged.result}
-          exercises={logged.exercises}
-          position={logged.position}
-          loggedSessionId={sessionId}
-          onDone={() => void navigate({ to: '/' })}
-        />
-        {!asked && (
-          <RememberChangesSheet workoutId={logged.result.workoutId} onClose={closeSheet} />
-        )}
-      </>
+      <WorkoutResult
+        result={logged.result}
+        exercises={logged.exercises}
+        sessionName={logged.sessionName}
+        position={logged.position}
+        loggedSessionId={sessionId}
+        // «Готово» → Today, and there «Запомнить в программе?» (021), then the wave review (011).
+        onDone={() => void navigate({ to: '/', search: { remember: logged.result.workoutId } })}
+      />
     );
   }
   if (day.isPending) return <Spinner />;
@@ -75,7 +69,12 @@ export function WorkoutPage({
       resume={resume}
       onCollapse={() => void navigate({ to: '/' })}
       onLogged={(result, exercises) =>
-        setLogged({ result, exercises, position: plan.userProgram.position })
+        setLogged({
+          result,
+          exercises,
+          position: plan.userProgram.position,
+          sessionName: plan.sessionName,
+        })
       }
     />
   );

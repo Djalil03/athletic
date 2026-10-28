@@ -9,8 +9,8 @@
 /**
  * Required for a programme workout
  */
-export type LogWorkoutDtoReadiness = typeof LogWorkoutDtoReadiness[keyof typeof LogWorkoutDtoReadiness];
-
+export type LogWorkoutDtoReadiness =
+  (typeof LogWorkoutDtoReadiness)[keyof typeof LogWorkoutDtoReadiness];
 
 export const LogWorkoutDtoReadiness = {
   green: 'green',

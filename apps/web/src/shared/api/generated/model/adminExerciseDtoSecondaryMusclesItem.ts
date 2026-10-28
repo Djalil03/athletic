@@ -6,8 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type AdminExerciseDtoSecondaryMusclesItem = typeof AdminExerciseDtoSecondaryMusclesItem[keyof typeof AdminExerciseDtoSecondaryMusclesItem];
-
+export type AdminExerciseDtoSecondaryMusclesItem =
+  (typeof AdminExerciseDtoSecondaryMusclesItem)[keyof typeof AdminExerciseDtoSecondaryMusclesItem];
 
 export const AdminExerciseDtoSecondaryMusclesItem = {
   chest: 'chest',

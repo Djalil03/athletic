@@ -18,8 +18,10 @@ import { Badge, Button, Card, IconButton, StatNumber } from '@/shared/ui';
 interface Props {
   result: WorkoutResultDto;
   exercises: LoggedExercises;
-  /** Where the logged session was in the cycle (the programme has moved on since). */
-  position: { block: number; week: number };
+  /** The session's name: «Турник · 52 мин». */
+  sessionName?: string | null;
+  /** Where the logged session was in the cycle (the programme has moved on since); none for a free one. */
+  position?: { block: number; week: number } | null;
   loggedSessionId: string;
   onDone: () => void;
 }
@@ -61,11 +63,24 @@ export function NextLoadLine({
   return <span className="body-sm text-ink-muted">{t(`result.load.${r.suggestion}`, { kg })}</span>;
 }
 
+/** A weight up next time, or a 1RM grown: what the workout gave (W9). */
+const isGain = (r: ExerciseResultDto) =>
+  r.suggestion === 'increase' ||
+  (has(r.oneRepMaxBefore) && has(r.oneRepMaxAfter) && r.oneRepMaxAfter > r.oneRepMaxBefore);
+
 /**
- * After logging: the main lift's 1RM on the gauge (the one orchestrated motion moment of the
- * app), the other lifts in rows, and what comes next.
+ * After logging (task 051, SPEC app-v2 W9): «Записано», the session and how long it took; tonnes
+ * lifted, records and gains; the main lift's 1RM on the gauge (the one orchestrated motion moment
+ * of the app); every exercise with its sets, «Рекорд» and what comes next; then «Готово».
  */
-export function WorkoutResult({ result, exercises, position, loggedSessionId, onDone }: Props) {
+export function WorkoutResult({
+  result,
+  exercises,
+  sessionName = null,
+  position,
+  loggedSessionId,
+  onDone,
+}: Props) {
   const { t } = useTranslation();
   const locale = currentLocale();
   const reduced = useReducedMotion();
@@ -77,14 +92,15 @@ export function WorkoutResult({ result, exercises, position, loggedSessionId, on
   const today = useGetToday();
   const next = today.data && today.data.sessionId !== loggedSessionId ? today.data : null;
   const nextFirst = next?.exercises[0];
-
-  const [lead, ...rest] = result.results;
+  const [lead] = result.results;
   const info = (r: ExerciseResultDto) => exercises[r.exerciseId];
   const record =
     lead && has(lead.oneRepMaxBefore) && has(lead.oneRepMaxAfter)
       ? lead.oneRepMaxAfter > lead.oneRepMaxBefore
       : false;
   const kg = t('today.kg');
+  const records = result.records.length;
+  const gains = result.results.filter(isGain).length;
 
   const appear = (i: number) =>
     reduced
@@ -92,7 +108,7 @@ export function WorkoutResult({ result, exercises, position, loggedSessionId, on
       : {
           initial: { opacity: 0, y: 12 },
           animate: { opacity: 1, y: 0 },
-          transition: { delay: 0.12 * i, duration: 0.28 },
+          transition: { delay: 0.08 * i, duration: 0.28 },
         };
 
   return (
@@ -101,19 +117,39 @@ export function WorkoutResult({ result, exercises, position, loggedSessionId, on
         <IconButton variant="secondary" aria-label={t('result.close')} onClick={onDone}>
           <X size={22} strokeWidth={2.4} aria-hidden />
         </IconButton>
-        <span className="body-sm text-ink-muted">
-          {t('result.position', { block: position.block + 1, week: position.week + 1 })}
-        </span>
+        {position && (
+          <span className="body-sm text-ink-muted">
+            {t('result.position', { block: position.block + 1, week: position.week + 1 })}
+          </span>
+        )}
       </div>
 
-      <header className="flex flex-col gap-2">
+      <header className="flex flex-col gap-1">
         <h1 className="display m-0">{t('result.title')}</h1>
-        {lead && (
+        {(sessionName || has(result.durationMinutes)) && (
           <p className="body m-0 text-ink-muted">
-            {info(lead)?.name}. {t(`result.${outcomeKey(lead)}`)}
+            {[
+              sessionName,
+              has(result.durationMinutes) && t('result.minutes', { n: result.durationMinutes }),
+            ]
+              .filter(Boolean)
+              .join(' · ')}
           </p>
         )}
       </header>
+
+      <Card tone="flat" className="grid grid-cols-3 gap-3">
+        <StatNumber
+          value={formatKg(Math.round(result.tonnage / 100) / 10, locale)}
+          label={t('result.tonnes')}
+        />
+        <StatNumber
+          value={String(records)}
+          label={t('result.recordsWord', { count: records })}
+          tone={records > 0 ? 'accent' : undefined}
+        />
+        <StatNumber value={String(gains)} label={t('result.gainsWord', { count: gains })} />
+      </Card>
 
       {lead && has(lead.oneRepMaxAfter) && (
         <motion.div {...appear(0)}>
@@ -132,30 +168,33 @@ export function WorkoutResult({ result, exercises, position, loggedSessionId, on
                 ? t('result.explainWeight')
                 : t(`result.explain.${outcomeKey(lead)}`)}
             </p>
-            <NextLoadLine result={lead} bodyweightLoaded={info(lead)?.bodyweightLoaded ?? false} />
           </Card>
         </motion.div>
       )}
 
-      {rest.length > 0 && (
+      {result.results.length > 0 && (
         <ol className="m-0 flex list-none flex-col gap-3 p-0">
-          {rest.map((r, i) => {
+          {result.results.map((r, i) => {
             const diff =
               has(r.oneRepMaxBefore) && has(r.oneRepMaxAfter)
                 ? Math.round((r.oneRepMaxAfter - r.oneRepMaxBefore) * 10) / 10
                 : null;
             return (
-              <motion.li key={r.exerciseId} {...appear(i + 1)}>
+              <motion.li key={`${r.exerciseId}-${String(r.position)}`} {...appear(i + 1)}>
                 <Card tone="flat" className="flex items-center justify-between gap-4">
                   <div className="flex min-w-0 flex-col gap-1">
-                    <span className="heading">{info(r)?.name}</span>
+                    <span className="flex flex-wrap items-center gap-2">
+                      <span className="heading">{info(r)?.name}</span>
+                      {r.isPr && <Badge tone="accent">{t('notebook.record')}</Badge>}
+                    </span>
+                    {info(r)?.line && <span className="body-sm text-ink">{info(r)?.line}</span>}
                     <span className="body-sm text-ink-muted">{t(`result.${outcomeKey(r)}`)}</span>
                     <NextLoadLine
                       result={r}
                       bodyweightLoaded={info(r)?.bodyweightLoaded ?? false}
                     />
                   </div>
-                  {has(r.oneRepMaxAfter) && (
+                  {has(r.oneRepMaxAfter) && i > 0 && (
                     <StatNumber
                       className="shrink-0"
                       label={t('result.oneRepMax')}

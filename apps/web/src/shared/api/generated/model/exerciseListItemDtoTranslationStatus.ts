@@ -9,8 +9,8 @@
 /**
  * machine = «перевод проверяется»
  */
-export type ExerciseListItemDtoTranslationStatus = typeof ExerciseListItemDtoTranslationStatus[keyof typeof ExerciseListItemDtoTranslationStatus];
-
+export type ExerciseListItemDtoTranslationStatus =
+  (typeof ExerciseListItemDtoTranslationStatus)[keyof typeof ExerciseListItemDtoTranslationStatus];
 
 export const ExerciseListItemDtoTranslationStatus = {
   machine: 'machine',

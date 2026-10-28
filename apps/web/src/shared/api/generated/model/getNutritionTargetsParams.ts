@@ -7,8 +7,8 @@
  */
 
 export type GetNutritionTargetsParams = {
-/**
- * Local date; today by default
- */
-date?: string;
+  /**
+   * Local date; today by default
+   */
+  date?: string;
 };

@@ -6,8 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type CycleReviewExerciseDtoReason = typeof CycleReviewExerciseDtoReason[keyof typeof CycleReviewExerciseDtoReason];
-
+export type CycleReviewExerciseDtoReason =
+  (typeof CycleReviewExerciseDtoReason)[keyof typeof CycleReviewExerciseDtoReason];
 
 export const CycleReviewExerciseDtoReason = {
   allDone: 'allDone',

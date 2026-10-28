@@ -7,5 +7,5 @@
  */
 
 export type GetOneRepMaxHistoryParams = {
-exerciseId: string;
+  exerciseId: string;
 };

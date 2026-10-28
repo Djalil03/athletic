@@ -17,9 +17,9 @@ export interface DayDto {
   /** @nullable */
   targets: NutrientsDto | null;
   /**
-     * Eaten − targets: positive = over, negative = still to eat
-     * @nullable
-     */
+   * Eaten − targets: positive = over, negative = still to eat
+   * @nullable
+   */
   against: NutrientsDto | null;
   /** @nullable */
   targetsMissing: DayDtoTargetsMissing;

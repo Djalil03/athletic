@@ -20,9 +20,9 @@ export interface ProgramSummaryDto {
   variants: string[];
   weeksPerBlock: number;
   /**
-     * null: endless (own programme)
-     * @nullable
-     */
+   * null: endless (own programme)
+   * @nullable
+   */
   blocks?: number | null;
   sessionsPerWeek: number;
   /** @nullable */
@@ -36,8 +36,8 @@ export interface ProgramSummaryDto {
   /** In the catalogue for everyone; false = a draft only the admin sees */
   published: boolean;
   /**
-     * «Подходит, если…»
-     * @nullable
-     */
+   * «Подходит, если…»
+   * @nullable
+   */
   fitsIf?: string | null;
 }

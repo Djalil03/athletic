@@ -57,7 +57,17 @@ const app = createRoute({
   beforeLoad: requireAuth,
   component: AppShell,
 });
-const today = createRoute({ getParentRoute: () => app, path: '/', component: TodayPage });
+const today = createRoute({
+  getParentRoute: () => app,
+  path: '/',
+  // After «Готово» of a workout: «Запомнить в программе?» for it here (task 051).
+  validateSearch: (search: Record<string, unknown>): { remember?: string } =>
+    typeof search.remember === 'string' ? { remember: search.remember } : {},
+  component: function Today() {
+    const { remember } = today.useSearch();
+    return <TodayPage remember={remember} />;
+  },
+});
 // Matched before /workout/$sessionId: a static path wins over a parameter.
 const freeWorkout = createRoute({
   getParentRoute: () => app,

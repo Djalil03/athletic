@@ -9,8 +9,7 @@
 /**
  * warmup: counted for nothing (048)
  */
-export type HistorySetDtoKind = typeof HistorySetDtoKind[keyof typeof HistorySetDtoKind];
-
+export type HistorySetDtoKind = (typeof HistorySetDtoKind)[keyof typeof HistorySetDtoKind];
 
 export const HistorySetDtoKind = {
   working: 'working',

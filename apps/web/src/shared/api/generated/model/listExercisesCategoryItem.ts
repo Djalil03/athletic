@@ -6,8 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type ListExercisesCategoryItem = typeof ListExercisesCategoryItem[keyof typeof ListExercisesCategoryItem];
-
+export type ListExercisesCategoryItem =
+  (typeof ListExercisesCategoryItem)[keyof typeof ListExercisesCategoryItem];
 
 export const ListExercisesCategoryItem = {
   strength: 'strength',

@@ -9,8 +9,8 @@
 /**
  * Default strength
  */
-export type ExerciseInputDtoCategory = typeof ExerciseInputDtoCategory[keyof typeof ExerciseInputDtoCategory];
-
+export type ExerciseInputDtoCategory =
+  (typeof ExerciseInputDtoCategory)[keyof typeof ExerciseInputDtoCategory];
 
 export const ExerciseInputDtoCategory = {
   strength: 'strength',

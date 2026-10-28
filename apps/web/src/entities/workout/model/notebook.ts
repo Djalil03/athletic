@@ -20,6 +20,11 @@ export interface NotebookSet extends SetEntry {
   restSeconds: number | null;
 }
 
+/** A warm-up set (W6): before the work, counted for nothing; its share of the working weight. */
+export interface WarmupNotebookSet extends SetEntry {
+  percent: number;
+}
+
 export interface NotebookExercise {
   /** Stable key for React and drag and drop. */
   key: string;
@@ -33,6 +38,8 @@ export interface NotebookExercise {
   lastTime: LastTimeDto | null;
   /** The rest target chosen in «⋯» for this workout, seconds (task 050); else the plan's. */
   restTarget?: number;
+  /** Warm-up sets before the work (task 051); none in drafts from before it. */
+  warmup?: WarmupNotebookSet[];
 }
 
 export interface Notebook {
@@ -82,9 +89,22 @@ export function notebookOf(plan: Pick<TodayDto, 'exercises'> | null, clientId: s
       sets: setsFor(p, p.exercise),
       removed: false,
       lastTime: p.lastTime ?? null,
+      // The plan's own warm-up (the first compound lift on iron, W6).
+      warmup: warmupOf(p.autoWarmup ?? null),
     })),
   };
 }
+
+/** Warm-up sets as the notebook holds them, weights as typed (a comma in ru / kk). */
+export const warmupOf = (
+  sets: readonly { load: number; reps: number; percent: number }[] | null,
+): WarmupNotebookSet[] =>
+  (sets ?? []).map((w) => ({
+    load: formatKg(w.load, currentLocale()),
+    reps: w.reps,
+    percent: w.percent,
+    done: false,
+  }));
 
 const change = (
   nb: Notebook,
@@ -153,6 +173,8 @@ export const tickAll = (nb: Notebook, key: string): Notebook =>
   change(nb, key, (e) => ({
     ...e,
     sets: e.sets.map((s, i) => (s.done ? s : ticked(e, s, i, null))),
+    // The warm-up too: it was done before the work (W6).
+    warmup: e.warmup?.map((w) => ({ ...w, done: true })),
   }));
 
 /** The sets after `index` not ticked yet whose weight is not `load` (W5): where it would go. */
@@ -223,6 +245,7 @@ export const replaceExercise = (
       exercise,
       lastTime,
       sets: e.sets.map((s) => ({ ...s, load: s.done ? s.load : planLoad })),
+      warmup: [],
     };
   });
 
@@ -282,20 +305,34 @@ export const isTouched = (nb: Notebook, fresh: Notebook): boolean =>
  * the ticked sets only; an exercise with none is left out (task 016).
  */
 export function workoutExercises(nb: Notebook) {
-  return nb.exercises
-    .filter((e) => !e.removed)
-    .map((e) => ({
-      ...(e.slotId !== null && { sessionExerciseId: e.slotId }),
-      exerciseId: e.exercise.id,
-      sets: e.sets
-        .filter((s) => s.done)
-        .map((s) => ({
-          load: parseDecimal(s.load) || 0,
-          reps: s.reps,
-          ...(s.restSeconds !== null && { restSeconds: s.restSeconds }),
-        })),
-    }))
-    .filter((e) => e.sets.length > 0);
+  return (
+    nb.exercises
+      .filter((e) => !e.removed)
+      .map((e) => ({
+        ...(e.slotId !== null && { sessionExerciseId: e.slotId }),
+        exerciseId: e.exercise.id,
+        sets: [
+          ...(e.warmup ?? [])
+            .filter((w) => w.done)
+            .map((w) => ({
+              load: parseDecimal(w.load) || 0,
+              reps: w.reps,
+              kind: 'warmup' as const,
+            })),
+          ...e.sets
+            .filter((s) => s.done)
+            .map((s) => ({
+              load: parseDecimal(s.load) || 0,
+              reps: s.reps,
+              ...(s.restSeconds !== null && { restSeconds: s.restSeconds }),
+            })),
+        ],
+        worked: e.sets.some((s) => s.done),
+      }))
+      // A warm-up alone is no exercise done (task 051).
+      .filter((e) => e.worked)
+      .map(({ worked: _worked, ...e }) => e)
+  );
 }
 
 /** «Отдых: 2:00» in «⋯» (W7): for this workout only. */
@@ -337,3 +374,17 @@ export function nextUndone(nb: Notebook, key: string): string | null {
   const ordered = [...list.slice(at + 1), ...list.slice(0, Math.max(0, at))];
   return ordered.find((e) => e.sets.some((s) => !s.done))?.key ?? null;
 }
+
+/** «Добавить разминку» / «Убрать разминку» (W6): these warm-up sets, or none. */
+export const setWarmup = (
+  nb: Notebook,
+  key: string,
+  sets: readonly { load: number; reps: number; percent: number }[],
+): Notebook => change(nb, key, (e) => ({ ...e, warmup: warmupOf(sets) }));
+
+/** A warm-up set ticked or not; no rest is timed for it (W6). */
+export const toggleWarmup = (nb: Notebook, key: string, index: number): Notebook =>
+  change(nb, key, (e) => ({
+    ...e,
+    warmup: (e.warmup ?? []).map((w, i) => (i === index ? { ...w, done: !w.done } : w)),
+  }));

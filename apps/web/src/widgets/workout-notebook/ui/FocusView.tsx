@@ -32,6 +32,8 @@ interface Props {
   /** A big number dragged: steps of its field for the set. */
   onSteps: (index: number, field: 'load' | 'reps', steps: number) => void;
   onEdit: (index: number) => void;
+  /** A warm-up set ticked or not (W6). */
+  onTickWarmup: (index: number) => void;
   onTickAll: () => void;
   onReplace: () => void;
   onInfo: () => void;
@@ -57,6 +59,7 @@ export function FocusView({
   next,
   onSteps,
   onEdit,
+  onTickWarmup,
   onTickAll,
   onReplace,
   onInfo,
@@ -144,6 +147,39 @@ export function FocusView({
         <Card tone="flat" className="body-sm py-3">
           {t('notebook.pickWeight', { n: plan.pickWeight.targetReps })}
         </Card>
+      )}
+
+      {(item.warmup?.length ?? 0) > 0 && (
+        <div
+          className="flex flex-wrap items-center gap-2"
+          role="group"
+          aria-label={t('notebook.warmup')}
+        >
+          <span className="label text-ink-muted">{t('notebook.warmup')}:</span>
+          {(item.warmup ?? []).map((w, i) => (
+            <button
+              key={i}
+              type="button"
+              role="checkbox"
+              aria-checked={w.done}
+              aria-label={t('notebook.warmupSet', {
+                n: i + 1,
+                w: kg(parseDecimal(w.load) || 0),
+                r: w.reps,
+              })}
+              onClick={() => onTickWarmup(i)}
+              className={cn(
+                'caption inline-flex h-10 cursor-pointer items-center gap-1 rounded-pill px-3 tabular-nums',
+                w.done
+                  ? 'bg-surface-sunken text-ink'
+                  : 'text-ink-muted shadow-[inset_0_0_0_1.5px_var(--line-strong)]',
+              )}
+            >
+              {w.done && <Check size={14} strokeWidth={2.6} aria-hidden />}
+              {kg(parseDecimal(w.load) || 0)} × {w.reps}
+            </button>
+          ))}
+        </div>
       )}
 
       {set ? (

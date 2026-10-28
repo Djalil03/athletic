@@ -6,8 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type EntryInputDtoMeasureKey = typeof EntryInputDtoMeasureKey[keyof typeof EntryInputDtoMeasureKey];
-
+export type EntryInputDtoMeasureKey =
+  (typeof EntryInputDtoMeasureKey)[keyof typeof EntryInputDtoMeasureKey];
 
 export const EntryInputDtoMeasureKey = {
   portion: 'portion',
