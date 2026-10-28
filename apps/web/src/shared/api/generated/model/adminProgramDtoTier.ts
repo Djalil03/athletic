@@ -6,7 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type AdminProgramDtoTier = (typeof AdminProgramDtoTier)[keyof typeof AdminProgramDtoTier];
+export type AdminProgramDtoTier = typeof AdminProgramDtoTier[keyof typeof AdminProgramDtoTier];
+
 
 export const AdminProgramDtoTier = {
   author: 'author',

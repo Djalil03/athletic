@@ -10,7 +10,8 @@
  * A default meal: shown translated while name is null
  * @nullable
  */
-export type MealDtoKey = (typeof MealDtoKey)[keyof typeof MealDtoKey] | null;
+export type MealDtoKey = typeof MealDtoKey[keyof typeof MealDtoKey] | null;
+
 
 export const MealDtoKey = {
   breakfast: 'breakfast',

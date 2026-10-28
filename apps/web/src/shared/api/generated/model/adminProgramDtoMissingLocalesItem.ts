@@ -6,8 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type AdminProgramDtoMissingLocalesItem =
-  (typeof AdminProgramDtoMissingLocalesItem)[keyof typeof AdminProgramDtoMissingLocalesItem];
+export type AdminProgramDtoMissingLocalesItem = typeof AdminProgramDtoMissingLocalesItem[keyof typeof AdminProgramDtoMissingLocalesItem];
+
 
 export const AdminProgramDtoMissingLocalesItem = {
   ru: 'ru',

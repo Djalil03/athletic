@@ -9,8 +9,8 @@
 /**
  * @nullable
  */
-export type WorkoutHistoryItemDtoPhase =
-  (typeof WorkoutHistoryItemDtoPhase)[keyof typeof WorkoutHistoryItemDtoPhase] | null;
+export type WorkoutHistoryItemDtoPhase = typeof WorkoutHistoryItemDtoPhase[keyof typeof WorkoutHistoryItemDtoPhase] | null;
+
 
 export const WorkoutHistoryItemDtoPhase = {
   accumulation: 'accumulation',

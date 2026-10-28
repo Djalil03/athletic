@@ -6,8 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type InvalidDraftDtoMessage =
-  (typeof InvalidDraftDtoMessage)[keyof typeof InvalidDraftDtoMessage];
+export type InvalidDraftDtoMessage = typeof InvalidDraftDtoMessage[keyof typeof InvalidDraftDtoMessage];
+
 
 export const InvalidDraftDtoMessage = {
   invalid_exercise: 'invalid_exercise',

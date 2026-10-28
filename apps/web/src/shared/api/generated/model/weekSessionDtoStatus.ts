@@ -6,7 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type WeekSessionDtoStatus = (typeof WeekSessionDtoStatus)[keyof typeof WeekSessionDtoStatus];
+export type WeekSessionDtoStatus = typeof WeekSessionDtoStatus[keyof typeof WeekSessionDtoStatus];
+
 
 export const WeekSessionDtoStatus = {
   done: 'done',

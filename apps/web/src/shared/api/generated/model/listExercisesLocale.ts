@@ -6,7 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type ListExercisesLocale = (typeof ListExercisesLocale)[keyof typeof ListExercisesLocale];
+export type ListExercisesLocale = typeof ListExercisesLocale[keyof typeof ListExercisesLocale];
+
 
 export const ListExercisesLocale = {
   ru: 'ru',

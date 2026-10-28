@@ -6,8 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type UpdateMeDtoGymEquipmentItem =
-  (typeof UpdateMeDtoGymEquipmentItem)[keyof typeof UpdateMeDtoGymEquipmentItem];
+export type UpdateMeDtoGymEquipmentItem = typeof UpdateMeDtoGymEquipmentItem[keyof typeof UpdateMeDtoGymEquipmentItem];
+
 
 export const UpdateMeDtoGymEquipmentItem = {
   barbell: 'barbell',

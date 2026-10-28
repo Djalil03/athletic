@@ -23,9 +23,9 @@ export interface ProgramDetailDto {
   variants: string[];
   weeksPerBlock: number;
   /**
-   * null: endless (own programme)
-   * @nullable
-   */
+     * null: endless (own programme)
+     * @nullable
+     */
   blocks?: number | null;
   sessionsPerWeek: number;
   /** @nullable */
@@ -39,9 +39,9 @@ export interface ProgramDetailDto {
   /** In the catalogue for everyone; false = a draft only the admin sees */
   published: boolean;
   /**
-   * «Подходит, если…»
-   * @nullable
-   */
+     * «Подходит, если…»
+     * @nullable
+     */
   fitsIf?: string | null;
   /** How the 1RM changes, per variant */
   progression: ProgramDetailDtoProgression;

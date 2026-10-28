@@ -9,7 +9,8 @@
 /**
  * warmup: kept, but not in the 1RM, the progression, records or the tonnage
  */
-export type LoggedSetDtoKind = (typeof LoggedSetDtoKind)[keyof typeof LoggedSetDtoKind];
+export type LoggedSetDtoKind = typeof LoggedSetDtoKind[keyof typeof LoggedSetDtoKind];
+
 
 export const LoggedSetDtoKind = {
   working: 'working',

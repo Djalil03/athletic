@@ -6,8 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type ListAdminExercisesPriority =
-  (typeof ListAdminExercisesPriority)[keyof typeof ListAdminExercisesPriority];
+export type ListAdminExercisesPriority = typeof ListAdminExercisesPriority[keyof typeof ListAdminExercisesPriority];
+
 
 export const ListAdminExercisesPriority = {
   top100: 'top100',

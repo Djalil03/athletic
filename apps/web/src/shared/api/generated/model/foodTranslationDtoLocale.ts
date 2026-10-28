@@ -6,8 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type FoodTranslationDtoLocale =
-  (typeof FoodTranslationDtoLocale)[keyof typeof FoodTranslationDtoLocale];
+export type FoodTranslationDtoLocale = typeof FoodTranslationDtoLocale[keyof typeof FoodTranslationDtoLocale];
+
 
 export const FoodTranslationDtoLocale = {
   ru: 'ru',

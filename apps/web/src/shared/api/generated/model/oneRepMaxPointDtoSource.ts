@@ -6,8 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type OneRepMaxPointDtoSource =
-  (typeof OneRepMaxPointDtoSource)[keyof typeof OneRepMaxPointDtoSource];
+export type OneRepMaxPointDtoSource = typeof OneRepMaxPointDtoSource[keyof typeof OneRepMaxPointDtoSource];
+
 
 export const OneRepMaxPointDtoSource = {
   initial: 'initial',

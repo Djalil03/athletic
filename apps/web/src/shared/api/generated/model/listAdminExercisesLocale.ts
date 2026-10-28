@@ -6,8 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type ListAdminExercisesLocale =
-  (typeof ListAdminExercisesLocale)[keyof typeof ListAdminExercisesLocale];
+export type ListAdminExercisesLocale = typeof ListAdminExercisesLocale[keyof typeof ListAdminExercisesLocale];
+
 
 export const ListAdminExercisesLocale = {
   ru: 'ru',

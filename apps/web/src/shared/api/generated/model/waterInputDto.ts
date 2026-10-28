@@ -8,9 +8,9 @@
 
 export interface WaterInputDto {
   /**
-   * Glasses of 250 ml that day
-   * @minimum 0
-   * @maximum 20
-   */
+     * Glasses of 250 ml that day
+     * @minimum 0
+     * @maximum 20
+     */
   glasses: number;
 }

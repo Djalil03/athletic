@@ -5,7 +5,10 @@
  * Training periodisation, logs and nutrition. Clients are generated from this spec.
  * OpenAPI spec version: 0.1.0
  */
-import { useMutation, useQuery } from '@tanstack/react-query';
+import {
+  useMutation,
+  useQuery
+} from '@tanstack/react-query';
 import type {
   DataTag,
   DefinedInitialDataOptions,
@@ -18,7 +21,7 @@ import type {
   UseMutationOptions,
   UseMutationResult,
   UseQueryOptions,
-  UseQueryResult,
+  UseQueryResult
 } from '@tanstack/react-query';
 
 import type {
@@ -38,12 +41,15 @@ import type {
   ProgramInUseDto,
   ProgramInputDto,
   PublishProgramDto,
-  TranslationPatchDto,
+  TranslationPatchDto
 } from '../model';
 
 import { http } from '../../http';
 
+
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
+
+
 
 const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
   const result = { queryKey } as T & { queryKey: K };
@@ -60,156 +66,123 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result;
 };
 
-export const getListAdminExercisesUrl = (params?: ListAdminExercisesParams) => {
+export const getListAdminExercisesUrl = (params?: ListAdminExercisesParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
+
     if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value));
+      normalizedParams.append(key, value === null ? 'null' : String(value))
     }
   });
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0
-    ? `/api/admin/exercises?${stringifiedParams}`
-    : `/api/admin/exercises`;
-};
+  return stringifiedParams.length > 0 ? `/api/admin/exercises?${stringifiedParams}` : `/api/admin/exercises`
+}
 
-export const listAdminExercises = async (
-  params?: ListAdminExercisesParams,
-  options?: Parameters<typeof http>[1],
-): Promise<AdminExerciseDto[]> => {
-  return http<AdminExerciseDto[]>(getListAdminExercisesUrl(params), {
+export const listAdminExercises = async (params?: ListAdminExercisesParams, options?: Parameters<typeof http>[1]): Promise<AdminExerciseDto[]> => {
+
+  return http<AdminExerciseDto[]>(getListAdminExercisesUrl(params),
+  {
     ...options,
-    method: 'GET',
-  });
-};
+    method: 'GET'
 
-export const getListAdminExercisesQueryKey = (params?: ListAdminExercisesParams) => {
-  return [`/api/admin/exercises`, ...(params ? [params] : [])] as const;
-};
 
-export const getListAdminExercisesQueryOptions = <
-  TData = Awaited<ReturnType<typeof listAdminExercises>>,
-  TError = unknown,
->(
-  params?: ListAdminExercisesParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listAdminExercises>>, TError, TData>>;
-    request?: SecondParameter<typeof http>;
-  },
+  }
+);}
+
+
+
+
+
+export const getListAdminExercisesQueryKey = (params?: ListAdminExercisesParams,) => {
+    return [
+    `/api/admin/exercises`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListAdminExercisesQueryOptions = <TData = Awaited<ReturnType<typeof listAdminExercises>>, TError = unknown>(params?: ListAdminExercisesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAdminExercises>>, TError, TData>>, request?: SecondParameter<typeof http>}
 ) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getListAdminExercisesQueryKey(params);
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof listAdminExercises>>> = ({ signal }) =>
-    listAdminExercises(params, { signal, ...requestOptions });
+  const queryKey =  queryOptions?.queryKey ?? getListAdminExercisesQueryKey(params);
 
-  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
-    Awaited<ReturnType<typeof listAdminExercises>>,
-    TError,
-    TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
-};
 
-export type ListAdminExercisesQueryResult = NonNullable<
-  Awaited<ReturnType<typeof listAdminExercises>>
->;
-export type ListAdminExercisesQueryError = unknown;
 
-export function useListAdminExercises<
-  TData = Awaited<ReturnType<typeof listAdminExercises>>,
-  TError = unknown,
->(
-  params: undefined | ListAdminExercisesParams,
-  options: {
-    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof listAdminExercises>>, TError, TData>> &
-      Pick<
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listAdminExercises>>> = ({ signal }) => listAdminExercises(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listAdminExercises>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListAdminExercisesQueryResult = NonNullable<Awaited<ReturnType<typeof listAdminExercises>>>
+export type ListAdminExercisesQueryError = unknown
+
+
+export function useListAdminExercises<TData = Awaited<ReturnType<typeof listAdminExercises>>, TError = unknown>(
+ params: undefined |  ListAdminExercisesParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAdminExercises>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof listAdminExercises>>,
           TError,
           Awaited<ReturnType<typeof listAdminExercises>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof http>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-export function useListAdminExercises<
-  TData = Awaited<ReturnType<typeof listAdminExercises>>,
-  TError = unknown,
->(
-  params?: ListAdminExercisesParams,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof listAdminExercises>>, TError, TData>
-    > &
-      Pick<
+        > , 'initialData'
+      >, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListAdminExercises<TData = Awaited<ReturnType<typeof listAdminExercises>>, TError = unknown>(
+ params?: ListAdminExercisesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAdminExercises>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof listAdminExercises>>,
           TError,
           Awaited<ReturnType<typeof listAdminExercises>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof http>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-export function useListAdminExercises<
-  TData = Awaited<ReturnType<typeof listAdminExercises>>,
-  TError = unknown,
->(
-  params?: ListAdminExercisesParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listAdminExercises>>, TError, TData>>;
-    request?: SecondParameter<typeof http>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+        > , 'initialData'
+      >, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListAdminExercises<TData = Awaited<ReturnType<typeof listAdminExercises>>, TError = unknown>(
+ params?: ListAdminExercisesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAdminExercises>>, TError, TData>>, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 
-export function useListAdminExercises<
-  TData = Awaited<ReturnType<typeof listAdminExercises>>,
-  TError = unknown,
->(
-  params?: ListAdminExercisesParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listAdminExercises>>, TError, TData>>;
-    request?: SecondParameter<typeof http>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getListAdminExercisesQueryOptions(params, options);
+export function useListAdminExercises<TData = Awaited<ReturnType<typeof listAdminExercises>>, TError = unknown>(
+ params?: ListAdminExercisesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAdminExercises>>, TError, TData>>, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
+  const queryOptions = getListAdminExercisesQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
 
-export const getCreateExerciseUrl = () => {
-  return `/api/admin/exercises`;
-};
 
-export const createExercise = async (
-  createExerciseDto: CreateExerciseDto,
-  options?: Parameters<typeof http>[1],
-): Promise<AdminExerciseDto> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit['headers']>,
-  ): Record<string, string | readonly string[]> => {
+
+
+
+
+export const getCreateExerciseUrl = () => {
+
+
+
+
+  return `/api/admin/exercises`
+}
+
+export const createExercise = async (createExerciseDto: CreateExerciseDto, options?: Parameters<typeof http>[1]): Promise<AdminExerciseDto> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -218,172 +191,149 @@ export const createExercise = async (
     }
     return headers;
   };
-  return http<AdminExerciseDto>(getCreateExerciseUrl(), {
+return http<AdminExerciseDto>(getCreateExerciseUrl(),
+  {
     ...options,
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(createExerciseDto),
-  });
-};
+    body: JSON.stringify(createExerciseDto)
+  }
+);}
+
+
+
+
 
 export const getCreateExerciseMutationKey = () => ['createExercise'] as const;
 
-export const getCreateExerciseMutationOptions = <
-  TError = InvalidDraftDto,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof createExercise>>,
-    TError,
-    CreateExerciseMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof http>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof createExercise>>,
-  TError,
-  CreateExerciseMutationVariables,
-  TContext
-> => {
-  const mutationKey = getCreateExerciseMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+export const getCreateExerciseMutationOptions = <TError = InvalidDraftDto,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createExercise>>, TError,CreateExerciseMutationVariables, TContext>, request?: SecondParameter<typeof http>}
+): UseMutationOptions<Awaited<ReturnType<typeof createExercise>>, TError,CreateExerciseMutationVariables, TContext> => {
 
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof createExercise>>,
-    CreateExerciseMutationVariables
-  > = (props) => {
-    const { data } = props ?? {};
+const mutationKey = getCreateExerciseMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
 
-    return createExercise(data, requestOptions);
-  };
 
-  return { mutationFn, ...mutationOptions };
-};
 
-export type CreateExerciseMutationResult = NonNullable<Awaited<ReturnType<typeof createExercise>>>;
-export type CreateExerciseMutationBody = CreateExerciseDto;
-export type CreateExerciseMutationError = InvalidDraftDto;
-export type CreateExerciseMutationVariables = { data: CreateExerciseDto };
 
-export const useCreateExercise = <TError = InvalidDraftDto, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof createExercise>>,
-      TError,
-      CreateExerciseMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof http>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof createExercise>>,
-  TError,
-  CreateExerciseMutationVariables,
-  TContext
-> => {
-  return useMutation(getCreateExerciseMutationOptions(options), queryClient);
-};
-export const getPublishExerciseUrl = (id: string) => {
-  return `/api/admin/exercises/${id}/publish`;
-};
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createExercise>>, CreateExerciseMutationVariables> = (props) => {
+          const {data} = props ?? {};
 
-export const publishExercise = async (
-  id: string,
-  options?: Parameters<typeof http>[1],
-): Promise<AdminExerciseDto> => {
-  return http<AdminExerciseDto>(getPublishExerciseUrl(id), {
+          return  createExercise(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateExerciseMutationResult = NonNullable<Awaited<ReturnType<typeof createExercise>>>
+    export type CreateExerciseMutationBody = CreateExerciseDto
+    export type CreateExerciseMutationError = InvalidDraftDto
+    export type CreateExerciseMutationVariables = {data: CreateExerciseDto}
+
+    export const useCreateExercise = <TError = InvalidDraftDto,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createExercise>>, TError,CreateExerciseMutationVariables, TContext>, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createExercise>>,
+        TError,
+        CreateExerciseMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateExerciseMutationOptions(options), queryClient);
+    }
+    export const getPublishExerciseUrl = (id: string,) => {
+
+
+
+
+  return `/api/admin/exercises/${id}/publish`
+}
+
+export const publishExercise = async (id: string, options?: Parameters<typeof http>[1]): Promise<AdminExerciseDto> => {
+
+  return http<AdminExerciseDto>(getPublishExerciseUrl(id),
+  {
     ...options,
-    method: 'POST',
-  });
-};
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
 
 export const getPublishExerciseMutationKey = () => ['publishExercise'] as const;
 
-export const getPublishExerciseMutationOptions = <TError = unknown, TContext = unknown>(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof publishExercise>>,
-    TError,
-    PublishExerciseMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof http>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof publishExercise>>,
-  TError,
-  PublishExerciseMutationVariables,
-  TContext
-> => {
-  const mutationKey = getPublishExerciseMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+export const getPublishExerciseMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof publishExercise>>, TError,PublishExerciseMutationVariables, TContext>, request?: SecondParameter<typeof http>}
+): UseMutationOptions<Awaited<ReturnType<typeof publishExercise>>, TError,PublishExerciseMutationVariables, TContext> => {
 
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof publishExercise>>,
-    PublishExerciseMutationVariables
-  > = (props) => {
-    const { id } = props ?? {};
+const mutationKey = getPublishExerciseMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
 
-    return publishExercise(id, requestOptions);
-  };
 
-  return { mutationFn, ...mutationOptions };
-};
 
-export type PublishExerciseMutationResult = NonNullable<
-  Awaited<ReturnType<typeof publishExercise>>
->;
 
-export type PublishExerciseMutationError = unknown;
-export type PublishExerciseMutationVariables = { id: string };
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof publishExercise>>, PublishExerciseMutationVariables> = (props) => {
+          const {id} = props ?? {};
 
-export const usePublishExercise = <TError = unknown, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof publishExercise>>,
-      TError,
-      PublishExerciseMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof http>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof publishExercise>>,
-  TError,
-  PublishExerciseMutationVariables,
-  TContext
-> => {
-  return useMutation(getPublishExerciseMutationOptions(options), queryClient);
-};
-export const getUpdateExerciseTranslationUrl = (id: string, locale: string) => {
-  return `/api/admin/exercises/${id}/translations/${locale}`;
-};
+          return  publishExercise(id,requestOptions)
+        }
 
-export const updateExerciseTranslation = async (
-  id: string,
-  locale: string,
-  translationPatchDto: TranslationPatchDto,
-  options?: Parameters<typeof http>[1],
-): Promise<AdminExerciseDto> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit['headers']>,
-  ): Record<string, string | readonly string[]> => {
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PublishExerciseMutationResult = NonNullable<Awaited<ReturnType<typeof publishExercise>>>
+
+    export type PublishExerciseMutationError = unknown
+    export type PublishExerciseMutationVariables = {id: string}
+
+    export const usePublishExercise = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof publishExercise>>, TError,PublishExerciseMutationVariables, TContext>, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof publishExercise>>,
+        TError,
+        PublishExerciseMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPublishExerciseMutationOptions(options), queryClient);
+    }
+    export const getUpdateExerciseTranslationUrl = (id: string,
+    locale: string,) => {
+
+
+
+
+  return `/api/admin/exercises/${id}/translations/${locale}`
+}
+
+export const updateExerciseTranslation = async (id: string,
+    locale: string,
+    translationPatchDto: TranslationPatchDto, options?: Parameters<typeof http>[1]): Promise<AdminExerciseDto> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -392,102 +342,80 @@ export const updateExerciseTranslation = async (
     }
     return headers;
   };
-  return http<AdminExerciseDto>(getUpdateExerciseTranslationUrl(id, locale), {
+return http<AdminExerciseDto>(getUpdateExerciseTranslationUrl(id,locale),
+  {
     ...options,
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(translationPatchDto),
-  });
-};
+    body: JSON.stringify(translationPatchDto)
+  }
+);}
+
+
+
+
 
 export const getUpdateExerciseTranslationMutationKey = () => ['updateExerciseTranslation'] as const;
 
-export const getUpdateExerciseTranslationMutationOptions = <
-  TError = InvalidDraftDto,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof updateExerciseTranslation>>,
-    TError,
-    UpdateExerciseTranslationMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof http>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof updateExerciseTranslation>>,
-  TError,
-  UpdateExerciseTranslationMutationVariables,
-  TContext
-> => {
-  const mutationKey = getUpdateExerciseTranslationMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+export const getUpdateExerciseTranslationMutationOptions = <TError = InvalidDraftDto,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateExerciseTranslation>>, TError,UpdateExerciseTranslationMutationVariables, TContext>, request?: SecondParameter<typeof http>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateExerciseTranslation>>, TError,UpdateExerciseTranslationMutationVariables, TContext> => {
 
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof updateExerciseTranslation>>,
-    UpdateExerciseTranslationMutationVariables
-  > = (props) => {
-    const { id, locale, data } = props ?? {};
+const mutationKey = getUpdateExerciseTranslationMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
 
-    return updateExerciseTranslation(id, locale, data, requestOptions);
-  };
 
-  return { mutationFn, ...mutationOptions };
-};
 
-export type UpdateExerciseTranslationMutationResult = NonNullable<
-  Awaited<ReturnType<typeof updateExerciseTranslation>>
->;
-export type UpdateExerciseTranslationMutationBody = TranslationPatchDto;
-export type UpdateExerciseTranslationMutationError = InvalidDraftDto;
-export type UpdateExerciseTranslationMutationVariables = {
-  id: string;
-  locale: string;
-  data: TranslationPatchDto;
-};
 
-export const useUpdateExerciseTranslation = <TError = InvalidDraftDto, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof updateExerciseTranslation>>,
-      TError,
-      UpdateExerciseTranslationMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof http>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof updateExerciseTranslation>>,
-  TError,
-  UpdateExerciseTranslationMutationVariables,
-  TContext
-> => {
-  return useMutation(getUpdateExerciseTranslationMutationOptions(options), queryClient);
-};
-export const getReplaceExerciseUrl = (id: string) => {
-  return `/api/admin/exercises/${id}`;
-};
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateExerciseTranslation>>, UpdateExerciseTranslationMutationVariables> = (props) => {
+          const {id,locale,data} = props ?? {};
 
-export const replaceExercise = async (
-  id: string,
-  exerciseInputDto: ExerciseInputDto,
-  options?: Parameters<typeof http>[1],
-): Promise<AdminExerciseDto> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit['headers']>,
-  ): Record<string, string | readonly string[]> => {
+          return  updateExerciseTranslation(id,locale,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateExerciseTranslationMutationResult = NonNullable<Awaited<ReturnType<typeof updateExerciseTranslation>>>
+    export type UpdateExerciseTranslationMutationBody = TranslationPatchDto
+    export type UpdateExerciseTranslationMutationError = InvalidDraftDto
+    export type UpdateExerciseTranslationMutationVariables = {id: string;locale: string;data: TranslationPatchDto}
+
+    export const useUpdateExerciseTranslation = <TError = InvalidDraftDto,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateExerciseTranslation>>, TError,UpdateExerciseTranslationMutationVariables, TContext>, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateExerciseTranslation>>,
+        TError,
+        UpdateExerciseTranslationMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateExerciseTranslationMutationOptions(options), queryClient);
+    }
+    export const getReplaceExerciseUrl = (id: string,) => {
+
+
+
+
+  return `/api/admin/exercises/${id}`
+}
+
+export const replaceExercise = async (id: string,
+    exerciseInputDto: ExerciseInputDto, options?: Parameters<typeof http>[1]): Promise<AdminExerciseDto> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -496,282 +424,240 @@ export const replaceExercise = async (
     }
     return headers;
   };
-  return http<AdminExerciseDto>(getReplaceExerciseUrl(id), {
+return http<AdminExerciseDto>(getReplaceExerciseUrl(id),
+  {
     ...options,
     method: 'PUT',
     headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(exerciseInputDto),
-  });
-};
+    body: JSON.stringify(exerciseInputDto)
+  }
+);}
+
+
+
+
 
 export const getReplaceExerciseMutationKey = () => ['replaceExercise'] as const;
 
-export const getReplaceExerciseMutationOptions = <
-  TError = InvalidDraftDto,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof replaceExercise>>,
-    TError,
-    ReplaceExerciseMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof http>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof replaceExercise>>,
-  TError,
-  ReplaceExerciseMutationVariables,
-  TContext
-> => {
-  const mutationKey = getReplaceExerciseMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+export const getReplaceExerciseMutationOptions = <TError = InvalidDraftDto,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof replaceExercise>>, TError,ReplaceExerciseMutationVariables, TContext>, request?: SecondParameter<typeof http>}
+): UseMutationOptions<Awaited<ReturnType<typeof replaceExercise>>, TError,ReplaceExerciseMutationVariables, TContext> => {
 
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof replaceExercise>>,
-    ReplaceExerciseMutationVariables
-  > = (props) => {
-    const { id, data } = props ?? {};
+const mutationKey = getReplaceExerciseMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
 
-    return replaceExercise(id, data, requestOptions);
-  };
 
-  return { mutationFn, ...mutationOptions };
-};
 
-export type ReplaceExerciseMutationResult = NonNullable<
-  Awaited<ReturnType<typeof replaceExercise>>
->;
-export type ReplaceExerciseMutationBody = ExerciseInputDto;
-export type ReplaceExerciseMutationError = InvalidDraftDto;
-export type ReplaceExerciseMutationVariables = { id: string; data: ExerciseInputDto };
 
-export const useReplaceExercise = <TError = InvalidDraftDto, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof replaceExercise>>,
-      TError,
-      ReplaceExerciseMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof http>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof replaceExercise>>,
-  TError,
-  ReplaceExerciseMutationVariables,
-  TContext
-> => {
-  return useMutation(getReplaceExerciseMutationOptions(options), queryClient);
-};
-export const getDeleteExerciseUrl = (id: string) => {
-  return `/api/admin/exercises/${id}`;
-};
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof replaceExercise>>, ReplaceExerciseMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
 
-export const deleteExercise = async (
-  id: string,
-  options?: Parameters<typeof http>[1],
-): Promise<void> => {
-  return http<void>(getDeleteExerciseUrl(id), {
+          return  replaceExercise(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ReplaceExerciseMutationResult = NonNullable<Awaited<ReturnType<typeof replaceExercise>>>
+    export type ReplaceExerciseMutationBody = ExerciseInputDto
+    export type ReplaceExerciseMutationError = InvalidDraftDto
+    export type ReplaceExerciseMutationVariables = {id: string;data: ExerciseInputDto}
+
+    export const useReplaceExercise = <TError = InvalidDraftDto,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof replaceExercise>>, TError,ReplaceExerciseMutationVariables, TContext>, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof replaceExercise>>,
+        TError,
+        ReplaceExerciseMutationVariables,
+        TContext
+      > => {
+      return useMutation(getReplaceExerciseMutationOptions(options), queryClient);
+    }
+    export const getDeleteExerciseUrl = (id: string,) => {
+
+
+
+
+  return `/api/admin/exercises/${id}`
+}
+
+export const deleteExercise = async (id: string, options?: Parameters<typeof http>[1]): Promise<void> => {
+
+  return http<void>(getDeleteExerciseUrl(id),
+  {
     ...options,
-    method: 'DELETE',
-  });
-};
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
 
 export const getDeleteExerciseMutationKey = () => ['deleteExercise'] as const;
 
-export const getDeleteExerciseMutationOptions = <
-  TError = ExerciseInUseDto,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof deleteExercise>>,
-    TError,
-    DeleteExerciseMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof http>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof deleteExercise>>,
-  TError,
-  DeleteExerciseMutationVariables,
-  TContext
-> => {
-  const mutationKey = getDeleteExerciseMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+export const getDeleteExerciseMutationOptions = <TError = ExerciseInUseDto,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteExercise>>, TError,DeleteExerciseMutationVariables, TContext>, request?: SecondParameter<typeof http>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteExercise>>, TError,DeleteExerciseMutationVariables, TContext> => {
 
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof deleteExercise>>,
-    DeleteExerciseMutationVariables
-  > = (props) => {
-    const { id } = props ?? {};
+const mutationKey = getDeleteExerciseMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
 
-    return deleteExercise(id, requestOptions);
-  };
 
-  return { mutationFn, ...mutationOptions };
-};
 
-export type DeleteExerciseMutationResult = NonNullable<Awaited<ReturnType<typeof deleteExercise>>>;
 
-export type DeleteExerciseMutationError = ExerciseInUseDto;
-export type DeleteExerciseMutationVariables = { id: string };
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteExercise>>, DeleteExerciseMutationVariables> = (props) => {
+          const {id} = props ?? {};
 
-export const useDeleteExercise = <TError = ExerciseInUseDto, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof deleteExercise>>,
-      TError,
-      DeleteExerciseMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof http>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof deleteExercise>>,
-  TError,
-  DeleteExerciseMutationVariables,
-  TContext
-> => {
-  return useMutation(getDeleteExerciseMutationOptions(options), queryClient);
-};
-export const getListAdminProgramsUrl = () => {
-  return `/api/admin/programs`;
-};
+          return  deleteExercise(id,requestOptions)
+        }
 
-export const listAdminPrograms = async (
-  options?: Parameters<typeof http>[1],
-): Promise<AdminProgramDto[]> => {
-  return http<AdminProgramDto[]>(getListAdminProgramsUrl(), {
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteExerciseMutationResult = NonNullable<Awaited<ReturnType<typeof deleteExercise>>>
+
+    export type DeleteExerciseMutationError = ExerciseInUseDto
+    export type DeleteExerciseMutationVariables = {id: string}
+
+    export const useDeleteExercise = <TError = ExerciseInUseDto,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteExercise>>, TError,DeleteExerciseMutationVariables, TContext>, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deleteExercise>>,
+        TError,
+        DeleteExerciseMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteExerciseMutationOptions(options), queryClient);
+    }
+    export const getListAdminProgramsUrl = () => {
+
+
+
+
+  return `/api/admin/programs`
+}
+
+export const listAdminPrograms = async ( options?: Parameters<typeof http>[1]): Promise<AdminProgramDto[]> => {
+
+  return http<AdminProgramDto[]>(getListAdminProgramsUrl(),
+  {
     ...options,
-    method: 'GET',
-  });
-};
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
 
 export const getListAdminProgramsQueryKey = () => {
-  return [`/api/admin/programs`] as const;
-};
+    return [
+    `/api/admin/programs`
+    ] as const;
+    }
 
-export const getListAdminProgramsQueryOptions = <
-  TData = Awaited<ReturnType<typeof listAdminPrograms>>,
-  TError = unknown,
->(options?: {
-  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listAdminPrograms>>, TError, TData>>;
-  request?: SecondParameter<typeof http>;
-}) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getListAdminProgramsQueryKey();
+export const getListAdminProgramsQueryOptions = <TData = Awaited<ReturnType<typeof listAdminPrograms>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAdminPrograms>>, TError, TData>>, request?: SecondParameter<typeof http>}
+) => {
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof listAdminPrograms>>> = ({ signal }) =>
-    listAdminPrograms({ signal, ...requestOptions });
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
-    Awaited<ReturnType<typeof listAdminPrograms>>,
-    TError,
-    TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
-};
+  const queryKey =  queryOptions?.queryKey ?? getListAdminProgramsQueryKey();
 
-export type ListAdminProgramsQueryResult = NonNullable<
-  Awaited<ReturnType<typeof listAdminPrograms>>
->;
-export type ListAdminProgramsQueryError = unknown;
 
-export function useListAdminPrograms<
-  TData = Awaited<ReturnType<typeof listAdminPrograms>>,
-  TError = unknown,
->(
-  options: {
-    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof listAdminPrograms>>, TError, TData>> &
-      Pick<
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listAdminPrograms>>> = ({ signal }) => listAdminPrograms({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listAdminPrograms>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListAdminProgramsQueryResult = NonNullable<Awaited<ReturnType<typeof listAdminPrograms>>>
+export type ListAdminProgramsQueryError = unknown
+
+
+export function useListAdminPrograms<TData = Awaited<ReturnType<typeof listAdminPrograms>>, TError = unknown>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAdminPrograms>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof listAdminPrograms>>,
           TError,
           Awaited<ReturnType<typeof listAdminPrograms>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof http>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-export function useListAdminPrograms<
-  TData = Awaited<ReturnType<typeof listAdminPrograms>>,
-  TError = unknown,
->(
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listAdminPrograms>>, TError, TData>> &
-      Pick<
+        > , 'initialData'
+      >, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListAdminPrograms<TData = Awaited<ReturnType<typeof listAdminPrograms>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAdminPrograms>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof listAdminPrograms>>,
           TError,
           Awaited<ReturnType<typeof listAdminPrograms>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof http>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-export function useListAdminPrograms<
-  TData = Awaited<ReturnType<typeof listAdminPrograms>>,
-  TError = unknown,
->(
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listAdminPrograms>>, TError, TData>>;
-    request?: SecondParameter<typeof http>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+        > , 'initialData'
+      >, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListAdminPrograms<TData = Awaited<ReturnType<typeof listAdminPrograms>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAdminPrograms>>, TError, TData>>, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 
-export function useListAdminPrograms<
-  TData = Awaited<ReturnType<typeof listAdminPrograms>>,
-  TError = unknown,
->(
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listAdminPrograms>>, TError, TData>>;
-    request?: SecondParameter<typeof http>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getListAdminProgramsQueryOptions(options);
+export function useListAdminPrograms<TData = Awaited<ReturnType<typeof listAdminPrograms>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAdminPrograms>>, TError, TData>>, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
+  const queryOptions = getListAdminProgramsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
 
-export const getCreateProgramUrl = () => {
-  return `/api/admin/programs`;
-};
 
-export const createProgram = async (
-  programInputDto: ProgramInputDto,
-  options?: Parameters<typeof http>[1],
-): Promise<AdminProgramDto> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit['headers']>,
-  ): Record<string, string | readonly string[]> => {
+
+
+
+
+export const getCreateProgramUrl = () => {
+
+
+
+
+  return `/api/admin/programs`
+}
+
+export const createProgram = async (programInputDto: ProgramInputDto, options?: Parameters<typeof http>[1]): Promise<AdminProgramDto> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -780,214 +666,174 @@ export const createProgram = async (
     }
     return headers;
   };
-  return http<AdminProgramDto>(getCreateProgramUrl(), {
+return http<AdminProgramDto>(getCreateProgramUrl(),
+  {
     ...options,
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(programInputDto),
-  });
-};
+    body: JSON.stringify(programInputDto)
+  }
+);}
+
+
+
+
 
 export const getCreateProgramMutationKey = () => ['createProgram'] as const;
 
-export const getCreateProgramMutationOptions = <
-  TError = InvalidDraftDto,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof createProgram>>,
-    TError,
-    CreateProgramMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof http>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof createProgram>>,
-  TError,
-  CreateProgramMutationVariables,
-  TContext
-> => {
-  const mutationKey = getCreateProgramMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+export const getCreateProgramMutationOptions = <TError = InvalidDraftDto,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createProgram>>, TError,CreateProgramMutationVariables, TContext>, request?: SecondParameter<typeof http>}
+): UseMutationOptions<Awaited<ReturnType<typeof createProgram>>, TError,CreateProgramMutationVariables, TContext> => {
 
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof createProgram>>,
-    CreateProgramMutationVariables
-  > = (props) => {
-    const { data } = props ?? {};
+const mutationKey = getCreateProgramMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
 
-    return createProgram(data, requestOptions);
-  };
 
-  return { mutationFn, ...mutationOptions };
-};
 
-export type CreateProgramMutationResult = NonNullable<Awaited<ReturnType<typeof createProgram>>>;
-export type CreateProgramMutationBody = ProgramInputDto;
-export type CreateProgramMutationError = InvalidDraftDto;
-export type CreateProgramMutationVariables = { data: ProgramInputDto };
 
-export const useCreateProgram = <TError = InvalidDraftDto, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof createProgram>>,
-      TError,
-      CreateProgramMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof http>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof createProgram>>,
-  TError,
-  CreateProgramMutationVariables,
-  TContext
-> => {
-  return useMutation(getCreateProgramMutationOptions(options), queryClient);
-};
-export const getGetAdminProgramUrl = (id: string) => {
-  return `/api/admin/programs/${id}`;
-};
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createProgram>>, CreateProgramMutationVariables> = (props) => {
+          const {data} = props ?? {};
 
-export const getAdminProgram = async (
-  id: string,
-  options?: Parameters<typeof http>[1],
-): Promise<AdminProgramDto> => {
-  return http<AdminProgramDto>(getGetAdminProgramUrl(id), {
+          return  createProgram(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateProgramMutationResult = NonNullable<Awaited<ReturnType<typeof createProgram>>>
+    export type CreateProgramMutationBody = ProgramInputDto
+    export type CreateProgramMutationError = InvalidDraftDto
+    export type CreateProgramMutationVariables = {data: ProgramInputDto}
+
+    export const useCreateProgram = <TError = InvalidDraftDto,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createProgram>>, TError,CreateProgramMutationVariables, TContext>, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createProgram>>,
+        TError,
+        CreateProgramMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateProgramMutationOptions(options), queryClient);
+    }
+    export const getGetAdminProgramUrl = (id: string,) => {
+
+
+
+
+  return `/api/admin/programs/${id}`
+}
+
+export const getAdminProgram = async (id: string, options?: Parameters<typeof http>[1]): Promise<AdminProgramDto> => {
+
+  return http<AdminProgramDto>(getGetAdminProgramUrl(id),
+  {
     ...options,
-    method: 'GET',
-  });
-};
+    method: 'GET'
 
-export const getGetAdminProgramQueryKey = (id: string) => {
-  return [`/api/admin/programs/${id}`] as const;
-};
 
-export const getGetAdminProgramQueryOptions = <
-  TData = Awaited<ReturnType<typeof getAdminProgram>>,
-  TError = unknown,
->(
-  id: string,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminProgram>>, TError, TData>>;
-    request?: SecondParameter<typeof http>;
-  },
+  }
+);}
+
+
+
+
+
+export const getGetAdminProgramQueryKey = (id: string,) => {
+    return [
+    `/api/admin/programs/${id}`
+    ] as const;
+    }
+
+
+export const getGetAdminProgramQueryOptions = <TData = Awaited<ReturnType<typeof getAdminProgram>>, TError = unknown>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminProgram>>, TError, TData>>, request?: SecondParameter<typeof http>}
 ) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getGetAdminProgramQueryKey(id);
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdminProgram>>> = ({ signal }) =>
-    getAdminProgram(id, { signal, ...requestOptions });
+  const queryKey =  queryOptions?.queryKey ?? getGetAdminProgramQueryKey(id);
 
-  return {
-    queryKey,
-    queryFn,
-    enabled: id !== null && id !== undefined,
-    ...queryOptions,
-  } as UseQueryOptions<Awaited<ReturnType<typeof getAdminProgram>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
-};
 
-export type GetAdminProgramQueryResult = NonNullable<Awaited<ReturnType<typeof getAdminProgram>>>;
-export type GetAdminProgramQueryError = unknown;
 
-export function useGetAdminProgram<
-  TData = Awaited<ReturnType<typeof getAdminProgram>>,
-  TError = unknown,
->(
-  id: string,
-  options: {
-    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminProgram>>, TError, TData>> &
-      Pick<
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdminProgram>>> = ({ signal }) => getAdminProgram(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdminProgram>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetAdminProgramQueryResult = NonNullable<Awaited<ReturnType<typeof getAdminProgram>>>
+export type GetAdminProgramQueryError = unknown
+
+
+export function useGetAdminProgram<TData = Awaited<ReturnType<typeof getAdminProgram>>, TError = unknown>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminProgram>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getAdminProgram>>,
           TError,
           Awaited<ReturnType<typeof getAdminProgram>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof http>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-export function useGetAdminProgram<
-  TData = Awaited<ReturnType<typeof getAdminProgram>>,
-  TError = unknown,
->(
-  id: string,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminProgram>>, TError, TData>> &
-      Pick<
+        > , 'initialData'
+      >, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetAdminProgram<TData = Awaited<ReturnType<typeof getAdminProgram>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminProgram>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getAdminProgram>>,
           TError,
           Awaited<ReturnType<typeof getAdminProgram>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof http>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-export function useGetAdminProgram<
-  TData = Awaited<ReturnType<typeof getAdminProgram>>,
-  TError = unknown,
->(
-  id: string,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminProgram>>, TError, TData>>;
-    request?: SecondParameter<typeof http>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+        > , 'initialData'
+      >, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetAdminProgram<TData = Awaited<ReturnType<typeof getAdminProgram>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminProgram>>, TError, TData>>, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 
-export function useGetAdminProgram<
-  TData = Awaited<ReturnType<typeof getAdminProgram>>,
-  TError = unknown,
->(
-  id: string,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminProgram>>, TError, TData>>;
-    request?: SecondParameter<typeof http>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getGetAdminProgramQueryOptions(id, options);
+export function useGetAdminProgram<TData = Awaited<ReturnType<typeof getAdminProgram>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminProgram>>, TError, TData>>, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
+  const queryOptions = getGetAdminProgramQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
 
-export const getReplaceProgramUrl = (id: string) => {
-  return `/api/admin/programs/${id}`;
-};
 
-export const replaceProgram = async (
-  id: string,
-  programInputDto: ProgramInputDto,
-  options?: Parameters<typeof http>[1],
-): Promise<AdminProgramDto> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit['headers']>,
-  ): Record<string, string | readonly string[]> => {
+
+
+
+
+export const getReplaceProgramUrl = (id: string,) => {
+
+
+
+
+  return `/api/admin/programs/${id}`
+}
+
+export const replaceProgram = async (id: string,
+    programInputDto: ProgramInputDto, options?: Parameters<typeof http>[1]): Promise<AdminProgramDto> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -996,172 +842,147 @@ export const replaceProgram = async (
     }
     return headers;
   };
-  return http<AdminProgramDto>(getReplaceProgramUrl(id), {
+return http<AdminProgramDto>(getReplaceProgramUrl(id),
+  {
     ...options,
     method: 'PUT',
     headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(programInputDto),
-  });
-};
+    body: JSON.stringify(programInputDto)
+  }
+);}
+
+
+
+
 
 export const getReplaceProgramMutationKey = () => ['replaceProgram'] as const;
 
-export const getReplaceProgramMutationOptions = <
-  TError = InvalidDraftDto,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof replaceProgram>>,
-    TError,
-    ReplaceProgramMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof http>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof replaceProgram>>,
-  TError,
-  ReplaceProgramMutationVariables,
-  TContext
-> => {
-  const mutationKey = getReplaceProgramMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+export const getReplaceProgramMutationOptions = <TError = InvalidDraftDto,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof replaceProgram>>, TError,ReplaceProgramMutationVariables, TContext>, request?: SecondParameter<typeof http>}
+): UseMutationOptions<Awaited<ReturnType<typeof replaceProgram>>, TError,ReplaceProgramMutationVariables, TContext> => {
 
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof replaceProgram>>,
-    ReplaceProgramMutationVariables
-  > = (props) => {
-    const { id, data } = props ?? {};
+const mutationKey = getReplaceProgramMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
 
-    return replaceProgram(id, data, requestOptions);
-  };
 
-  return { mutationFn, ...mutationOptions };
-};
 
-export type ReplaceProgramMutationResult = NonNullable<Awaited<ReturnType<typeof replaceProgram>>>;
-export type ReplaceProgramMutationBody = ProgramInputDto;
-export type ReplaceProgramMutationError = InvalidDraftDto;
-export type ReplaceProgramMutationVariables = { id: string; data: ProgramInputDto };
 
-export const useReplaceProgram = <TError = InvalidDraftDto, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof replaceProgram>>,
-      TError,
-      ReplaceProgramMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof http>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof replaceProgram>>,
-  TError,
-  ReplaceProgramMutationVariables,
-  TContext
-> => {
-  return useMutation(getReplaceProgramMutationOptions(options), queryClient);
-};
-export const getDeleteProgramUrl = (id: string) => {
-  return `/api/admin/programs/${id}`;
-};
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof replaceProgram>>, ReplaceProgramMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
 
-export const deleteProgram = async (
-  id: string,
-  options?: Parameters<typeof http>[1],
-): Promise<void> => {
-  return http<void>(getDeleteProgramUrl(id), {
+          return  replaceProgram(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ReplaceProgramMutationResult = NonNullable<Awaited<ReturnType<typeof replaceProgram>>>
+    export type ReplaceProgramMutationBody = ProgramInputDto
+    export type ReplaceProgramMutationError = InvalidDraftDto
+    export type ReplaceProgramMutationVariables = {id: string;data: ProgramInputDto}
+
+    export const useReplaceProgram = <TError = InvalidDraftDto,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof replaceProgram>>, TError,ReplaceProgramMutationVariables, TContext>, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof replaceProgram>>,
+        TError,
+        ReplaceProgramMutationVariables,
+        TContext
+      > => {
+      return useMutation(getReplaceProgramMutationOptions(options), queryClient);
+    }
+    export const getDeleteProgramUrl = (id: string,) => {
+
+
+
+
+  return `/api/admin/programs/${id}`
+}
+
+export const deleteProgram = async (id: string, options?: Parameters<typeof http>[1]): Promise<void> => {
+
+  return http<void>(getDeleteProgramUrl(id),
+  {
     ...options,
-    method: 'DELETE',
-  });
-};
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
 
 export const getDeleteProgramMutationKey = () => ['deleteProgram'] as const;
 
-export const getDeleteProgramMutationOptions = <
-  TError = ProgramInUseDto,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof deleteProgram>>,
-    TError,
-    DeleteProgramMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof http>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof deleteProgram>>,
-  TError,
-  DeleteProgramMutationVariables,
-  TContext
-> => {
-  const mutationKey = getDeleteProgramMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+export const getDeleteProgramMutationOptions = <TError = ProgramInUseDto,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteProgram>>, TError,DeleteProgramMutationVariables, TContext>, request?: SecondParameter<typeof http>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteProgram>>, TError,DeleteProgramMutationVariables, TContext> => {
 
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof deleteProgram>>,
-    DeleteProgramMutationVariables
-  > = (props) => {
-    const { id } = props ?? {};
+const mutationKey = getDeleteProgramMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
 
-    return deleteProgram(id, requestOptions);
-  };
 
-  return { mutationFn, ...mutationOptions };
-};
 
-export type DeleteProgramMutationResult = NonNullable<Awaited<ReturnType<typeof deleteProgram>>>;
 
-export type DeleteProgramMutationError = ProgramInUseDto;
-export type DeleteProgramMutationVariables = { id: string };
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteProgram>>, DeleteProgramMutationVariables> = (props) => {
+          const {id} = props ?? {};
 
-export const useDeleteProgram = <TError = ProgramInUseDto, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof deleteProgram>>,
-      TError,
-      DeleteProgramMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof http>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof deleteProgram>>,
-  TError,
-  DeleteProgramMutationVariables,
-  TContext
-> => {
-  return useMutation(getDeleteProgramMutationOptions(options), queryClient);
-};
-export const getSetProgramPublishedUrl = (id: string) => {
-  return `/api/admin/programs/${id}/published`;
-};
+          return  deleteProgram(id,requestOptions)
+        }
 
-export const setProgramPublished = async (
-  id: string,
-  publishProgramDto: PublishProgramDto,
-  options?: Parameters<typeof http>[1],
-): Promise<AdminProgramDto> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit['headers']>,
-  ): Record<string, string | readonly string[]> => {
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteProgramMutationResult = NonNullable<Awaited<ReturnType<typeof deleteProgram>>>
+
+    export type DeleteProgramMutationError = ProgramInUseDto
+    export type DeleteProgramMutationVariables = {id: string}
+
+    export const useDeleteProgram = <TError = ProgramInUseDto,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteProgram>>, TError,DeleteProgramMutationVariables, TContext>, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deleteProgram>>,
+        TError,
+        DeleteProgramMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteProgramMutationOptions(options), queryClient);
+    }
+    export const getSetProgramPublishedUrl = (id: string,) => {
+
+
+
+
+  return `/api/admin/programs/${id}/published`
+}
+
+export const setProgramPublished = async (id: string,
+    publishProgramDto: PublishProgramDto, options?: Parameters<typeof http>[1]): Promise<AdminProgramDto> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -1170,224 +991,180 @@ export const setProgramPublished = async (
     }
     return headers;
   };
-  return http<AdminProgramDto>(getSetProgramPublishedUrl(id), {
+return http<AdminProgramDto>(getSetProgramPublishedUrl(id),
+  {
     ...options,
     method: 'PUT',
     headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(publishProgramDto),
-  });
-};
+    body: JSON.stringify(publishProgramDto)
+  }
+);}
+
+
+
+
 
 export const getSetProgramPublishedMutationKey = () => ['setProgramPublished'] as const;
 
-export const getSetProgramPublishedMutationOptions = <
-  TError = InvalidDraftDto,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof setProgramPublished>>,
-    TError,
-    SetProgramPublishedMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof http>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof setProgramPublished>>,
-  TError,
-  SetProgramPublishedMutationVariables,
-  TContext
-> => {
-  const mutationKey = getSetProgramPublishedMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+export const getSetProgramPublishedMutationOptions = <TError = InvalidDraftDto,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setProgramPublished>>, TError,SetProgramPublishedMutationVariables, TContext>, request?: SecondParameter<typeof http>}
+): UseMutationOptions<Awaited<ReturnType<typeof setProgramPublished>>, TError,SetProgramPublishedMutationVariables, TContext> => {
 
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof setProgramPublished>>,
-    SetProgramPublishedMutationVariables
-  > = (props) => {
-    const { id, data } = props ?? {};
+const mutationKey = getSetProgramPublishedMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
 
-    return setProgramPublished(id, data, requestOptions);
-  };
 
-  return { mutationFn, ...mutationOptions };
-};
 
-export type SetProgramPublishedMutationResult = NonNullable<
-  Awaited<ReturnType<typeof setProgramPublished>>
->;
-export type SetProgramPublishedMutationBody = PublishProgramDto;
-export type SetProgramPublishedMutationError = InvalidDraftDto;
-export type SetProgramPublishedMutationVariables = { id: string; data: PublishProgramDto };
 
-export const useSetProgramPublished = <TError = InvalidDraftDto, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof setProgramPublished>>,
-      TError,
-      SetProgramPublishedMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof http>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof setProgramPublished>>,
-  TError,
-  SetProgramPublishedMutationVariables,
-  TContext
-> => {
-  return useMutation(getSetProgramPublishedMutationOptions(options), queryClient);
-};
-export const getListAdminFoodsUrl = (params?: ListAdminFoodsParams) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof setProgramPublished>>, SetProgramPublishedMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  setProgramPublished(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SetProgramPublishedMutationResult = NonNullable<Awaited<ReturnType<typeof setProgramPublished>>>
+    export type SetProgramPublishedMutationBody = PublishProgramDto
+    export type SetProgramPublishedMutationError = InvalidDraftDto
+    export type SetProgramPublishedMutationVariables = {id: string;data: PublishProgramDto}
+
+    export const useSetProgramPublished = <TError = InvalidDraftDto,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setProgramPublished>>, TError,SetProgramPublishedMutationVariables, TContext>, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof setProgramPublished>>,
+        TError,
+        SetProgramPublishedMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSetProgramPublishedMutationOptions(options), queryClient);
+    }
+    export const getListAdminFoodsUrl = (params?: ListAdminFoodsParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
+
     if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value));
+      normalizedParams.append(key, value === null ? 'null' : String(value))
     }
   });
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0
-    ? `/api/admin/foods?${stringifiedParams}`
-    : `/api/admin/foods`;
-};
+  return stringifiedParams.length > 0 ? `/api/admin/foods?${stringifiedParams}` : `/api/admin/foods`
+}
 
-export const listAdminFoods = async (
-  params?: ListAdminFoodsParams,
-  options?: Parameters<typeof http>[1],
-): Promise<AdminFoodPageDto> => {
-  return http<AdminFoodPageDto>(getListAdminFoodsUrl(params), {
+export const listAdminFoods = async (params?: ListAdminFoodsParams, options?: Parameters<typeof http>[1]): Promise<AdminFoodPageDto> => {
+
+  return http<AdminFoodPageDto>(getListAdminFoodsUrl(params),
+  {
     ...options,
-    method: 'GET',
-  });
-};
+    method: 'GET'
 
-export const getListAdminFoodsQueryKey = (params?: ListAdminFoodsParams) => {
-  return [`/api/admin/foods`, ...(params ? [params] : [])] as const;
-};
 
-export const getListAdminFoodsQueryOptions = <
-  TData = Awaited<ReturnType<typeof listAdminFoods>>,
-  TError = unknown,
->(
-  params?: ListAdminFoodsParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listAdminFoods>>, TError, TData>>;
-    request?: SecondParameter<typeof http>;
-  },
+  }
+);}
+
+
+
+
+
+export const getListAdminFoodsQueryKey = (params?: ListAdminFoodsParams,) => {
+    return [
+    `/api/admin/foods`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListAdminFoodsQueryOptions = <TData = Awaited<ReturnType<typeof listAdminFoods>>, TError = unknown>(params?: ListAdminFoodsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAdminFoods>>, TError, TData>>, request?: SecondParameter<typeof http>}
 ) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getListAdminFoodsQueryKey(params);
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof listAdminFoods>>> = ({ signal }) =>
-    listAdminFoods(params, { signal, ...requestOptions });
+  const queryKey =  queryOptions?.queryKey ?? getListAdminFoodsQueryKey(params);
 
-  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
-    Awaited<ReturnType<typeof listAdminFoods>>,
-    TError,
-    TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
-};
 
-export type ListAdminFoodsQueryResult = NonNullable<Awaited<ReturnType<typeof listAdminFoods>>>;
-export type ListAdminFoodsQueryError = unknown;
 
-export function useListAdminFoods<
-  TData = Awaited<ReturnType<typeof listAdminFoods>>,
-  TError = unknown,
->(
-  params: undefined | ListAdminFoodsParams,
-  options: {
-    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof listAdminFoods>>, TError, TData>> &
-      Pick<
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listAdminFoods>>> = ({ signal }) => listAdminFoods(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listAdminFoods>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListAdminFoodsQueryResult = NonNullable<Awaited<ReturnType<typeof listAdminFoods>>>
+export type ListAdminFoodsQueryError = unknown
+
+
+export function useListAdminFoods<TData = Awaited<ReturnType<typeof listAdminFoods>>, TError = unknown>(
+ params: undefined |  ListAdminFoodsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAdminFoods>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof listAdminFoods>>,
           TError,
           Awaited<ReturnType<typeof listAdminFoods>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof http>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-export function useListAdminFoods<
-  TData = Awaited<ReturnType<typeof listAdminFoods>>,
-  TError = unknown,
->(
-  params?: ListAdminFoodsParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listAdminFoods>>, TError, TData>> &
-      Pick<
+        > , 'initialData'
+      >, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListAdminFoods<TData = Awaited<ReturnType<typeof listAdminFoods>>, TError = unknown>(
+ params?: ListAdminFoodsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAdminFoods>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof listAdminFoods>>,
           TError,
           Awaited<ReturnType<typeof listAdminFoods>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof http>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-export function useListAdminFoods<
-  TData = Awaited<ReturnType<typeof listAdminFoods>>,
-  TError = unknown,
->(
-  params?: ListAdminFoodsParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listAdminFoods>>, TError, TData>>;
-    request?: SecondParameter<typeof http>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+        > , 'initialData'
+      >, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListAdminFoods<TData = Awaited<ReturnType<typeof listAdminFoods>>, TError = unknown>(
+ params?: ListAdminFoodsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAdminFoods>>, TError, TData>>, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 
-export function useListAdminFoods<
-  TData = Awaited<ReturnType<typeof listAdminFoods>>,
-  TError = unknown,
->(
-  params?: ListAdminFoodsParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listAdminFoods>>, TError, TData>>;
-    request?: SecondParameter<typeof http>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getListAdminFoodsQueryOptions(params, options);
+export function useListAdminFoods<TData = Awaited<ReturnType<typeof listAdminFoods>>, TError = unknown>(
+ params?: ListAdminFoodsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAdminFoods>>, TError, TData>>, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
+  const queryOptions = getListAdminFoodsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
 
-export const getCreateAdminFoodUrl = () => {
-  return `/api/admin/foods`;
-};
 
-export const createAdminFood = async (
-  adminFoodInputDto: AdminFoodInputDto,
-  options?: Parameters<typeof http>[1],
-): Promise<AdminFoodDto> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit['headers']>,
-  ): Record<string, string | readonly string[]> => {
+
+
+
+
+export const getCreateAdminFoodUrl = () => {
+
+
+
+
+  return `/api/admin/foods`
+}
+
+export const createAdminFood = async (adminFoodInputDto: AdminFoodInputDto, options?: Parameters<typeof http>[1]): Promise<AdminFoodDto> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -1396,201 +1173,174 @@ export const createAdminFood = async (
     }
     return headers;
   };
-  return http<AdminFoodDto>(getCreateAdminFoodUrl(), {
+return http<AdminFoodDto>(getCreateAdminFoodUrl(),
+  {
     ...options,
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(adminFoodInputDto),
-  });
-};
+    body: JSON.stringify(adminFoodInputDto)
+  }
+);}
+
+
+
+
 
 export const getCreateAdminFoodMutationKey = () => ['createAdminFood'] as const;
 
-export const getCreateAdminFoodMutationOptions = <TError = unknown, TContext = unknown>(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof createAdminFood>>,
-    TError,
-    CreateAdminFoodMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof http>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof createAdminFood>>,
-  TError,
-  CreateAdminFoodMutationVariables,
-  TContext
-> => {
-  const mutationKey = getCreateAdminFoodMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+export const getCreateAdminFoodMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createAdminFood>>, TError,CreateAdminFoodMutationVariables, TContext>, request?: SecondParameter<typeof http>}
+): UseMutationOptions<Awaited<ReturnType<typeof createAdminFood>>, TError,CreateAdminFoodMutationVariables, TContext> => {
 
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof createAdminFood>>,
-    CreateAdminFoodMutationVariables
-  > = (props) => {
-    const { data } = props ?? {};
+const mutationKey = getCreateAdminFoodMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
 
-    return createAdminFood(data, requestOptions);
-  };
 
-  return { mutationFn, ...mutationOptions };
-};
 
-export type CreateAdminFoodMutationResult = NonNullable<
-  Awaited<ReturnType<typeof createAdminFood>>
->;
-export type CreateAdminFoodMutationBody = AdminFoodInputDto;
-export type CreateAdminFoodMutationError = unknown;
-export type CreateAdminFoodMutationVariables = { data: AdminFoodInputDto };
 
-export const useCreateAdminFood = <TError = unknown, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof createAdminFood>>,
-      TError,
-      CreateAdminFoodMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof http>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof createAdminFood>>,
-  TError,
-  CreateAdminFoodMutationVariables,
-  TContext
-> => {
-  return useMutation(getCreateAdminFoodMutationOptions(options), queryClient);
-};
-export const getGetAdminFoodUrl = (id: string) => {
-  return `/api/admin/foods/${id}`;
-};
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createAdminFood>>, CreateAdminFoodMutationVariables> = (props) => {
+          const {data} = props ?? {};
 
-export const getAdminFood = async (
-  id: string,
-  options?: Parameters<typeof http>[1],
-): Promise<AdminFoodDto> => {
-  return http<AdminFoodDto>(getGetAdminFoodUrl(id), {
+          return  createAdminFood(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateAdminFoodMutationResult = NonNullable<Awaited<ReturnType<typeof createAdminFood>>>
+    export type CreateAdminFoodMutationBody = AdminFoodInputDto
+    export type CreateAdminFoodMutationError = unknown
+    export type CreateAdminFoodMutationVariables = {data: AdminFoodInputDto}
+
+    export const useCreateAdminFood = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createAdminFood>>, TError,CreateAdminFoodMutationVariables, TContext>, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createAdminFood>>,
+        TError,
+        CreateAdminFoodMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateAdminFoodMutationOptions(options), queryClient);
+    }
+    export const getGetAdminFoodUrl = (id: string,) => {
+
+
+
+
+  return `/api/admin/foods/${id}`
+}
+
+export const getAdminFood = async (id: string, options?: Parameters<typeof http>[1]): Promise<AdminFoodDto> => {
+
+  return http<AdminFoodDto>(getGetAdminFoodUrl(id),
+  {
     ...options,
-    method: 'GET',
-  });
-};
+    method: 'GET'
 
-export const getGetAdminFoodQueryKey = (id: string) => {
-  return [`/api/admin/foods/${id}`] as const;
-};
 
-export const getGetAdminFoodQueryOptions = <
-  TData = Awaited<ReturnType<typeof getAdminFood>>,
-  TError = unknown,
->(
-  id: string,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminFood>>, TError, TData>>;
-    request?: SecondParameter<typeof http>;
-  },
+  }
+);}
+
+
+
+
+
+export const getGetAdminFoodQueryKey = (id: string,) => {
+    return [
+    `/api/admin/foods/${id}`
+    ] as const;
+    }
+
+
+export const getGetAdminFoodQueryOptions = <TData = Awaited<ReturnType<typeof getAdminFood>>, TError = unknown>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminFood>>, TError, TData>>, request?: SecondParameter<typeof http>}
 ) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getGetAdminFoodQueryKey(id);
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdminFood>>> = ({ signal }) =>
-    getAdminFood(id, { signal, ...requestOptions });
+  const queryKey =  queryOptions?.queryKey ?? getGetAdminFoodQueryKey(id);
 
-  return {
-    queryKey,
-    queryFn,
-    enabled: id !== null && id !== undefined,
-    ...queryOptions,
-  } as UseQueryOptions<Awaited<ReturnType<typeof getAdminFood>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
-};
 
-export type GetAdminFoodQueryResult = NonNullable<Awaited<ReturnType<typeof getAdminFood>>>;
-export type GetAdminFoodQueryError = unknown;
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdminFood>>> = ({ signal }) => getAdminFood(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdminFood>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetAdminFoodQueryResult = NonNullable<Awaited<ReturnType<typeof getAdminFood>>>
+export type GetAdminFoodQueryError = unknown
+
 
 export function useGetAdminFood<TData = Awaited<ReturnType<typeof getAdminFood>>, TError = unknown>(
-  id: string,
-  options: {
-    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminFood>>, TError, TData>> &
-      Pick<
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminFood>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getAdminFood>>,
           TError,
           Awaited<ReturnType<typeof getAdminFood>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof http>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+        > , 'initialData'
+      >, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useGetAdminFood<TData = Awaited<ReturnType<typeof getAdminFood>>, TError = unknown>(
-  id: string,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminFood>>, TError, TData>> &
-      Pick<
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminFood>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getAdminFood>>,
           TError,
           Awaited<ReturnType<typeof getAdminFood>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof http>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+        > , 'initialData'
+      >, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useGetAdminFood<TData = Awaited<ReturnType<typeof getAdminFood>>, TError = unknown>(
-  id: string,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminFood>>, TError, TData>>;
-    request?: SecondParameter<typeof http>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminFood>>, TError, TData>>, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 
 export function useGetAdminFood<TData = Awaited<ReturnType<typeof getAdminFood>>, TError = unknown>(
-  id: string,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminFood>>, TError, TData>>;
-    request?: SecondParameter<typeof http>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getGetAdminFoodQueryOptions(id, options);
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAdminFood>>, TError, TData>>, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
+  const queryOptions = getGetAdminFoodQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
 
-export const getReplaceAdminFoodUrl = (id: string) => {
-  return `/api/admin/foods/${id}`;
-};
 
-export const replaceAdminFood = async (
-  id: string,
-  adminFoodInputDto: AdminFoodInputDto,
-  options?: Parameters<typeof http>[1],
-): Promise<AdminFoodDto> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit['headers']>,
-  ): Record<string, string | readonly string[]> => {
+
+
+
+
+export const getReplaceAdminFoodUrl = (id: string,) => {
+
+
+
+
+  return `/api/admin/foods/${id}`
+}
+
+export const replaceAdminFood = async (id: string,
+    adminFoodInputDto: AdminFoodInputDto, options?: Parameters<typeof http>[1]): Promise<AdminFoodDto> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -1599,171 +1349,149 @@ export const replaceAdminFood = async (
     }
     return headers;
   };
-  return http<AdminFoodDto>(getReplaceAdminFoodUrl(id), {
+return http<AdminFoodDto>(getReplaceAdminFoodUrl(id),
+  {
     ...options,
     method: 'PUT',
     headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(adminFoodInputDto),
-  });
-};
+    body: JSON.stringify(adminFoodInputDto)
+  }
+);}
+
+
+
+
 
 export const getReplaceAdminFoodMutationKey = () => ['replaceAdminFood'] as const;
 
-export const getReplaceAdminFoodMutationOptions = <TError = unknown, TContext = unknown>(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof replaceAdminFood>>,
-    TError,
-    ReplaceAdminFoodMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof http>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof replaceAdminFood>>,
-  TError,
-  ReplaceAdminFoodMutationVariables,
-  TContext
-> => {
-  const mutationKey = getReplaceAdminFoodMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+export const getReplaceAdminFoodMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof replaceAdminFood>>, TError,ReplaceAdminFoodMutationVariables, TContext>, request?: SecondParameter<typeof http>}
+): UseMutationOptions<Awaited<ReturnType<typeof replaceAdminFood>>, TError,ReplaceAdminFoodMutationVariables, TContext> => {
 
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof replaceAdminFood>>,
-    ReplaceAdminFoodMutationVariables
-  > = (props) => {
-    const { id, data } = props ?? {};
+const mutationKey = getReplaceAdminFoodMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
 
-    return replaceAdminFood(id, data, requestOptions);
-  };
 
-  return { mutationFn, ...mutationOptions };
-};
 
-export type ReplaceAdminFoodMutationResult = NonNullable<
-  Awaited<ReturnType<typeof replaceAdminFood>>
->;
-export type ReplaceAdminFoodMutationBody = AdminFoodInputDto;
-export type ReplaceAdminFoodMutationError = unknown;
-export type ReplaceAdminFoodMutationVariables = { id: string; data: AdminFoodInputDto };
 
-export const useReplaceAdminFood = <TError = unknown, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof replaceAdminFood>>,
-      TError,
-      ReplaceAdminFoodMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof http>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof replaceAdminFood>>,
-  TError,
-  ReplaceAdminFoodMutationVariables,
-  TContext
-> => {
-  return useMutation(getReplaceAdminFoodMutationOptions(options), queryClient);
-};
-export const getDeleteAdminFoodUrl = (id: string) => {
-  return `/api/admin/foods/${id}`;
-};
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof replaceAdminFood>>, ReplaceAdminFoodMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
 
-export const deleteAdminFood = async (
-  id: string,
-  options?: Parameters<typeof http>[1],
-): Promise<void> => {
-  return http<void>(getDeleteAdminFoodUrl(id), {
+          return  replaceAdminFood(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ReplaceAdminFoodMutationResult = NonNullable<Awaited<ReturnType<typeof replaceAdminFood>>>
+    export type ReplaceAdminFoodMutationBody = AdminFoodInputDto
+    export type ReplaceAdminFoodMutationError = unknown
+    export type ReplaceAdminFoodMutationVariables = {id: string;data: AdminFoodInputDto}
+
+    export const useReplaceAdminFood = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof replaceAdminFood>>, TError,ReplaceAdminFoodMutationVariables, TContext>, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof replaceAdminFood>>,
+        TError,
+        ReplaceAdminFoodMutationVariables,
+        TContext
+      > => {
+      return useMutation(getReplaceAdminFoodMutationOptions(options), queryClient);
+    }
+    export const getDeleteAdminFoodUrl = (id: string,) => {
+
+
+
+
+  return `/api/admin/foods/${id}`
+}
+
+export const deleteAdminFood = async (id: string, options?: Parameters<typeof http>[1]): Promise<void> => {
+
+  return http<void>(getDeleteAdminFoodUrl(id),
+  {
     ...options,
-    method: 'DELETE',
-  });
-};
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
 
 export const getDeleteAdminFoodMutationKey = () => ['deleteAdminFood'] as const;
 
-export const getDeleteAdminFoodMutationOptions = <TError = unknown, TContext = unknown>(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof deleteAdminFood>>,
-    TError,
-    DeleteAdminFoodMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof http>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof deleteAdminFood>>,
-  TError,
-  DeleteAdminFoodMutationVariables,
-  TContext
-> => {
-  const mutationKey = getDeleteAdminFoodMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+export const getDeleteAdminFoodMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteAdminFood>>, TError,DeleteAdminFoodMutationVariables, TContext>, request?: SecondParameter<typeof http>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteAdminFood>>, TError,DeleteAdminFoodMutationVariables, TContext> => {
 
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof deleteAdminFood>>,
-    DeleteAdminFoodMutationVariables
-  > = (props) => {
-    const { id } = props ?? {};
+const mutationKey = getDeleteAdminFoodMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
 
-    return deleteAdminFood(id, requestOptions);
-  };
 
-  return { mutationFn, ...mutationOptions };
-};
 
-export type DeleteAdminFoodMutationResult = NonNullable<
-  Awaited<ReturnType<typeof deleteAdminFood>>
->;
 
-export type DeleteAdminFoodMutationError = unknown;
-export type DeleteAdminFoodMutationVariables = { id: string };
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteAdminFood>>, DeleteAdminFoodMutationVariables> = (props) => {
+          const {id} = props ?? {};
 
-export const useDeleteAdminFood = <TError = unknown, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof deleteAdminFood>>,
-      TError,
-      DeleteAdminFoodMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof http>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof deleteAdminFood>>,
-  TError,
-  DeleteAdminFoodMutationVariables,
-  TContext
-> => {
-  return useMutation(getDeleteAdminFoodMutationOptions(options), queryClient);
-};
-export const getUpdateFoodTranslationUrl = (id: string, locale: string) => {
-  return `/api/admin/foods/${id}/translations/${locale}`;
-};
+          return  deleteAdminFood(id,requestOptions)
+        }
 
-export const updateFoodTranslation = async (
-  id: string,
-  locale: string,
-  foodTranslationPatchDto: FoodTranslationPatchDto,
-  options?: Parameters<typeof http>[1],
-): Promise<AdminFoodDto> => {
-  const getHeaders = (
-    h?: NonNullable<RequestInit['headers']>,
-  ): Record<string, string | readonly string[]> => {
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteAdminFoodMutationResult = NonNullable<Awaited<ReturnType<typeof deleteAdminFood>>>
+
+    export type DeleteAdminFoodMutationError = unknown
+    export type DeleteAdminFoodMutationVariables = {id: string}
+
+    export const useDeleteAdminFood = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteAdminFood>>, TError,DeleteAdminFoodMutationVariables, TContext>, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deleteAdminFood>>,
+        TError,
+        DeleteAdminFoodMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteAdminFoodMutationOptions(options), queryClient);
+    }
+    export const getUpdateFoodTranslationUrl = (id: string,
+    locale: string,) => {
+
+
+
+
+  return `/api/admin/foods/${id}/translations/${locale}`
+}
+
+export const updateFoodTranslation = async (id: string,
+    locale: string,
+    foodTranslationPatchDto: FoodTranslationPatchDto, options?: Parameters<typeof http>[1]): Promise<AdminFoodDto> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(
-          h as Iterable<Iterable<string>>,
-          (entry) => Array.from(entry) as [string, string],
-        ),
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -1772,244 +1500,221 @@ export const updateFoodTranslation = async (
     }
     return headers;
   };
-  return http<AdminFoodDto>(getUpdateFoodTranslationUrl(id, locale), {
+return http<AdminFoodDto>(getUpdateFoodTranslationUrl(id,locale),
+  {
     ...options,
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(foodTranslationPatchDto),
-  });
-};
+    body: JSON.stringify(foodTranslationPatchDto)
+  }
+);}
+
+
+
+
 
 export const getUpdateFoodTranslationMutationKey = () => ['updateFoodTranslation'] as const;
 
-export const getUpdateFoodTranslationMutationOptions = <
-  TError = unknown,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof updateFoodTranslation>>,
-    TError,
-    UpdateFoodTranslationMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof http>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof updateFoodTranslation>>,
-  TError,
-  UpdateFoodTranslationMutationVariables,
-  TContext
-> => {
-  const mutationKey = getUpdateFoodTranslationMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+export const getUpdateFoodTranslationMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateFoodTranslation>>, TError,UpdateFoodTranslationMutationVariables, TContext>, request?: SecondParameter<typeof http>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateFoodTranslation>>, TError,UpdateFoodTranslationMutationVariables, TContext> => {
 
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof updateFoodTranslation>>,
-    UpdateFoodTranslationMutationVariables
-  > = (props) => {
-    const { id, locale, data } = props ?? {};
+const mutationKey = getUpdateFoodTranslationMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
 
-    return updateFoodTranslation(id, locale, data, requestOptions);
-  };
 
-  return { mutationFn, ...mutationOptions };
-};
 
-export type UpdateFoodTranslationMutationResult = NonNullable<
-  Awaited<ReturnType<typeof updateFoodTranslation>>
->;
-export type UpdateFoodTranslationMutationBody = FoodTranslationPatchDto;
-export type UpdateFoodTranslationMutationError = unknown;
-export type UpdateFoodTranslationMutationVariables = {
-  id: string;
-  locale: string;
-  data: FoodTranslationPatchDto;
-};
 
-export const useUpdateFoodTranslation = <TError = unknown, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof updateFoodTranslation>>,
-      TError,
-      UpdateFoodTranslationMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof http>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof updateFoodTranslation>>,
-  TError,
-  UpdateFoodTranslationMutationVariables,
-  TContext
-> => {
-  return useMutation(getUpdateFoodTranslationMutationOptions(options), queryClient);
-};
-export const getPublishFoodUrl = (id: string) => {
-  return `/api/admin/foods/${id}/publish`;
-};
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateFoodTranslation>>, UpdateFoodTranslationMutationVariables> = (props) => {
+          const {id,locale,data} = props ?? {};
 
-export const publishFood = async (
-  id: string,
-  options?: Parameters<typeof http>[1],
-): Promise<AdminFoodDto> => {
-  return http<AdminFoodDto>(getPublishFoodUrl(id), {
+          return  updateFoodTranslation(id,locale,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateFoodTranslationMutationResult = NonNullable<Awaited<ReturnType<typeof updateFoodTranslation>>>
+    export type UpdateFoodTranslationMutationBody = FoodTranslationPatchDto
+    export type UpdateFoodTranslationMutationError = unknown
+    export type UpdateFoodTranslationMutationVariables = {id: string;locale: string;data: FoodTranslationPatchDto}
+
+    export const useUpdateFoodTranslation = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateFoodTranslation>>, TError,UpdateFoodTranslationMutationVariables, TContext>, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateFoodTranslation>>,
+        TError,
+        UpdateFoodTranslationMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateFoodTranslationMutationOptions(options), queryClient);
+    }
+    export const getPublishFoodUrl = (id: string,) => {
+
+
+
+
+  return `/api/admin/foods/${id}/publish`
+}
+
+export const publishFood = async (id: string, options?: Parameters<typeof http>[1]): Promise<AdminFoodDto> => {
+
+  return http<AdminFoodDto>(getPublishFoodUrl(id),
+  {
     ...options,
-    method: 'POST',
-  });
-};
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
 
 export const getPublishFoodMutationKey = () => ['publishFood'] as const;
 
-export const getPublishFoodMutationOptions = <TError = unknown, TContext = unknown>(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof publishFood>>,
-    TError,
-    PublishFoodMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof http>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof publishFood>>,
-  TError,
-  PublishFoodMutationVariables,
-  TContext
-> => {
-  const mutationKey = getPublishFoodMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
+export const getPublishFoodMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof publishFood>>, TError,PublishFoodMutationVariables, TContext>, request?: SecondParameter<typeof http>}
+): UseMutationOptions<Awaited<ReturnType<typeof publishFood>>, TError,PublishFoodMutationVariables, TContext> => {
 
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof publishFood>>,
-    PublishFoodMutationVariables
-  > = (props) => {
-    const { id } = props ?? {};
+const mutationKey = getPublishFoodMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
 
-    return publishFood(id, requestOptions);
-  };
 
-  return { mutationFn, ...mutationOptions };
-};
 
-export type PublishFoodMutationResult = NonNullable<Awaited<ReturnType<typeof publishFood>>>;
 
-export type PublishFoodMutationError = unknown;
-export type PublishFoodMutationVariables = { id: string };
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof publishFood>>, PublishFoodMutationVariables> = (props) => {
+          const {id} = props ?? {};
 
-export const usePublishFood = <TError = unknown, TContext = unknown>(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof publishFood>>,
-      TError,
-      PublishFoodMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof http>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof publishFood>>,
-  TError,
-  PublishFoodMutationVariables,
-  TContext
-> => {
-  return useMutation(getPublishFoodMutationOptions(options), queryClient);
-};
-export const getPingAdminUrl = () => {
-  return `/api/admin/ping`;
-};
+          return  publishFood(id,requestOptions)
+        }
 
-export const pingAdmin = async (options?: Parameters<typeof http>[1]): Promise<AdminPingDto> => {
-  return http<AdminPingDto>(getPingAdminUrl(), {
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PublishFoodMutationResult = NonNullable<Awaited<ReturnType<typeof publishFood>>>
+
+    export type PublishFoodMutationError = unknown
+    export type PublishFoodMutationVariables = {id: string}
+
+    export const usePublishFood = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof publishFood>>, TError,PublishFoodMutationVariables, TContext>, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof publishFood>>,
+        TError,
+        PublishFoodMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPublishFoodMutationOptions(options), queryClient);
+    }
+    export const getPingAdminUrl = () => {
+
+
+
+
+  return `/api/admin/ping`
+}
+
+export const pingAdmin = async ( options?: Parameters<typeof http>[1]): Promise<AdminPingDto> => {
+
+  return http<AdminPingDto>(getPingAdminUrl(),
+  {
     ...options,
-    method: 'GET',
-  });
-};
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
 
 export const getPingAdminQueryKey = () => {
-  return [`/api/admin/ping`] as const;
-};
+    return [
+    `/api/admin/ping`
+    ] as const;
+    }
 
-export const getPingAdminQueryOptions = <
-  TData = Awaited<ReturnType<typeof pingAdmin>>,
-  TError = unknown,
->(options?: {
-  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof pingAdmin>>, TError, TData>>;
-  request?: SecondParameter<typeof http>;
-}) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getPingAdminQueryKey();
+export const getPingAdminQueryOptions = <TData = Awaited<ReturnType<typeof pingAdmin>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof pingAdmin>>, TError, TData>>, request?: SecondParameter<typeof http>}
+) => {
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof pingAdmin>>> = ({ signal }) =>
-    pingAdmin({ signal, ...requestOptions });
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
-    Awaited<ReturnType<typeof pingAdmin>>,
-    TError,
-    TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
-};
+  const queryKey =  queryOptions?.queryKey ?? getPingAdminQueryKey();
 
-export type PingAdminQueryResult = NonNullable<Awaited<ReturnType<typeof pingAdmin>>>;
-export type PingAdminQueryError = unknown;
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof pingAdmin>>> = ({ signal }) => pingAdmin({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof pingAdmin>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type PingAdminQueryResult = NonNullable<Awaited<ReturnType<typeof pingAdmin>>>
+export type PingAdminQueryError = unknown
+
 
 export function usePingAdmin<TData = Awaited<ReturnType<typeof pingAdmin>>, TError = unknown>(
-  options: {
-    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof pingAdmin>>, TError, TData>> &
-      Pick<
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof pingAdmin>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof pingAdmin>>,
           TError,
           Awaited<ReturnType<typeof pingAdmin>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof http>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+        > , 'initialData'
+      >, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function usePingAdmin<TData = Awaited<ReturnType<typeof pingAdmin>>, TError = unknown>(
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof pingAdmin>>, TError, TData>> &
-      Pick<
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof pingAdmin>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof pingAdmin>>,
           TError,
           Awaited<ReturnType<typeof pingAdmin>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof http>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+        > , 'initialData'
+      >, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function usePingAdmin<TData = Awaited<ReturnType<typeof pingAdmin>>, TError = unknown>(
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof pingAdmin>>, TError, TData>>;
-    request?: SecondParameter<typeof http>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof pingAdmin>>, TError, TData>>, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 
 export function usePingAdmin<TData = Awaited<ReturnType<typeof pingAdmin>>, TError = unknown>(
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof pingAdmin>>, TError, TData>>;
-    request?: SecondParameter<typeof http>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getPingAdminQueryOptions(options);
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof pingAdmin>>, TError, TData>>, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
+  const queryOptions = getPingAdminQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
+
+
+
+
+
+

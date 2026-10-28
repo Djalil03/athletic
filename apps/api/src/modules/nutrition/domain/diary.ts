@@ -118,7 +118,7 @@ export function planMeals(current: readonly Meal[], drafts: readonly MealDraft[]
 }
 
 const DAY = 86_400_000;
-const shift = (isoDate: string, days: number) =>
+export const shift = (isoDate: string, days: number) =>
   new Date(Date.parse(`${isoDate}T00:00:00Z`) + days * DAY).toISOString().slice(0, 10);
 
 /**

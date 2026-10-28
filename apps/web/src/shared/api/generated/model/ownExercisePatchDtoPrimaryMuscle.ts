@@ -6,8 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type OwnExercisePatchDtoPrimaryMuscle =
-  (typeof OwnExercisePatchDtoPrimaryMuscle)[keyof typeof OwnExercisePatchDtoPrimaryMuscle];
+export type OwnExercisePatchDtoPrimaryMuscle = typeof OwnExercisePatchDtoPrimaryMuscle[keyof typeof OwnExercisePatchDtoPrimaryMuscle];
+
 
 export const OwnExercisePatchDtoPrimaryMuscle = {
   chest: 'chest',

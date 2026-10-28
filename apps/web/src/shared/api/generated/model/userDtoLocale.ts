@@ -6,7 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type UserDtoLocale = (typeof UserDtoLocale)[keyof typeof UserDtoLocale];
+export type UserDtoLocale = typeof UserDtoLocale[keyof typeof UserDtoLocale];
+
 
 export const UserDtoLocale = {
   ru: 'ru',

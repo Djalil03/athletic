@@ -6,7 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type SlotInputDtoRole = (typeof SlotInputDtoRole)[keyof typeof SlotInputDtoRole];
+export type SlotInputDtoRole = typeof SlotInputDtoRole[keyof typeof SlotInputDtoRole];
+
 
 export const SlotInputDtoRole = {
   main: 'main',

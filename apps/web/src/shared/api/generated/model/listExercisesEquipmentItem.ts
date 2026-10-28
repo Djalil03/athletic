@@ -6,8 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type ListExercisesEquipmentItem =
-  (typeof ListExercisesEquipmentItem)[keyof typeof ListExercisesEquipmentItem];
+export type ListExercisesEquipmentItem = typeof ListExercisesEquipmentItem[keyof typeof ListExercisesEquipmentItem];
+
 
 export const ListExercisesEquipmentItem = {
   barbell: 'barbell',

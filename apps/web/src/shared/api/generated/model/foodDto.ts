@@ -38,8 +38,8 @@ export interface FoodDto {
   /** In my diary of the last 30 days (the search; false on the card) */
   recent: boolean;
   /**
-   * For Open Food Facts: show «Данные: Open Food Facts (ODbL)» with the food
-   * @nullable
-   */
+     * For Open Food Facts: show «Данные: Open Food Facts (ODbL)» with the food
+     * @nullable
+     */
   attribution: AttributionDto | null;
 }

@@ -22,6 +22,7 @@ import {
   TextField,
   toast,
 } from '@/shared/ui';
+import { useFrequent } from '../model/frequent';
 
 type Mode = 'grams' | 'measure';
 
@@ -46,6 +47,9 @@ export function EntrySheet({
   const qc = useQueryClient();
   const update = useUpdateFoodEntry();
   const remove = useDeleteFoodEntry();
+  // «Закрепить» / «Открепить» in «Частое» of the entry's meal (task 054).
+  const { pinOf, toggle } = useFrequent(entry.mealId);
+  const entryMeal = meals.find((m) => m.id === entry.mealId);
   const measures = entry.food.measures;
   const [mode, setMode] = useState<Mode>(entry.measureKey ? 'measure' : 'grams');
   const [grams, setGrams] = useState(formatKg(entry.grams, locale));
@@ -119,6 +123,11 @@ export function EntrySheet({
               {t('nutrition.save')}
             </Button>
           )}
+          <Button variant="ghost" block onClick={() => void toggle(entry.food.id, entry.food.name)}>
+            {pinOf(entry.food.id)
+              ? t('nutrition.unpin')
+              : t('nutrition.pinIn', { meal: entryMeal ? mealTitle(entryMeal, t) : '' })}
+          </Button>
           <Button variant="ghost" block loading={remove.isPending} onClick={() => void del()}>
             {t('nutrition.deleteEntry')}
           </Button>

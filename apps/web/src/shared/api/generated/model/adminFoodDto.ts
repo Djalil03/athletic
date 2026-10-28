@@ -17,9 +17,9 @@ export interface AdminFoodDto {
   type: AdminFoodDtoType;
   source: AdminFoodDtoSource;
   /**
-   * source = user: the author
-   * @nullable
-   */
+     * source = user: the author
+     * @nullable
+     */
   ownerId: string | null;
   /** @nullable */
   barcode: string | null;

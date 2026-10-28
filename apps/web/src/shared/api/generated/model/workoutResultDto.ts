@@ -12,9 +12,9 @@ import type { UserProgramDto } from './userProgramDto';
 export interface WorkoutResultDto {
   workoutId: string;
   /**
-   * From startedAt, else from the rests and the sets; null when not known
-   * @nullable
-   */
+     * From startedAt, else from the rests and the sets; null when not known
+     * @nullable
+     */
   durationMinutes?: number | null;
   /** kg lifted in the working sets (with body weight for pull-ups) */
   tonnage: number;
@@ -23,8 +23,8 @@ export interface WorkoutResultDto {
   /** Per slot done; added exercises and free workouts have none */
   results: ExerciseResultDto[];
   /**
-   * Null for a free workout
-   * @nullable
-   */
+     * Null for a free workout
+     * @nullable
+     */
   userProgram?: UserProgramDto | null;
 }

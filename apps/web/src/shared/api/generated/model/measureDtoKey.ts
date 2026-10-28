@@ -6,7 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type MeasureDtoKey = (typeof MeasureDtoKey)[keyof typeof MeasureDtoKey];
+export type MeasureDtoKey = typeof MeasureDtoKey[keyof typeof MeasureDtoKey];
+
 
 export const MeasureDtoKey = {
   portion: 'portion',

@@ -6,8 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type TrainingSummaryDtoPeriod =
-  (typeof TrainingSummaryDtoPeriod)[keyof typeof TrainingSummaryDtoPeriod];
+export type TrainingSummaryDtoPeriod = typeof TrainingSummaryDtoPeriod[keyof typeof TrainingSummaryDtoPeriod];
+
 
 export const TrainingSummaryDtoPeriod = {
   month: 'month',

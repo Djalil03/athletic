@@ -8,9 +8,9 @@
 
 export interface MyWorkoutExerciseInputDto {
   /**
-   * The slot when it exists (its weight and history point at it); null for a new one
-   * @nullable
-   */
+     * The slot when it exists (its weight and history point at it); null for a new one
+     * @nullable
+     */
   id?: string | null;
   exerciseId: string;
   sets: number;

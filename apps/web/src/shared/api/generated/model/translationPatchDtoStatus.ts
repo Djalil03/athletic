@@ -9,8 +9,8 @@
 /**
  * reviewed = «вычитано»
  */
-export type TranslationPatchDtoStatus =
-  (typeof TranslationPatchDtoStatus)[keyof typeof TranslationPatchDtoStatus];
+export type TranslationPatchDtoStatus = typeof TranslationPatchDtoStatus[keyof typeof TranslationPatchDtoStatus];
+
 
 export const TranslationPatchDtoStatus = {
   machine: 'machine',

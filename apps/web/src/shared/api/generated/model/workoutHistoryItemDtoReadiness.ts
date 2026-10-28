@@ -10,8 +10,8 @@
  * Null for a skip
  * @nullable
  */
-export type WorkoutHistoryItemDtoReadiness =
-  (typeof WorkoutHistoryItemDtoReadiness)[keyof typeof WorkoutHistoryItemDtoReadiness] | null;
+export type WorkoutHistoryItemDtoReadiness = typeof WorkoutHistoryItemDtoReadiness[keyof typeof WorkoutHistoryItemDtoReadiness] | null;
+
 
 export const WorkoutHistoryItemDtoReadiness = {
   green: 'green',

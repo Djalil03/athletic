@@ -11,18 +11,18 @@ import type { SlotInputDtoRules } from './slotInputDtoRules';
 
 export interface SlotInputDto {
   /**
-   * null for a new slot
-   * @nullable
-   */
+     * null for a new slot
+     * @nullable
+     */
   id?: string | null;
   exerciseId: string;
   role: SlotInputDtoRole;
   /** "Exercise of choice" swaps */
   alternativeIds: string[];
   /**
-   * Same value = superset
-   * @nullable
-   */
+     * Same value = superset
+     * @nullable
+     */
   groupId?: string | null;
   /** variant → ProgressionRule (checked with core validateRule) */
   rules: SlotInputDtoRules;

@@ -10,7 +10,7 @@ export { Sheet } from './Sheet';
 export { StatNumber, type StatNumberProps, type StatTone } from './StatNumber';
 export { Stepper } from './Stepper';
 export { TextField, type TextFieldProps } from './TextField';
-export { toast, Toaster } from './toast';
+export { toast, Toaster, type ToastAction } from './toast';
 
 // Form pieces from 002, on tokens since 006.
 export { ErrorNote } from './ErrorNote';

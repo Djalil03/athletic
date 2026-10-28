@@ -12,6 +12,8 @@ export const invalidateDiary = (qc: QueryClient) =>
         key.startsWith('/api/me/nutrition/days/') ||
         key.startsWith('/api/me/nutrition/history') ||
         key.startsWith('/api/me/nutrition/meals') ||
+        // «Частое» follows what is written (task 054).
+        key.startsWith('/api/me/nutrition/frequent') ||
         key.startsWith('/api/foods')
       );
     },

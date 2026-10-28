@@ -295,6 +295,26 @@ export const meals = pgTable(
  * «2 штуки»), and the nutrients as they were at the time — a later edit of the food leaves
  * them alone (SPEC 8).
  */
+/** «Частое» pinned by hand under a meal (task 054, SPEC app-v2 N1): first, in this order. */
+export const foodPins = pgTable(
+  'food_pins',
+  {
+    id: id(),
+    userId: uuid()
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    mealId: uuid()
+      .notNull()
+      .references(() => meals.id, { onDelete: 'cascade' }),
+    foodId: uuid()
+      .notNull()
+      .references(() => foods.id, { onDelete: 'cascade' }),
+    position: integer().notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex('food_pins_meal_food').on(t.userId, t.mealId, t.foodId)],
+);
+
 /** Glasses of water a day (task 052, SPEC app-v2 N8): one row per local date, 0–20. */
 export const waterLogs = pgTable(
   'water_logs',

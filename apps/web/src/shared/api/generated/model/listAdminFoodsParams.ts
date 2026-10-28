@@ -11,28 +11,28 @@ import type { ListAdminFoodsStatus } from './listAdminFoodsStatus';
 import type { ListAdminFoodsType } from './listAdminFoodsType';
 
 export type ListAdminFoodsParams = {
-  /**
-   * A name or alias in any language, a barcode, a slug
-   */
-  query?: string;
-  type?: ListAdminFoodsType;
-  source?: ListAdminFoodsSource;
-  /**
-   * machine: a name (of `locale`, if given) waits for the read-through
-   */
-  status?: ListAdminFoodsStatus;
-  locale?: ListAdminFoodsLocale;
-  /**
-   * Only those whose kcal do not match the macros (±15 %)
-   */
-  mismatch?: boolean;
-  /**
-   * nextCursor of the previous page
-   */
-  cursor?: string;
-  /**
-   * @minimum 1
-   * @maximum 200
-   */
-  limit?: number;
+/**
+ * A name or alias in any language, a barcode, a slug
+ */
+query?: string;
+type?: ListAdminFoodsType;
+source?: ListAdminFoodsSource;
+/**
+ * machine: a name (of `locale`, if given) waits for the read-through
+ */
+status?: ListAdminFoodsStatus;
+locale?: ListAdminFoodsLocale;
+/**
+ * Only those whose kcal do not match the macros (±15 %)
+ */
+mismatch?: boolean;
+/**
+ * nextCursor of the previous page
+ */
+cursor?: string;
+/**
+ * @minimum 1
+ * @maximum 200
+ */
+limit?: number;
 };

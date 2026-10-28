@@ -6,7 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type WorkoutChangeDtoKind = (typeof WorkoutChangeDtoKind)[keyof typeof WorkoutChangeDtoKind];
+export type WorkoutChangeDtoKind = typeof WorkoutChangeDtoKind[keyof typeof WorkoutChangeDtoKind];
+
 
 export const WorkoutChangeDtoKind = {
   replace: 'replace',

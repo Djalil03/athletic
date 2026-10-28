@@ -10,9 +10,9 @@ import type { SlotInputDto } from './slotInputDto';
 
 export interface SessionInputDto {
   /**
-   * null for a new session
-   * @nullable
-   */
+     * null for a new session
+     * @nullable
+     */
   id?: string | null;
   key: string;
   translations: SessionTranslationDto[];

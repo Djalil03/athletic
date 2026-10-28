@@ -9,8 +9,8 @@
 /**
  * @nullable
  */
-export type ExerciseCardDtoMechanic =
-  (typeof ExerciseCardDtoMechanic)[keyof typeof ExerciseCardDtoMechanic] | null;
+export type ExerciseCardDtoMechanic = typeof ExerciseCardDtoMechanic[keyof typeof ExerciseCardDtoMechanic] | null;
+
 
 export const ExerciseCardDtoMechanic = {
   compound: 'compound',

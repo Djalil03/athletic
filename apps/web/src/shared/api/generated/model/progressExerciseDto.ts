@@ -12,19 +12,19 @@ export interface ProgressExerciseDto {
   name: string;
   bodyweightLoaded: boolean;
   /**
-   * Current 1RM, total load
-   * @nullable
-   */
+     * Current 1RM, total load
+     * @nullable
+     */
   oneRepMax?: number | null;
   /**
-   * Weighted pull-ups / dips: 1RM minus the latest body weight
-   * @nullable
-   */
+     * Weighted pull-ups / dips: 1RM minus the latest body weight
+     * @nullable
+     */
   addedOneRepMax?: number | null;
   /**
-   * Over the last 30 days
-   * @nullable
-   */
+     * Over the last 30 days
+     * @nullable
+     */
   change?: ChangeDto | null;
   /** History points */
   points: number;

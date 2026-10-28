@@ -29,11 +29,13 @@ import {
   SearchFoods,
   UpdateOwnFood,
 } from './application/food.use-cases.js';
+import { Frequent } from './application/frequent.use-cases.js';
 import { NutritionProfiles } from './application/nutrition-profile.use-cases.js';
 import { Water } from './application/water.use-cases.js';
 import {
   ADMIN_FOOD_REPOSITORY,
   DIARY_REPOSITORY,
+  FOOD_PIN_REPOSITORY,
   FOOD_REPOSITORY,
   NUTRITION_PROFILE_REPOSITORY,
   OPEN_FOOD_FACTS_API,
@@ -42,6 +44,7 @@ import {
 import { bodyWeightProvider } from './infrastructure/body-weight.binding.js';
 import { DrizzleAdminFoodRepository } from './infrastructure/drizzle-admin-food.repository.js';
 import { DrizzleDiaryRepository } from './infrastructure/drizzle-diary.repository.js';
+import { DrizzleFoodPinRepository } from './infrastructure/drizzle-food-pin.repository.js';
 import { DrizzleFoodRepository } from './infrastructure/drizzle-food.repository.js';
 import { DrizzleWaterRepository } from './infrastructure/drizzle-water.repository.js';
 import { HttpOpenFoodFactsApi } from './infrastructure/open-food-facts.api.js';
@@ -50,16 +53,18 @@ import { DrizzleNutritionProfileRepository } from './infrastructure/drizzle-nutr
 import { AdminFoodsController } from './interface/http/admin-foods.controller.js';
 import { DiaryController } from './interface/http/diary.controller.js';
 import { FoodsController } from './interface/http/foods.controller.js';
+import { FrequentController } from './interface/http/frequent.controller.js';
 import { NutritionController } from './interface/http/nutrition.controller.js';
 import { WaterController } from './interface/http/water.controller.js';
 
-/** «Питание»: the profile and the targets (039), foods and their search (040), Open Food Facts (041), the diary (042), the admin area (045), water (052). */
+/** «Питание»: the profile and the targets (039), foods and their search (040), Open Food Facts (041), the diary (042), the admin area (045), water (052), «Частое» (054). */
 @Module({
   imports: [TrainingModule, IdentityModule],
   controllers: [
     NutritionController,
     FoodsController,
     DiaryController,
+    FrequentController,
     WaterController,
     AdminFoodsController,
   ],
@@ -73,6 +78,8 @@ import { WaterController } from './interface/http/water.controller.js';
     { provide: WATER_REPOSITORY, useClass: DrizzleWaterRepository },
     waterGoalProvider,
     Water,
+    { provide: FOOD_PIN_REPOSITORY, useClass: DrizzleFoodPinRepository },
+    Frequent,
     NutritionProfiles,
     SearchFoods,
     GetFood,

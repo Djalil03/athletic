@@ -6,7 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type GetSummaryPeriod = (typeof GetSummaryPeriod)[keyof typeof GetSummaryPeriod];
+export type GetSummaryPeriod = typeof GetSummaryPeriod[keyof typeof GetSummaryPeriod];
+
 
 export const GetSummaryPeriod = {
   month: 'month',

@@ -6,7 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type FoodDtoType = (typeof FoodDtoType)[keyof typeof FoodDtoType];
+export type FoodDtoType = typeof FoodDtoType[keyof typeof FoodDtoType];
+
 
 export const FoodDtoType = {
   product: 'product',

@@ -22,9 +22,9 @@ export interface WorkoutHistoryItemDto {
   /** @nullable */
   sessionName?: string | null;
   /**
-   * Null for a skip
-   * @nullable
-   */
+     * Null for a skip
+     * @nullable
+     */
   readiness?: WorkoutHistoryItemDtoReadiness;
   /** @nullable */
   block?: number | null;
@@ -33,9 +33,9 @@ export interface WorkoutHistoryItemDto {
   /** @nullable */
   phase?: WorkoutHistoryItemDtoPhase;
   /**
-   * Minutes; null if not known
-   * @nullable
-   */
+     * Minutes; null if not known
+     * @nullable
+     */
   durationMinutes?: number | null;
   /** kg lifted in the working sets */
   tonnage: number;

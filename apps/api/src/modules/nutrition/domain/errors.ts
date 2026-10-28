@@ -116,6 +116,14 @@ export class EntryNotFoundError extends DomainError {
   }
 }
 
+/** No such pin of the athlete (task 054). */
+export class PinNotFoundError extends DomainError {
+  readonly kind = 'notFound';
+  constructor() {
+    super('pin_not_found');
+  }
+}
+
 /** No such meal of the athlete (or a hidden one) to write into. */
 export class MealNotFoundError extends DomainError {
   readonly kind = 'notFound';

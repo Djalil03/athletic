@@ -6,7 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type AdminFoodDtoSource = (typeof AdminFoodDtoSource)[keyof typeof AdminFoodDtoSource];
+export type AdminFoodDtoSource = typeof AdminFoodDtoSource[keyof typeof AdminFoodDtoSource];
+
 
 export const AdminFoodDtoSource = {
   athletic: 'athletic',

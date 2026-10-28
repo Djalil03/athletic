@@ -9,9 +9,9 @@ import type { WeightChangeDto } from './weightChangeDto';
 
 export interface SummaryBodyweightDto {
   /**
-   * The last weight entered
-   * @nullable
-   */
+     * The last weight entered
+     * @nullable
+     */
   value?: number | null;
   /** @nullable */
   change?: WeightChangeDto | null;

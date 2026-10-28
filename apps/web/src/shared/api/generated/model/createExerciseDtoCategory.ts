@@ -9,8 +9,8 @@
 /**
  * Default strength
  */
-export type CreateExerciseDtoCategory =
-  (typeof CreateExerciseDtoCategory)[keyof typeof CreateExerciseDtoCategory];
+export type CreateExerciseDtoCategory = typeof CreateExerciseDtoCategory[keyof typeof CreateExerciseDtoCategory];
+
 
 export const CreateExerciseDtoCategory = {
   strength: 'strength',

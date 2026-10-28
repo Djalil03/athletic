@@ -1,6 +1,6 @@
 import type { DefaultMeal, MeasureKey, Nutrients } from '@athletic/core';
 import { Inject, Injectable } from '@nestjs/common';
-import { and, asc, eq, inArray, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, inArray, sql } from 'drizzle-orm';
 import type { Db } from '../../../shared/db/client.js';
 import { DB } from '../../../shared/db/db.module.js';
 import { foodEntries, meals } from '../../../shared/db/schema.js';
@@ -90,6 +90,30 @@ export class DrizzleDiaryRepository implements DiaryRepository {
       orderBy: [asc(foodEntries.createdAt), asc(foodEntries.id)],
     });
     return rows.map(toEntry);
+  }
+
+  async mealEntriesSince(userId: Id, mealId: Id, from: string): Promise<FoodEntry[]> {
+    const rows = await this.db.query.foodEntries.findMany({
+      where: and(
+        eq(foodEntries.userId, userId),
+        eq(foodEntries.mealId, mealId),
+        gte(foodEntries.date, from),
+      ),
+      orderBy: [desc(foodEntries.date), desc(foodEntries.createdAt), desc(foodEntries.id)],
+    });
+    return rows.map(toEntry);
+  }
+
+  async latestEntries(userId: Id, foodIds: readonly Id[]): Promise<Map<Id, FoodEntry>> {
+    const latest = new Map<Id, FoodEntry>();
+    if (foodIds.length === 0) return latest;
+    const rows = await this.db
+      .selectDistinctOn([foodEntries.foodId])
+      .from(foodEntries)
+      .where(and(eq(foodEntries.userId, userId), inArray(foodEntries.foodId, [...foodIds])))
+      .orderBy(foodEntries.foodId, desc(foodEntries.date), desc(foodEntries.createdAt));
+    for (const r of rows) latest.set(r.foodId, toEntry(r));
+    return latest;
   }
 
   async entry(userId: Id, id: Id): Promise<FoodEntry | null> {

@@ -16,15 +16,15 @@ export interface UserDto {
   locale: UserDtoLocale;
   role: UserDtoRole;
   /**
-   * «Мой зал»
-   * @nullable
-   */
+     * «Мой зал»
+     * @nullable
+     */
   gymEquipment: UserDtoGymEquipmentItem[] | null;
   /** Dumbbell / kettlebell weight step, kg per hand (1, 2 or 2,5) */
   dumbbellStep: number;
   /**
-   * Own water goal a day, ml; null — by body weight
-   * @nullable
-   */
+     * Own water goal a day, ml; null — by body weight
+     * @nullable
+     */
   waterGoalMl: number | null;
 }

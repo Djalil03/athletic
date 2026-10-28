@@ -6,8 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type ExerciseCardDtoCategory =
-  (typeof ExerciseCardDtoCategory)[keyof typeof ExerciseCardDtoCategory];
+export type ExerciseCardDtoCategory = typeof ExerciseCardDtoCategory[keyof typeof ExerciseCardDtoCategory];
+
 
 export const ExerciseCardDtoCategory = {
   strength: 'strength',

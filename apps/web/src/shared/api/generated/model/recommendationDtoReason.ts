@@ -10,8 +10,8 @@
  * Why the first one fits best; null for the others
  * @nullable
  */
-export type RecommendationDtoReason =
-  (typeof RecommendationDtoReason)[keyof typeof RecommendationDtoReason] | null;
+export type RecommendationDtoReason = typeof RecommendationDtoReason[keyof typeof RecommendationDtoReason] | null;
+
 
 export const RecommendationDtoReason = {
   daysAndLevel: 'daysAndLevel',

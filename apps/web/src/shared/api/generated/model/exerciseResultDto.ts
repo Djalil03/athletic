@@ -19,14 +19,14 @@ export interface ExerciseResultDto {
   /** @nullable */
   oneRepMaxAfter?: number | null;
   /**
-   * A double / linear slot: the weight of the next session, kg on the bar / belt
-   * @nullable
-   */
+     * A double / linear slot: the weight of the next session, kg on the bar / belt
+     * @nullable
+     */
   nextLoad?: number | null;
   /**
-   * start: the first session with the exercise set the weight; rollback: pendingRollback is offered in the plan, the weight waits for the answer
-   * @nullable
-   */
+     * start: the first session with the exercise set the weight; rollback: pendingRollback is offered in the plan, the weight waits for the answer
+     * @nullable
+     */
   suggestion?: ExerciseResultDtoSuggestion;
   /** A set beat the best 1RM estimate of the exercise before */
   isPr: boolean;

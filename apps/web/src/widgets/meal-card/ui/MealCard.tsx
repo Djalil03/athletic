@@ -8,10 +8,12 @@ import { currentLocale } from '@/shared/i18n';
 import { errorText, formatNumber, shiftIsoDate } from '@/shared/lib';
 import { Button, Card, toast } from '@/shared/ui';
 import { EntrySheet } from './EntrySheet';
+import { FrequentFoods } from './FrequentFoods';
 
 /**
  * A meal of the day (task 043, SPEC nutrition 5): its totals in one line, the entries (a tap
- * edits one), «Добавить» and «Повторить вчерашний {приём}» when yesterday had something here.
+ * edits one), «Частое» (054), «Добавить» and «Повторить вчерашний {приём}» when yesterday had
+ * something here.
  */
 export function MealCard({
   meal,
@@ -83,6 +85,8 @@ export function MealCard({
       ) : (
         <p className="body-sm m-0 text-ink-muted">{t('nutrition.emptyMeal')}</p>
       )}
+
+      {!meal.hidden && <FrequentFoods mealId={meal.id} mealTitle={title} date={date} />}
 
       <div className="flex flex-wrap gap-2">
         <Button

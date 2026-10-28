@@ -9,8 +9,8 @@
 /**
  * Left out = as before
  */
-export type ExerciseTranslationDtoStatus =
-  (typeof ExerciseTranslationDtoStatus)[keyof typeof ExerciseTranslationDtoStatus];
+export type ExerciseTranslationDtoStatus = typeof ExerciseTranslationDtoStatus[keyof typeof ExerciseTranslationDtoStatus];
+
 
 export const ExerciseTranslationDtoStatus = {
   machine: 'machine',

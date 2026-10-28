@@ -6,8 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type AdminExerciseDtoCategory =
-  (typeof AdminExerciseDtoCategory)[keyof typeof AdminExerciseDtoCategory];
+export type AdminExerciseDtoCategory = typeof AdminExerciseDtoCategory[keyof typeof AdminExerciseDtoCategory];
+
 
 export const AdminExerciseDtoCategory = {
   strength: 'strength',

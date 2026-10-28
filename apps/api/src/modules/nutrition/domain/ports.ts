@@ -3,6 +3,7 @@ import type { Id } from '../../../shared/kernel/index.js';
 import type { AdminFoodFilter, AdminFoodInput } from './admin-food.js';
 import type { Food, FoodSearch, FoodTranslation, OwnFoodInput } from './food.js';
 import type { FoodEntry, Meal, MealsPlan } from './diary.js';
+import type { FoodPin } from './frequent.js';
 import type { OffProduct } from './off-product.js';
 import type { BodyWeight, NutritionProfile } from './nutrition-profile.js';
 
@@ -97,6 +98,19 @@ export interface DiaryRepository {
   history(userId: Id, from: string, to: string): Promise<{ date: string; total: Nutrients }[]>;
   /** Some entry (anyone's) points at the food. */
   foodUsed(foodId: Id): Promise<boolean>;
+  /** The entries of one meal from a date on, newest first (task 054). */
+  mealEntriesSince(userId: Id, mealId: Id, from: string): Promise<FoodEntry[]>;
+  /** The last entry of each of these foods, in any meal, at any time. */
+  latestEntries(userId: Id, foodIds: readonly Id[]): Promise<Map<Id, FoodEntry>>;
+}
+
+/** «Частое» pinned by hand (task 054). */
+export interface FoodPinRepository {
+  pins(userId: Id, mealId: Id): Promise<FoodPin[]>;
+  /** At the end; a food pinned already keeps its pin and place. */
+  add(userId: Id, mealId: Id, foodId: Id): Promise<FoodPin>;
+  /** false: no such pin of the athlete. */
+  remove(userId: Id, id: Id): Promise<boolean>;
 }
 
 /** Glasses of water a day (task 052). */
@@ -126,4 +140,5 @@ export const OPEN_FOOD_FACTS_API = Symbol('OpenFoodFactsApi');
 export const DIARY_REPOSITORY = Symbol('DiaryRepository');
 export const ADMIN_FOOD_REPOSITORY = Symbol('AdminFoodRepository');
 export const WATER_REPOSITORY = Symbol('WaterRepository');
+export const FOOD_PIN_REPOSITORY = Symbol('FoodPinRepository');
 export const WATER_GOAL_READER = Symbol('WaterGoalReader');

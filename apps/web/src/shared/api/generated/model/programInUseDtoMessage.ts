@@ -6,8 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type ProgramInUseDtoMessage =
-  (typeof ProgramInUseDtoMessage)[keyof typeof ProgramInUseDtoMessage];
+export type ProgramInUseDtoMessage = typeof ProgramInUseDtoMessage[keyof typeof ProgramInUseDtoMessage];
+
 
 export const ProgramInUseDtoMessage = {
   program_in_use: 'program_in_use',

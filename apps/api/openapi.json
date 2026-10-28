@@ -3228,6 +3228,108 @@
         ]
       }
     },
+    "/api/me/nutrition/frequent": {
+      "get": {
+        "operationId": "listFrequentFoods",
+        "parameters": [
+          {
+            "name": "mealId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Pinned first, then the most frequent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FrequentFoodDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "nutrition"
+        ]
+      }
+    },
+    "/api/me/nutrition/pins": {
+      "post": {
+        "operationId": "pinFood",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PinInputDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Pinned already: the same pin",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FoodPinDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "nutrition"
+        ]
+      }
+    },
+    "/api/me/nutrition/pins/{id}": {
+      "delete": {
+        "operationId": "unpinFood",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "404 pin_not_found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "nutrition"
+        ]
+      }
+    },
     "/api/me/water/{date}": {
       "get": {
         "operationId": "getWater",
@@ -9338,6 +9440,88 @@
           "fat",
           "carbs",
           "date"
+        ]
+      },
+      "FrequentFoodDto": {
+        "type": "object",
+        "properties": {
+          "food": {
+            "$ref": "#/components/schemas/FoodDto"
+          },
+          "pinId": {
+            "type": "string",
+            "nullable": true,
+            "description": "Pinned: its pin"
+          },
+          "grams": {
+            "type": "number",
+            "description": "Last time’s amount, g"
+          },
+          "measureKey": {
+            "type": "string",
+            "enum": [
+              "portion",
+              "piece",
+              "tbsp",
+              "tsp",
+              "cup",
+              "pack",
+              "slice"
+            ],
+            "nullable": true,
+            "description": "«2 шт»: the measure"
+          },
+          "measureAmount": {
+            "type": "number",
+            "nullable": true
+          },
+          "kcal": {
+            "type": "number",
+            "description": "Of that amount"
+          }
+        },
+        "required": [
+          "food",
+          "grams",
+          "kcal"
+        ]
+      },
+      "PinInputDto": {
+        "type": "object",
+        "properties": {
+          "mealId": {
+            "type": "string"
+          },
+          "foodId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "mealId",
+          "foodId"
+        ]
+      },
+      "FoodPinDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "mealId": {
+            "type": "string"
+          },
+          "foodId": {
+            "type": "string"
+          },
+          "position": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "mealId",
+          "foodId",
+          "position"
         ]
       },
       "WaterDto": {
