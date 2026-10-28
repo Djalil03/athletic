@@ -24,7 +24,7 @@ import { WorkoutHistory } from './WorkoutHistory';
 /** Exercise names are long: two fit the segmented control at phone width, the rest go to a list. */
 const SEGMENTS = 2;
 
-export function ProgressPage() {
+export function ProgressPage({ day }: { day?: string }) {
   const { t } = useTranslation();
   const exercises = useListProgressExercises();
   const [picked, setPicked] = useState<string | null>(null);
@@ -78,7 +78,7 @@ export function ProgressPage() {
       )}
 
       <BodyWeightCard />
-      <WorkoutHistory />
+      <WorkoutHistory day={day} />
     </div>
   );
 }

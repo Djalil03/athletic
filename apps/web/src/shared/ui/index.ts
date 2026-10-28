@@ -26,6 +26,7 @@ export {
   type TabItem,
 } from './form';
 export { Logo } from './Logo';
+export { Skeleton } from './Skeleton';
 export { Spinner } from './Spinner';
 export { TranslatedField } from './TranslatedField';
 export { UnsavedChangesGuard } from './UnsavedChangesGuard';

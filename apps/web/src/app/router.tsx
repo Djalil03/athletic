@@ -120,7 +120,15 @@ const review = createRoute({
 const progress = createRoute({
   getParentRoute: () => app,
   path: '/progress',
-  component: ProgressPage,
+  // A past day of Today's week strip (task 053): the feed opens at that day.
+  validateSearch: (search: Record<string, unknown>): { day?: string } =>
+    typeof search.day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(search.day)
+      ? { day: search.day }
+      : {},
+  component: function Progress() {
+    const { day } = progress.useSearch();
+    return <ProgressPage day={day} />;
+  },
 });
 // "Исправить" in the feed (task 022): the notebook correcting a saved workout.
 const correctWorkout = createRoute({

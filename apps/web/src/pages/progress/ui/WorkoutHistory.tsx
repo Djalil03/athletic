@@ -1,7 +1,7 @@
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { Ban, ChevronDown } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { DeleteWorkoutSheet } from '@/features/correct-workout';
 import { formatRest } from '@/features/rest-timer';
@@ -24,7 +24,7 @@ const PAGE = 20;
  * The workout feed, newest first, 20 at a time; a row opens to its sets, their rest and the note.
  * A workout that can still be corrected (task 022) has "Исправить" and "Удалить" there.
  */
-export function WorkoutHistory() {
+export function WorkoutHistory({ day }: { day?: string }) {
   const { t } = useTranslation();
   const feed = useInfiniteQuery({
     queryKey: getListWorkoutsQueryKey({ limit: PAGE }),
@@ -35,6 +35,12 @@ export function WorkoutHistory() {
   const items = feed.data?.pages.flatMap((p) => p.items) ?? [];
   // Where the running programme is: deleting a workout of this week gives the session back.
   const position = useActiveProgram().data?.position ?? null;
+  // Opened from a day of Today's week (053): to its first line, or the nearest day before.
+  const target = day ? items.find((w) => w.performedOn <= day)?.id : undefined;
+  useEffect(() => {
+    if (!target) return;
+    document.getElementById(`feed-${target}`)?.scrollIntoView({ block: 'start' });
+  }, [target]);
 
   return (
     <section className="flex flex-col gap-3" aria-labelledby="history-title">
@@ -47,7 +53,7 @@ export function WorkoutHistory() {
       )}
       <ol className="m-0 flex list-none flex-col gap-3 p-0">
         {items.map((w) => (
-          <li key={w.id}>
+          <li key={w.id} id={`feed-${w.id}`} className="scroll-mt-4">
             {w.kind === 'skip' ? (
               <SkipRow skip={w} />
             ) : (

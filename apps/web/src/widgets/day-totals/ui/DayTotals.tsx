@@ -105,18 +105,22 @@ export function DayTotals({
   targets,
   against,
   note,
+  header,
 }: {
   total: NutrientsDto;
   targets: NutrientsDto | null;
   against: NutrientsDto | null;
   /** In place of the targets when there are none (no weight yet). */
   note?: ReactNode;
+  /** Over the ring, inside the card: «Питание · Открыть ›» on Today (task 053). */
+  header?: ReactNode;
 }) {
   const { t } = useTranslation();
   const locale = currentLocale();
   const kcalDiff = against?.kcal ?? 0;
   return (
     <Card tone="raised" className="flex flex-col gap-4">
+      {header}
       <div className="flex items-center gap-3 min-[380px]:gap-4">
         <div className="flex flex-col items-center gap-1">
           <KcalRing eaten={total.kcal} target={targets?.kcal ?? null} />

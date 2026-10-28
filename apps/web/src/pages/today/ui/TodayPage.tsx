@@ -1,5 +1,5 @@
 import { Link, useNavigate } from '@tanstack/react-router';
-import { MoreHorizontal } from 'lucide-react';
+import { Check, MoreHorizontal } from 'lucide-react';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { phaseAt, weekIndex } from '@/entities/cycle';
@@ -13,17 +13,88 @@ import { isReviewPostponed, postponeReview, ReviewInvite } from '@/features/deci
 import { RecommendSheet } from '@/features/recommend-program';
 import { RememberChangesSheet } from '@/features/remember-changes';
 import { draftKey, loadDraft } from '@/features/workout-draft';
-import { useGetToday, useGetTodaySession, useListPrograms, type TodayDto } from '@/shared/api';
+import {
+  useGetCalendar,
+  useGetToday,
+  useGetTodaySession,
+  useListPrograms,
+  type TodayDto,
+} from '@/shared/api';
 import { errorText, localIsoDate } from '@/shared/lib';
-import { Badge, Button, Card, ErrorNote, IconButton, Menu, MenuItem, Spinner } from '@/shared/ui';
+import { Badge, Button, Card, ErrorNote, IconButton, Menu, MenuItem, Skeleton } from '@/shared/ui';
 import { CycleWave } from '@/widgets/cycle-wave';
 import { WaterCard } from '@/widgets/water-card';
 import { WeekStrip } from '@/widgets/week-strip';
-import { SessionPreview } from './SessionPreview';
+import { MonthSummary } from './MonthSummary';
+import { NutritionToday } from './NutritionToday';
+import { WeekDays } from './WeekDays';
+
+/** «Присед, жим, тяга»: the first three exercises of a session. */
+const MAIN_SHOWN = 3;
 
 /**
- * No programme yet — the first visit: «Подобрать программу» in three questions (035), or the
- * whole catalogue.
+ * The main screen (task 053, SPEC app-v2 H1–H5): what there is today — the week with its days,
+ * the day's workout, food, water and a few numbers of progress. Each block loads on its own; on a
+ * wide screen the workout is on the left and the rest on the right.
+ */
+export function TodayPage({ remember }: { remember?: string }) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  // «Запомнить в программе?» once, after the result's «Готово» (021, 051); then off the address.
+  const asked = useCallback(
+    () => void navigate({ to: '/', search: {}, replace: true }),
+    [navigate],
+  );
+
+  return (
+    <div className="flex flex-col gap-5">
+      {remember && <RememberChangesSheet workoutId={remember} onClose={asked} />}
+      <h1 className="display m-0">{t('today.title')}</h1>
+      <WeekDays />
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2 lg:items-start">
+        <section aria-label={t('today.workoutBlock')} className="flex min-w-0 flex-col gap-5">
+          <Training />
+        </section>
+        <section aria-label={t('today.dayBlock')} className="flex min-w-0 flex-col gap-5">
+          <NutritionToday />
+          <WaterCard date={localIsoDate()} />
+          <MonthSummary />
+        </section>
+      </div>
+    </div>
+  );
+}
+
+/** The workout block: the week of the programme, a wave review over it, or no programme yet. */
+function Training() {
+  const { t } = useTranslation();
+  const today = useGetToday();
+  // Re-renders after "later" (the choice itself lives in localStorage until the end of the day).
+  const [, setLater] = useState(0);
+
+  if (today.error) return <ErrorNote>{errorText(t, today.error)}</ErrorNote>;
+  if (today.isPending) return <Skeleton className="h-80" label={t('today.loadingWorkout')} />;
+  if (!today.data) return <NoProgram />;
+  const plan = today.data;
+  const { id: userProgramId, position } = plan.userProgram;
+  // A block ended and its review waits: it stands in for the card, unless put off today.
+  if (plan.hasPendingReview && !isReviewPostponed(userProgramId, position.block)) {
+    return (
+      <ReviewInvite
+        block={position.block}
+        onLater={() => {
+          postponeReview(userProgramId, position.block);
+          setLater((n) => n + 1);
+        }}
+      />
+    );
+  }
+  return <WorkoutCard key={`${String(plan.week.block)}-${String(plan.week.week)}`} today={plan} />;
+}
+
+/**
+ * No programme yet: a free workout now, or «Подобрать программу» in three questions (035) and
+ * the whole catalogue.
  */
 function NoProgram() {
   const { t } = useTranslation();
@@ -34,73 +105,36 @@ function NoProgram() {
     ...new Set((programs.data ?? []).filter((p) => p.goal === 'sport').map((p) => p.sport)),
   ];
   return (
-    <section className="flex flex-col items-start gap-4 py-10">
-      <h1 className="display m-0">{t('today.noProgram')}</h1>
-      <p className="body m-0 max-w-md text-ink-muted">{t('today.noProgramHint')}</p>
+    <Card tone="raised" className="flex flex-col items-start gap-4">
+      <h2 className="title m-0">{t('today.noProgram')}</h2>
+      <p className="body m-0 text-ink-muted">{t('today.noProgramHint')}</p>
       <div className="flex flex-wrap gap-3">
-        <Button variant="primary" size="lg" onClick={() => setPicking(true)}>
+        <Button asChild variant="primary" size="lg">
+          <Link to="/workout/free">{t('today.freeWorkout')}</Link>
+        </Button>
+        <Button variant="secondary" size="lg" onClick={() => setPicking(true)}>
           {t('programs.pickCta')}
         </Button>
-        <Button asChild variant="secondary" size="lg">
-          <Link to="/programs">{t('today.pickProgram')}</Link>
-        </Button>
       </div>
+      <Link to="/programs" className="label text-ink underline underline-offset-4">
+        {t('today.pickProgram')}
+      </Link>
       <RecommendSheet
         open={picking}
         onOpenChange={setPicking}
         sports={sports}
         onSeeAll={() => void navigate({ to: '/programs' })}
       />
-    </section>
-  );
-}
-
-export function TodayPage({ remember }: { remember?: string }) {
-  const { t } = useTranslation();
-  const navigate = useNavigate();
-  const today = useGetToday();
-  // Re-renders after "later" (the choice itself lives in localStorage until the end of the day).
-  const [, setLater] = useState(0);
-  // «Запомнить в программе?» once, after the result's «Готово» (021, 051); then off the address.
-  const asked = useCallback(
-    () => void navigate({ to: '/', search: {}, replace: true }),
-    [navigate],
-  );
-  const sheet = remember ? <RememberChangesSheet workoutId={remember} onClose={asked} /> : null;
-
-  if (today.error) return <ErrorNote>{errorText(t, today.error)}</ErrorNote>;
-  if (today.isPending) return <Spinner />;
-  if (!today.data) return <NoProgram />;
-  const plan = today.data;
-  const { id: userProgramId, position } = plan.userProgram;
-  // A block ended and its review waits: show it instead of the week, unless put off today.
-  if (plan.hasPendingReview && !isReviewPostponed(userProgramId, position.block)) {
-    return (
-      <>
-        {sheet}
-        <ReviewInvite
-          block={position.block}
-          onLater={() => {
-            postponeReview(userProgramId, position.block);
-            setLater((n) => n + 1);
-          }}
-        />
-      </>
-    );
-  }
-  return (
-    <>
-      {sheet}
-      <WeekOverview key={`${String(plan.week.block)}-${String(plan.week.week)}`} today={plan} />
-    </>
+    </Card>
   );
 }
 
 /**
- * The current week (task 019): where the block is, the sessions of the week in any order, the
- * plan of the one picked (the first to do by default) and "Начать" for it.
+ * The day's workout (H2): «Неделя W из N» and the programme, the wave of the block, the session
+ * picked — «5 упражнений · ~55 мин · …» — the sessions of the week (019), and «Начать» /
+ * «Продолжить тренировку». After a workout today: «Тренировка записана ✓» and the next one.
  */
-function WeekOverview({ today }: { today: TodayDto }) {
+function WorkoutCard({ today }: { today: TodayDto }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { week, userProgram } = today;
@@ -111,56 +145,49 @@ function WeekOverview({ today }: { today: TodayDto }) {
   const [, setHidden] = useState(0);
   const other = useGetTodaySession(selected, { query: { enabled: selected !== today.sessionId } });
   const shown = selected === today.sessionId ? today : other.data;
+  const date = localIsoDate();
+  const loggedToday = (useGetCalendar({ from: date, to: date }).data?.dates ?? []).includes(date);
   const stalled =
     week.stalled &&
     week.days !== null &&
     week.days !== undefined &&
     !isStalledWeekHidden(userProgram.id, week.block, week.week);
-
   const endless = position.blocks === null || position.blocks === undefined;
   // A workout folded with «Свернуть» (or left in a closed tab): its ticks wait on the device.
   const resumable = shown ? loadDraft(draftKey(shown)) !== null : false;
 
   return (
-    <div className="flex flex-col gap-6">
-      <Card tone="flat" className="flex flex-col gap-3">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-2">
-            {/* One's own programme is endless: no phase, no wave — «Неделя n» (task 038). */}
-            {endless ? (
-              <h1 className="body-sm m-0 font-normal text-ink-muted">
-                {t('week.endless', { n: position.block + 1 })}
-              </h1>
-            ) : (
-              <>
-                <Badge tone={phase}>{t(`phase.${phase}`)}</Badge>
-                <h1 className="body-sm m-0 font-normal text-ink-muted">
-                  {t('week.position', {
-                    block: position.block + 1,
-                    week: position.week + 1,
-                    total: position.weeksPerBlock,
-                  })}
-                </h1>
-              </>
-            )}
-          </div>
+    <Card tone="raised" className="flex flex-col gap-4">
+      <div className="flex items-center justify-between gap-2">
+        {/* One's own programme is endless: no phase, no wave — «Неделя n» (task 038). */}
+        <Badge tone={endless ? 'neutral' : phase}>
+          {endless
+            ? t('week.endless', { n: position.block + 1 })
+            : t('today.weekOf', { w: position.week + 1, n: position.weeksPerBlock })}
+        </Badge>
+        <span className="flex min-w-0 items-center gap-1">
+          <span className="body-sm truncate text-ink-muted">{userProgram.programName}</span>
           <Menu
             trigger={
-              <IconButton variant="secondary" aria-label={t('week.menu')}>
+              <IconButton variant="ghost" aria-label={t('week.menu')}>
                 <MoreHorizontal size={20} strokeWidth={2.2} aria-hidden />
               </IconButton>
             }
           >
             <MenuItem onSelect={() => setAdvancing(true)}>{t('week.advance')}</MenuItem>
           </Menu>
-        </div>
+        </span>
+      </div>
+
+      {!endless && (
         <CycleWave
+          compact
           weeks={today.cycle}
           weeksPerBlock={position.weeksPerBlock}
           current={weekIndex(position)}
           label={t('cycle.label', { weeks: today.cycle.length })}
         />
-      </Card>
+      )}
 
       {stalled && (
         <StalledWeekCard
@@ -173,6 +200,37 @@ function WeekOverview({ today }: { today: TodayDto }) {
         />
       )}
 
+      {loggedToday && (
+        <p className="label m-0 inline-flex items-center gap-1.5">
+          <Check size={18} strokeWidth={2.6} aria-hidden className="text-success" />
+          {t('today.logged')}
+        </p>
+      )}
+
+      {shown ? (
+        <div className="flex flex-col gap-1">
+          <h2 className="title m-0">
+            {loggedToday ? t('today.nextSession', { name: shown.sessionName }) : shown.sessionName}
+          </h2>
+          <p className="body-sm m-0 text-ink-muted">
+            {[
+              t('today.exercisesCount', { count: shown.exercises.length }),
+              t('today.aboutMinutes', { m: shown.durationMinutes }),
+              shown.exercises
+                .slice(0, MAIN_SHOWN)
+                .map((e) => e.exercise.name)
+                .join(', '),
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+          </p>
+        </div>
+      ) : other.error ? (
+        <ErrorNote>{errorText(t, other.error)}</ErrorNote>
+      ) : (
+        <Skeleton className="h-12" label={t('today.loadingWorkout')} />
+      )}
+
       <WeekStrip
         items={week.items}
         selected={selected}
@@ -180,18 +238,7 @@ function WeekOverview({ today }: { today: TodayDto }) {
         onOpenDone={() => void navigate({ to: '/progress' })}
       />
 
-      {shown ? (
-        <SessionPreview plan={shown} />
-      ) : other.error ? (
-        <ErrorNote>{errorText(t, other.error)}</ErrorNote>
-      ) : (
-        <Spinner />
-      )}
-
-      {/* The day's water (task 052); «Сегодня» as a hub of the day comes with 053. */}
-      <WaterCard date={localIsoDate()} />
-
-      <div className="sticky bottom-[calc(var(--nav-h)+var(--space-3))] z-20 -mx-2 flex flex-col gap-2 rounded-xl bg-glass p-2 shadow-lg [-webkit-backdrop-filter:var(--glass-blur)] [backdrop-filter:var(--glass-blur)] md:bottom-4">
+      <div className="flex flex-col gap-2">
         <Button
           variant="primary"
           size="lg"
@@ -205,12 +252,10 @@ function WeekOverview({ today }: { today: TodayDto }) {
             })
           }
         >
-          {resumable
-            ? t('week.continue', { name: shown?.sessionName ?? '' })
-            : t('week.start', { name: shown?.sessionName ?? '' })}
+          {resumable ? t('week.continue') : t('today.startWorkout')}
         </Button>
-        <Button asChild variant="secondary" block>
-          <Link to="/workout/free">{t('week.free')}</Link>
+        <Button asChild variant="ghost" block>
+          <Link to="/workout/free">{t('today.freeWorkout')}</Link>
         </Button>
       </div>
 
@@ -220,6 +265,6 @@ function WeekOverview({ today }: { today: TodayDto }) {
         week={week}
         weeksPerBlock={position.weeksPerBlock}
       />
-    </div>
+    </Card>
   );
 }

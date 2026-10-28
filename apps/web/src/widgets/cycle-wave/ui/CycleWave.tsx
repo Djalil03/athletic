@@ -11,6 +11,8 @@ interface Props {
   current?: number;
   /** What the picture shows, for screen readers. */
   label: string;
+  /** Small, on the Today card (task 053): ~44 px high, no block names, no week dot. */
+  compact?: boolean;
   className?: string;
 }
 
@@ -24,7 +26,14 @@ const BASE = 156;
  * The macrocycle as a heat wave: a column per week, height = share of 1RM, colour = phase.
  * Done weeks are half-lit, the current one is lit and marked with a dot.
  */
-export function CycleWave({ weeks, weeksPerBlock, current, label, className }: Props) {
+export function CycleWave({
+  weeks,
+  weeksPerBlock,
+  current,
+  label,
+  compact = false,
+  className,
+}: Props) {
   const { t } = useTranslation();
   const gid = useId().replace(/:/g, '');
   if (weeks.length === 0) return null;
@@ -53,6 +62,8 @@ export function CycleWave({ weeks, weeksPerBlock, current, label, className }: P
       <svg
         viewBox={`0 0 ${W} ${H}`}
         width="100%"
+        // Squeezed to a strip: the columns and the line read the same, only flatter.
+        {...(compact && { height: 44, preserveAspectRatio: 'none' })}
         role="img"
         aria-label={label}
         className="block overflow-visible"
@@ -123,7 +134,7 @@ export function CycleWave({ weeks, weeksPerBlock, current, label, className }: P
           strokeLinecap="round"
           stroke={`url(#${gid}-heat)`}
         />
-        {now && (
+        {now && !compact && (
           <g>
             <circle
               cx={now[0]}
@@ -143,17 +154,19 @@ export function CycleWave({ weeks, weeksPerBlock, current, label, className }: P
         )}
       </svg>
       {/* Block names in HTML: they keep their size however wide the wave is drawn. */}
-      <div className="relative mt-1 h-4" aria-hidden>
-        {Array.from({ length: blocks }, (_, b) => (
-          <span
-            key={b}
-            className="absolute top-0 text-[12px] leading-4 font-medium text-ink-muted"
-            style={{ left: `${((PAD_X + step * b * weeksPerBlock + 4) / W) * 100}%` }}
-          >
-            {t('cycle.block', { n: b + 1 })}
-          </span>
-        ))}
-      </div>
+      {!compact && (
+        <div className="relative mt-1 h-4" aria-hidden>
+          {Array.from({ length: blocks }, (_, b) => (
+            <span
+              key={b}
+              className="absolute top-0 text-[12px] leading-4 font-medium text-ink-muted"
+              style={{ left: `${((PAD_X + step * b * weeksPerBlock + 4) / W) * 100}%` }}
+            >
+              {t('cycle.block', { n: b + 1 })}
+            </span>
+          ))}
+        </div>
+      )}
     </figure>
   );
 }

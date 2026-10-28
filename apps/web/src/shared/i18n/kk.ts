@@ -719,6 +719,35 @@ export const kk: Messages = {
     finish: 'Жаттығуды жазу',
     saving: 'Сақталуда…',
     needReadiness: 'Алдымен қалпына келуіңді белгіле',
+    title: 'Бүгін', // вычитка
+    thisWeek: 'Осы апта', // вычитка
+    dayTrained: 'жаттығу болды', // вычитка
+    workoutBlock: 'Бүгінгі жаттығу', // вычитка
+    dayBlock: 'Күн', // вычитка
+    loadingWorkout: 'Жаттығу жүктелуде', // вычитка
+    loadingNutrition: 'Тамақтану жүктелуде', // вычитка
+    loadingSummary: 'Қорытынды жүктелуде', // вычитка
+    freeWorkout: 'Еркін жаттығу', // вычитка
+    weekOf: '{{n}} аптаның {{w}}-і', // вычитка
+    logged: 'Жаттығу жазылды', // вычитка
+    nextSession: 'Келесісі — {{name}}', // вычитка
+    exercisesCount_one: '{{count}} жаттығу', // вычитка
+    exercisesCount_few: '{{count}} жаттығу', // вычитка
+    exercisesCount_many: '{{count}} жаттығу', // вычитка
+    exercisesCount_other: '{{count}} жаттығу', // вычитка
+    aboutMinutes: '~{{m}} мин', // вычитка
+    startWorkout: 'Жаттығуды бастау', // вычитка
+    nutritionEmpty: 'Сауалнаманы толтырыңыз — күнделікті калория мен БМК нормасын есептейміз.', // вычитка
+    nutritionSetup: 'Тамақтануды баптау', // вычитка
+    open: 'Ашу', // вычитка
+    month: 'Бір айда', // вычитка
+    period: 'Кезең', // вычитка
+    periodMonth: '1 ай', // вычитка
+    periodQuarter: '3 ай', // вычитка
+    periodYear: 'жыл', // вычитка
+    workouts: 'жаттығу', // вычитка
+    tonnes: 'тонна көтерілді', // вычитка
+    bodyweight: 'дене салмағы', // вычитка
   },
   // вычитка: progress (003)
   // вычитка: review (011)
