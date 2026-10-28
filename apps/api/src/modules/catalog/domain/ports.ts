@@ -61,6 +61,8 @@ export interface ProgramRepository {
   findVisible(userId: Id, idOrSlug: string, admin?: boolean): Promise<Program | null>;
   /** Regardless of owner (for programmes a user already runs). */
   findById(id: Id): Promise<Program | null>;
+  /** A shared programme by UUID or slug, published or not (046: the page of one being run). */
+  findSharedByIdOrSlug(idOrSlug: string): Promise<Program | null>;
   insertCopy(copy: ProgramCopy): Promise<Id>;
 
   // Editing author and base programmes (admin)
@@ -83,8 +85,17 @@ export interface ProgramRepository {
   setPublished(id: Id, published: boolean): Promise<void>;
 }
 
+/**
+ * Whether an athlete runs or ran a programme (task 046): the page of one taken out of the
+ * catalogue stays open to them. The runs live in training, which implements this port.
+ */
+export interface ProgramRuns {
+  ranBy(userId: Id, programId: Id): Promise<boolean>;
+}
+
 export const EXERCISE_REPOSITORY = Symbol('ExerciseRepository');
 export const PROGRAM_REPOSITORY = Symbol('ProgramRepository');
+export const PROGRAM_RUNS = Symbol('ProgramRuns');
 
 /** «Мои тренировки» and «моя программа» of an athlete (task 037). */
 export interface MyLibraryRepository {

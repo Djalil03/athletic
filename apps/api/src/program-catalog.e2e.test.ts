@@ -17,6 +17,7 @@ import { programs, users } from './shared/db/schema.js';
 
 const hasDb = Boolean(process.env.DATABASE_URL);
 const run = `${Date.now().toString(36)}-${randomUUID().slice(0, 6)}`;
+const localDate = new Date().toISOString().slice(0, 10);
 
 type Auth = { authorization: string };
 interface Summary {
@@ -128,10 +129,29 @@ describe.skipIf(!hasDb)('the programme catalogue', () => {
   });
 
   afterAll(async () => {
+    // Users first: their programme rows point at the programmes.
+    if (created.length) await db.delete(users).where(inArray(users.id, created));
     if (createdPrograms.length)
       await db.delete(programs).where(inArray(programs.id, createdPrograms));
-    if (created.length) await db.delete(users).where(inArray(users.id, created));
     await app?.close();
+  });
+
+  it('taken out of the catalogue, a programme still opens for whoever runs it; for the rest 404 (046)', async () => {
+    const p = await create('taken-back', fullbody);
+    await publish(p.id, true).expect(200);
+    const runner = (await register('catalog-runner')).auth;
+    await http
+      .post('/api/me/programs')
+      .set(runner)
+      .send({ programId: p.id, variant: 'mass', startedOn: localDate, oneRepMaxes: [] })
+      .expect(201);
+    await publish(p.id, false).expect(200);
+
+    await http.get(`/api/programs/${p.id}`).set(runner).expect(200);
+    await http.get(`/api/programs/${p.slug}`).set(runner).expect(200);
+    await http.get(`/api/programs/${p.id}`).set(user).expect(404);
+    // Not back in their catalogue either.
+    expect((await list(runner)).map((x) => x.id)).not.toContain(p.id);
   });
 
   it('a draft is the admin’s only; published, it is everyone’s; taken back, a draft again', async () => {

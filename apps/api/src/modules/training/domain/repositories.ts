@@ -174,6 +174,11 @@ export interface SlotLoadRepository {
   /** Inserts or replaces the slot's row. */
   save(userProgramId: Id, load: SlotLoad): Promise<void>;
   delete(userProgramId: Id, slotId: Id): Promise<void>;
+  /**
+   * The programme whose slot weights this workout last moved: for a free workout started from
+   * «моя тренировка», the library row (046). null when it moved none, or they moved since.
+   */
+  programOfWorkout(workoutId: Id): Promise<Id | null>;
 }
 
 export interface RecordedWorkout {

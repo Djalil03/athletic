@@ -1,4 +1,10 @@
-import { restToStore, totalLoadOf, type PlannedSlotRef, type Readiness } from '@athletic/core';
+import {
+  evaluateSession,
+  restToStore,
+  totalLoadOf,
+  type PlannedSlotRef,
+  type Readiness,
+} from '@athletic/core';
 import type { Id } from '../../../shared/kernel/index.js';
 import type { ExerciseInfo } from './catalog-reader.port.js';
 import {
@@ -260,7 +266,8 @@ export class WorkoutLog {
 
   /**
    * A free workout (SPEC F1): its sets go to history and to "в прошлый раз"; no programme, no
-   * week, no result and never a 1RM change, not even a first one.
+   * week and never a 1RM change, not even a first one. Started from «моя тренировка», its slots
+   * get results with the weight of the next time (046).
    */
   static recordFree(
     input: FreeWorkoutInput,
@@ -269,36 +276,74 @@ export class WorkoutLog {
     /** The plan of «моя тренировка» it was started from (task 037); its weights move. */
     plan: SessionPlan | null = null,
   ): WorkoutLog {
-    const sets = input.exercises.flatMap((logged, position) =>
-      WorkoutLog.setsOf(
+    // A slot of «моя тренировка» done with its own exercise keeps the slot and its plan on the
+    // sets, so a correction (018) knows the weight it moved (046).
+    const slotOf = (logged: FreeWorkoutInput['exercises'][number]) => {
+      const planned = logged.sessionExerciseId ? plan?.slot(logged.sessionExerciseId) : undefined;
+      return planned && planned.source !== 'added' && planned.exercise.id === logged.exerciseId
+        ? planned
+        : undefined;
+    };
+    const sets = input.exercises.flatMap((logged, position) => {
+      const planned = slotOf(logged);
+      return WorkoutLog.setsOf(
         logged,
         WorkoutLog.exercise(exercises, logged.exerciseId, bodyweight),
         position,
         bodyweight,
-        null,
-      ),
-    );
-    // Weights of «моя тренировка»: only the slot's own exercise moves its weight (032).
+        planned
+          ? {
+              sessionExerciseId: planned.sessionExerciseId,
+              plannedLoad: planned.prescribedLoad,
+              repsMin: planned.repsMin,
+            }
+          : null,
+      );
+    });
+    // Weights of «моя тренировка»: only the slot's own exercise moves its weight (032), and each
+    // such slot gets a result like a programme's, with the weight of the next time (046). The
+    // 1RM is never touched: before and after stay null.
     const slotLoads = new Map(plan?.slotLoads);
     const slotLoadChanges: SlotLoadChange[] = [];
+    const results: ExerciseResult[] = [];
     if (plan)
-      for (const logged of input.exercises) {
-        const rule = logged.sessionExerciseId && plan.weightRules.get(logged.sessionExerciseId);
-        const planned = logged.sessionExerciseId ? plan.slot(logged.sessionExerciseId) : undefined;
+      input.exercises.forEach((logged, position) => {
+        const planned = slotOf(logged);
         const exercise = exercises.get(logged.exerciseId);
-        if (!rule || !planned || !exercise || planned.exercise.id !== exercise.id) continue;
-        const change = SlotLoads.afterSession({
-          slotId: planned.sessionExerciseId,
-          rule,
-          current: slotLoads.get(planned.sessionExerciseId) ?? null,
-          exercise,
-          sets: logged.sets.map((s) => ({ load: s.load, reps: s.reps })),
-          dumbbellStep: plan.dumbbellStep,
+        if (!planned || !exercise) return;
+        const rule = plan.weightRules.get(planned.sessionExerciseId);
+        const change = rule
+          ? SlotLoads.afterSession({
+              slotId: planned.sessionExerciseId,
+              rule,
+              current: slotLoads.get(planned.sessionExerciseId) ?? null,
+              exercise,
+              sets: logged.sets.map((s) => ({ load: s.load, reps: s.reps })),
+              dumbbellStep: plan.dumbbellStep,
+            })
+          : null;
+        if (change) {
+          slotLoads.set(change.slotId, change.after);
+          slotLoadChanges.push(change);
+        }
+        const { outcome, missedReps } =
+          planned.repsMin === null
+            ? { outcome: 'firstSession' as const, missedReps: 0 }
+            : evaluateSession(
+                { sets: planned.sets, repsMin: planned.repsMin },
+                logged.sets.map((s) => s.reps),
+              );
+        results.push({
+          exerciseId: exercise.id,
+          position,
+          outcome,
+          missedReps,
+          oneRepMaxBefore: null,
+          oneRepMaxAfter: null,
+          nextLoad: change?.nextLoad ?? null,
+          suggestion: change?.suggestion ?? null,
         });
-        if (!change) continue;
-        slotLoads.set(change.slotId, change.after);
-        slotLoadChanges.push(change);
-      }
+      });
     return new WorkoutLog(
       'free',
       input.clientId,
@@ -311,7 +356,7 @@ export class WorkoutLog {
       bodyweight,
       input.notes,
       sets,
-      [],
+      results,
       new Map(),
       null,
       slotLoadChanges,

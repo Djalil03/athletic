@@ -341,6 +341,7 @@ class DrizzleWorkoutRepository implements WorkoutRepository {
       sessionId: w.sessionId,
       week: w.week,
       readiness: w.readiness,
+      plannedSlots: w.plannedSlots,
       sets: sets
         .filter((s) => s.workoutId === w.id)
         .map((s) => ({

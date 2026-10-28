@@ -166,7 +166,7 @@ export class LogWorkout {
         if (earlier.kind !== 'free') throw new ClientIdReusedError();
         const view = {
           workoutId: earlier.workoutId,
-          results: [],
+          results: earlier.results,
           userProgram: null,
           template: null,
         };
@@ -193,7 +193,7 @@ export class LogWorkout {
       if (library)
         await saveSlotLoads(repos, library.userProgram.id, workoutId, log.slotLoadChanges);
       return {
-        view: { workoutId, results: [], userProgram: null, template: null },
+        view: { workoutId, results: log.results, userProgram: null, template: null },
         replayed: false,
       };
     });

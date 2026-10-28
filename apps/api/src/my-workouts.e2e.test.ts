@@ -350,4 +350,68 @@ describe.skipIf(!hasDb)('my workouts and my programme', () => {
     // It is not a programme: nothing runs.
     expect((await http.get('/api/me/today').set(auth).expect(200)).text).toBe('');
   });
+
+  it('12/12/12 of my workout: the result says the next weight; an edit and a delete move it back (046)', async () => {
+    const auth = await register('mine-result');
+    const w = await make(auth, 'Жим', [{ exerciseId: ex['bench-press'], sets: 3 }]);
+    const start = async () =>
+      (await http.post(`/api/me/my-workouts/${w.id}/start`).set(auth).expect(200)).body as {
+        exercises: { sessionExerciseId: string; prescribedLoad: number | null }[];
+      };
+    const slot = (await start()).exercises[0].sessionExerciseId;
+    const log = async (reps: number) =>
+      (
+        await http
+          .post('/api/me/workouts')
+          .set(auth)
+          .send({
+            clientId: randomUUID(),
+            kind: 'free',
+            performedOn: localDate,
+            sourceSessionId: w.id,
+            exercises: [
+              {
+                sessionExerciseId: slot,
+                exerciseId: ex['bench-press'],
+                sets: [reps, reps, reps].map((r) => ({ load: 50, reps: r })),
+              },
+            ],
+          })
+          .expect(201)
+      ).body as {
+        workoutId: string;
+        results: { nextLoad: number | null; suggestion: string | null; oneRepMaxAfter: null }[];
+      };
+    const first = await log(10);
+    expect(first.results).toMatchObject([{ suggestion: 'start', nextLoad: 50 }]);
+    const top = await log(12);
+    expect(top.results).toMatchObject([
+      { suggestion: 'increase', nextLoad: 52.5, oneRepMaxAfter: null },
+    ]);
+    expect((await start()).exercises[0].prescribedLoad).toBe(52.5);
+
+    // The correction down to 10: the weight holds at 50.
+    const logged = (await http.get(`/api/me/workouts/${top.workoutId}`).set(auth).expect(200))
+      .body as { exercises: { sets: { id: string }[] }[] };
+    const edited = await http
+      .patch(`/api/me/workouts/${top.workoutId}`)
+      .set(auth)
+      .send({
+        sets: logged.exercises[0].sets.map((s) => ({ setLogId: s.id, load: 50, reps: 10 })),
+      })
+      .expect(200);
+    expect(edited.body.results).toMatchObject([{ suggestion: 'hold', nextLoad: 50 }]);
+    expect((await start()).exercises[0].prescribedLoad).toBe(50);
+
+    // The delete: back to what the first workout left.
+    await http
+      .patch(`/api/me/workouts/${top.workoutId}`)
+      .set(auth)
+      .send({
+        sets: logged.exercises[0].sets.map((s) => ({ setLogId: s.id, load: 50, reps: 12 })),
+      });
+    expect((await start()).exercises[0].prescribedLoad).toBe(52.5);
+    await http.delete(`/api/me/workouts/${top.workoutId}`).set(auth).expect(204);
+    expect((await start()).exercises[0].prescribedLoad).toBe(50);
+  });
 });

@@ -50,12 +50,13 @@ describe('blockSessions', () => {
         sessionId: 'session-a',
         week: 1,
         readiness: 'orange',
+        plannedSlots: null,
         sets: [
           { exerciseId: 'pull-up', sessionExerciseId: 'a1', load: 20, reps: 5, plannedLoad: 20 },
           { exerciseId: 'dip', sessionExerciseId: 'a2', load: 30, reps: 5, plannedLoad: null },
         ],
       },
-      { sessionId: 'session-b', week: 0, readiness: 'green', sets: [] },
+      { sessionId: 'session-b', week: 0, readiness: 'green', plannedSlots: null, sets: [] },
     ]);
     expect(sessions).toHaveLength(2);
     expect(sessions[0].logged).toBeNull(); // week 0 A was not logged
@@ -63,6 +64,27 @@ describe('blockSessions', () => {
       planned: { sets: 3, repsMin: 5, load: 20 },
       logged: { readiness: 'orange', sets: [{ load: 20, reps: 5 }] },
     });
+  });
+
+  it('the planned sets of a week are those of that day’s plan, not of the version now (046)', () => {
+    const done = (week: number, sets: number) => ({
+      sessionId: 'session-a',
+      week,
+      readiness: 'green' as const,
+      // Remembered «4 sets» in week 1: week 0 was planned with 3.
+      plannedSlots: [
+        { id: pull.slot.id, source: 'template' as const, exerciseId: 'pull-up', sets },
+      ],
+      sets: Array.from({ length: sets }, () => ({
+        exerciseId: 'pull-up',
+        sessionExerciseId: pull.slot.id,
+        load: 20,
+        reps: 5,
+        plannedLoad: 20,
+      })),
+    });
+    const sessions = blockSessions(pull, { block: 0, weeksPerBlock: 2 }, [done(0, 3), done(1, 4)]);
+    expect(sessions.map((w) => w.planned.sets)).toEqual([3, 4]);
   });
 });
 

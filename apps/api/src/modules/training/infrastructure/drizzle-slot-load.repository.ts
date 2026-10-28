@@ -55,6 +55,15 @@ export class DrizzleSlotLoadRepository implements SlotLoadRepository {
       });
   }
 
+  async programOfWorkout(workoutId: Id): Promise<Id | null> {
+    const [row] = await this.db
+      .select({ userProgramId: userSlotLoads.userProgramId })
+      .from(userSlotLoads)
+      .where(eq(userSlotLoads.workoutId, workoutId))
+      .limit(1);
+    return row?.userProgramId ?? null;
+  }
+
   async delete(userProgramId: Id, slotId: Id): Promise<void> {
     await this.db
       .delete(userSlotLoads)

@@ -12,5 +12,6 @@ export type {
   MyWorkoutDraft,
 } from './domain/my-workout.js';
 export { CatalogModule } from './catalog.module.js';
+export { PROGRAM_RUNS, type ProgramRuns } from './domain/ports.js';
 export type { SetModifiers, SlotRole } from './domain/program.js';
 export { CycleWeekDto, ExerciseDto, SetModifiersDto } from './interface/http/catalog.dto.js';

@@ -9,6 +9,7 @@ import {
   type ExerciseLoadProfile,
   type ProgressionMethod,
   type OneRepMaxRule,
+  type PlannedSlotRef,
   type Readiness,
   type ReviewFacts,
   type ReviewReason,
@@ -62,6 +63,8 @@ export interface BlockWorkout {
   sessionId: Id | null;
   week: number | null;
   readiness: Readiness;
+  /** The plan as it was that day (task 017); null for workouts logged before it was stored. */
+  plannedSlots: readonly PlannedSlotRef[] | null;
   sets: {
     exerciseId: Id;
     /** The slot the set was done in; null for added exercises and sets logged before task 016. */
@@ -146,7 +149,12 @@ export function blockSessions(
     return {
       deload: shape.deload,
       modified: false,
-      planned: { sets: shape.sets, repsMin: shape.repsMin, load: sets[0]?.plannedLoad ?? null },
+      planned: {
+        // The sets of that day's plan: «4 sets» remembered in week 2 leaves week 1 at 3 (046).
+        sets: workout?.plannedSlots?.find((p) => p.id === reviewed.slot.id)?.sets ?? shape.sets,
+        repsMin: shape.repsMin,
+        load: sets[0]?.plannedLoad ?? null,
+      },
       // A skipped session, or the lift left out of it, is "not logged" (SPEC notebook N4, T3).
       logged:
         workout && sets.length > 0

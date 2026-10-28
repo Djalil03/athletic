@@ -67,8 +67,10 @@ async function correctSlotLoads(
   dumbbellStep: number,
 ): Promise<Map<number, SlotLoadChange>> {
   const changes = new Map<number, SlotLoadChange>();
-  if (!workout.userProgramId) return changes;
-  const loads = await repos.slotLoads.forProgram(workout.userProgramId);
+  // A free workout started from «моя тренировка» moved the weights of the library row (046).
+  const programId = workout.userProgramId ?? (await repos.slotLoads.programOfWorkout(workout.id));
+  if (!programId) return changes;
+  const loads = await repos.slotLoads.forProgram(programId);
   const running = new Map<Id, SlotLoadChange>();
   for (const entry of workout.exercises) {
     const load = entry.slotId ? loads.get(entry.slotId) : undefined;
@@ -88,7 +90,7 @@ async function correctSlotLoads(
     changes.set(entry.position, change);
   }
   for (const c of running.values()) {
-    await repos.slotLoads.save(workout.userProgramId, {
+    await repos.slotLoads.save(programId, {
       ...c.after,
       slotId: c.slotId,
       workoutId: workout.id,
@@ -237,14 +239,16 @@ export class DeleteWorkout {
         await repos.oneRepMaxes.setCurrent(userId, point.exerciseId, previous?.value ?? null);
         await repos.oneRepMaxes.deletePoint(point.id);
       }
-      // The weights it set in double / linear slots go back to what it found (task 032).
-      if (workout.userProgramId) {
-        for (const load of (await repos.slotLoads.forProgram(workout.userProgramId)).values()) {
+      // The weights it set in double / linear slots go back to what it found (task 032) — for a
+      // free workout from «моя тренировка», those of the library row (046).
+      const programId =
+        workout.userProgramId ?? (await repos.slotLoads.programOfWorkout(workout.id));
+      if (programId) {
+        for (const load of (await repos.slotLoads.forProgram(programId)).values()) {
           if (load.workoutId !== workout.id) continue;
-          if (load.previous === null)
-            await repos.slotLoads.delete(workout.userProgramId, load.slotId);
+          if (load.previous === null) await repos.slotLoads.delete(programId, load.slotId);
           else
-            await repos.slotLoads.save(workout.userProgramId, {
+            await repos.slotLoads.save(programId, {
               ...load.previous,
               slotId: load.slotId,
               workoutId: null,

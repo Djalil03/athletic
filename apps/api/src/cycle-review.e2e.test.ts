@@ -201,6 +201,55 @@ describe.skipIf(!hasDb)('wave review', () => {
     expect((await today(auth)).hasPendingReview).toBe(true);
   });
 
+  it('«4 sets instead of 3» remembered in week 2: week 1 still counts with its plan of 3 (046)', async () => {
+    const auth = await startUser('more-sets');
+    const days: Today[] = [];
+    for (let i = 0; i < 20; i++) {
+      const day = await today(auth);
+      days.push(day);
+      const extra = day.sessionKey === 'A' && day.userProgram.position.week === 1;
+      const res = await http
+        .post('/api/me/workouts')
+        .set(auth)
+        .send({
+          clientId: randomUUID(),
+          performedOn: localDate,
+          userProgramId: day.userProgram.id,
+          sessionId: day.sessionId,
+          readiness: 'green',
+          exercises: day.exercises.map((e) => {
+            const sets = e.sets + (extra && e.exercise.slug === 'weighted-pull-up' ? 1 : 0);
+            return {
+              sessionExerciseId: e.sessionExerciseId,
+              exerciseId: e.exercise.id,
+              sets: Array.from({ length: sets }, () => ({
+                load: e.prescribedLoad ?? 20,
+                reps: e.repsMin,
+              })),
+            };
+          }),
+        })
+        .expect(201);
+      if (extra) {
+        const changes = (
+          await http.get(`/api/me/workouts/${res.body.workoutId}/changes`).set(auth).expect(200)
+        ).body as { kind: string }[];
+        await http
+          .post('/api/me/program/overrides')
+          .set(auth)
+          .send({ workoutId: res.body.workoutId, changes: changes.map((_, i) => i) })
+          .expect(200);
+      }
+    }
+    // The version took the 4th set: weeks 3 and 4 planned 4.
+    expect(pullUp(aAt(days, 2)).sets).toBe(4);
+    const r = await review(auth);
+    expect(of(r, 'weighted-pull-up')).toMatchObject({ recommended: 5, reason: 'allDone' });
+    // The deload week is not in the facts: 3 + 3 (as planned then) + 4 — all done. By the version
+    // now it would have been 4 + 4 + 4 with one «missing» set, and a keep.
+    expect(of(r, 'weighted-pull-up').facts).toMatchObject({ setsPlanned: 10, setsDone: 10 });
+  });
+
   it('two orange days → +2,5 (tired days); 3 reps short → keep (miss)', async () => {
     const auth = await startUser('mixed');
     let orange = 0;

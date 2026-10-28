@@ -27,6 +27,15 @@ interface Props {
 const has = (v: number | null | undefined): v is number => v !== null && v !== undefined;
 
 /**
+ * The outcome as it is told: a first session that did not set the 1RM (an accessory, a paused
+ * slot, a swapped lift that showed less) is «Первый раз — записано», not «посчитан 1ПМ» (046).
+ */
+export const outcomeKey = (r: ExerciseResultDto): string =>
+  r.outcome === 'firstSession' && !(has(r.oneRepMaxAfter) && r.oneRepMaxAfter !== r.oneRepMaxBefore)
+    ? 'firstSessionKept'
+    : r.outcome;
+
+/**
  * A double / linear slot (task 036): what the next session takes — up a step («В следующий раз:
  * 42,5 кг», the accent), the same («Держим 40 кг — добери повторения»), the weight just picked
  * («Стартовый вес»), or the same with a rollback to come.
@@ -101,7 +110,7 @@ export function WorkoutResult({ result, exercises, position, loggedSessionId, on
         <h1 className="display m-0">{t('result.title')}</h1>
         {lead && (
           <p className="body m-0 text-ink-muted">
-            {info(lead)?.name}. {t(`result.${lead.outcome}`)}
+            {info(lead)?.name}. {t(`result.${outcomeKey(lead)}`)}
           </p>
         )}
       </header>
@@ -119,7 +128,9 @@ export function WorkoutResult({ result, exercises, position, loggedSessionId, on
             <p className="body-sm m-0 max-w-xs text-ink-muted">
               {info(lead)?.bodyweightLoaded && `${t('result.bodyweightNote')} `}
               {/* A double / linear slot: its weight grows by its sets, the 1RM is only an estimate. */}
-              {lead.suggestion ? t('result.explainWeight') : t(`result.explain.${lead.outcome}`)}
+              {lead.suggestion
+                ? t('result.explainWeight')
+                : t(`result.explain.${outcomeKey(lead)}`)}
             </p>
             <NextLoadLine result={lead} bodyweightLoaded={info(lead)?.bodyweightLoaded ?? false} />
           </Card>
@@ -138,7 +149,7 @@ export function WorkoutResult({ result, exercises, position, loggedSessionId, on
                 <Card tone="flat" className="flex items-center justify-between gap-4">
                   <div className="flex min-w-0 flex-col gap-1">
                     <span className="heading">{info(r)?.name}</span>
-                    <span className="body-sm text-ink-muted">{t(`result.${r.outcome}`)}</span>
+                    <span className="body-sm text-ink-muted">{t(`result.${outcomeKey(r)}`)}</span>
                     <NextLoadLine
                       result={r}
                       bodyweightLoaded={info(r)?.bodyweightLoaded ?? false}

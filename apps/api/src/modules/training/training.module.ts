@@ -39,6 +39,7 @@ import { MyPrograms, MyWorkouts } from './application/my-workouts.use-cases.js';
 import { catalogReaderProvider } from './infrastructure/catalog-reader.binding.js';
 import { DrizzleProgressReader } from './infrastructure/drizzle-progress.reader.js';
 import { DrizzleTrainingUnitOfWork } from './infrastructure/drizzle-training.repositories.js';
+import { ProgramRunsModule } from './infrastructure/program-runs.module.js';
 import { CycleReviewController } from './interface/http/cycle-review.controller.js';
 import { MyWorkoutsController } from './interface/http/my-workouts.controller.js';
 import { ProgramVersionController } from './interface/http/program-version.controller.js';
@@ -47,7 +48,7 @@ import { TrainingController } from './interface/http/training.controller.js';
 
 /** The user's programme, today's plan, workouts, 1RMs, body weight and their history. */
 @Module({
-  imports: [CatalogModule, IdentityModule],
+  imports: [CatalogModule, IdentityModule, ProgramRunsModule],
   controllers: [
     TrainingController,
     ProgressController,

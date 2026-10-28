@@ -165,6 +165,17 @@ export class DrizzleProgramRepository implements ProgramRepository {
     return this.findOne(eq(programs.id, id));
   }
 
+  findSharedByIdOrSlug(idOrSlug: string): Promise<Program | null> {
+    const isUuid = /^[0-9a-f-]{36}$/i.test(idOrSlug);
+    return this.findOne(
+      and(
+        isUuid ? eq(programs.id, idOrSlug) : eq(programs.slug, idOrSlug),
+        isNull(programs.ownerId),
+        ne(programs.kind, 'library'),
+      )!,
+    );
+  }
+
   private async findOne(where: SQL): Promise<Program | null> {
     const p = await this.db.query.programs.findFirst({ where, with: withSessions });
     return p ? withSources(this.db, toProgram(p)) : null;
