@@ -37,6 +37,7 @@ export class MeController {
             ? undefined
             : dto.gymEquipment && EQUIPMENT.filter((e) => dto.gymEquipment!.includes(e)),
         dumbbellStep: dto.dumbbellStep,
+        waterGoalMl: dto.waterGoalMl,
       }),
     );
   }

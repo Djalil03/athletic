@@ -28,3 +28,4 @@ export * from './diary';
 export * from './workout-v2';
 export * from './idea';
 export * from './meal-parse';
+export * from './water';

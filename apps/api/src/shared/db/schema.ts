@@ -141,6 +141,8 @@ export const users = pgTable(
     gymEquipment: text().array(),
     /** The weight step of dumbbells and kettlebells, kg per hand: 1 / 2 / 2,5 (task 032). */
     dumbbellStep: real().notNull().default(2),
+    /** One's own water goal a day, ml (task 052); null — by body weight. */
+    waterGoalMl: integer(),
     createdAt: createdAt(),
   },
   (t) => [uniqueIndex('users_email_unique').on(sql`lower(${t.email})`)],
@@ -293,6 +295,21 @@ export const meals = pgTable(
  * «2 штуки»), and the nutrients as they were at the time — a later edit of the food leaves
  * them alone (SPEC 8).
  */
+/** Glasses of water a day (task 052, SPEC app-v2 N8): one row per local date, 0–20. */
+export const waterLogs = pgTable(
+  'water_logs',
+  {
+    userId: uuid()
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    /** The athlete's local date. */
+    date: date().notNull(),
+    glasses: integer().notNull(),
+    updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.date] })],
+);
+
 export const foodEntries = pgTable(
   'food_entries',
   {

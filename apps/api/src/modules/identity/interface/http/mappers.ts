@@ -10,6 +10,7 @@ export const toUserDto = (u: User): UserDto => ({
   role: u.role,
   gymEquipment: u.gymEquipment,
   dumbbellStep: u.dumbbellStep,
+  waterGoalMl: u.waterGoalMl,
 });
 
 export const toAuthResponseDto = (s: Session): AuthResponseDto => ({

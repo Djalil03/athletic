@@ -308,6 +308,8 @@ export * from './userDtoRole';
 export * from './userProgramDto';
 export * from './userProgramDtoStatus';
 export * from './warmupSetDto';
+export * from './waterDto';
+export * from './waterInputDto';
 export * from './weekDto';
 export * from './weekSessionDto';
 export * from './weekSessionDtoStatus';

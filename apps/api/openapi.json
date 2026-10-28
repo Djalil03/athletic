@@ -3228,6 +3228,86 @@
         ]
       }
     },
+    "/api/me/water/{date}": {
+      "get": {
+        "operationId": "getWater",
+        "parameters": [
+          {
+            "name": "date",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "2026-10-22",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "400 date_out_of_range — after tomorrow",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WaterDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "nutrition"
+        ]
+      },
+      "put": {
+        "operationId": "putWater",
+        "parameters": [
+          {
+            "name": "date",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "2026-10-22",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WaterInputDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The same value again changes nothing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WaterDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "nutrition"
+        ]
+      }
+    },
     "/api/admin/foods": {
       "get": {
         "operationId": "listAdminFoods",
@@ -3704,6 +3784,11 @@
           "dumbbellStep": {
             "type": "number",
             "description": "Dumbbell / kettlebell weight step, kg per hand (1, 2 or 2,5)"
+          },
+          "waterGoalMl": {
+            "type": "number",
+            "nullable": true,
+            "description": "Own water goal a day, ml; null — by body weight"
           }
         },
         "required": [
@@ -3713,7 +3798,8 @@
           "locale",
           "role",
           "gymEquipment",
-          "dumbbellStep"
+          "dumbbellStep",
+          "waterGoalMl"
         ]
       },
       "AuthResponseDto": {
@@ -6273,6 +6359,13 @@
               2.5
             ],
             "description": "Dumbbell / kettlebell weight step, kg per hand: the gym’s set of weights"
+          },
+          "waterGoalMl": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 500,
+            "maximum": 6000,
+            "description": "Own water goal a day, ml (task 052); null — by body weight again"
           }
         }
       },
@@ -9245,6 +9338,46 @@
           "fat",
           "carbs",
           "date"
+        ]
+      },
+      "WaterDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "example": "2026-10-28"
+          },
+          "glasses": {
+            "type": "number"
+          },
+          "glassMl": {
+            "type": "number",
+            "example": 250
+          },
+          "goalMl": {
+            "type": "number",
+            "description": "One’s own goal, else 33 ml × body weight to 250, else 2 500"
+          }
+        },
+        "required": [
+          "date",
+          "glasses",
+          "glassMl",
+          "goalMl"
+        ]
+      },
+      "WaterInputDto": {
+        "type": "object",
+        "properties": {
+          "glasses": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 20,
+            "description": "Glasses of 250 ml that day"
+          }
+        },
+        "required": [
+          "glasses"
         ]
       },
       "FoodTranslationDto": {

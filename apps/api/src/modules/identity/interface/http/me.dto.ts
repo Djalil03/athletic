@@ -1,6 +1,16 @@
 import { DUMBBELL_STEPS, EQUIPMENT, LOCALES, type Equipment, type Locale } from '@athletic/core';
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { ArrayMaxSize, IsArray, IsIn, IsOptional, IsString, MaxLength } from 'class-validator';
+import {
+  ArrayMaxSize,
+  IsArray,
+  IsIn,
+  IsInt,
+  IsOptional,
+  IsString,
+  Max,
+  MaxLength,
+  Min,
+} from 'class-validator';
 
 export class UpdateMeDto {
   @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(60) displayName?: string;
@@ -25,4 +35,17 @@ export class UpdateMeDto {
   @IsOptional()
   @IsIn(DUMBBELL_STEPS)
   dumbbellStep?: number;
+
+  @ApiPropertyOptional({
+    type: Number,
+    nullable: true,
+    minimum: 500,
+    maximum: 6000,
+    description: 'Own water goal a day, ml (task 052); null — by body weight again',
+  })
+  @IsOptional()
+  @IsInt()
+  @Min(500)
+  @Max(6000)
+  waterGoalMl?: number | null;
 }

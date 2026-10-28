@@ -51,6 +51,12 @@ export class UserDto {
   gymEquipment: Equipment[] | null;
   @ApiProperty({ description: 'Dumbbell / kettlebell weight step, kg per hand (1, 2 or 2,5)' })
   dumbbellStep: number;
+  @ApiProperty({
+    type: Number,
+    nullable: true,
+    description: 'Own water goal a day, ml; null — by body weight',
+  })
+  waterGoalMl: number | null;
 }
 
 export class AuthResponseDto {

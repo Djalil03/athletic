@@ -99,6 +99,20 @@ export interface DiaryRepository {
   foodUsed(foodId: Id): Promise<boolean>;
 }
 
+/** Glasses of water a day (task 052). */
+export interface WaterRepository {
+  /** null: nothing written for that day. */
+  glassesOn(userId: Id, date: string): Promise<number | null>;
+  /** Inserts or replaces the day's glasses. */
+  save(userId: Id, date: string, glasses: number): Promise<void>;
+}
+
+/** One's own water goal lives with the profile (identity, users.water_goal_ml). */
+export interface WaterGoalReader {
+  /** ml a day; null — by body weight. */
+  ownGoalMl(userId: Id): Promise<number | null>;
+}
+
 /** The Open Food Facts API: one product by barcode, its fields flat as in the export. */
 export interface OpenFoodFactsApi {
   /** null: no such product. Throws when the API cannot be reached. */
@@ -111,3 +125,5 @@ export const FOOD_REPOSITORY = Symbol('FoodRepository');
 export const OPEN_FOOD_FACTS_API = Symbol('OpenFoodFactsApi');
 export const DIARY_REPOSITORY = Symbol('DiaryRepository');
 export const ADMIN_FOOD_REPOSITORY = Symbol('AdminFoodRepository');
+export const WATER_REPOSITORY = Symbol('WaterRepository');
+export const WATER_GOAL_READER = Symbol('WaterGoalReader');

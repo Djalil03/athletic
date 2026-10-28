@@ -41,6 +41,8 @@ import type {
   NutritionProfileInputDto,
   OwnFoodInputDto,
   OwnFoodPatchDto,
+  WaterDto,
+  WaterInputDto,
 } from '../model';
 
 import { http } from '../../http';
@@ -1822,3 +1824,205 @@ export function useGetNutritionHistory<
 
   return withQueryKey(query, queryOptions.queryKey);
 }
+
+export const getGetWaterUrl = (date: string) => {
+  return `/api/me/water/${date}`;
+};
+
+export const getWater = async (
+  date: string,
+  options?: Parameters<typeof http>[1],
+): Promise<WaterDto> => {
+  return http<WaterDto>(getGetWaterUrl(date), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getGetWaterQueryKey = (date: string) => {
+  return [`/api/me/water/${date}`] as const;
+};
+
+export const getGetWaterQueryOptions = <
+  TData = Awaited<ReturnType<typeof getWater>>,
+  TError = unknown,
+>(
+  date: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getWater>>, TError, TData>>;
+    request?: SecondParameter<typeof http>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetWaterQueryKey(date);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getWater>>> = ({ signal }) =>
+    getWater(date, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: date !== null && date !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof getWater>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+};
+
+export type GetWaterQueryResult = NonNullable<Awaited<ReturnType<typeof getWater>>>;
+export type GetWaterQueryError = unknown;
+
+export function useGetWater<TData = Awaited<ReturnType<typeof getWater>>, TError = unknown>(
+  date: string,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getWater>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getWater>>,
+          TError,
+          Awaited<ReturnType<typeof getWater>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetWater<TData = Awaited<ReturnType<typeof getWater>>, TError = unknown>(
+  date: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getWater>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getWater>>,
+          TError,
+          Awaited<ReturnType<typeof getWater>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetWater<TData = Awaited<ReturnType<typeof getWater>>, TError = unknown>(
+  date: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getWater>>, TError, TData>>;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+export function useGetWater<TData = Awaited<ReturnType<typeof getWater>>, TError = unknown>(
+  date: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getWater>>, TError, TData>>;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetWaterQueryOptions(date, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getPutWaterUrl = (date: string) => {
+  return `/api/me/water/${date}`;
+};
+
+export const putWater = async (
+  date: string,
+  waterInputDto: WaterInputDto,
+  options?: Parameters<typeof http>[1],
+): Promise<WaterDto> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+  return http<WaterDto>(getPutWaterUrl(date), {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(waterInputDto),
+  });
+};
+
+export const getPutWaterMutationKey = () => ['putWater'] as const;
+
+export const getPutWaterMutationOptions = <TError = unknown, TContext = unknown>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof putWater>>,
+    TError,
+    PutWaterMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof http>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof putWater>>,
+  TError,
+  PutWaterMutationVariables,
+  TContext
+> => {
+  const mutationKey = getPutWaterMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof putWater>>,
+    PutWaterMutationVariables
+  > = (props) => {
+    const { date, data } = props ?? {};
+
+    return putWater(date, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type PutWaterMutationResult = NonNullable<Awaited<ReturnType<typeof putWater>>>;
+export type PutWaterMutationBody = WaterInputDto;
+export type PutWaterMutationError = unknown;
+export type PutWaterMutationVariables = { date: string; data: WaterInputDto };
+
+export const usePutWater = <TError = unknown, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof putWater>>,
+      TError,
+      PutWaterMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof putWater>>,
+  TError,
+  PutWaterMutationVariables,
+  TContext
+> => {
+  return useMutation(getPutWaterMutationOptions(options), queryClient);
+};

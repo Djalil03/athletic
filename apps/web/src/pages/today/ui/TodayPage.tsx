@@ -14,9 +14,10 @@ import { RecommendSheet } from '@/features/recommend-program';
 import { RememberChangesSheet } from '@/features/remember-changes';
 import { draftKey, loadDraft } from '@/features/workout-draft';
 import { useGetToday, useGetTodaySession, useListPrograms, type TodayDto } from '@/shared/api';
-import { errorText } from '@/shared/lib';
+import { errorText, localIsoDate } from '@/shared/lib';
 import { Badge, Button, Card, ErrorNote, IconButton, Menu, MenuItem, Spinner } from '@/shared/ui';
 import { CycleWave } from '@/widgets/cycle-wave';
+import { WaterCard } from '@/widgets/water-card';
 import { WeekStrip } from '@/widgets/week-strip';
 import { SessionPreview } from './SessionPreview';
 
@@ -186,6 +187,9 @@ function WeekOverview({ today }: { today: TodayDto }) {
       ) : (
         <Spinner />
       )}
+
+      {/* The day's water (task 052); «Сегодня» as a hub of the day comes with 053. */}
+      <WaterCard date={localIsoDate()} />
 
       <div className="sticky bottom-[calc(var(--nav-h)+var(--space-3))] z-20 -mx-2 flex flex-col gap-2 rounded-xl bg-glass p-2 shadow-lg [-webkit-backdrop-filter:var(--glass-blur)] [backdrop-filter:var(--glass-blur)] md:bottom-4">
         <Button

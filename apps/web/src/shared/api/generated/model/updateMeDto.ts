@@ -19,4 +19,11 @@ export interface UpdateMeDto {
   gymEquipment?: UpdateMeDtoGymEquipmentItem[] | null;
   /** Dumbbell / kettlebell weight step, kg per hand: the gym’s set of weights */
   dumbbellStep?: UpdateMeDtoDumbbellStep;
+  /**
+   * Own water goal a day, ml (task 052); null — by body weight again
+   * @minimum 500
+   * @maximum 6000
+   * @nullable
+   */
+  waterGoalMl?: number | null;
 }

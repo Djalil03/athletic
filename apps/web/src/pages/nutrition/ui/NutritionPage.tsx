@@ -1,5 +1,12 @@
 import { useNavigate } from '@tanstack/react-router';
-import { ChevronLeft, ChevronRight, Ellipsis, ListOrdered, SlidersHorizontal } from 'lucide-react';
+import {
+  ChevronLeft,
+  ChevronRight,
+  Ellipsis,
+  GlassWater,
+  ListOrdered,
+  SlidersHorizontal,
+} from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MACROS, mealTitle, NUTRIENT_COLOR, targetsText } from '@/entities/nutrition';
@@ -18,6 +25,7 @@ import { cn, errorText, formatDay, formatNumber, localIsoDate, shiftIsoDate } fr
 import { Button, Card, ErrorNote, IconButton, Menu, MenuItem, Spinner, toast } from '@/shared/ui';
 import { DayTotals } from '@/widgets/day-totals';
 import { MealCard } from '@/widgets/meal-card';
+import { WaterCard, WaterGoalSheet } from '@/widgets/water-card';
 import { MealsSheet } from './MealsSheet';
 
 /**
@@ -124,6 +132,7 @@ function DiaryDay() {
   const targets = useGetNutritionTargets({ date });
   const meals = useGetMeals();
   const [editingMeals, setEditingMeals] = useState(false);
+  const [editingWater, setEditingWater] = useState(false);
   const [adding, setAdding] = useState<DayMealDto | null>(null);
 
   const shown = (meals.data ?? []).filter((m) => !m.hidden);
@@ -157,6 +166,12 @@ function DiaryDay() {
             icon={<SlidersHorizontal size={18} aria-hidden />}
           >
             {t('nutrition.editProfile')}
+          </MenuItem>
+          <MenuItem
+            onSelect={() => setEditingWater(true)}
+            icon={<GlassWater size={18} aria-hidden />}
+          >
+            {t('water.goalTitle')}
           </MenuItem>
         </Menu>
       </header>
@@ -228,6 +243,10 @@ function DiaryDay() {
           ))}
         </>
       )}
+
+      {/* Water at the bottom of the day (task 052): the same value as on «Сегодня». */}
+      <WaterCard date={date} />
+      <WaterGoalSheet open={editingWater} onOpenChange={setEditingWater} />
 
       <AddFoodSheet
         open={adding !== null}
