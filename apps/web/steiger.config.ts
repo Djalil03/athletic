@@ -58,6 +58,9 @@ export default defineConfig([
       './src/entities/nutrition/**',
       // Task 044 names it: the sheet of a meal's «Добавить» (the nutrition page only, for now).
       './src/features/add-food/**',
+      // Task 049 names it: the set's edit sheet, shared by «Обзор» and «Фокус» (050) of the
+      // notebook, which steiger sees as one consumer.
+      './src/features/edit-set/**',
     ],
     rules: { 'fsd/insignificant-slice': 'off' },
   },

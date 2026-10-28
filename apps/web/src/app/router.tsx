@@ -93,9 +93,13 @@ const myProgramBuilder = createRoute({
 const workout = createRoute({
   getParentRoute: () => app,
   path: '/workout/$sessionId',
+  // «Продолжить тренировку» on Today: the draft at once, without asking again (task 049).
+  validateSearch: (search: Record<string, unknown>): { resume?: true } =>
+    search.resume === true || search.resume === 'true' ? { resume: true } : {},
   component: function Workout() {
     const { sessionId } = workout.useParams();
-    return <WorkoutPage sessionId={sessionId} />;
+    const { resume } = workout.useSearch();
+    return <WorkoutPage sessionId={sessionId} resume={resume === true} />;
   },
 });
 const review = createRoute({

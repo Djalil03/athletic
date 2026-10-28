@@ -11,6 +11,7 @@ import {
 } from '@/features/advance-week';
 import { isReviewPostponed, postponeReview, ReviewInvite } from '@/features/decide-review';
 import { RecommendSheet } from '@/features/recommend-program';
+import { draftKey, loadDraft } from '@/features/workout-draft';
 import { useGetToday, useGetTodaySession, useListPrograms, type TodayDto } from '@/shared/api';
 import { errorText } from '@/shared/lib';
 import { Badge, Button, Card, ErrorNote, IconButton, Menu, MenuItem, Spinner } from '@/shared/ui';
@@ -100,6 +101,8 @@ function WeekOverview({ today }: { today: TodayDto }) {
     !isStalledWeekHidden(userProgram.id, week.block, week.week);
 
   const endless = position.blocks === null || position.blocks === undefined;
+  // A workout folded with «Свернуть» (or left in a closed tab): its ticks wait on the device.
+  const resumable = shown ? loadDraft(draftKey(shown)) !== null : false;
 
   return (
     <div className="flex flex-col gap-6">
@@ -175,10 +178,16 @@ function WeekOverview({ today }: { today: TodayDto }) {
           block
           disabled={!shown}
           onClick={() =>
-            void navigate({ to: '/workout/$sessionId', params: { sessionId: selected } })
+            void navigate({
+              to: '/workout/$sessionId',
+              params: { sessionId: selected },
+              search: resumable ? { resume: true } : {},
+            })
           }
         >
-          {t('week.start', { name: shown?.sessionName ?? '' })}
+          {resumable
+            ? t('week.continue', { name: shown?.sessionName ?? '' })
+            : t('week.start', { name: shown?.sessionName ?? '' })}
         </Button>
         <Button asChild variant="secondary" block>
           <Link to="/workout/free">{t('week.free')}</Link>

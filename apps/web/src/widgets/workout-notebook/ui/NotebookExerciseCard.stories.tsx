@@ -60,9 +60,13 @@ const meta = {
     phase: 'accumulation',
     isFirst: true,
     isLast: false,
+    current: true,
+    expanded: true,
     restSince: null,
+    onToggleExpanded: noop,
     onTick: noop,
-    onSetChange: noop,
+    onTickAll: noop,
+    onEdit: noop,
     onLower: noop,
     onAddSet: noop,
     onRemoveLastSet: noop,
@@ -93,8 +97,8 @@ const meta = {
             sets: v.sets.map((s, j) => (j === i ? { ...s, done: !s.done } : s)),
           }))
         }
-        onSetChange={(i, update) =>
-          setValue((v) => ({ ...v, sets: v.sets.map((s, j) => (j === i ? update(s) : s)) }))
+        onTickAll={() =>
+          setValue((v) => ({ ...v, sets: v.sets.map((s) => ({ ...s, done: true })) }))
         }
       />
     );
@@ -103,7 +107,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** The plan, last time under each set; tick the discs. */
+/** The current exercise, open: the plan, last time by each set; tick the discs. */
 export const ToPlan: Story = {};
 
 /** Two sets done, the rest clock under the second. */
@@ -127,6 +131,20 @@ export const Added: Story = {
     item: item({
       slotId: null,
       sets: [0, 1, 2].map(() => ({ load: '', reps: 0, done: false, restSeconds: null })),
+    }),
+  },
+};
+
+/** Not the current one: closed, «в прошлый раз …» and «Всё по плану». */
+export const Closed: Story = { args: { current: false, expanded: false } };
+
+/** Done: folded into its line. */
+export const Done: Story = {
+  args: {
+    current: false,
+    expanded: false,
+    item: item({
+      sets: [0, 1, 2].map(() => ({ load: '25', reps: 7, done: true, restSeconds: null })),
     }),
   },
 };

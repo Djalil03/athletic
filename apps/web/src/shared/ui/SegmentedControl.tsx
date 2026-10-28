@@ -6,6 +6,8 @@ export interface SegmentedOption<T extends string = string> {
   value: T;
   label: string;
   hint?: string;
+  /** Shown but not chosen yet (a mode still to come). */
+  disabled?: boolean;
 }
 
 export interface SegmentedControlProps<T extends string> {
@@ -59,7 +61,8 @@ export function SegmentedControl<T extends string>({
         <RadioGroup.Item
           key={o.value}
           value={o.value}
-          className="relative flex min-h-11 min-w-0 flex-col items-center justify-center gap-0.5 rounded-md px-3 py-2 text-ink-muted transition-colors duration-(--duration-fast) data-[state=checked]:text-ink"
+          disabled={o.disabled}
+          className="relative flex min-h-11 min-w-0 flex-col items-center justify-center gap-0.5 rounded-md px-3 py-2 text-ink-muted transition-colors duration-(--duration-fast) data-[state=checked]:text-ink data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50"
         >
           <span className="label">{o.label}</span>
           {o.hint && <span className="caption text-ink-muted">{o.hint}</span>}

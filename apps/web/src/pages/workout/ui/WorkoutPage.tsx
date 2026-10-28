@@ -25,7 +25,13 @@ interface Logged {
  * A session of the current week, opened from Today (tasks 019, 020): the notebook, then the
  * result. A session already done or skipped (another tab, a stale link) is not open.
  */
-export function WorkoutPage({ sessionId }: { sessionId: string }) {
+export function WorkoutPage({
+  sessionId,
+  resume = false,
+}: {
+  sessionId: string;
+  resume?: boolean;
+}) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const day = useGetTodaySession(sessionId);
@@ -66,6 +72,8 @@ export function WorkoutPage({ sessionId }: { sessionId: string }) {
     <WorkoutNotebook
       key={plan.sessionId}
       plan={plan}
+      resume={resume}
+      onCollapse={() => void navigate({ to: '/' })}
       onLogged={(result, exercises) =>
         setLogged({ result, exercises, position: plan.userProgram.position })
       }
@@ -88,6 +96,7 @@ export function FreeWorkoutPage() {
     <>
       <WorkoutNotebook
         plan={null}
+        onCollapse={home}
         onLogged={(result, exercises) => {
           toast(t('notebook.logged'));
           setLogged({ workoutId: result.workoutId, exercises });
@@ -132,6 +141,7 @@ export function OwnWorkoutPage({ sessionId }: { sessionId: string }) {
       key={plan.sessionId}
       plan={null}
       own={plan}
+      onCollapse={() => void navigate({ to: '/my-workouts' })}
       onLogged={() => {
         toast(t('notebook.logged'));
         void navigate({ to: '/my-workouts' });

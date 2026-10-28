@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ExerciseDto, PlannedExerciseDto, TodayDto } from '@/shared/api';
 import { setRestTimerOn } from '@/features/rest-timer';
+import { Toaster } from '@/shared/ui';
 import { WorkoutNotebook } from './WorkoutNotebook';
 
 const exercise = (id: string, name: string, bodyweightLoaded = false): ExerciseDto => ({
@@ -115,43 +116,113 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-const renderNotebook = (onLogged = vi.fn()) => {
+const renderNotebook = (
+  onLogged = vi.fn(),
+  { resume = false, onCollapse = vi.fn() }: { resume?: boolean; onCollapse?: () => void } = {},
+) => {
   const view = render(
     <QueryClientProvider client={new QueryClient()}>
-      <WorkoutNotebook plan={plan} onLogged={onLogged} />
+      <WorkoutNotebook plan={plan} resume={resume} onCollapse={onCollapse} onLogged={onLogged} />
+      <Toaster />
     </QueryClientProvider>,
   );
-  return { ...view, onLogged };
+  return { ...view, onLogged, onCollapse };
 };
 const card = (name: string) => screen.getByRole('heading', { name }).closest('li')!;
 const disc = (name: string, n: number) =>
   within(card(name)).getByRole('checkbox', { name: `Подход ${String(n)}` });
+/** The weights of the table, as shown («+25» for pull-ups). */
 const loads = (name: string) =>
   within(card(name))
-    .getAllByRole('textbox')
-    .map((i) => (i as HTMLInputElement).value);
+    .getAllByRole('button', { name: /^Подход \d+, вес/ })
+    .map((b) => b.textContent);
 const menu = async (name: string, item: string) => {
   const user = userEvent.setup();
   await user.click(screen.getByRole('button', { name: `Действия: ${name}` }));
   await user.click(await screen.findByRole('menuitem', { name: item }));
 };
+/** The lamp in the header, then «Хорошо». */
+const rate = async () => {
+  const user = userEvent.setup();
+  await user.click(screen.getByRole('button', { name: /^Самочувствие/ }));
+  await user.click(await screen.findByRole('radio', { name: 'Хорошо' }));
+};
+const log = async () => {
+  await rate();
+  await userEvent.setup().click(screen.getByRole('button', { name: 'Записать тренировку' }));
+  await waitFor(() => expect(posted).toHaveLength(1));
+};
 
 describe('WorkoutNotebook', () => {
-  it('a set to plan is one tap', async () => {
+  it('a set to plan is one tap; the current exercise is open, the next one closed', async () => {
     renderNotebook();
     await userEvent.setup().click(disc(PULL.name, 1));
     expect(disc(PULL.name, 1).getAttribute('aria-checked')).toBe('true');
-    expect(loads(PULL.name)[0]).toBe('25');
+    expect(loads(PULL.name)[0]).toBe('+25');
     expect(within(card(PULL.name)).getByText('по плану')).toBeTruthy();
-    // Last time is there, pale, under each set.
-    expect(within(card(PULL.name)).getAllByText('в прошлый раз +22,5 × 7')).toHaveLength(3);
+    // Last time is there, by each set.
+    expect(within(card(PULL.name)).getAllByText('+22,5 × 7')).toHaveLength(3);
+    // Dips are not the current one: no table, the plan and «Всё по плану».
+    expect(within(card(DIP.name)).queryByRole('table')).toBeNull();
+    expect(within(card(DIP.name)).getByRole('button', { name: 'Всё по плану' })).toBeTruthy();
+    // The chip strip counts the sets.
+    const chips = screen.getByRole('navigation', { name: 'Упражнения тренировки' });
+    expect(within(chips).getByText('1/3')).toBeTruthy();
+  });
+
+  it('«Всё по плану»: the exercise folds into its line, the next one is current', async () => {
+    renderNotebook();
+    const user = userEvent.setup();
+    await user.click(within(card(PULL.name)).getByRole('button', { name: 'Всё по плану' }));
+    expect(within(card(PULL.name)).queryByRole('table')).toBeNull();
+    expect(within(card(PULL.name)).getByText('3 × +25 × 6')).toBeTruthy();
+    expect(within(card(PULL.name)).getByRole('img', { name: 'Сделано' })).toBeTruthy();
+    expect(within(card(DIP.name)).getByRole('table')).toBeTruthy();
+    const chips = screen.getByRole('navigation', { name: 'Упражнения тренировки' });
+    expect(
+      within(chips).getByRole('button', { current: 'step' }).textContent?.startsWith(DIP.name),
+    ).toBe(true);
+
+    await log();
+    const [pull] = (posted[0] as { exercises: { sets: { load: number; reps: number }[] }[] })
+      .exercises;
+    expect(pull.sets).toEqual([
+      { load: 25, reps: 6 },
+      { load: 25, reps: 6 },
+      { load: 25, reps: 6 },
+    ]);
+  });
+
+  it('a weight tapped opens the sheet; «Как прошлый» and «Готово» change the set, the weight goes on', async () => {
+    renderNotebook();
+    const user = userEvent.setup();
+    await user.click(disc(PULL.name, 1));
+    await user.click(within(card(PULL.name)).getByRole('button', { name: 'Подход 2, вес 25' }));
+    const sheet = await screen.findByRole('dialog', { name: 'Подход 2' });
+    const field = within(sheet).getByLabelText<HTMLInputElement>('Отягощение, кг');
+    await user.clear(field);
+    await user.type(field, '27,5');
+    await user.click(within(sheet).getByRole('button', { name: 'Больше повторений' }));
+    await user.click(within(sheet).getByRole('button', { name: 'Готово' }));
+    expect(loads(PULL.name)).toEqual(['+25', '+27,5', '+27,5']);
+    expect(await screen.findByText('Вес +27,5 кг — и для следующих подходов')).toBeTruthy();
+    expect(
+      within(card(PULL.name)).getByRole('button', { name: 'Подход 2, повторений 7' }),
+    ).toBeTruthy();
+
+    // «Как прошлый»: the set before, weight and reps.
+    await user.click(within(card(PULL.name)).getByRole('button', { name: 'Подход 2, вес 27,5' }));
+    const again = await screen.findByRole('dialog', { name: 'Подход 2' });
+    await user.click(within(again).getByRole('button', { name: 'Как прошлый · +25 × 6' }));
+    await user.click(within(again).getByRole('button', { name: 'Готово' }));
+    expect(loads(PULL.name)).toEqual(['+25', '+25', '+25']);
   });
 
   it('"+ подход" copies the last set; the menu takes the last one away', async () => {
     renderNotebook();
     const user = userEvent.setup();
     await user.click(within(card(PULL.name)).getByRole('button', { name: '+ подход' }));
-    expect(loads(PULL.name)).toEqual(['25', '25', '25', '25']);
+    expect(loads(PULL.name)).toEqual(['+25', '+25', '+25', '+25']);
     await menu(PULL.name, 'Убрать последний подход');
     expect(loads(PULL.name)).toHaveLength(3);
   });
@@ -163,7 +234,8 @@ describe('WorkoutNotebook', () => {
     const alternatives = within(sheet).getByRole('group', { name: 'Альтернативы' });
     await userEvent.setup().click(within(alternatives).getByRole('option', { name: MACHINE.name }));
     await waitFor(() => expect(screen.getByRole('heading', { name: MACHINE.name })).toBeTruthy());
-    expect(loads(MACHINE.name)).toEqual(['', '', '']);
+    await userEvent.setup().click(screen.getByRole('button', { name: MACHINE.name }));
+    expect(loads(MACHINE.name)).toEqual(['—', '—', '—']);
   });
 
   it('left out and brought back; what is left out is not sent', async () => {
@@ -172,9 +244,7 @@ describe('WorkoutNotebook', () => {
     await menu(DIP.name, 'Убрать');
     expect(screen.getByText('Убрано')).toBeTruthy();
     await user.click(disc(PULL.name, 1));
-    await user.click(screen.getByRole('radio', { name: 'Хорошо' }));
-    await user.click(screen.getByRole('button', { name: 'Записать тренировку' }));
-    await waitFor(() => expect(posted).toHaveLength(1));
+    await log();
     expect(
       (posted[0] as { exercises: { exerciseId: string }[] }).exercises.map((e) => e.exerciseId),
     ).toEqual(['pull']);
@@ -182,6 +252,18 @@ describe('WorkoutNotebook', () => {
     // Bring back works too.
     await user.click(screen.getByRole('button', { name: 'Вернуть' }));
     expect(screen.getByRole('heading', { name: DIP.name })).toBeTruthy();
+  });
+
+  it('no readiness yet: «Записать» opens the lamps', async () => {
+    renderNotebook();
+    const user = userEvent.setup();
+    await user.click(disc(PULL.name, 1));
+    await user.click(screen.getByRole('button', { name: 'Записать тренировку' }));
+    const sheet = await screen.findByRole('dialog', { name: 'Самочувствие' });
+    await user.click(within(sheet).getByRole('radio', { name: 'Хорошо' }));
+    await user.click(screen.getByRole('button', { name: 'Записать тренировку' }));
+    await waitFor(() => expect(posted).toHaveLength(1));
+    expect((posted[0] as { readiness: string }).readiness).toBe('green');
   });
 
   it('the rest between two ticked sets goes with the second one', async () => {
@@ -192,9 +274,7 @@ describe('WorkoutNotebook', () => {
     expect(within(card(PULL.name)).getByRole('timer')).toBeTruthy();
     now.mockReturnValue(1_000_000 + 130_000);
     await user.click(disc(PULL.name, 2));
-    await user.click(screen.getByRole('radio', { name: 'Хорошо' }));
-    await user.click(screen.getByRole('button', { name: 'Записать тренировку' }));
-    await waitFor(() => expect(posted).toHaveLength(1));
+    await log();
     const [pull] = (posted[0] as { exercises: { sets: { restSeconds?: number }[] }[] }).exercises;
     expect(pull.sets.map((s) => s.restSeconds)).toEqual([undefined, 130]);
   });
@@ -207,9 +287,7 @@ describe('WorkoutNotebook', () => {
       await user.click(disc(PULL.name, 1));
       await user.click(disc(PULL.name, 2));
       expect(screen.queryByRole('timer')).toBeNull();
-      await user.click(screen.getByRole('radio', { name: 'Хорошо' }));
-      await user.click(screen.getByRole('button', { name: 'Записать тренировку' }));
-      await waitFor(() => expect(posted).toHaveLength(1));
+      await log();
       const [pull] = (posted[0] as { exercises: { sets: object[] }[] }).exercises;
       expect(pull.sets.every((set) => !('restSeconds' in set))).toBe(true);
     } finally {
@@ -223,21 +301,34 @@ describe('WorkoutNotebook', () => {
     // The draft on the device, with the key of the workout made when it was opened.
     const kept = JSON.parse(localStorage.getItem('athletic.draft:up:1:0:A') ?? 'null') as {
       clientId: string;
+      startedAt: string;
     } | null;
     expect(kept?.clientId).toMatch(/^[0-9a-f-]{36}$/);
     first.unmount();
 
     renderNotebook();
     expect(screen.getByRole('heading', { name: 'Продолжить тренировку?' })).toBeTruthy();
-    const user = userEvent.setup();
-    await user.click(screen.getByRole('button', { name: 'Продолжить' }));
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Продолжить' }));
     expect(disc(PULL.name, 1).getAttribute('aria-checked')).toBe('true');
-    await user.click(screen.getByRole('radio', { name: 'Хорошо' }));
-    await user.click(screen.getByRole('button', { name: 'Записать тренировку' }));
-    await waitFor(() => expect(posted).toHaveLength(1));
+    await log();
     // Logged under the same clientId (a retry after a reload is one workout); the draft is gone.
     expect((posted[0] as { clientId: string }).clientId).toBe(kept!.clientId);
+    // The duration is told from the opening of the notebook (task 048).
+    expect((posted[0] as { startedAt: string }).startedAt).toBe(kept!.startedAt);
     expect(localStorage.getItem('athletic.draft:up:1:0:A')).toBeNull();
+  });
+
+  it('«Свернуть» leaves the draft; «Продолжить тренировку» brings it back without asking', async () => {
+    const first = renderNotebook();
+    const user = userEvent.setup();
+    await user.click(disc(PULL.name, 1));
+    await user.click(screen.getByRole('button', { name: 'Свернуть' }));
+    expect(first.onCollapse).toHaveBeenCalledOnce();
+    first.unmount();
+
+    renderNotebook(vi.fn(), { resume: true });
+    expect(screen.queryByRole('heading', { name: 'Продолжить тренировку?' })).toBeNull();
+    expect(disc(PULL.name, 1).getAttribute('aria-checked')).toBe('true');
   });
 
   it('"Начать заново" drops the draft', async () => {
@@ -252,14 +343,17 @@ describe('WorkoutNotebook', () => {
   it('a clear miss on the main lift offers last block’s weight for the sets left (012)', async () => {
     renderNotebook();
     const user = userEvent.setup();
-    const less = within(card(PULL.name)).getAllByRole('group', {
-      name: 'Подход 1, повторения',
-    })[0];
-    for (let r = 6; r > 3; r--) await user.click(less.querySelector('button')!);
+    await user.click(
+      within(card(PULL.name)).getByRole('button', { name: 'Подход 1, повторений 6' }),
+    );
+    const sheet = await screen.findByRole('dialog', { name: 'Подход 1' });
+    for (let r = 6; r > 3; r--)
+      await user.click(within(sheet).getByRole('button', { name: 'Меньше повторений' }));
+    await user.click(within(sheet).getByRole('button', { name: 'Готово' }));
     await user.click(disc(PULL.name, 1));
     expect(screen.getByText('Тяжело идёт? Снизить до +22,5 кг на оставшиеся подходы')).toBeTruthy();
     await user.click(screen.getByRole('button', { name: 'Снизить' }));
-    expect(loads(PULL.name)).toEqual(['25', '22,5', '22,5']);
+    expect(loads(PULL.name)).toEqual(['+25', '+22,5', '+22,5']);
     expect(within(card(PULL.name)).getByText('недобор 3')).toBeTruthy();
   });
 });

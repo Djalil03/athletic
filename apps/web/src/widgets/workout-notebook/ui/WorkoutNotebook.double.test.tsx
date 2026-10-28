@@ -104,13 +104,25 @@ afterEach(() => {
 const renderNotebook = (exercise: PlannedExerciseDto) =>
   render(
     <QueryClientProvider client={new QueryClient()}>
-      <WorkoutNotebook plan={planOf(exercise)} onLogged={vi.fn()} />
+      <WorkoutNotebook plan={planOf(exercise)} onCollapse={vi.fn()} onLogged={vi.fn()} />
     </QueryClientProvider>,
   );
 const card = () => screen.getByRole('heading', { name: BENCH.name }).closest('li')!;
 const disc = (n: number) =>
   within(card()).getByRole<HTMLButtonElement>('checkbox', { name: `Подход ${String(n)}` });
-const loadField = (n: number) => within(card()).getAllByRole<HTMLInputElement>('textbox')[n - 1];
+/** The weight of set n in the table, as shown. */
+const loadOf = (n: number) =>
+  within(card()).getAllByRole('button', { name: /^Подход \d+, вес/ })[n - 1].textContent;
+/** Set n in the edit sheet: changed there, then «Готово». */
+const edit = async (n: number, change: (sheet: HTMLElement) => Promise<void>) => {
+  const user = userEvent.setup();
+  await user.click(
+    within(card()).getByRole('button', { name: new RegExp(`^Подход ${String(n)}, вес`) }),
+  );
+  const sheet = await screen.findByRole('dialog', { name: `Подход ${String(n)}` });
+  await change(sheet);
+  await user.click(within(sheet).getByRole('button', { name: 'Готово' }));
+};
 
 describe('double progression in the notebook (task 036)', () => {
   it('no weight yet: the hint to pick one, the field empty, no tick without a weight', async () => {
@@ -128,14 +140,18 @@ describe('double progression in the notebook (task 036)', () => {
     expect(
       within(card()).getByText('Подбери вес, с которым сделаешь 12 повторений с запасом 1–2'),
     ).toBeTruthy();
-    expect(loadField(1).value).toBe('');
+    expect(loadOf(1)).toBe('—');
     // «В прошлый раз» stays a pale hint, not a weight.
-    expect(within(card()).getAllByText('в прошлый раз 37,5 × 10')).toHaveLength(3);
+    expect(within(card()).getAllByText('37,5 × 10')).toHaveLength(3);
     expect(disc(1).disabled).toBe(true);
+    // Nor all at once without one.
+    expect(within(card()).queryByRole('button', { name: 'Всё по плану' })).toBeNull();
 
     const user = userEvent.setup();
-    await user.type(loadField(1), '40');
+    await edit(1, (sheet) => user.type(within(sheet).getByLabelText('Вес, кг'), '40'));
     expect(disc(1).disabled).toBe(false);
+    // The weight went on to the sets below (W5).
+    expect([loadOf(2), loadOf(3)]).toEqual(['40', '40']);
     await user.click(disc(1));
     expect(disc(1).getAttribute('aria-checked')).toBe('true');
   });
@@ -147,14 +163,19 @@ describe('double progression in the notebook (task 036)', () => {
     await user.click(disc(1));
     expect(within(card()).getByText('до верха: +4')).toBeTruthy();
     // Four more reps on each set, then the other two ticked.
-    const more = within(card()).getAllByRole('button', { name: 'Больше повторений' });
-    for (const button of more) for (let r = 0; r < 4; r++) await user.click(button);
+    for (const n of [1, 2, 3])
+      await edit(n, async (sheet) => {
+        const more = within(sheet).getByRole('button', { name: 'Больше повторений' });
+        for (let r = 0; r < 4; r++) await user.click(more);
+      });
     // One set ticked, at the top: nothing to say until all are.
     expect(within(card()).queryByText(/до верха/)).toBeNull();
     await user.click(disc(2));
     expect(within(card()).queryByText('верх диапазона')).toBeNull();
     await user.click(disc(3));
-    expect(within(card()).getByText('верх диапазона')).toBeTruthy();
+    // Done, so folded into its line: the sets and the verdict.
+    expect(within(card()).getByText('3 × 40 × 12')).toBeTruthy();
+    expect(within(card()).getByText(/верх диапазона/)).toBeTruthy();
   }, 15_000); // a dozen taps: slow when the whole repo is tested at once
 
   it('two misses: «Снизить до 35 кг?» — «Снизить» sets the sets not ticked to 35', async () => {
@@ -162,7 +183,7 @@ describe('double progression in the notebook (task 036)', () => {
     expect(within(card()).getByText('Две тренировки не выходит 8. Снизить до 35 кг?')).toBeTruthy();
     const user = userEvent.setup();
     await user.click(within(card()).getByRole('button', { name: 'Снизить' }));
-    await waitFor(() => expect(loadField(1).value).toBe('35'));
+    await waitFor(() => expect(loadOf(1)).toBe('35'));
     expect(rollbacks.map((r) => r.body)).toEqual([{ accept: true }]);
     expect(rollbacks[0].url).toContain('/api/me/slot-loads/slot-bench/rollback');
     expect(within(card()).queryByText(/Снизить до 35 кг/)).toBeNull();
@@ -172,7 +193,7 @@ describe('double progression in the notebook (task 036)', () => {
     renderNotebook(slot({ pendingRollback: 35 }));
     await userEvent.setup().click(within(card()).getByRole('button', { name: 'Оставить' }));
     await waitFor(() => expect(within(card()).queryByText(/Снизить до 35 кг/)).toBeNull());
-    expect(loadField(1).value).toBe('40');
+    expect(loadOf(1)).toBe('40');
     expect(rollbacks.map((r) => r.body)).toEqual([{ accept: false }]);
   });
 });

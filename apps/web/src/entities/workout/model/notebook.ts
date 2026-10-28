@@ -33,6 +33,8 @@ export interface Notebook {
   clientId: string;
   readiness: Readiness | null;
   notes: string;
+  /** When it was opened (ISO): the duration of the workout (task 048). Old drafts have none. */
+  startedAt?: string;
   exercises: NotebookExercise[];
 }
 
@@ -65,6 +67,7 @@ export function notebookOf(plan: Pick<TodayDto, 'exercises'> | null, clientId: s
     clientId,
     readiness: null,
     notes: '',
+    startedAt: new Date().toISOString(),
     exercises: (plan?.exercises ?? []).map((p) => ({
       key: newKey(),
       slotId: p.sessionExerciseId,
@@ -121,15 +124,73 @@ export const toggleSet = (
     sets: e.sets.map((s, i) => {
       if (i !== index) return s;
       if (s.done) return { ...s, done: false, restSeconds: null };
-      const last = e.lastTime ? lastOf(e.lastTime.sets, index) : null;
-      // Only what the plan has not given: the weight, and the reps when there are none.
-      const fill =
-        s.load.trim() === '' && last
-          ? { load: formatKg(last.load, currentLocale()), reps: s.reps > 0 ? s.reps : last.reps }
-          : {};
-      return { ...s, ...fill, done: true, restSeconds: rest };
+      return ticked(e, s, i, rest);
     }),
   }));
+
+/** A set ticked: what the plan has not given — the weight, and the reps when there are none. */
+function ticked(e: NotebookExercise, s: NotebookSet, index: number, rest: number | null) {
+  const last = e.lastTime ? lastOf(e.lastTime.sets, index) : null;
+  const fill =
+    s.load.trim() === '' && last
+      ? { load: formatKg(last.load, currentLocale()), reps: s.reps > 0 ? s.reps : last.reps }
+      : {};
+  return { ...s, ...fill, done: true, restSeconds: rest };
+}
+
+/**
+ * «Всё по плану» (SPEC app-v2 W2): every set not ticked yet, ticked as it stands — the plan's
+ * weight and reps are already in it. No rest is timed for them.
+ */
+export const tickAll = (nb: Notebook, key: string): Notebook =>
+  change(nb, key, (e) => ({
+    ...e,
+    sets: e.sets.map((s, i) => (s.done ? s : ticked(e, s, i, null))),
+  }));
+
+/** The sets after `index` not ticked yet whose weight is not `load` (W5): where it would go. */
+export const carryTargets = (e: NotebookExercise, index: number, load: string): number[] =>
+  e.sets.flatMap((s, i) => (i > index && !s.done && s.load !== load ? [i] : []));
+
+/** A new weight goes on to the sets below not ticked yet (W5); the reps stay as they are. */
+export const carryLoad = (nb: Notebook, key: string, index: number, load: string): Notebook =>
+  change(nb, key, (e) => ({
+    ...e,
+    sets: e.sets.map((s, i) => (i > index && !s.done ? { ...s, load } : s)),
+  }));
+
+/** «2/3»: sets ticked of all. */
+export const progressOf = (e: NotebookExercise) => ({
+  done: e.sets.filter((s) => s.done).length,
+  total: e.sets.length,
+});
+
+/** Every set ticked (an exercise with none is not done). */
+export const isComplete = (e: NotebookExercise): boolean =>
+  e.sets.length > 0 && e.sets.every((s) => s.done);
+
+/** The exercise to do now: the first one, not left out, with a set to tick. */
+export const currentOf = (nb: Notebook): string | null =>
+  nb.exercises.find((e) => !e.removed && e.sets.some((s) => !s.done))?.key ?? null;
+
+/**
+ * The ticked sets in a line (W2): «3 × 50 × 12» when they are all alike, «50 × 12, 11, 10» at one
+ * weight, otherwise each «50 × 12 · 45 × 10». Pull-ups and dips show the added weight with «+».
+ */
+export function setsLine(e: NotebookExercise, locale: string): string {
+  const done = e.sets.filter((s) => s.done);
+  const kg = (load: string) => {
+    const v = parseDecimal(load) || 0;
+    return `${e.exercise.bodyweightLoaded && v > 0 ? '+' : ''}${formatKg(v, locale)}`;
+  };
+  if (done.length === 0) return '';
+  const loads = new Set(done.map((s) => kg(s.load)));
+  const reps = new Set(done.map((s) => s.reps));
+  if (loads.size === 1 && reps.size === 1)
+    return `${String(done.length)} × ${kg(done[0].load)} × ${String(done[0].reps)}`;
+  if (loads.size === 1) return `${kg(done[0].load)} × ${done.map((s) => s.reps).join(', ')}`;
+  return done.map((s) => `${kg(s.load)} × ${String(s.reps)}`).join(' · ');
+}
 
 /**
  * Another exercise in the place (T3): the sets and reps stay, the weight is the plan's only for

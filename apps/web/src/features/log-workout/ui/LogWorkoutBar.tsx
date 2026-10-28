@@ -59,6 +59,8 @@ export function LogWorkoutBar({
       clientId: notebook.clientId,
       performedOn: localIsoDate(),
       ...(notebook.notes.trim() && { notes: notebook.notes.trim() }),
+      // From the opening of the notebook: the server tells the duration by it (task 048).
+      ...(notebook.startedAt && { startedAt: notebook.startedAt }),
       exercises: workoutExercises(notebook),
     };
     const data = plan

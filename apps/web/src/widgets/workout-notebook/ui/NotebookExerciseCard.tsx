@@ -1,16 +1,22 @@
 import { lastTime as lastOf, setsVerdict } from '@athletic/core';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { Check, GripVertical, MoreHorizontal } from 'lucide-react';
-import { useState } from 'react';
+import { Check, ChevronDown, GripVertical, Info, MoreHorizontal } from 'lucide-react';
+import { useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Phase } from '@/entities/cycle';
-import type { NotebookExercise, NotebookSet } from '@/entities/workout';
-import { LowerHint, loweringFor, RollbackHint, SetRow, topOfRange } from '@/features/log-set';
+import {
+  isComplete,
+  progressOf,
+  setsLine,
+  type NotebookExercise,
+  type NotebookSet,
+} from '@/entities/workout';
+import { LowerHint, loweringFor, RollbackHint, topOfRange } from '@/features/log-set';
 import { RestClock } from '@/features/rest-timer';
 import type { PlannedExerciseDto } from '@/shared/api';
 import { currentLocale } from '@/shared/i18n';
-import { cn, formatKg } from '@/shared/lib';
+import { cn, formatKg, parseDecimal } from '@/shared/lib';
 import { Badge, Button, Card, IconButton, Menu, MenuItem, MenuSeparator } from '@/shared/ui';
 
 interface Props {
@@ -20,10 +26,18 @@ interface Props {
   phase: Phase;
   isFirst: boolean;
   isLast: boolean;
+  /** The exercise to do now: outlined. */
+  current: boolean;
+  /** The table is shown (the current one, or opened by its name). */
+  expanded: boolean;
   /** The rest clock runs under this set (the last one ticked), if any. */
   restSince: { index: number; since: number } | null;
+  onToggleExpanded: () => void;
   onTick: (index: number) => void;
-  onSetChange: (index: number, update: (s: NotebookSet) => NotebookSet) => void;
+  /** «Всё по плану»: every set not ticked yet, as planned. */
+  onTickAll: () => void;
+  /** A number of the table tapped: the edit sheet for this set. */
+  onEdit: (index: number) => void;
   /** The hint's "lower": these weights for the sets not ticked yet. */
   onLower: (load: string) => void;
   onAddSet: () => void;
@@ -37,10 +51,11 @@ interface Props {
 }
 
 /**
- * One exercise in the notebook (task 020, SPEC notebook T1–T4): what the plan says, a row per set
- * with "в прошлый раз" under it, "+ подход", the result so far ("по плану / недобор / сверх
- * плана"), the lowering hint of 012, and in "⋯" — replace, leave out, up, down. A drag handle for
- * pointer and touch; the keyboard way is "Выше / Ниже".
+ * One exercise in «Обзор» (task 049, SPEC app-v2 W2): the name opens and closes it, «i» — the
+ * exercise card, «2/3» or ✓. Open, a table «№ · прошлый раз · кг · повт. · ✓» whose numbers open
+ * the edit sheet, the hints of 012 / 036 above it, the result so far and «Всё по плану» below.
+ * Closed, a line: what was done, or «в прошлый раз …». A drag handle for pointer and touch; the
+ * keyboard way is "Выше / Ниже" in "⋯".
  */
 export function NotebookExerciseCard({
   item,
@@ -48,9 +63,13 @@ export function NotebookExerciseCard({
   phase,
   isFirst,
   isLast,
+  current,
+  expanded,
   restSince,
+  onToggleExpanded,
   onTick,
-  onSetChange,
+  onTickAll,
+  onEdit,
   onLower,
   onAddSet,
   onRemoveLastSet,
@@ -77,10 +96,11 @@ export function NotebookExerciseCard({
   const [rollbackAnswered, setRollbackAnswered] = useState(false);
   const name = item.exercise.name;
   const style = { transform: CSS.Translate.toString(transform), transition };
+  const tableId = `sets-${item.key}`;
 
   if (item.removed) {
     return (
-      <li ref={setNodeRef} style={style}>
+      <li ref={setNodeRef} style={style} id={`ex-${item.key}`}>
         <Card tone="flat" className="flex items-center justify-between gap-3 py-3">
           <span className="flex min-w-0 flex-col">
             <span className="label truncate text-ink-muted line-through">{name}</span>
@@ -106,6 +126,8 @@ export function NotebookExerciseCard({
     plan !== null &&
     item.exercise.bodyweightLoaded &&
     (plan.belowBodyweight || plan.prescribedLoad === 0);
+  const plus = (v: number) => `${item.exercise.bodyweightLoaded && v > 0 ? '+' : ''}`;
+  const kg = (v: number) => `${plus(v)}${formatKg(v, locale)}`;
   const load =
     plan &&
     plan.prescribedLoad !== null &&
@@ -113,7 +135,7 @@ export function NotebookExerciseCard({
     !plan.needsOneRepMax
       ? unweighted
         ? t('today.unweighted')
-        : `${item.exercise.bodyweightLoaded ? '+' : ''}${formatKg(plan.prescribedLoad, locale)} ${t('today.kg')}`
+        : `${kg(plan.prescribedLoad)} ${t('today.kg')}`
       : null;
   const planLine = [
     reps ? `${String(plan!.sets)} × ${reps}` : null,
@@ -154,20 +176,45 @@ export function NotebookExerciseCard({
     hintClosed || !planned
       ? null
       : loweringFor(planned, { exerciseId: item.exercise.id, sets: item.sets });
-  const hintOf = (index: number) => {
-    const last = item.lastTime ? lastOf(item.lastTime.sets, index) : null;
-    return last
-      ? t('notebook.lastTime', {
-          load: `${item.exercise.bodyweightLoaded && last.load > 0 ? '+' : ''}${formatKg(last.load, locale)}`,
-          reps: last.reps,
+  const lastAt = (index: number) => (item.lastTime ? lastOf(item.lastTime.sets, index) : null);
+  const lastLine = (() => {
+    const sets = item.lastTime?.sets ?? [];
+    if (sets.length === 0) return null;
+    const same = sets.every((s) => s.load === sets[0].load && s.reps === sets[0].reps);
+    return same
+      ? t('notebook.lastTimeAll', {
+          sets: sets.length,
+          load: kg(sets[0].load),
+          reps: sets[0].reps,
         })
-      : null;
-  };
+      : t('notebook.lastTime', { load: kg(sets[0].load), reps: sets[0].reps });
+  })();
+
+  const { done, total } = progressOf(item);
+  const complete = isComplete(item);
+  // A weight to pick (036): «Всё по плану» needs one in every set left.
+  const requireLoad = Boolean(plan?.pickWeight);
+  const missingLoad = (s: NotebookSet) => requireLoad && !s.done && s.load.trim() === '';
+  const canTickAll = item.sets.some((s) => !s.done) && !item.sets.some(missingLoad);
+  const plannedLoad =
+    plan && !unweighted && !plan.needsOneRepMax ? (plan.prescribedLoad ?? null) : null;
 
   return (
-    <li ref={setNodeRef} style={style} className={cn(isDragging && 'relative z-10')}>
-      <Card tone="raised" className={cn('flex flex-col gap-4', isDragging && 'shadow-lg')}>
-        <header className="flex items-start gap-2">
+    <li
+      ref={setNodeRef}
+      style={{ ...style, '--set-phase': `var(--phase-${phase})` } as CSSProperties}
+      id={`ex-${item.key}`}
+      className={cn('scroll-mt-4', isDragging && 'relative z-10')}
+    >
+      <Card
+        tone="raised"
+        className={cn(
+          'flex flex-col gap-3',
+          current && 'shadow-[0_0_0_2px_var(--accent),var(--shadow-md)]',
+          isDragging && 'shadow-lg',
+        )}
+      >
+        <header className="flex items-center gap-1">
           <button
             type="button"
             ref={setActivatorNodeRef}
@@ -180,42 +227,58 @@ export function NotebookExerciseCard({
           >
             <GripVertical size={20} strokeWidth={2.2} aria-hidden />
           </button>
-          <div className="flex min-w-0 flex-1 flex-col gap-1 pt-1.5">
-            <h3 className="heading m-0">
-              {/* The name opens the card: how it is done, my history (task 027). */}
-              <button
-                type="button"
-                onClick={onInfo}
-                aria-haspopup="dialog"
-                className="cursor-pointer text-left underline decoration-line-strong decoration-1 underline-offset-4 hover:decoration-ink"
-              >
-                {name}
-              </button>
-            </h3>
-            {planLine && <span className="body-sm text-ink-muted">{planLine}</span>}
-            <span className="flex flex-wrap items-center gap-2">
-              {planned?.modifiers?.pause && (
-                <Badge>{t('today.pause', { s: planned.modifiers.pause.seconds })}</Badge>
-              )}
-              {verdictText && (
-                <span className="caption inline-flex items-center gap-1 text-ink-muted">
-                  {verdictText}
-                  {top?.kind === 'top' && (
-                    <Check size={14} strokeWidth={2.4} aria-hidden className="text-success" />
-                  )}
-                </span>
-              )}
+          <h2 className="heading m-0 min-w-0 flex-1">
+            <button
+              type="button"
+              onClick={onToggleExpanded}
+              aria-expanded={expanded}
+              aria-controls={expanded ? tableId : undefined}
+              className="block min-h-10 w-full cursor-pointer py-1.5 text-left"
+            >
+              {/* Inline, so a long name wraps over the whole width and the chevron follows it. */}
+              {name}
+              <ChevronDown
+                size={18}
+                strokeWidth={2.4}
+                aria-hidden
+                className={cn(
+                  'ml-1 inline-block align-[-3px] text-ink-muted transition-transform duration-(--duration-fast)',
+                  expanded && 'rotate-180',
+                )}
+              />
+            </button>
+          </h2>
+          <IconButton aria-label={t('notebook.info', { name })} onClick={onInfo}>
+            <Info size={20} strokeWidth={2.2} aria-hidden />
+          </IconButton>
+          {complete ? (
+            <span
+              className="grid size-8 shrink-0 place-items-center rounded-pill bg-(--set-phase) text-on-accent"
+              role="img"
+              aria-label={t('notebook.exerciseDone')}
+            >
+              <Check size={16} strokeWidth={2.6} aria-hidden />
             </span>
-          </div>
+          ) : (
+            total > 0 && (
+              <span
+                className="caption shrink-0 px-1 text-ink-muted tabular-nums"
+                aria-label={t('notebook.progressLabel', { done, total })}
+              >
+                {t('notebook.progress', { done, total })}
+              </span>
+            )
+          )}
           <Menu
             trigger={
-              <IconButton variant="secondary" aria-label={t('notebook.exerciseMenu', { name })}>
+              <IconButton variant="ghost" aria-label={t('notebook.exerciseMenu', { name })}>
                 <MoreHorizontal size={20} strokeWidth={2.2} aria-hidden />
               </IconButton>
             }
           >
             <MenuItem onSelect={onReplace}>{t('notebook.replace')}</MenuItem>
             <MenuItem onSelect={onRemove}>{t('notebook.remove')}</MenuItem>
+            <MenuItem onSelect={onAddSet}>{t('notebook.addSet')}</MenuItem>
             {item.sets.length > 0 && (
               <MenuItem onSelect={onRemoveLastSet}>{t('notebook.removeSet')}</MenuItem>
             )}
@@ -225,55 +288,62 @@ export function NotebookExerciseCard({
           </Menu>
         </header>
 
-        {/* No weight for this exercise yet: pick one (task 036, SPEC programs 3). */}
-        {plan?.pickWeight && (
-          <Card tone="flat" className="body-sm py-3">
-            {t('notebook.pickWeight', { n: plan.pickWeight.targetReps })}
-          </Card>
-        )}
-        {plan?.pendingRollback !== null &&
-          plan?.pendingRollback !== undefined &&
-          plan.weightRule &&
-          !rollbackAnswered && (
-            <RollbackHint
-              slotId={plan.sessionExerciseId}
-              rule={plan.weightRule}
-              repsMin={plan.repsMin ?? 0}
-              kg={`${item.exercise.bodyweightLoaded ? '+' : ''}${formatKg(plan.pendingRollback, locale)}`}
-              onDecided={(load) => {
-                setRollbackAnswered(true);
-                onLower(formatKg(load.load, locale));
-              }}
-            />
-          )}
+        {!expanded ? (
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+            <span className="flex min-w-0 flex-col gap-0.5">
+              {done > 0 ? (
+                <span className="body-sm text-ink">
+                  {setsLine(item, locale)}
+                  {verdictText && <span className="text-ink-muted"> · {verdictText}</span>}
+                </span>
+              ) : (
+                <span className="body-sm text-ink-muted">{lastLine ?? planLine}</span>
+              )}
+              {restSince && <RestClock since={restSince.since} />}
+            </span>
+            {canTickAll && (
+              <Button variant="secondary" onClick={onTickAll}>
+                {t('notebook.allAsPlanned')}
+              </Button>
+            )}
+          </div>
+        ) : (
+          <>
+            {(planLine || planned?.modifiers?.pause) && (
+              <span className="flex flex-wrap items-center gap-2">
+                {planLine && <span className="body-sm text-ink-muted">{planLine}</span>}
+                {planned?.modifiers?.pause && (
+                  <Badge>{t('today.pause', { s: planned.modifiers.pause.seconds })}</Badge>
+                )}
+              </span>
+            )}
 
-        <div>
-          <ol className="m-0 flex list-none flex-col gap-2 p-0">
-            {item.sets.map((s, i) => (
-              <SetRow
-                key={i}
-                index={i}
-                set={s}
-                phase={phase}
-                planned={
-                  plan && !unweighted && !plan.needsOneRepMax ? (plan.prescribedLoad ?? null) : null
-                }
-                lowered={lowered.has(i)}
-                requireLoad={Boolean(plan?.pickWeight)}
-                hint={hintOf(i)}
-                footer={restSince?.index === i ? <RestClock since={restSince.since} /> : null}
-                onToggle={() => onTick(i)}
-                // The row edits weight, reps and the tick; the rest stays with the set.
-                onChange={(update) => onSetChange(i, (s) => ({ ...s, ...update(s) }))}
-              />
-            ))}
-          </ol>
-          {/* Always in the tree (and empty, without a gap), so the hint is announced when it appears. */}
-          <div aria-live="polite">
-            {lowerTo !== null && (
-              <div className="mt-4">
+            {/* No weight for this exercise yet: pick one (task 036, SPEC programs 3). */}
+            {plan?.pickWeight && (
+              <Card tone="flat" className="body-sm py-3">
+                {t('notebook.pickWeight', { n: plan.pickWeight.targetReps })}
+              </Card>
+            )}
+            {plan?.pendingRollback !== null &&
+              plan?.pendingRollback !== undefined &&
+              plan.weightRule &&
+              !rollbackAnswered && (
+                <RollbackHint
+                  slotId={plan.sessionExerciseId}
+                  rule={plan.weightRule}
+                  repsMin={plan.repsMin ?? 0}
+                  kg={kg(plan.pendingRollback)}
+                  onDecided={(l) => {
+                    setRollbackAnswered(true);
+                    onLower(formatKg(l.load, locale));
+                  }}
+                />
+              )}
+            {/* Always in the tree (and empty), so the hint is announced when it appears. */}
+            <div aria-live="polite">
+              {lowerTo !== null && (
                 <LowerHint
-                  kg={`${item.exercise.bodyweightLoaded ? '+' : ''}${formatKg(lowerTo, locale)}`}
+                  kg={kg(lowerTo)}
                   onLower={() => {
                     setLowered(new Set(item.sets.flatMap((s, i) => (s.done ? [] : [i]))));
                     onLower(formatKg(lowerTo, locale));
@@ -281,14 +351,127 @@ export function NotebookExerciseCard({
                   }}
                   onDismiss={() => setHintClosed(true)}
                 />
-              </div>
-            )}
-          </div>
-        </div>
+              )}
+            </div>
 
-        <Button variant="ghost" className="self-start" onClick={onAddSet}>
-          {t('notebook.addSet')}
-        </Button>
+            {item.sets.length > 0 && (
+              <table id={tableId} className="w-full border-separate border-spacing-y-1">
+                <caption className="sr-only">{t('notebook.setsOf', { name })}</caption>
+                <thead>
+                  <tr className="caption text-ink-muted">
+                    <th scope="col" className="w-7 text-left font-normal">
+                      {t('notebook.colNumber')}
+                    </th>
+                    <th scope="col" className="text-left font-normal">
+                      {t('notebook.colLast')}
+                    </th>
+                    <th scope="col" className="w-18 font-normal">
+                      {item.exercise.bodyweightLoaded ? t('notebook.colAdded') : t('today.kg')}
+                    </th>
+                    <th scope="col" className="w-14 font-normal">
+                      {t('notebook.colReps')}
+                    </th>
+                    <th scope="col" className="w-13 font-normal">
+                      <span className="sr-only">{t('notebook.colDone')}</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {item.sets.map((s, i) => {
+                    const last = lastAt(i);
+                    const typed = s.load.trim() === '' ? null : parseDecimal(s.load);
+                    const below =
+                      plannedLoad !== null && typed !== null && typed < plannedLoad && !s.done;
+                    const n = i + 1;
+                    return [
+                      <tr key={i} className={cn(s.done && 'text-ink-muted')}>
+                        <td className="numeral-md text-base text-ink-muted">{n}</td>
+                        <td className="caption text-ink-muted">
+                          {last ? `${kg(last.load)} × ${String(last.reps)}` : '—'}
+                        </td>
+                        <td className="text-center">
+                          <button
+                            type="button"
+                            onClick={() => onEdit(i)}
+                            aria-haspopup="dialog"
+                            aria-label={t('notebook.editLoad', {
+                              n,
+                              value: s.load.trim() === '' ? '—' : s.load,
+                            })}
+                            className={cn(
+                              'numeral-md h-11 w-full min-w-14 cursor-pointer rounded-md bg-surface-sunken px-1 text-base text-ink tabular-nums hover:shadow-[inset_0_0_0_1px_var(--line)]',
+                              lowered.has(i) &&
+                                'motion-safe:animate-[load-drop_var(--duration-base)_ease-out]',
+                              below && 'shadow-[inset_0_0_0_1px_var(--line-strong)]',
+                            )}
+                          >
+                            {s.load.trim() === '' ? '—' : `${plus(typed ?? 0)}${s.load}`}
+                          </button>
+                        </td>
+                        <td className="text-center">
+                          <button
+                            type="button"
+                            onClick={() => onEdit(i)}
+                            aria-haspopup="dialog"
+                            aria-label={t('notebook.editReps', { n, value: s.reps })}
+                            className="numeral-md h-11 w-full min-w-11 cursor-pointer rounded-md bg-surface-sunken px-1 text-base text-ink tabular-nums hover:shadow-[inset_0_0_0_1px_var(--line)]"
+                          >
+                            {s.reps}
+                          </button>
+                        </td>
+                        <td className="text-right">
+                          <button
+                            type="button"
+                            role="checkbox"
+                            aria-checked={s.done}
+                            aria-label={t('today.set', { n })}
+                            disabled={missingLoad(s)}
+                            onClick={() => onTick(i)}
+                            className={cn(
+                              'grid size-12 cursor-pointer place-items-center rounded-pill shadow-[inset_0_0_0_2.5px_var(--set-phase)] transition-colors duration-(--duration-fast) disabled:cursor-not-allowed disabled:opacity-40',
+                              s.done
+                                ? 'bg-(--set-phase) text-on-accent motion-safe:animate-[set-spring_var(--duration-base)_cubic-bezier(0.3,1.6,0.5,1)]'
+                                : 'text-transparent',
+                            )}
+                          >
+                            <Check size={22} strokeWidth={2.4} aria-hidden />
+                          </button>
+                        </td>
+                      </tr>,
+                      restSince?.index === i && (
+                        <tr key={`rest-${String(i)}`}>
+                          <td />
+                          <td colSpan={4}>
+                            <RestClock since={restSince.since} />
+                          </td>
+                        </tr>
+                      ),
+                    ];
+                  })}
+                </tbody>
+              </table>
+            )}
+
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="caption inline-flex items-center gap-1 text-ink-muted">
+                {verdictText}
+                {top?.kind === 'top' && (
+                  <Check size={14} strokeWidth={2.4} aria-hidden className="text-success" />
+                )}
+              </span>
+              <span className="flex flex-wrap gap-2">
+                <Button variant="ghost" onClick={onAddSet}>
+                  {t('notebook.addSet')}
+                </Button>
+                {canTickAll && (
+                  <Button variant="secondary" onClick={onTickAll}>
+                    {t('notebook.allAsPlanned')}
+                  </Button>
+                )}
+              </span>
+            </div>
+          </>
+        )}
       </Card>
     </li>
   );
