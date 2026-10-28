@@ -332,6 +332,20 @@ export const aiCounters = pgTable(
   (t) => [index('ai_counters_created_idx').on(t.createdAt)],
 );
 
+/** «Идея под остаток» closed for the day (task 057, SPEC app-v2 N7): not shown again that date. */
+export const ideaDismissals = pgTable(
+  'idea_dismissals',
+  {
+    userId: uuid()
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    /** The athlete's local date. */
+    date: date().notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.date] })],
+);
+
 /** Glasses of water a day (task 052, SPEC app-v2 N8): one row per local date, 0–20. */
 export const waterLogs = pgTable(
   'water_logs',

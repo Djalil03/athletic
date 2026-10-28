@@ -3330,6 +3330,81 @@
         ]
       }
     },
+    "/api/me/nutrition/idea": {
+      "get": {
+        "operationId": "getNutritionIdea",
+        "parameters": [
+          {
+            "name": "date",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "example": "2026-10-28",
+              "type": "string"
+            }
+          },
+          {
+            "name": "localTime",
+            "required": true,
+            "in": "query",
+            "description": "The device’s time: no idea before 15:00",
+            "schema": {
+              "example": "16:00",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "null: before 15:00, little left, no targets, closed today or nothing fits",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdeaDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "nutrition"
+        ]
+      }
+    },
+    "/api/me/nutrition/idea/dismiss": {
+      "post": {
+        "operationId": "dismissNutritionIdea",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IdeaDismissDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "«×»: no idea again this date"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "nutrition"
+        ]
+      }
+    },
     "/api/me/nutrition/parse": {
       "post": {
         "operationId": "parseMeal",
@@ -9604,6 +9679,99 @@
           "mealId",
           "foodId",
           "position"
+        ]
+      },
+      "IdeaRemainingDto": {
+        "type": "object",
+        "properties": {
+          "kcal": {
+            "type": "number"
+          },
+          "protein": {
+            "type": "number",
+            "description": "g"
+          }
+        },
+        "required": [
+          "kcal",
+          "protein"
+        ]
+      },
+      "IdeaItemDto": {
+        "type": "object",
+        "properties": {
+          "food": {
+            "$ref": "#/components/schemas/FoodDto"
+          },
+          "grams": {
+            "type": "number"
+          },
+          "kcal": {
+            "type": "number"
+          },
+          "protein": {
+            "type": "number",
+            "description": "g"
+          }
+        },
+        "required": [
+          "food",
+          "grams",
+          "kcal",
+          "protein"
+        ]
+      },
+      "IdeaDto": {
+        "type": "object",
+        "properties": {
+          "remaining": {
+            "description": "Left of the day’s targets",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/IdeaRemainingDto"
+              }
+            ]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IdeaItemDto"
+            }
+          },
+          "kcal": {
+            "type": "number"
+          },
+          "protein": {
+            "type": "number",
+            "description": "g"
+          },
+          "meal": {
+            "description": "Where «Добавить» puts it",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MealDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "remaining",
+          "items",
+          "kcal",
+          "protein",
+          "meal"
+        ]
+      },
+      "IdeaDismissDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "example": "2026-10-28"
+          }
+        },
+        "required": [
+          "date"
         ]
       },
       "MealParseInputDto": {

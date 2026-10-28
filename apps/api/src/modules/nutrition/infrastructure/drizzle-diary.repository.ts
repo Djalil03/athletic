@@ -116,6 +116,17 @@ export class DrizzleDiaryRepository implements DiaryRepository {
     return latest;
   }
 
+  async topFoods(userId: Id, from: string, limit: number): Promise<Id[]> {
+    const rows = await this.db
+      .select({ foodId: foodEntries.foodId })
+      .from(foodEntries)
+      .where(and(eq(foodEntries.userId, userId), gte(foodEntries.date, from)))
+      .groupBy(foodEntries.foodId)
+      .orderBy(desc(sql`count(*)`), desc(sql`max(${foodEntries.date})`))
+      .limit(limit);
+    return rows.map((r) => r.foodId);
+  }
+
   async entry(userId: Id, id: Id): Promise<FoodEntry | null> {
     const row = await this.db.query.foodEntries.findFirst({
       where: and(eq(foodEntries.id, id), eq(foodEntries.userId, userId)),

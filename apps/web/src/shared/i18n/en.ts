@@ -646,6 +646,13 @@ export const en: Messages = {
     empty: 'Nothing read — say it another way or use the search',
     ingredients: 'Made of',
   },
+  idea: {
+    title: 'An idea for what is left',
+    left: '{{kcal}} kcal and {{p}} g of protein left.',
+    example: 'For example: {{items}} — {{kcal}} kcal, {{p}} g of protein',
+    add: 'Add to “{{meal}}”',
+    close: 'Close',
+  },
   water: {
     title: 'Water',
     amount: '{{v}} of {{goal}} l',

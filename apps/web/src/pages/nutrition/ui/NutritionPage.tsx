@@ -26,6 +26,7 @@ import { Button, Card, ErrorNote, IconButton, Menu, MenuItem, Spinner, toast } f
 import { DayTotals } from '@/widgets/day-totals';
 import { MealCard } from '@/widgets/meal-card';
 import { WaterCard, WaterGoalSheet } from '@/widgets/water-card';
+import { IdeaCard } from './IdeaCard';
 import { MealsSheet } from './MealsSheet';
 
 /**
@@ -243,6 +244,9 @@ function DiaryDay() {
           ))}
         </>
       )}
+
+      {/* «Идея под остаток» after the meals, for today only (task 057). */}
+      {date === today && <IdeaCard date={date} />}
 
       {/* Water at the bottom of the day (task 052): the same value as on «Сегодня». */}
       <WaterCard date={date} />

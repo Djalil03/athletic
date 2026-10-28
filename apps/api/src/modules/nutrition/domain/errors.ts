@@ -116,6 +116,14 @@ export class EntryNotFoundError extends DomainError {
   }
 }
 
+/** localTime is not HH:MM (task 057). */
+export class InvalidTimeError extends DomainError {
+  readonly kind = 'invalid';
+  constructor() {
+    super('invalid_time');
+  }
+}
+
 /** The phrase is empty or longer than 300 characters (task 055). */
 export class InvalidTextError extends DomainError {
   readonly kind = 'invalid';

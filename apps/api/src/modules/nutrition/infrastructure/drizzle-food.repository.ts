@@ -259,6 +259,17 @@ export class DrizzleFoodRepository implements FoodRepository {
     return food ? { food, similarity: Number(best.sim) } : null;
   }
 
+  async ideaBase(): Promise<Food[]> {
+    const rows = await this.db.execute<{ id: Id }>(sql`
+      select f.id from foods f
+      join food_translations t on t.food_id = f.id and t.locale = 'ru' and t.status = 'reviewed'
+      where f.source = 'athletic' and f.type = 'product' and not f.hidden
+        -- Raw meat and fish are not a dinner idea (our slugs end in -raw).
+        and coalesce(f.slug, '') not like '%-raw'
+        and exists (select 1 from jsonb_array_elements(f.measures) m where (m->>'grams')::real >= 100)`);
+    return this.byIds(rows.rows.map((r) => r.id));
+  }
+
   async findByBarcode(barcode: string): Promise<Food | null> {
     const row = await this.db.query.foods.findFirst({
       where: and(eq(foods.barcode, barcode), isNull(foods.ownerId), eq(foods.hidden, false)),

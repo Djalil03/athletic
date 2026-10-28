@@ -30,6 +30,7 @@ import {
   UpdateOwnFood,
 } from './application/food.use-cases.js';
 import { Frequent } from './application/frequent.use-cases.js';
+import { NutritionIdea } from './application/idea.use-cases.js';
 import { ParseMeal } from './application/meal-parse.use-case.js';
 import { NutritionProfiles } from './application/nutrition-profile.use-cases.js';
 import { Water } from './application/water.use-cases.js';
@@ -39,6 +40,7 @@ import {
   DIARY_REPOSITORY,
   FOOD_PIN_REPOSITORY,
   FOOD_REPOSITORY,
+  IDEA_DISMISSALS,
   NUTRITION_PROFILE_REPOSITORY,
   OPEN_FOOD_FACTS_API,
   WATER_REPOSITORY,
@@ -50,6 +52,7 @@ import { DrizzleAdminFoodRepository } from './infrastructure/drizzle-admin-food.
 import { DrizzleDiaryRepository } from './infrastructure/drizzle-diary.repository.js';
 import { DrizzleFoodPinRepository } from './infrastructure/drizzle-food-pin.repository.js';
 import { DrizzleFoodRepository } from './infrastructure/drizzle-food.repository.js';
+import { DrizzleIdeaDismissals } from './infrastructure/drizzle-idea-dismissals.js';
 import { DrizzleWaterRepository } from './infrastructure/drizzle-water.repository.js';
 import { HttpOpenFoodFactsApi } from './infrastructure/open-food-facts.api.js';
 import { waterGoalProvider } from './infrastructure/water-goal.binding.js';
@@ -58,11 +61,12 @@ import { AdminFoodsController } from './interface/http/admin-foods.controller.js
 import { DiaryController } from './interface/http/diary.controller.js';
 import { FoodsController } from './interface/http/foods.controller.js';
 import { FrequentController } from './interface/http/frequent.controller.js';
+import { IdeaController } from './interface/http/idea.controller.js';
 import { MealParseController } from './interface/http/meal-parse.controller.js';
 import { NutritionController } from './interface/http/nutrition.controller.js';
 import { WaterController } from './interface/http/water.controller.js';
 
-/** «Питание»: the profile and the targets (039), foods and their search (040), Open Food Facts (041), the diary (042), the admin area (045), water (052), «Частое» (054), food in words (055). */
+/** «Питание»: the profile and the targets (039), foods and their search (040), Open Food Facts (041), the diary (042), the admin area (045), water (052), «Частое» (054), food in words (055), the idea (057). */
 @Module({
   imports: [TrainingModule, IdentityModule],
   controllers: [
@@ -70,6 +74,7 @@ import { WaterController } from './interface/http/water.controller.js';
     FoodsController,
     DiaryController,
     FrequentController,
+    IdeaController,
     MealParseController,
     WaterController,
     AdminFoodsController,
@@ -89,6 +94,8 @@ import { WaterController } from './interface/http/water.controller.js';
     mealParserProvider,
     { provide: AI_LIMITS, useClass: DrizzleAiLimits },
     ParseMeal,
+    { provide: IDEA_DISMISSALS, useClass: DrizzleIdeaDismissals },
+    NutritionIdea,
     NutritionProfiles,
     SearchFoods,
     GetFood,

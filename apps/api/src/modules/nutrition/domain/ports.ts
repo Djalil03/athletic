@@ -52,6 +52,11 @@ export interface FoodRepository {
     name: string,
   ): Promise<{ food: Food; similarity: number } | null>;
   /**
+   * Our base as the idea may take it (task 057): read-through products with a real serving (a
+   * measure of 100 g or more), raw meat and fish left out.
+   */
+  ideaBase(): Promise<Food[]>;
+  /**
    * Inserts the Open Food Facts products or updates them by barcode — except those edited in the
    * admin area since their last import, which are kept as they are.
    */
@@ -112,6 +117,8 @@ export interface DiaryRepository {
   mealEntriesSince(userId: Id, mealId: Id, from: string): Promise<FoodEntry[]>;
   /** The last entry of each of these foods, in any meal, at any time. */
   latestEntries(userId: Id, foodIds: readonly Id[]): Promise<Map<Id, FoodEntry>>;
+  /** The foods written most from a date on, any meal (task 057). */
+  topFoods(userId: Id, from: string, limit: number): Promise<Id[]>;
 }
 
 /**
@@ -127,6 +134,12 @@ export interface MealParser {
 export interface AiLimits {
   /** Counts one more reading; false — over a limit (then it is the basic reading). */
   take(userId: Id, day: string, minute: string): Promise<boolean>;
+}
+
+/** «Идея под остаток» closed for a day (task 057). */
+export interface IdeaDismissals {
+  dismissed(userId: Id, date: string): Promise<boolean>;
+  dismiss(userId: Id, date: string): Promise<void>;
 }
 
 /** «Частое» pinned by hand (task 054). */
@@ -168,4 +181,5 @@ export const WATER_REPOSITORY = Symbol('WaterRepository');
 export const FOOD_PIN_REPOSITORY = Symbol('FoodPinRepository');
 export const MEAL_PARSER = Symbol('MealParser');
 export const AI_LIMITS = Symbol('AiLimits');
+export const IDEA_DISMISSALS = Symbol('IdeaDismissals');
 export const WATER_GOAL_READER = Symbol('WaterGoalReader');
