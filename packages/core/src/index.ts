@@ -25,3 +25,6 @@ export * from './program-catalog';
 export * from './gym';
 export * from './foods';
 export * from './diary';
+export * from './workout-v2';
+export * from './idea';
+export * from './meal-parse';
