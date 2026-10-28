@@ -7,6 +7,7 @@
  */
 import type { ExerciseListItemDtoCategory } from './exerciseListItemDtoCategory';
 import type { ExerciseListItemDtoLevel } from './exerciseListItemDtoLevel';
+import type { ExerciseListItemDtoMechanic } from './exerciseListItemDtoMechanic';
 import type { ExerciseListItemDtoTranslationStatus } from './exerciseListItemDtoTranslationStatus';
 
 export interface ExerciseListItemDto {
@@ -22,6 +23,8 @@ export interface ExerciseListItemDto {
   movements: string[];
   bodyweightLoaded: boolean;
   repTolerance: number;
+  /** @nullable */
+  mechanic: ExerciseListItemDtoMechanic;
   category: ExerciseListItemDtoCategory;
   /** @nullable */
   level: ExerciseListItemDtoLevel;

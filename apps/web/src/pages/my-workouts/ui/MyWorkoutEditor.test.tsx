@@ -17,6 +17,7 @@ const ex = (id: string, name: string): ExerciseDto => ({
   movements: [],
   bodyweightLoaded: false,
   repTolerance: 1,
+  mechanic: null,
 });
 const START: EditedWorkout = {
   name: 'Спина',

@@ -12,6 +12,7 @@ import type { PlannedExerciseDtoRole } from './plannedExerciseDtoRole';
 import type { PlannedExerciseDtoSource } from './plannedExerciseDtoSource';
 import type { PlannedExerciseDtoWeightRule } from './plannedExerciseDtoWeightRule';
 import type { SetModifiersDto } from './setModifiersDto';
+import type { WarmupSetDto } from './warmupSetDto';
 
 export interface PlannedExerciseDto {
   /** The slot id: a template slot, or an own slot of their version (source: added) */
@@ -76,4 +77,16 @@ export interface PlannedExerciseDto {
   pendingRollback?: number | null;
   /** @nullable */
   lastTime?: LastTimeDto | null;
+  /** The rest to aim for after a set, seconds (SPEC app-v2 W7) */
+  restTarget: number;
+  /**
+     * The warm-up that comes by itself (first compound lift on iron, 40 kg+); else null
+     * @nullable
+     */
+  autoWarmup?: WarmupSetDto[] | null;
+  /**
+     * The best 1RM estimate of the exercise so far (records); null the first time
+     * @nullable
+     */
+  bestOneRepMaxBefore?: number | null;
 }

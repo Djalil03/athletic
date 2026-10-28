@@ -12,7 +12,7 @@ import type { CycleReviewReason } from '../domain/cycle-review.js';
 import type { ResultOutcome } from '../domain/one-rep-max.js';
 import type { SessionPlan } from '../domain/session-plan.js';
 import type { UserProgram } from '../domain/user-program.js';
-import type { ExerciseResult } from '../domain/workout-log.js';
+import type { ExerciseResult, PersonalRecord } from '../domain/workout-log.js';
 
 /** What the use cases return; the HTTP layer maps these to response DTOs. */
 
@@ -35,6 +35,10 @@ export interface TodayView extends UserProgramView {
 export interface WorkoutResultView {
   workoutId: Id;
   results: readonly ExerciseResult[];
+  /** Task 048: how long it took (null when not known), kg lifted, records set. */
+  durationMinutes: number | null;
+  tonnage: number;
+  records: readonly PersonalRecord[];
   /** Null for a free workout. */
   userProgram: UserProgram | null;
   template: ProgramTemplate | null;
@@ -81,6 +85,9 @@ export interface WorkoutHistoryItemView {
   block: number | null;
   week: number | null;
   phase: CyclePhase | null;
+  /** Task 048: how long it took (null when not known), kg lifted in the working sets. */
+  durationMinutes: number | null;
+  tonnage: number;
   exercises: {
     exerciseId: Id;
     name: string;
@@ -92,11 +99,13 @@ export interface WorkoutHistoryItemView {
       totalLoad: number;
       reps: number;
       restSeconds: number | null;
+      kind: 'working' | 'warmup';
     }[];
     outcome: ResultOutcome | null;
     missedReps: number | null;
     oneRepMaxBefore: number | null;
     oneRepMaxAfter: number | null;
+    isPr: boolean;
   }[];
 }
 

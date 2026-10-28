@@ -17,7 +17,7 @@ import {
 import { SlotLoads, type SlotLoadChange } from '../domain/slot-load.js';
 import type { UserProgram } from '../domain/user-program.js';
 import { correctedResult, isEditable } from '../domain/workout-edit.js';
-import type { ExerciseResult } from '../domain/workout-log.js';
+import { WorkoutLog, type ExerciseResult } from '../domain/workout-log.js';
 import { Clock } from './clock.js';
 
 /** What decides whether saved workouts can still be corrected (shared with the feed). */
@@ -82,7 +82,10 @@ async function correctSlotLoads(
       rule: load.rule,
       current: earlier ? earlier.after : load.previous,
       exercise,
-      sets: entry.sets.map((s) => ({ load: s.load, reps: s.reps })),
+      // The warm-up counts for nothing (task 048, W6).
+      sets: entry.sets
+        .filter((s) => s.kind === 'working')
+        .map((s) => ({ load: s.load, reps: s.reps })),
       dumbbellStep,
     });
     if (!change) continue;
@@ -177,6 +180,19 @@ export class EditWorkout {
         await this.settings.dumbbellStep(userId),
       );
       const points = await repos.oneRepMaxes.pointsOfWorkout(userId, workout.id);
+      // Records again against what came before this workout (SPEC app-v2 7): a set corrected
+      // down may not be one any more, one corrected up may become one.
+      const best = await repos.workouts.bestOneRepMaxes(
+        userId,
+        workout.exercises.map((e) => e.exerciseId),
+        { workoutId: workout.id, performedOn: workout.performedOn, createdAt: workout.createdAt },
+      );
+      const prs = new Set(
+        WorkoutLog.recordsOf(
+          workout.exercises.flatMap((e) => e.sets.map((s) => ({ ...s, exerciseId: e.exerciseId }))),
+          best,
+        ).map((r) => r.exerciseId),
+      );
       const results: ExerciseResult[] = [];
       for (const stored of workout.results) {
         const entry = workout.exercises.find((e) => e.position === stored.position);
@@ -184,9 +200,10 @@ export class EditWorkout {
           results.push(stored);
           continue;
         }
+        const working = entry.sets.filter((s) => s.kind === 'working');
         const planned = {
-          sets: workout.plannedSlots?.find((p) => p.id === entry.slotId)?.sets ?? entry.sets.length,
-          repsMin: entry.sets[0]?.plannedRepsMin ?? null,
+          sets: workout.plannedSlots?.find((p) => p.id === entry.slotId)?.sets ?? working.length,
+          repsMin: working[0]?.plannedRepsMin ?? null,
         };
         const point = points.find((p) => p.exerciseId === stored.exerciseId);
         const load = loads.get(stored.position);
@@ -194,10 +211,12 @@ export class EditWorkout {
           ...correctedResult(
             stored,
             planned,
-            entry.sets.map((s) => ({ load: s.totalLoad, reps: s.reps })),
+            working.map((s) => ({ load: s.totalLoad, reps: s.reps })),
             point !== undefined,
           ),
           ...(load && { nextLoad: load.nextLoad, suggestion: load.suggestion }),
+          // On the first result of the exercise, as when it was logged.
+          isPr: prs.delete(stored.exerciseId),
         };
         await repos.workouts.updateResult(workout.id, stored.position, next);
         results.push({ ...stored, ...next });

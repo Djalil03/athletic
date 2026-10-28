@@ -1,4 +1,4 @@
-import type { Equipment, Movement, Muscle } from '@athletic/core';
+import type { Equipment, Mechanic, Movement, Muscle } from '@athletic/core';
 
 /**
  * Starter exercise library. Kazakh names are drafts (task 024): the seed writes them as machine
@@ -9,6 +9,8 @@ import type { Equipment, Movement, Muscle } from '@athletic/core';
  */
 export interface SeedExercise {
   slug: string;
+  /** Compound or isolation: the warm-up comes by itself for compound lifts (task 048). */
+  mechanic: Mechanic;
   ru: string;
   en: string;
   /** Draft, read through in the admin area (task 029). */
@@ -25,6 +27,7 @@ export const SEED_EXERCISES: SeedExercise[] = [
   // Streetlifting
   {
     slug: 'weighted-pull-up',
+    mechanic: 'compound',
     ru: 'Подтягивания с отягощением',
     en: 'Weighted pull-up',
     kk: 'Салмақпен турникте тартылу', // вычитка
@@ -37,6 +40,7 @@ export const SEED_EXERCISES: SeedExercise[] = [
   },
   {
     slug: 'weighted-dip',
+    mechanic: 'compound',
     ru: 'Отжимания на брусьях с отягощением',
     en: 'Weighted dip',
     kk: 'Салмақпен брусьяда итерілу', // вычитка
@@ -49,6 +53,7 @@ export const SEED_EXERCISES: SeedExercise[] = [
   },
   {
     slug: 'bench-press',
+    mechanic: 'compound',
     ru: 'Жим штанги лёжа',
     en: 'Bench press',
     kk: 'Жатып штанга жимі', // вычитка
@@ -60,6 +65,7 @@ export const SEED_EXERCISES: SeedExercise[] = [
   // Legs
   {
     slug: 'back-squat',
+    mechanic: 'compound',
     ru: 'Приседания со штангой',
     en: 'Back squat',
     kk: 'Штангамен отырып-тұру', // вычитка
@@ -70,6 +76,7 @@ export const SEED_EXERCISES: SeedExercise[] = [
   },
   {
     slug: 'leg-press',
+    mechanic: 'compound',
     ru: 'Жим ногами в тренажёре',
     en: 'Leg press',
     kk: 'Тренажёрде аяқпен жим', // вычитка
@@ -79,6 +86,7 @@ export const SEED_EXERCISES: SeedExercise[] = [
   },
   {
     slug: 'bulgarian-split-squat',
+    mechanic: 'compound',
     ru: 'Присед на одной ноге с отягощением',
     en: 'Bulgarian split squat',
     kk: 'Салмақпен бір аяқпен отырып-тұру', // вычитка
@@ -89,6 +97,7 @@ export const SEED_EXERCISES: SeedExercise[] = [
   },
   {
     slug: 'walking-lunge',
+    mechanic: 'compound',
     ru: 'Выпады',
     en: 'Walking lunge',
     kk: 'Адымдау (выпад)', // вычитка
@@ -98,6 +107,7 @@ export const SEED_EXERCISES: SeedExercise[] = [
   },
   {
     slug: 'leg-extension',
+    mechanic: 'isolation',
     ru: 'Разгибание ног в тренажёре',
     en: 'Leg extension',
     kk: 'Тренажёрде аяқты жазу', // вычитка
@@ -107,6 +117,7 @@ export const SEED_EXERCISES: SeedExercise[] = [
   },
   {
     slug: 'leg-curl',
+    mechanic: 'isolation',
     ru: 'Сгибание ног в тренажёре',
     en: 'Leg curl',
     kk: 'Тренажёрде аяқты бүгу', // вычитка
@@ -116,6 +127,7 @@ export const SEED_EXERCISES: SeedExercise[] = [
   },
   {
     slug: 'standing-calf-raise',
+    mechanic: 'isolation',
     ru: 'Подъёмы на икры',
     en: 'Standing calf raise',
     kk: 'Аяқ ұшына көтерілу', // вычитка
@@ -126,6 +138,7 @@ export const SEED_EXERCISES: SeedExercise[] = [
   // Armwrestling: classified by movement, not only by muscle
   {
     slug: 'barbell-curl',
+    mechanic: 'isolation',
     ru: 'Подъём штанги на бицепс',
     en: 'Barbell curl',
     kk: 'Штанганы бицепске көтеру', // вычитка
@@ -136,6 +149,7 @@ export const SEED_EXERCISES: SeedExercise[] = [
   },
   {
     slug: 'hammer-curl',
+    mechanic: 'isolation',
     ru: 'Молотковые сгибания',
     en: 'Hammer curl',
     kk: 'Балғалық бүгу', // вычитка
@@ -146,6 +160,7 @@ export const SEED_EXERCISES: SeedExercise[] = [
   },
   {
     slug: 'wrist-curl',
+    mechanic: 'isolation',
     ru: 'Сгибание кисти',
     en: 'Wrist curl',
     kk: 'Білезікті бүгу', // вычитка
@@ -155,6 +170,7 @@ export const SEED_EXERCISES: SeedExercise[] = [
   },
   {
     slug: 'reverse-wrist-curl',
+    mechanic: 'isolation',
     ru: 'Разгибание кисти',
     en: 'Reverse wrist curl',
     kk: 'Білезікті жазу', // вычитка
@@ -164,6 +180,7 @@ export const SEED_EXERCISES: SeedExercise[] = [
   },
   {
     slug: 'gripper',
+    mechanic: 'isolation',
     ru: 'Кистевой эспандер',
     en: 'Hand gripper',
     kk: 'Қол эспандері', // вычитка
@@ -173,6 +190,7 @@ export const SEED_EXERCISES: SeedExercise[] = [
   },
   {
     slug: 'cable-side-pressure',
+    mechanic: 'isolation',
     ru: 'Боковое давление на блоке',
     en: 'Cable side pressure',
     kk: 'Блокта бүйірлік қысым', // вычитка
@@ -183,6 +201,7 @@ export const SEED_EXERCISES: SeedExercise[] = [
   },
   {
     slug: 'cable-pronation',
+    mechanic: 'isolation',
     ru: 'Пронация на блоке',
     en: 'Cable pronation',
     kk: 'Блокта пронация', // вычитка
@@ -192,6 +211,7 @@ export const SEED_EXERCISES: SeedExercise[] = [
   },
   {
     slug: 'cable-supination',
+    mechanic: 'isolation',
     ru: 'Супинация на блоке',
     en: 'Cable supination',
     kk: 'Блокта супинация', // вычитка
@@ -201,6 +221,7 @@ export const SEED_EXERCISES: SeedExercise[] = [
   },
   {
     slug: 'wrist-radial-deviation',
+    mechanic: 'isolation',
     ru: 'Отведение кисти (подъём)',
     en: 'Radial deviation (rising)',
     kk: 'Білезікті әкету (көтеру)', // вычитка
@@ -210,6 +231,7 @@ export const SEED_EXERCISES: SeedExercise[] = [
   },
   {
     slug: 'wrist-ulnar-deviation',
+    mechanic: 'isolation',
     ru: 'Приведение кисти',
     en: 'Ulnar deviation',
     kk: 'Білезікті әкелу', // вычитка

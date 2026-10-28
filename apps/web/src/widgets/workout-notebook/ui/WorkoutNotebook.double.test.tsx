@@ -15,6 +15,7 @@ const BENCH: ExerciseDto = {
   movements: [],
   bodyweightLoaded: false,
   repTolerance: 1,
+  mechanic: null,
 };
 
 /** «Фулбади 3 дня», bench 3 × 8–12 by double progression (task 036). */
@@ -39,6 +40,9 @@ const slot = (patch: Partial<PlannedExerciseDto>): PlannedExerciseDto => ({
   pickWeight: null,
   pendingRollback: null,
   lastTime: null,
+  restTarget: 120,
+  autoWarmup: null,
+  bestOneRepMaxBefore: null,
   ...patch,
 });
 const planOf = (exercise: PlannedExerciseDto): TodayDto => ({
@@ -55,6 +59,7 @@ const planOf = (exercise: PlannedExerciseDto): TodayDto => ({
   week: { block: 0, week: 0, items: [], next: 'A', stalled: false, startedOn: null, days: null },
   sessionId: 'A',
   sessionKey: 'A',
+  durationMinutes: 45,
   sessionName: 'Тренировка A',
   deloadWeek: false,
   bodyweightKg: 80,

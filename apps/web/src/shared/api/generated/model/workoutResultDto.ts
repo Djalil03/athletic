@@ -6,10 +6,20 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { ExerciseResultDto } from './exerciseResultDto';
+import type { PersonalRecordDto } from './personalRecordDto';
 import type { UserProgramDto } from './userProgramDto';
 
 export interface WorkoutResultDto {
   workoutId: string;
+  /**
+     * From startedAt, else from the rests and the sets; null when not known
+     * @nullable
+     */
+  durationMinutes?: number | null;
+  /** kg lifted in the working sets (with body weight for pull-ups) */
+  tonnage: number;
+  /** One per exercise that set a record */
+  records: PersonalRecordDto[];
   /** Per slot done; added exercises and free workouts have none */
   results: ExerciseResultDto[];
   /**

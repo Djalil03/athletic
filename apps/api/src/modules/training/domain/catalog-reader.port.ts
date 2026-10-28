@@ -14,6 +14,8 @@ export interface ExerciseInfo {
   movements: string[];
   bodyweightLoaded: boolean;
   repTolerance: number;
+  /** compound / isolation (task 048): the rest target and the warm-up go by it. */
+  mechanic: 'compound' | 'isolation' | null;
 }
 
 export interface SetModifiers {

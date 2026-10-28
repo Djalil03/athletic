@@ -300,6 +300,7 @@ describe.skipIf(!hasDb)('progress', () => {
       totalLoad: expect.any(Number),
       reps: expect.any(Number),
       restSeconds: null,
+      kind: 'working',
     });
 
     // One workout, the same line as in the feed, to correct it (task 022).

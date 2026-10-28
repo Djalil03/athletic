@@ -56,6 +56,8 @@ export class WorkoutHistoryPresenter {
         block: w.block,
         week: w.week,
         phase: context?.phaseAt(w.block, w.week) ?? null,
+        durationMinutes: w.durationMinutes,
+        tonnage: w.tonnage,
         exercises: w.exercises.map((e) => ({
           exerciseId: e.exerciseId,
           name: exercises.get(e.exerciseId)?.name ?? '',
@@ -65,6 +67,7 @@ export class WorkoutHistoryPresenter {
           missedReps: e.result?.missedReps ?? null,
           oneRepMaxBefore: e.result?.oneRepMaxBefore ?? null,
           oneRepMaxAfter: e.result?.oneRepMaxAfter ?? null,
+          isPr: e.result?.isPr ?? false,
         })),
       };
     });

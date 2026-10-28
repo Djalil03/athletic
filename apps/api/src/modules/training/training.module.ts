@@ -13,6 +13,10 @@ import { GetOneRepMaxHistory } from './application/get-one-rep-max-history.use-c
 import { GetTodayPlan } from './application/get-today-plan.use-case.js';
 import { GetUserProgram } from './application/get-user-program.use-case.js';
 import { ListBodyMetrics } from './application/list-body-metrics.use-case.js';
+import {
+  GetTrainingCalendar,
+  GetTrainingSummary,
+} from './application/training-summary.use-cases.js';
 import { ListOneRepMaxes } from './application/list-one-rep-maxes.use-case.js';
 import { ListProgressExercises } from './application/list-progress-exercises.use-case.js';
 import { GetExerciseHistory } from './application/get-exercise-history.use-case.js';
@@ -92,6 +96,8 @@ import { TrainingController } from './interface/http/training.controller.js';
     GetOneRepMaxHistory,
     ListProgressExercises,
     ListBodyMetrics,
+    GetTrainingSummary,
+    GetTrainingCalendar,
     ListWorkouts,
     GetWorkout,
     GetExerciseHistory,

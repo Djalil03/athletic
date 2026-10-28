@@ -17,6 +17,7 @@ const ex = (id: string, name: string, equipment: string[]): ExerciseDto => ({
   movements: [],
   bodyweightLoaded: false,
   repTolerance: 1,
+  mechanic: null,
 });
 const squat = ex('back-squat', 'Присед со штангой', ['barbell', 'rack']);
 const goblet = ex('goblet-squat', 'Гоблет-присед с гирей', ['kettlebell']);

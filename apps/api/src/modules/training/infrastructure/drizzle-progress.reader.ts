@@ -121,6 +121,44 @@ export class DrizzleProgressReader implements ProgressReader {
     return [...byDay].map(([measuredOn, weightKg]) => ({ measuredOn, weightKg }));
   }
 
+  async workoutTotals(
+    userId: Id,
+    from: string,
+    to: string,
+  ): Promise<{ workouts: number; tonnage: number }> {
+    const inRange = and(
+      eq(workouts.userId, userId),
+      gte(workouts.performedOn, from),
+      lte(workouts.performedOn, to),
+    );
+    const [counted] = await this.db.select({ n: count() }).from(workouts).where(inRange);
+    // The warm-up is not lifted work (W6); totalLoad already holds the body weight of pull-ups.
+    const [lifted] = await this.db
+      .select({ kg: sql<number>`coalesce(sum(${setLogs.totalLoad} * ${setLogs.reps}), 0)::float8` })
+      .from(setLogs)
+      .innerJoin(workouts, eq(workouts.id, setLogs.workoutId))
+      .where(and(inRange, eq(setLogs.kind, 'working')));
+    return {
+      workouts: counted?.n ?? 0,
+      tonnage: Math.round((lifted?.kg ?? 0) * 10) / 10,
+    };
+  }
+
+  async workoutDates(userId: Id, from: string, to: string): Promise<string[]> {
+    const rows = await this.db
+      .selectDistinct({ performedOn: workouts.performedOn })
+      .from(workouts)
+      .where(
+        and(
+          eq(workouts.userId, userId),
+          gte(workouts.performedOn, from),
+          lte(workouts.performedOn, to),
+        ),
+      )
+      .orderBy(asc(workouts.performedOn));
+    return rows.map((r) => r.performedOn);
+  }
+
   async workouts(
     userId: Id,
     after: WorkoutCursor | null,
@@ -197,7 +235,14 @@ export class DrizzleProgressReader implements ProgressReader {
       })
       .from(setLogs)
       .innerJoin(workouts, eq(workouts.id, setLogs.workoutId))
-      .where(and(eq(workouts.userId, userId), eq(setLogs.exerciseId, exerciseId)))
+      .where(
+        and(
+          eq(workouts.userId, userId),
+          eq(setLogs.exerciseId, exerciseId),
+          // The history of an exercise is its work; the warm-up says nothing (task 048).
+          eq(setLogs.kind, 'working'),
+        ),
+      )
       .orderBy(asc(workouts.performedOn), asc(workouts.createdAt), asc(setLogs.setIndex));
     const byWorkout = new Map<Id, HistoryWorkout & { sets: HistoryWorkout['sets'][number][] }>();
     for (const r of rows) {
@@ -254,6 +299,7 @@ export class DrizzleProgressReader implements ProgressReader {
               totalLoad: s.totalLoad,
               reps: s.reps,
               restSeconds: s.restSeconds,
+              kind: s.kind,
             });
             byPlace.set(s.position, entry);
           }
@@ -269,11 +315,18 @@ export class DrizzleProgressReader implements ProgressReader {
               missedReps: r.missedReps,
               oneRepMaxBefore: r.oneRepMaxBefore,
               oneRepMaxAfter: r.oneRepMaxAfter,
+              isPr: r.isPr,
             };
             byPlace.set(r.position, entry);
           }
           const exercises = [...byPlace.entries()].sort(([a], [b]) => a - b).map(([, e]) => e);
+          const tonnage = exercises
+            .flatMap((e) => e.sets)
+            .filter((s) => s.kind === 'working')
+            .reduce((sum, s) => sum + s.totalLoad * s.reps, 0);
           return {
+            durationMinutes: w.durationMinutes,
+            tonnage: Math.round(tonnage * 10) / 10,
             id: w.id,
             kind: w.kind,
             notes: w.notes,
@@ -307,6 +360,8 @@ function skipEntry(s: {
     id: s.id,
     kind: 'skip',
     notes: null,
+    durationMinutes: null,
+    tonnage: 0,
     performedOn: s.performedOn,
     createdAt: s.createdAt,
     userProgramId: s.userProgramId,

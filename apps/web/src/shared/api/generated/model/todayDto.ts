@@ -21,6 +21,8 @@ export interface TodayDto {
   /** @nullable */
   bodyweightKg?: number | null;
   exercises: PlannedExerciseDto[];
+  /** About how long the session takes, minutes (SPEC app-v2 H2) */
+  durationMinutes: number;
   /** Wave of the running variant, a week per entry; position marks the current week */
   cycle: CycleWeekDto[];
   /** A wave review of the block that ended waits for a decision */

@@ -9,12 +9,20 @@ import { ListBodyMetrics } from '../../application/list-body-metrics.use-case.js
 import { ListProgressExercises } from '../../application/list-progress-exercises.use-case.js';
 import { GetWorkout, ListWorkouts } from '../../application/list-workouts.use-case.js';
 import {
+  GetTrainingCalendar,
+  GetTrainingSummary,
+} from '../../application/training-summary.use-cases.js';
+import {
   BodyMetricDto,
   BodyMetricsQueryDto,
+  CalendarQueryDto,
   ExerciseHistoryDto,
   OneRepMaxHistoryQueryDto,
   OneRepMaxPointDto,
   ProgressExerciseDto,
+  SummaryQueryDto,
+  TrainingCalendarDto,
+  TrainingSummaryDto,
   WorkoutHistoryDto,
   WorkoutHistoryItemDto,
   WorkoutsQueryDto,
@@ -35,7 +43,27 @@ export class ProgressController {
     private readonly workouts: ListWorkouts,
     private readonly workout: GetWorkout,
     private readonly exerciseHistory: GetExerciseHistory,
+    private readonly summary: GetTrainingSummary,
+    private readonly calendar: GetTrainingCalendar,
   ) {}
+
+  @Get('summary')
+  @ApiOkResponse({ type: TrainingSummaryDto, description: '«За месяц» of the home screen' })
+  getSummary(
+    @CurrentUser() user: AuthUser,
+    @Query() query: SummaryQueryDto,
+  ): Promise<TrainingSummaryDto> {
+    return this.summary.execute(user.id, query.period);
+  }
+
+  @Get('calendar')
+  @ApiOkResponse({ type: TrainingCalendarDto, description: 'Days with workouts' })
+  async getCalendar(
+    @CurrentUser() user: AuthUser,
+    @Query() query: CalendarQueryDto,
+  ): Promise<TrainingCalendarDto> {
+    return { dates: await this.calendar.execute(user.id, query.from, query.to) };
+  }
 
   @Get('progress/exercises')
   @ApiOkResponse({ type: [ProgressExerciseDto] })

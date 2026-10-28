@@ -92,6 +92,8 @@ describe('WorkoutLog.record', () => {
         // A 1RM slot: no weight of its own (task 032).
         nextLoad: null,
         suggestion: null,
+        // No history before it: not a record (task 048).
+        isPr: false,
       },
     ]);
     expect(log.oneRepMaxUpdates.get('leg-press')).toBe(expected);

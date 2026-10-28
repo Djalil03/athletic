@@ -1,4 +1,4 @@
-import type { Locale } from '@athletic/core';
+import { restToStore, type Locale } from '@athletic/core';
 import { Inject, Injectable } from '@nestjs/common';
 import type { Id } from '../../../shared/kernel/index.js';
 import { CATALOG_READER, type CatalogReader } from '../domain/catalog-reader.port.js';
@@ -14,7 +14,13 @@ import {
   type TrainingRepositories,
   type TrainingUnitOfWork,
 } from '../domain/repositories.js';
-import { WorkoutLog, type FreeWorkoutInput, type WorkoutInput } from '../domain/workout-log.js';
+import {
+  WorkoutLog,
+  workoutDuration,
+  type FreeWorkoutInput,
+  type LogExtras,
+  type WorkoutInput,
+} from '../domain/workout-log.js';
 import { Clock } from './clock.js';
 import { CycleReviewer } from './cycle-reviewer.js';
 import { SessionPlanner } from './session-planner.js';
@@ -48,9 +54,22 @@ export async function saveSlotLoads(
   }
 }
 
+/** The tonnage, the duration and the records of a log, as the answer gives them (task 048). */
+const v2 = (log: WorkoutLog) => ({
+  durationMinutes: log.durationMinutes,
+  tonnage: log.tonnage,
+  records: log.records,
+});
+
 export type LogWorkoutInput =
-  | (WorkoutInput & { kind?: 'program'; userProgramId: Id; bodyweightKg?: number })
-  | (FreeWorkoutInput & { kind: 'free'; bodyweightKg?: number });
+  | (WorkoutInput & {
+      kind?: 'program';
+      userProgramId: Id;
+      bodyweightKg?: number;
+      /** When the notebook was opened (ISO time): the duration (task 048). */
+      startedAt?: string;
+    })
+  | (FreeWorkoutInput & { kind: 'free'; bodyweightKg?: number; startedAt?: string });
 
 export interface LogWorkoutOutcome {
   view: WorkoutResultView;
@@ -116,6 +135,9 @@ export class LogWorkout {
           results: earlier.results,
           userProgram,
           template,
+          durationMinutes: earlier.durationMinutes,
+          tonnage: earlier.tonnage,
+          records: earlier.records,
         };
         return { view, replayed: true };
       }
@@ -136,6 +158,7 @@ export class LogWorkout {
         plan,
         input,
         await this.exercisesOf(input, locale),
+        await this.extras(repos, userId, input),
       );
 
       const workoutId = await repos.workouts.add(userId, log);
@@ -149,7 +172,10 @@ export class LogWorkout {
       const left = week.items.filter((i) => i.status === 'todo' && i.sessionId !== input.sessionId);
       if (left.length === 0) await this.closer.close(repos, userProgram, template);
       else await repos.userPrograms.save(userProgram);
-      return { view: { workoutId, results: log.results, userProgram, template }, replayed: false };
+      return {
+        view: { workoutId, results: log.results, userProgram, template, ...v2(log) },
+        replayed: false,
+      };
     });
   }
 
@@ -169,6 +195,9 @@ export class LogWorkout {
           results: earlier.results,
           userProgram: null,
           template: null,
+          durationMinutes: earlier.durationMinutes,
+          tonnage: earlier.tonnage,
+          records: earlier.records,
         };
         return { view, replayed: true };
       }
@@ -188,15 +217,35 @@ export class LogWorkout {
         await this.exercisesOf(input, locale),
         await repos.bodyMetrics.latest(userId),
         library?.plan ?? null,
+        await this.extras(repos, userId, input),
       );
       const workoutId = await repos.workouts.add(userId, log);
       if (library)
         await saveSlotLoads(repos, library.userProgram.id, workoutId, log.slotLoadChanges);
       return {
-        view: { workoutId, results: log.results, userProgram: null, template: null },
+        view: { workoutId, results: log.results, userProgram: null, template: null, ...v2(log) },
         replayed: false,
       };
     });
+  }
+
+  /**
+   * What v2 records with the workout (task 048): the best 1RM estimate of each exercise before
+   * it (records), and how long it took (from the opening of the notebook, else the rests).
+   */
+  private async extras(
+    repos: TrainingRepositories,
+    userId: Id,
+    input: LogWorkoutInput,
+  ): Promise<LogExtras> {
+    const ids = input.exercises.map((e) => e.exerciseId);
+    const sets = input.exercises.flatMap((e) =>
+      e.sets.map((s) => ({ restSeconds: restToStore(s.restSeconds) })),
+    );
+    return {
+      bestBefore: await repos.workouts.bestOneRepMaxes(userId, ids),
+      durationMinutes: workoutDuration(input.startedAt, sets, new Date()),
+    };
   }
 
   private async bodyweight(

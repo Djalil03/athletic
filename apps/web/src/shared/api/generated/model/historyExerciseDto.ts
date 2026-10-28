@@ -25,4 +25,6 @@ export interface HistoryExerciseDto {
   oneRepMaxBefore?: number | null;
   /** @nullable */
   oneRepMaxAfter?: number | null;
+  /** A personal record in this exercise (task 048) */
+  isPr: boolean;
 }

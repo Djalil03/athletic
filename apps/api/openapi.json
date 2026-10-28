@@ -1912,6 +1912,92 @@
         ]
       }
     },
+    "/api/me/summary": {
+      "get": {
+        "operationId": "getSummary",
+        "parameters": [
+          {
+            "name": "period",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "example": "month",
+              "type": "string",
+              "enum": [
+                "month",
+                "quarter",
+                "year"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "«За месяц» of the home screen",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingSummaryDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/me/calendar": {
+      "get": {
+        "operationId": "getCalendar",
+        "parameters": [
+          {
+            "name": "from",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "example": "2026-10-26",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "example": "2026-11-01",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Days with workouts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingCalendarDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "me"
+        ]
+      }
+    },
     "/api/me/progress/exercises": {
       "get": {
         "operationId": "listProgressExercises",
@@ -3727,6 +3813,14 @@
           "repTolerance": {
             "type": "number"
           },
+          "mechanic": {
+            "type": "string",
+            "enum": [
+              "compound",
+              "isolation"
+            ],
+            "nullable": true
+          },
           "category": {
             "type": "string",
             "enum": [
@@ -3789,6 +3883,7 @@
           "movements",
           "bodyweightLoaded",
           "repTolerance",
+          "mechanic",
           "category",
           "level",
           "images",
@@ -3883,6 +3978,14 @@
           "repTolerance": {
             "type": "number"
           },
+          "mechanic": {
+            "type": "string",
+            "enum": [
+              "compound",
+              "isolation"
+            ],
+            "nullable": true
+          },
           "category": {
             "type": "string",
             "enum": [
@@ -3901,14 +4004,6 @@
               "beginner",
               "intermediate",
               "expert"
-            ],
-            "nullable": true
-          },
-          "mechanic": {
-            "type": "string",
-            "enum": [
-              "compound",
-              "isolation"
             ],
             "nullable": true
           },
@@ -3971,9 +4066,9 @@
           "movements",
           "bodyweightLoaded",
           "repTolerance",
+          "mechanic",
           "category",
           "level",
-          "mechanic",
           "force",
           "images",
           "aliases",
@@ -4219,6 +4314,14 @@
           },
           "repTolerance": {
             "type": "number"
+          },
+          "mechanic": {
+            "type": "string",
+            "enum": [
+              "compound",
+              "isolation"
+            ],
+            "nullable": true
           }
         },
         "required": [
@@ -4230,7 +4333,8 @@
           "secondaryMuscles",
           "movements",
           "bodyweightLoaded",
-          "repTolerance"
+          "repTolerance",
+          "mechanic"
         ]
       },
       "PauseDto": {
@@ -6472,6 +6576,27 @@
           "sets"
         ]
       },
+      "WarmupSetDto": {
+        "type": "object",
+        "properties": {
+          "load": {
+            "type": "number",
+            "description": "kg on the bar / belt"
+          },
+          "reps": {
+            "type": "number"
+          },
+          "percent": {
+            "type": "number",
+            "description": "Of the working weight, %"
+          }
+        },
+        "required": [
+          "load",
+          "reps",
+          "percent"
+        ]
+      },
       "PlannedExerciseDto": {
         "type": "object",
         "properties": {
@@ -6594,6 +6719,23 @@
                 "$ref": "#/components/schemas/LastTimeDto"
               }
             ]
+          },
+          "restTarget": {
+            "type": "number",
+            "description": "The rest to aim for after a set, seconds (SPEC app-v2 W7)"
+          },
+          "autoWarmup": {
+            "nullable": true,
+            "description": "The warm-up that comes by itself (first compound lift on iron, 40 kg+); else null",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WarmupSetDto"
+            }
+          },
+          "bestOneRepMaxBefore": {
+            "type": "number",
+            "nullable": true,
+            "description": "The best 1RM estimate of the exercise so far (records); null the first time"
           }
         },
         "required": [
@@ -6605,7 +6747,8 @@
           "sets",
           "deload",
           "needsOneRepMax",
-          "belowBodyweight"
+          "belowBodyweight",
+          "restTarget"
         ]
       },
       "TodayDto": {
@@ -6640,6 +6783,10 @@
               "$ref": "#/components/schemas/PlannedExerciseDto"
             }
           },
+          "durationMinutes": {
+            "type": "number",
+            "description": "About how long the session takes, minutes (SPEC app-v2 H2)"
+          },
           "cycle": {
             "description": "Wave of the running variant, a week per entry; position marks the current week",
             "type": "array",
@@ -6660,6 +6807,7 @@
           "sessionName",
           "deloadWeek",
           "exercises",
+          "durationMinutes",
           "cycle",
           "hasPendingReview"
         ]
@@ -6784,13 +6932,18 @@
             ],
             "nullable": true,
             "description": "start: the first session with the exercise set the weight; rollback: pendingRollback is offered in the plan, the weight waits for the answer"
+          },
+          "isPr": {
+            "type": "boolean",
+            "description": "A set beat the best 1RM estimate of the exercise before"
           }
         },
         "required": [
           "exerciseId",
           "position",
           "outcome",
-          "missedReps"
+          "missedReps",
+          "isPr"
         ]
       },
       "EditedWorkoutDto": {
@@ -6866,6 +7019,15 @@
             "type": "number",
             "nullable": true,
             "description": "Rest before the set, seconds; kept only within 15–900"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "working",
+              "warmup"
+            ],
+            "default": "working",
+            "description": "warmup: kept, but not in the 1RM, the progression, records or the tonnage"
           }
         },
         "required": [
@@ -6913,6 +7075,10 @@
             "default": "program",
             "description": "free: outside any programme, no userProgramId / sessionId, no week, no 1RM"
           },
+          "startedAt": {
+            "type": "string",
+            "description": "When the notebook was opened (ISO time): the duration of the workout"
+          },
           "userProgramId": {
             "type": "string",
             "description": "Required for a programme workout"
@@ -6959,11 +7125,43 @@
           "exercises"
         ]
       },
+      "PersonalRecordDto": {
+        "type": "object",
+        "properties": {
+          "exerciseId": {
+            "type": "string"
+          },
+          "oneRepMax": {
+            "type": "number",
+            "description": "The 1RM estimate of the best set, kg"
+          }
+        },
+        "required": [
+          "exerciseId",
+          "oneRepMax"
+        ]
+      },
       "WorkoutResultDto": {
         "type": "object",
         "properties": {
           "workoutId": {
             "type": "string"
+          },
+          "durationMinutes": {
+            "type": "number",
+            "nullable": true,
+            "description": "From startedAt, else from the rests and the sets; null when not known"
+          },
+          "tonnage": {
+            "type": "number",
+            "description": "kg lifted in the working sets (with body weight for pull-ups)"
+          },
+          "records": {
+            "description": "One per exercise that set a record",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PersonalRecordDto"
+            }
           },
           "results": {
             "description": "Per slot done; added exercises and free workouts have none",
@@ -6985,7 +7183,101 @@
         },
         "required": [
           "workoutId",
+          "tonnage",
+          "records",
           "results"
+        ]
+      },
+      "WeightChangeDto": {
+        "type": "object",
+        "properties": {
+          "since": {
+            "type": "string",
+            "description": "The date the change is counted from"
+          },
+          "kg": {
+            "type": "number"
+          },
+          "percent": {
+            "type": "number",
+            "description": "Share of the starting value (0.05 = +5 %)"
+          }
+        },
+        "required": [
+          "since",
+          "kg",
+          "percent"
+        ]
+      },
+      "SummaryBodyweightDto": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "number",
+            "nullable": true,
+            "description": "The last weight entered"
+          },
+          "change": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WeightChangeDto"
+              }
+            ]
+          }
+        }
+      },
+      "TrainingSummaryDto": {
+        "type": "object",
+        "properties": {
+          "period": {
+            "type": "string",
+            "enum": [
+              "month",
+              "quarter",
+              "year"
+            ]
+          },
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "workouts": {
+            "type": "number"
+          },
+          "tonnage": {
+            "type": "number",
+            "description": "kg lifted in working sets"
+          },
+          "bodyweight": {
+            "$ref": "#/components/schemas/SummaryBodyweightDto"
+          }
+        },
+        "required": [
+          "period",
+          "from",
+          "to",
+          "workouts",
+          "tonnage",
+          "bodyweight"
+        ]
+      },
+      "TrainingCalendarDto": {
+        "type": "object",
+        "properties": {
+          "dates": {
+            "description": "Local dates with workouts, oldest first",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "dates"
         ]
       },
       "ChangeDto": {
@@ -7271,13 +7563,22 @@
             "type": "number",
             "nullable": true,
             "description": "Rest before the set, s"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "working",
+              "warmup"
+            ],
+            "description": "warmup: counted for nothing (048)"
           }
         },
         "required": [
           "id",
           "load",
           "totalLoad",
-          "reps"
+          "reps",
+          "kind"
         ]
       },
       "HistoryExerciseDto": {
@@ -7321,13 +7622,18 @@
           "oneRepMaxAfter": {
             "type": "number",
             "nullable": true
+          },
+          "isPr": {
+            "type": "boolean",
+            "description": "A personal record in this exercise (task 048)"
           }
         },
         "required": [
           "exerciseId",
           "name",
           "bodyweightLoaded",
-          "sets"
+          "sets",
+          "isPr"
         ]
       },
       "WorkoutHistoryItemDto": {
@@ -7388,6 +7694,15 @@
             ],
             "nullable": true
           },
+          "durationMinutes": {
+            "type": "number",
+            "nullable": true,
+            "description": "Minutes; null if not known"
+          },
+          "tonnage": {
+            "type": "number",
+            "description": "kg lifted in the working sets"
+          },
           "exercises": {
             "type": "array",
             "items": {
@@ -7400,6 +7715,7 @@
           "kind",
           "performedOn",
           "editable",
+          "tonnage",
           "exercises"
         ]
       },

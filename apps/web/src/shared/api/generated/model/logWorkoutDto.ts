@@ -14,6 +14,8 @@ export interface LogWorkoutDto {
   clientId: string;
   /** free: outside any programme, no userProgramId / sessionId, no week, no 1RM */
   kind?: LogWorkoutDtoKind;
+  /** When the notebook was opened (ISO time): the duration of the workout */
+  startedAt?: string;
   /** Required for a programme workout */
   userProgramId?: string;
   /** Required for a programme workout */

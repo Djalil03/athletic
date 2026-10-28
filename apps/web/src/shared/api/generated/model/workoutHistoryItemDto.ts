@@ -32,5 +32,12 @@ export interface WorkoutHistoryItemDto {
   week?: number | null;
   /** @nullable */
   phase?: WorkoutHistoryItemDtoPhase;
+  /**
+     * Minutes; null if not known
+     * @nullable
+     */
+  durationMinutes?: number | null;
+  /** kg lifted in the working sets */
+  tonnage: number;
   exercises: HistoryExerciseDto[];
 }

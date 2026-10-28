@@ -5,6 +5,7 @@
  * Training periodisation, logs and nutrition. Clients are generated from this spec.
  * OpenAPI spec version: 0.1.0
  */
+import type { HistorySetDtoKind } from './historySetDtoKind';
 
 export interface HistorySetDto {
   /** The set, for PATCH /me/workouts/:id */
@@ -19,4 +20,6 @@ export interface HistorySetDto {
      * @nullable
      */
   restSeconds?: number | null;
+  /** warmup: counted for nothing (048) */
+  kind: HistorySetDtoKind;
 }

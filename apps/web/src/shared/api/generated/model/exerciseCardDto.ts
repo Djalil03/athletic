@@ -25,11 +25,11 @@ export interface ExerciseCardDto {
   movements: string[];
   bodyweightLoaded: boolean;
   repTolerance: number;
+  /** @nullable */
+  mechanic: ExerciseCardDtoMechanic;
   category: ExerciseCardDtoCategory;
   /** @nullable */
   level: ExerciseCardDtoLevel;
-  /** @nullable */
-  mechanic: ExerciseCardDtoMechanic;
   /** @nullable */
   force: ExerciseCardDtoForce;
   images: string[];

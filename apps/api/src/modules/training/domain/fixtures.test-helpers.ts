@@ -15,6 +15,7 @@ export const exercise = (id: string, extra: Partial<ExerciseInfo> = {}): Exercis
   movements: [],
   bodyweightLoaded: false,
   repTolerance: 1,
+  mechanic: null,
   ...extra,
 });
 

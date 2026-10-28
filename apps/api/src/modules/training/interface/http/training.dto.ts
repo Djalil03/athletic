@@ -7,6 +7,7 @@ import {
   IsDateString,
   IsBoolean,
   IsIn,
+  IsISO8601,
   IsInt,
   IsNumber,
   IsObject,
@@ -107,6 +108,15 @@ export class LoggedSetDto extends SetInputDto {
   @Min(0)
   @Max(86_400)
   restSeconds?: number | null;
+
+  @ApiPropertyOptional({
+    enum: ['working', 'warmup'],
+    default: 'working',
+    description: 'warmup: kept, but not in the 1RM, the progression, records or the tonnage',
+  })
+  @IsOptional()
+  @IsIn(['working', 'warmup'])
+  kind?: 'working' | 'warmup';
 }
 
 export class LoggedExerciseDto {
@@ -145,6 +155,13 @@ export class LogWorkoutDto {
   @IsOptional()
   @IsIn(['program', 'free'])
   kind?: 'program' | 'free';
+
+  @ApiPropertyOptional({
+    description: 'When the notebook was opened (ISO time): the duration of the workout',
+  })
+  @IsOptional()
+  @IsISO8601()
+  startedAt?: string;
 
   @ApiPropertyOptional({ description: 'Required for a programme workout' })
   @ValidateIf((o: LogWorkoutDto) => o.kind !== 'free')
@@ -265,6 +282,12 @@ export class PickWeightDto {
   @ApiProperty() targetReps: number;
 }
 
+export class WarmupSetDto {
+  @ApiProperty({ description: 'kg on the bar / belt' }) load: number;
+  @ApiProperty() reps: number;
+  @ApiProperty({ description: 'Of the working weight, %' }) percent: number;
+}
+
 export class PlannedExerciseDto {
   @ApiProperty({
     description: 'The slot id: a template slot, or an own slot of their version (source: added)',
@@ -323,6 +346,21 @@ export class PlannedExerciseDto {
   })
   pendingRollback: number | null;
   @ApiPropertyOptional({ type: LastTimeDto, nullable: true }) lastTime: LastTimeDto | null;
+  @ApiProperty({ description: 'The rest to aim for after a set, seconds (SPEC app-v2 W7)' })
+  restTarget: number;
+  @ApiPropertyOptional({
+    type: [WarmupSetDto],
+    nullable: true,
+    description:
+      'The warm-up that comes by itself (first compound lift on iron, 40 kg+); else null',
+  })
+  autoWarmup: WarmupSetDto[] | null;
+  @ApiPropertyOptional({
+    type: Number,
+    nullable: true,
+    description: 'The best 1RM estimate of the exercise so far (records); null the first time',
+  })
+  bestOneRepMaxBefore: number | null;
 }
 
 export class WeekSessionDto {
@@ -369,6 +407,8 @@ export class TodayDto {
   @ApiProperty() deloadWeek: boolean;
   @ApiPropertyOptional({ type: Number, nullable: true }) bodyweightKg: number | null;
   @ApiProperty({ type: [PlannedExerciseDto] }) exercises: PlannedExerciseDto[];
+  @ApiProperty({ description: 'About how long the session takes, minutes (SPEC app-v2 H2)' })
+  durationMinutes: number;
   @ApiProperty({
     type: [CycleWeekDto],
     description: 'Wave of the running variant, a week per entry; position marks the current week',
@@ -398,10 +438,27 @@ export class ExerciseResultDto {
       'start: the first session with the exercise set the weight; rollback: pendingRollback is offered in the plan, the weight waits for the answer',
   })
   suggestion: 'increase' | 'hold' | 'rollback' | 'start' | null;
+  @ApiProperty({ description: 'A set beat the best 1RM estimate of the exercise before' })
+  isPr: boolean;
+}
+
+export class PersonalRecordDto {
+  @ApiProperty() exerciseId: string;
+  @ApiProperty({ description: 'The 1RM estimate of the best set, kg' }) oneRepMax: number;
 }
 
 export class WorkoutResultDto {
   @ApiProperty() workoutId: string;
+  @ApiPropertyOptional({
+    type: Number,
+    nullable: true,
+    description: 'From startedAt, else from the rests and the sets; null when not known',
+  })
+  durationMinutes: number | null;
+  @ApiProperty({ description: 'kg lifted in the working sets (with body weight for pull-ups)' })
+  tonnage: number;
+  @ApiProperty({ type: [PersonalRecordDto], description: 'One per exercise that set a record' })
+  records: PersonalRecordDto[];
   @ApiProperty({
     type: [ExerciseResultDto],
     description: 'Per slot done; added exercises and free workouts have none',

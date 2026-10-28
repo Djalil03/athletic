@@ -1,7 +1,10 @@
 import {
+  bestOneRepMax,
   evaluateSession,
+  isPersonalRecord,
   restToStore,
   totalLoadOf,
+  type PerformedSet,
   type PlannedSlotRef,
   type Readiness,
 } from '@athletic/core';
@@ -24,7 +27,11 @@ export interface LoggedSet {
   reps: number;
   /** Rest before the set, as the notebook timed it; kept only within bounds (restToStore). */
   restSeconds?: number | null;
+  /** A warm-up set (task 048, W6): kept, but no calculation counts it. Working by default. */
+  kind?: SetKind;
 }
+
+export type SetKind = 'working' | 'warmup';
 
 export interface LoggedExercise {
   /** The slot it was done in; absent for an exercise added during the workout (task 016). */
@@ -69,6 +76,21 @@ export interface SetRecord {
   /** Only when the planned exercise was done (not a swap). */
   plannedLoad: number | null;
   plannedRepsMin: number | null;
+  kind: SetKind;
+}
+
+/** A set beat the best 1RM estimate the exercise had before (task 048, W8). */
+export interface PersonalRecord {
+  exerciseId: Id;
+  /** The estimate of the best set, rounded like a 1RM. */
+  oneRepMax: number;
+}
+
+/** What else the use case knows when logging (task 048). */
+export interface LogExtras {
+  /** The best 1RM estimate of each exercise in the athlete's working sets before; none — new. */
+  bestBefore?: ReadonlyMap<Id, number>;
+  durationMinutes?: number | null;
 }
 
 export interface ExerciseResult {
@@ -82,9 +104,35 @@ export interface ExerciseResult {
   /** A double / linear slot (task 032): the weight of the next session and why; else null. */
   nextLoad: number | null;
   suggestion: SlotLoadSuggestion | null;
+  /** A personal record in this exercise (W8); on the first result of the exercise only. */
+  isPr: boolean;
 }
 
 export type WorkoutKind = 'program' | 'free';
+
+/** A notebook open longer than this is a forgotten one: its start says nothing. */
+const MAX_WORKOUT_MINUTES = 6 * 60;
+/** Seconds a set takes, for the duration without a start (core DEFAULT_DURATION_SETTINGS). */
+const SET_SECONDS = 40;
+
+/**
+ * How long the workout took (task 048, W9): from the opening of the notebook to now; without a
+ * usable start, the rests timed between the sets plus the sets themselves; null without either.
+ */
+export function workoutDuration(
+  startedAt: string | undefined,
+  sets: readonly Pick<SetRecord, 'restSeconds'>[],
+  now: Date,
+): number | null {
+  const start = startedAt ? Date.parse(startedAt) : NaN;
+  const minutes = (now.getTime() - start) / 60_000;
+  if (Number.isFinite(minutes) && minutes > 0 && minutes <= MAX_WORKOUT_MINUTES)
+    return Math.max(1, Math.round(minutes));
+  const rests = sets.map((s) => s.restSeconds).filter((r): r is number => r !== null);
+  if (rests.length === 0) return null;
+  const seconds = rests.reduce((a, b) => a + b, 0) + sets.length * SET_SECONDS;
+  return Math.max(1, Math.round(seconds / 60));
+}
 
 /**
  * A recorded workout: what was done against the plan the server computed, and what that does
@@ -113,7 +161,52 @@ export class WorkoutLog {
     readonly plannedSlots: readonly PlannedSlotRef[] | null,
     /** What the session did to the weights of its double / linear slots (task 032). */
     readonly slotLoadChanges: readonly SlotLoadChange[],
+    /** One per exercise that beat its best estimate (task 048, W8). */
+    readonly records: readonly PersonalRecord[] = [],
+    readonly durationMinutes: number | null = null,
   ) {}
+
+  /** Kilograms lifted in the working sets, body weight included for pull-ups and dips (W9). */
+  get tonnage(): number {
+    const sum = this.sets
+      .filter((s) => s.kind === 'working')
+      .reduce((total, s) => total + s.totalLoad * s.reps, 0);
+    return Math.round(sum * 10) / 10;
+  }
+
+  /**
+   * The records of these sets against the best estimates before: one per exercise, of its best
+   * working set (core isPersonalRecord). The first time an exercise is done is never a record.
+   */
+  static recordsOf(
+    sets: readonly Pick<SetRecord, 'exerciseId' | 'totalLoad' | 'reps' | 'kind'>[],
+    bestBefore: ReadonlyMap<Id, number>,
+  ): PersonalRecord[] {
+    const best = new Map<Id, { set: PerformedSet; e1rm: number }>();
+    for (const s of sets) {
+      if (s.kind !== 'working') continue;
+      const set = { load: s.totalLoad, reps: s.reps };
+      const e1rm = bestOneRepMax([set]);
+      if (e1rm > (best.get(s.exerciseId)?.e1rm ?? 0)) best.set(s.exerciseId, { set, e1rm });
+    }
+    const records: PersonalRecord[] = [];
+    for (const [exerciseId, { set, e1rm }] of best)
+      if (isPersonalRecord(set, bestBefore.get(exerciseId) ?? null))
+        records.push({ exerciseId, oneRepMax: OneRepMax.round(e1rm) });
+    return records;
+  }
+
+  /** The results with isPr on the first result of each exercise that set a record. */
+  static markRecords(
+    results: readonly ExerciseResult[],
+    records: readonly PersonalRecord[],
+  ): ExerciseResult[] {
+    const left = new Set(records.map((r) => r.exerciseId));
+    return results.map((r) => {
+      const isPr = left.delete(r.exerciseId);
+      return { ...r, isPr };
+    });
+  }
 
   /** The exercise behind an id; any exercise of the catalogue can be done (task 016). */
   private static exercise(
@@ -151,7 +244,13 @@ export class WorkoutLog {
       restSeconds: restToStore(s.restSeconds),
       plannedLoad: planned?.plannedLoad ?? null,
       plannedRepsMin: planned?.repsMin ?? null,
+      kind: s.kind ?? 'working',
     }));
+  }
+
+  /** The working sets: the warm-up counts for nothing (W6). */
+  private static working(sets: readonly SetRecord[]): SetRecord[] {
+    return sets.filter((s) => s.kind === 'working');
   }
 
   static record(
@@ -160,6 +259,7 @@ export class WorkoutLog {
     input: WorkoutInput,
     /** Every exercise the workout names (the use case loads them from the catalogue). */
     exercises: ReadonlyMap<Id, ExerciseInfo>,
+    extras: LogExtras = {},
   ): WorkoutLog {
     if (plan.sessionId !== input.sessionId) throw new SessionNotAvailableError();
     const bodyweight = plan.bodyweight;
@@ -200,6 +300,7 @@ export class WorkoutLog {
         repsMin: planned.repsMin,
       });
       sets.push(...recorded);
+      const working = WorkoutLog.working(recorded);
 
       const change = OneRepMax.afterSession({
         current: oneRepMaxes.get(exercise.id) ?? null,
@@ -208,7 +309,7 @@ export class WorkoutLog {
         modified: planned.modifiers !== null,
         method: plan.method,
         swapped,
-        performed: recorded.map((s) => ({ load: s.totalLoad, reps: s.reps })),
+        performed: working.map((s) => ({ load: s.totalLoad, reps: s.reps })),
       });
       if (change.changed && change.after !== null) {
         oneRepMaxes.set(exercise.id, change.after);
@@ -224,7 +325,7 @@ export class WorkoutLog {
               rule,
               current: slotLoads.get(planned.sessionExerciseId) ?? null,
               exercise,
-              sets: recorded.map((s) => ({ load: s.load, reps: s.reps })),
+              sets: working.map((s) => ({ load: s.load, reps: s.reps })),
               dumbbellStep: plan.dumbbellStep,
             })
           : null;
@@ -241,8 +342,10 @@ export class WorkoutLog {
         oneRepMaxAfter: change.after,
         nextLoad: load?.nextLoad ?? null,
         suggestion: load?.suggestion ?? null,
+        isPr: false,
       });
     });
+    const records = WorkoutLog.recordsOf(sets, extras.bestBefore ?? new Map());
 
     const { block, week } = userProgram.position;
     return new WorkoutLog(
@@ -257,10 +360,12 @@ export class WorkoutLog {
       bodyweight,
       input.notes,
       sets,
-      results,
+      WorkoutLog.markRecords(results, records),
       updates,
       plan.slotRefs,
       slotLoadChanges,
+      records,
+      extras.durationMinutes ?? null,
     );
   }
 
@@ -275,6 +380,7 @@ export class WorkoutLog {
     bodyweight: number | null,
     /** The plan of «моя тренировка» it was started from (task 037); its weights move. */
     plan: SessionPlan | null = null,
+    extras: LogExtras = {},
   ): WorkoutLog {
     // A slot of «моя тренировка» done with its own exercise keeps the slot and its plan on the
     // sets, so a correction (018) knows the weight it moved (046).
@@ -311,6 +417,8 @@ export class WorkoutLog {
         const planned = slotOf(logged);
         const exercise = exercises.get(logged.exerciseId);
         if (!planned || !exercise) return;
+        // The warm-up counts for nothing (W6).
+        const working = logged.sets.filter((s) => (s.kind ?? 'working') === 'working');
         const rule = plan.weightRules.get(planned.sessionExerciseId);
         const change = rule
           ? SlotLoads.afterSession({
@@ -318,7 +426,7 @@ export class WorkoutLog {
               rule,
               current: slotLoads.get(planned.sessionExerciseId) ?? null,
               exercise,
-              sets: logged.sets.map((s) => ({ load: s.load, reps: s.reps })),
+              sets: working.map((s) => ({ load: s.load, reps: s.reps })),
               dumbbellStep: plan.dumbbellStep,
             })
           : null;
@@ -331,7 +439,7 @@ export class WorkoutLog {
             ? { outcome: 'firstSession' as const, missedReps: 0 }
             : evaluateSession(
                 { sets: planned.sets, repsMin: planned.repsMin },
-                logged.sets.map((s) => s.reps),
+                working.map((s) => s.reps),
               );
         results.push({
           exerciseId: exercise.id,
@@ -342,8 +450,11 @@ export class WorkoutLog {
           oneRepMaxAfter: null,
           nextLoad: change?.nextLoad ?? null,
           suggestion: change?.suggestion ?? null,
+          isPr: false,
         });
       });
+    // A record is a fact of the sets, so a free workout can set one too (W8).
+    const records = WorkoutLog.recordsOf(sets, extras.bestBefore ?? new Map());
     return new WorkoutLog(
       'free',
       input.clientId,
@@ -356,10 +467,12 @@ export class WorkoutLog {
       bodyweight,
       input.notes,
       sets,
-      results,
+      WorkoutLog.markRecords(results, records),
       new Map(),
       null,
       slotLoadChanges,
+      records,
+      extras.durationMinutes ?? null,
     );
   }
 }

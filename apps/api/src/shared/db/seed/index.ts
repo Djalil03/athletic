@@ -1,5 +1,5 @@
 import { kcalMismatch } from '@athletic/core';
-import { eq, isNull } from 'drizzle-orm';
+import { and, eq, isNull } from 'drizzle-orm';
 import { createDb } from '../client.js';
 import {
   exercises,
@@ -34,6 +34,7 @@ for (const e of SEED_EXERCISES) {
     movements: e.movements,
     bodyweightLoaded: e.bodyweightLoaded ?? false,
     repTolerance: e.repTolerance ?? 1,
+    mechanic: e.mechanic,
   };
   const [inserted] = await db
     .insert(exercises)
@@ -48,6 +49,11 @@ for (const e of SEED_EXERCISES) {
       columns: { id: true },
     }))!;
   ids.set(e.slug, row.id);
+  // Rows seeded before task 048 had no mechanic; one set in the admin area stays.
+  await db
+    .update(exercises)
+    .set({ mechanic: e.mechanic })
+    .where(and(eq(exercises.id, row.id), isNull(exercises.mechanic)));
   // A language already there (edited in the admin area) is left as it is.
   for (const [locale, name, status] of [
     ['ru', e.ru, 'reviewed'],

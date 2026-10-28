@@ -3,6 +3,7 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
   IsDateString,
+  IsIn,
   IsInt,
   IsOptional,
   IsString,
@@ -11,6 +12,10 @@ import {
   MaxLength,
   Min,
 } from 'class-validator';
+import {
+  SUMMARY_PERIODS,
+  type SummaryPeriod,
+} from '../../application/training-summary.use-cases.js';
 
 const OUTCOMES = ['complete', 'nearMiss', 'miss', 'firstSession'] as const;
 type Outcome = (typeof OUTCOMES)[number];
@@ -26,6 +31,17 @@ export class OneRepMaxHistoryQueryDto {
 export class BodyMetricsQueryDto {
   @ApiPropertyOptional({ example: '2026-09-01' }) @IsOptional() @IsDateString() from?: string;
   @ApiPropertyOptional({ example: '2026-10-21' }) @IsOptional() @IsDateString() to?: string;
+}
+
+export class SummaryQueryDto {
+  @ApiProperty({ enum: SUMMARY_PERIODS, example: 'month' })
+  @IsIn(SUMMARY_PERIODS)
+  period: SummaryPeriod;
+}
+
+export class CalendarQueryDto {
+  @ApiProperty({ example: '2026-10-26' }) @IsDateString() from: string;
+  @ApiProperty({ example: '2026-11-01' }) @IsDateString() to: string;
 }
 
 export class WorkoutsQueryDto {
@@ -95,6 +111,32 @@ export class ProgressExerciseDto {
   @ApiProperty({ description: 'A main lift of the running programme' }) main: boolean;
 }
 
+export class WeightChangeDto {
+  @ApiProperty({ description: 'The date the change is counted from' }) since: string;
+  @ApiProperty() kg: number;
+  @ApiProperty({ description: 'Share of the starting value (0.05 = +5 %)' }) percent: number;
+}
+
+export class SummaryBodyweightDto {
+  @ApiPropertyOptional({ type: Number, nullable: true, description: 'The last weight entered' })
+  value: number | null;
+  @ApiPropertyOptional({ type: WeightChangeDto, nullable: true }) change: WeightChangeDto | null;
+}
+
+export class TrainingSummaryDto {
+  @ApiProperty({ enum: SUMMARY_PERIODS }) period: SummaryPeriod;
+  @ApiProperty() from: string;
+  @ApiProperty() to: string;
+  @ApiProperty() workouts: number;
+  @ApiProperty({ description: 'kg lifted in working sets' }) tonnage: number;
+  @ApiProperty({ type: SummaryBodyweightDto }) bodyweight: SummaryBodyweightDto;
+}
+
+export class TrainingCalendarDto {
+  @ApiProperty({ type: [String], description: 'Local dates with workouts, oldest first' })
+  dates: string[];
+}
+
 export class BodyMetricDto {
   @ApiProperty() measuredOn: string;
   @ApiProperty() weightKg: number;
@@ -108,6 +150,8 @@ export class HistorySetDto {
   @ApiProperty() reps: number;
   @ApiPropertyOptional({ type: Number, nullable: true, description: 'Rest before the set, s' })
   restSeconds: number | null;
+  @ApiProperty({ enum: ['working', 'warmup'], description: 'warmup: counted for nothing (048)' })
+  kind: 'working' | 'warmup';
 }
 
 export class HistoryExerciseDto {
@@ -126,6 +170,7 @@ export class HistoryExerciseDto {
   @ApiPropertyOptional({ type: Number, nullable: true }) missedReps: number | null;
   @ApiPropertyOptional({ type: Number, nullable: true }) oneRepMaxBefore: number | null;
   @ApiPropertyOptional({ type: Number, nullable: true }) oneRepMaxAfter: number | null;
+  @ApiProperty({ description: 'A personal record in this exercise (task 048)' }) isPr: boolean;
 }
 
 export class WorkoutHistoryItemDto {
@@ -147,6 +192,9 @@ export class WorkoutHistoryItemDto {
   @ApiPropertyOptional({ type: Number, nullable: true }) block: number | null;
   @ApiPropertyOptional({ type: Number, nullable: true }) week: number | null;
   @ApiPropertyOptional({ enum: CYCLE_PHASES, nullable: true }) phase: CyclePhase | null;
+  @ApiPropertyOptional({ type: Number, nullable: true, description: 'Minutes; null if not known' })
+  durationMinutes: number | null;
+  @ApiProperty({ description: 'kg lifted in the working sets' }) tonnage: number;
   @ApiProperty({ type: [HistoryExerciseDto] }) exercises: HistoryExerciseDto[];
 }
 

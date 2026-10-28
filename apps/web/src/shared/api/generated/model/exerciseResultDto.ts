@@ -28,4 +28,6 @@ export interface ExerciseResultDto {
      * @nullable
      */
   suggestion?: ExerciseResultDtoSuggestion;
+  /** A set beat the best 1RM estimate of the exercise before */
+  isPr: boolean;
 }

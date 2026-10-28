@@ -12,6 +12,7 @@ const result = (patch: Partial<ExerciseResultDto>): ExerciseResultDto => ({
   oneRepMaxAfter: null,
   nextLoad: 42.5,
   suggestion: 'increase',
+  isPr: false,
   ...patch,
 });
 

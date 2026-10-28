@@ -48,6 +48,7 @@ export function toTodayDto(view: TodayView): TodayDto {
     bodyweightKg: plan.bodyweight,
     // PlannedSlot has the PlannedExerciseDto shape and field order.
     exercises: [...plan.exercises],
+    durationMinutes: plan.durationMinutes,
     cycle: [...view.cycle],
     hasPendingReview: view.hasPendingReview,
   };
@@ -58,8 +59,14 @@ export const toWorkoutResultDto = ({
   results,
   userProgram,
   template,
+  durationMinutes,
+  tonnage,
+  records,
 }: WorkoutResultView): WorkoutResultDto => ({
   workoutId,
+  durationMinutes,
+  tonnage,
+  records: [...records],
   results: [...results],
   userProgram: userProgram && template ? toUserProgramDto({ userProgram, template }) : null,
 });

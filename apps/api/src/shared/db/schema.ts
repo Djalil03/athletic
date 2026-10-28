@@ -78,6 +78,8 @@ export const oneRepMaxSourceEnum = pgEnum('one_rep_max_source', [
 export const reviewDecidedByEnum = pgEnum('review_decided_by', ['user', 'auto']);
 /** A session of a programme, or a free workout outside any programme (task 016). */
 export const workoutKindEnum = pgEnum('workout_kind', ['program', 'free']);
+/** A working set, or a warm-up one that no calculation counts (task 048, SPEC app-v2 W6). */
+export const setKindEnum = pgEnum('set_kind', ['working', 'warmup']);
 // Exercise catalogue (task 023); the same keys as in core catalog.ts.
 export const exerciseCategoryEnum = pgEnum('exercise_category', [
   'strength',
@@ -605,6 +607,8 @@ export const workouts = pgTable(
      * "remember in the programme" (task 017) compares with what was planned then.
      */
     plannedSlots: jsonb().$type<PlannedSlotRef[]>(),
+    /** From the opening of the notebook to the log (task 048); null when not known. */
+    durationMinutes: integer(),
     createdAt: createdAt(),
   },
   (t) => [
@@ -639,6 +643,7 @@ export const setLogs = pgTable(
     reps: integer().notNull(),
     plannedLoad: real(),
     plannedRepsMin: integer(),
+    kind: setKindEnum().notNull().default('working'),
   },
   (t) => [index('set_logs_workout_idx').on(t.workoutId)],
 );
@@ -684,6 +689,8 @@ export const workoutExerciseResults = pgTable(
     /** A double / linear slot (task 032): the weight of the next session and why. */
     nextLoad: real(),
     suggestion: loadSuggestionEnum(),
+    /** A set beat the best 1RM estimate of the exercise before it (task 048, W8). */
+    isPr: boolean().notNull().default(false),
   },
   (t) => [index('workout_exercise_results_workout_idx').on(t.workoutId)],
 );

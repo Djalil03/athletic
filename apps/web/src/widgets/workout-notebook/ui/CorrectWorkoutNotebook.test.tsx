@@ -17,19 +17,22 @@ const workout: WorkoutHistoryItemDto = {
   block: 1,
   week: 0,
   phase: 'accumulation',
+  durationMinutes: null,
+  tonnage: 0,
   exercises: [
     {
       exerciseId: 'pull',
       name: 'Подтягивания с отягощением',
       bodyweightLoaded: true,
       sets: [
-        { id: 's1', load: 22.5, totalLoad: 102.5, reps: 5, restSeconds: null },
-        { id: 's2', load: 22.5, totalLoad: 102.5, reps: 5, restSeconds: 130 },
+        { id: 's1', load: 22.5, totalLoad: 102.5, reps: 5, restSeconds: null, kind: 'working' },
+        { id: 's2', load: 22.5, totalLoad: 102.5, reps: 5, restSeconds: 130, kind: 'working' },
       ],
       outcome: 'miss',
       missedReps: 2,
       oneRepMaxBefore: 130,
       oneRepMaxAfter: 127.5,
+      isPr: false,
     },
   ],
 };

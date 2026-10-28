@@ -16,6 +16,7 @@ const exercise = (id: string, name: string, bodyweightLoaded = false): ExerciseD
   movements: [],
   bodyweightLoaded,
   repTolerance: 1,
+  mechanic: null,
 });
 const PULL = exercise('pull', 'Подтягивания с отягощением', true);
 const DIP = exercise('dip', 'Отжимания на брусьях с отягощением', true);
@@ -40,6 +41,9 @@ const slot = (patch: Partial<PlannedExerciseDto>): PlannedExerciseDto => ({
   oneRepMax: 130,
   previousLoad: 22.5,
   lastTime: { performedOn: '2026-10-14', sets: [{ load: 22.5, reps: 7, restSeconds: null }] },
+  restTarget: 120,
+  autoWarmup: null,
+  bestOneRepMaxBefore: null,
   ...patch,
 });
 
@@ -58,6 +62,7 @@ const plan: TodayDto = {
   week: { block: 1, week: 0, items: [], next: 'A', stalled: false, startedOn: null, days: null },
   sessionId: 'A',
   sessionKey: 'A',
+  durationMinutes: 45,
   sessionName: 'Турник',
   deloadWeek: false,
   bodyweightKg: 80,

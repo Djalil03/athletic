@@ -58,6 +58,7 @@ export class ExerciseDto {
   movements: string[];
   @ApiProperty() bodyweightLoaded: boolean;
   @ApiProperty() repTolerance: number;
+  @ApiProperty({ enum: MECHANICS, nullable: true }) mechanic: Mechanic | null;
 }
 
 /** GET /exercises (task 025): search, filters, a page at a time. */
@@ -150,7 +151,6 @@ export class ExercisePageDto {
 export class ExerciseCardDto extends ExerciseDto {
   @ApiProperty({ enum: EXERCISE_CATEGORIES }) category: ExerciseCategory;
   @ApiProperty({ enum: EXERCISE_LEVELS, nullable: true }) level: ExerciseLevel | null;
-  @ApiProperty({ enum: MECHANICS, nullable: true }) mechanic: Mechanic | null;
   @ApiProperty({ enum: FORCES, nullable: true }) force: Force | null;
   @ApiProperty({ type: [String] }) images: string[];
   @ApiProperty({ type: [String] }) aliases: string[];

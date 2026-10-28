@@ -4,7 +4,7 @@ import type { BlockWorkout, CycleReview, NewCycleReview } from './cycle-review.j
 import type { ResultOutcome } from './one-rep-max.js';
 import type { SlotLoad } from './slot-load.js';
 import type { NewUserProgram, UserProgram } from './user-program.js';
-import type { ExerciseResult, WorkoutLog } from './workout-log.js';
+import type { ExerciseResult, PersonalRecord, SetKind, WorkoutLog } from './workout-log.js';
 
 export interface UserProgramRepository {
   /** The most recently started active programme. */
@@ -90,6 +90,15 @@ export interface WorkoutRepository {
   lastSets(userId: Id, exerciseIds: readonly Id[]): Promise<Map<Id, LastTime>>;
   /** A workout already recorded under this idempotency key, with its stored results. */
   findByClientId(userId: Id, clientId: Id): Promise<RecordedWorkout | null>;
+  /**
+   * The best 1RM estimate of each exercise in the athlete's working sets (task 048, W8): of every
+   * workout, or of those before `before` (a correction compares with what came earlier only).
+   */
+  bestOneRepMaxes(
+    userId: Id,
+    exerciseIds: readonly Id[],
+    before?: { workoutId: Id; performedOn: string; createdAt: Date },
+  ): Promise<Map<Id, number>>;
   /** The workouts of one block of a programme, with their sets (for the wave review). */
   forBlock(userProgramId: Id, block: number): Promise<BlockWorkout[]>;
   /** One of the user's workouts with its sets, in the order done; null when there is none. */
@@ -147,6 +156,7 @@ export interface LoggedWorkout {
       restSeconds: number | null;
       plannedLoad: number | null;
       plannedRepsMin: number | null;
+      kind: SetKind;
     }[];
   }[];
 }
@@ -187,6 +197,10 @@ export interface RecordedWorkout {
   sessionId: Id | null;
   /** In the order they were logged. */
   results: ExerciseResult[];
+  /** What the answer of the first time said (task 048). */
+  durationMinutes: number | null;
+  tonnage: number;
+  records: PersonalRecord[];
 }
 
 export interface TrainingRepositories {
@@ -244,6 +258,9 @@ export interface WorkoutHistoryEntry {
   block: number | null;
   week: number | null;
   notes: string | null;
+  /** Task 048: how long it took (null when not known) and kg lifted in the working sets. */
+  durationMinutes: number | null;
+  tonnage: number;
   /** In the order they were done. */
   exercises: {
     exerciseId: Id;
@@ -253,6 +270,7 @@ export interface WorkoutHistoryEntry {
       totalLoad: number;
       reps: number;
       restSeconds: number | null;
+      kind: SetKind;
     }[];
     /** Null for workouts logged before results were stored. */
     result: {
@@ -260,6 +278,7 @@ export interface WorkoutHistoryEntry {
       missedReps: number;
       oneRepMaxBefore: number | null;
       oneRepMaxAfter: number | null;
+      isPr: boolean;
     } | null;
   }[];
 }
@@ -284,6 +303,14 @@ export interface ProgressReader {
   workout(userId: Id, workoutId: Id): Promise<WorkoutHistoryEntry | null>;
   /** Every workout of any kind with this exercise, its sets in order (task 025). */
   exerciseWorkouts(userId: Id, exerciseId: Id): Promise<HistoryWorkout[]>;
+  /** Workouts of any kind between two local dates (inclusive) and kg lifted in their working sets. */
+  workoutTotals(
+    userId: Id,
+    from: string,
+    to: string,
+  ): Promise<{ workouts: number; tonnage: number }>;
+  /** The local dates with at least one workout, oldest first (task 048). */
+  workoutDates(userId: Id, from: string, to: string): Promise<string[]>;
 }
 
 export const PROGRESS_READER = Symbol('ProgressReader');

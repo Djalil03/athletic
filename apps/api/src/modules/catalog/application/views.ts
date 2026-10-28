@@ -24,6 +24,8 @@ export interface ExerciseView {
   movements: string[];
   bodyweightLoaded: boolean;
   repTolerance: number;
+  /** compound / isolation: the rest target and the warm-up go by it (task 048). */
+  mechanic: Exercise['mechanic'];
 }
 
 export interface ProgramSummaryView {
@@ -92,6 +94,7 @@ export function toExerciseView(e: Exercise, locale: Locale): ExerciseView {
     movements: e.movements,
     bodyweightLoaded: e.bodyweightLoaded,
     repTolerance: e.repTolerance,
+    mechanic: e.mechanic,
   };
 }
 

@@ -5,6 +5,7 @@
  * Training periodisation, logs and nutrition. Clients are generated from this spec.
  * OpenAPI spec version: 0.1.0
  */
+import type { LoggedSetDtoKind } from './loggedSetDtoKind';
 
 export interface LoggedSetDto {
   /** Weight on the bar / belt, kg (added weight for pull-ups and dips) */
@@ -15,4 +16,6 @@ export interface LoggedSetDto {
      * @nullable
      */
   restSeconds?: number | null;
+  /** warmup: kept, but not in the 1RM, the progression, records or the tonnage */
+  kind?: LoggedSetDtoKind;
 }

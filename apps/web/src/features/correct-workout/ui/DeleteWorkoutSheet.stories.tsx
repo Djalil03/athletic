@@ -11,6 +11,8 @@ const workout: WorkoutHistoryItemDto = {
   sessionName: 'Брусья',
   block: 1,
   week: 1,
+  durationMinutes: null,
+  tonnage: 0,
   exercises: [],
 };
 

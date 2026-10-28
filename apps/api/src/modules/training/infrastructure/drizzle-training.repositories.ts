@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, asc, desc, eq, inArray, lte, max, min, sql } from 'drizzle-orm';
+import { bestOneRepMax } from '@athletic/core';
+import { and, asc, desc, eq, inArray, lt, lte, max, min, ne, or, sql } from 'drizzle-orm';
 import type { Db, DbOrTx } from '../../../shared/db/client.js';
 import { DB } from '../../../shared/db/db.module.js';
 import {
@@ -15,6 +16,7 @@ import {
 import type { Id } from '../../../shared/kernel/index.js';
 import type { BlockWorkout } from '../domain/cycle-review.js';
 import { ClientIdReusedError } from '../domain/errors.js';
+import { OneRepMax } from '../domain/one-rep-max.js';
 import type {
   BodyMetricRepository,
   CycleReviewRepository,
@@ -250,7 +252,13 @@ class DrizzleWorkoutRepository implements WorkoutRepository {
       })
       .from(setLogs)
       .innerJoin(workouts, eq(workouts.id, setLogs.workoutId))
-      .where(and(eq(workouts.userId, userId), inArray(setLogs.exerciseId, ids)))
+      .where(
+        and(
+          eq(workouts.userId, userId),
+          inArray(setLogs.exerciseId, ids),
+          eq(setLogs.kind, 'working'),
+        ),
+      )
       .orderBy(setLogs.exerciseId, desc(workouts.performedOn), desc(workouts.createdAt));
     if (latest.length === 0) return new Map();
     const sets = await this.db
@@ -266,7 +274,8 @@ class DrizzleWorkoutRepository implements WorkoutRepository {
     return new Map(
       latest.map((l) => {
         const own = sets.filter(
-          (s) => s.workoutId === l.workoutId && s.exerciseId === l.exerciseId,
+          (s) =>
+            s.workoutId === l.workoutId && s.exerciseId === l.exerciseId && s.kind === 'working',
         );
         // Logged twice in that workout: the first entry, as history shows it.
         const first = own[0]?.position;
@@ -299,6 +308,7 @@ class DrizzleWorkoutRepository implements WorkoutRepository {
         bodyweightKg: log.bodyweightKg,
         notes: log.notes,
         plannedSlots: log.plannedSlots ? [...log.plannedSlots] : null,
+        durationMinutes: log.durationMinutes,
       })
       .returning({ id: workouts.id })
       .catch((e: unknown) => {
@@ -331,9 +341,13 @@ class DrizzleWorkoutRepository implements WorkoutRepository {
       .select()
       .from(setLogs)
       .where(
-        inArray(
-          setLogs.workoutId,
-          rows.map((w) => w.id),
+        and(
+          inArray(
+            setLogs.workoutId,
+            rows.map((w) => w.id),
+          ),
+          // The warm-up says nothing about the wave (task 048, W6).
+          eq(setLogs.kind, 'working'),
         ),
       )
       .orderBy(asc(setLogs.setIndex));
@@ -385,6 +399,7 @@ class DrizzleWorkoutRepository implements WorkoutRepository {
         restSeconds: s.restSeconds,
         plannedLoad: s.plannedLoad,
         plannedRepsMin: s.plannedRepsMin,
+        kind: s.kind,
       });
     }
     const results = await this.db
@@ -413,6 +428,7 @@ class DrizzleWorkoutRepository implements WorkoutRepository {
         oneRepMaxAfter: r.oneRepMaxAfter,
         nextLoad: r.nextLoad,
         suggestion: r.suggestion,
+        isPr: r.isPr,
       })),
       plannedSlots: w.plannedSlots,
       exercises,
@@ -464,6 +480,7 @@ class DrizzleWorkoutRepository implements WorkoutRepository {
       oneRepMaxAfter: number | null;
       nextLoad: number | null;
       suggestion: 'increase' | 'hold' | 'rollback' | 'start' | null;
+      isPr?: boolean;
     },
   ): Promise<void> {
     await this.db
@@ -505,10 +522,31 @@ class DrizzleWorkoutRepository implements WorkoutRepository {
       .from(workoutExerciseResults)
       .where(eq(workoutExerciseResults.workoutId, workout.id))
       .orderBy(asc(workoutExerciseResults.position));
+    // The tonnage and the records again, from the stored working sets (task 048).
+    const sets = await this.db
+      .select()
+      .from(setLogs)
+      .where(and(eq(setLogs.workoutId, workout.id), eq(setLogs.kind, 'working')));
+    const tonnage = Math.round(sets.reduce((sum, s) => sum + s.totalLoad * s.reps, 0) * 10) / 10;
+    const records = results
+      .filter((r) => r.isPr)
+      .map((r) => ({
+        exerciseId: r.exerciseId,
+        oneRepMax: OneRepMax.round(
+          bestOneRepMax(
+            sets
+              .filter((s) => s.exerciseId === r.exerciseId)
+              .map((s) => ({ load: s.totalLoad, reps: s.reps })),
+          ),
+        ),
+      }));
     return {
       workoutId: workout.id,
       kind: workout.kind,
       sessionId: workout.sessionId,
+      durationMinutes: workout.durationMinutes,
+      tonnage,
+      records,
       results: results.map((r) => ({
         exerciseId: r.exerciseId,
         position: r.position,
@@ -518,8 +556,47 @@ class DrizzleWorkoutRepository implements WorkoutRepository {
         oneRepMaxAfter: r.oneRepMaxAfter,
         nextLoad: r.nextLoad,
         suggestion: r.suggestion,
+        isPr: r.isPr,
       })),
     };
+  }
+
+  async bestOneRepMaxes(
+    userId: Id,
+    exerciseIds: readonly Id[],
+    before?: { workoutId: Id; performedOn: string; createdAt: Date },
+  ): Promise<Map<Id, number>> {
+    const ids = [...new Set(exerciseIds)];
+    if (ids.length === 0) return new Map();
+    const rows = await this.db
+      .select({ exerciseId: setLogs.exerciseId, load: setLogs.totalLoad, reps: setLogs.reps })
+      .from(setLogs)
+      .innerJoin(workouts, eq(workouts.id, setLogs.workoutId))
+      .where(
+        and(
+          eq(workouts.userId, userId),
+          inArray(setLogs.exerciseId, ids),
+          eq(setLogs.kind, 'working'),
+          before
+            ? and(
+                ne(workouts.id, before.workoutId),
+                or(
+                  lt(workouts.performedOn, before.performedOn),
+                  and(
+                    eq(workouts.performedOn, before.performedOn),
+                    lt(workouts.createdAt, before.createdAt),
+                  ),
+                ),
+              )
+            : undefined,
+        ),
+      );
+    const best = new Map<Id, number>();
+    for (const r of rows) {
+      const e1rm = bestOneRepMax([{ load: r.load, reps: r.reps }]);
+      if (e1rm > (best.get(r.exerciseId) ?? 0)) best.set(r.exerciseId, e1rm);
+    }
+    return best;
   }
 }
 

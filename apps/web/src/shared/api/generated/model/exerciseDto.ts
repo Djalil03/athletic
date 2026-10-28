@@ -5,6 +5,7 @@
  * Training periodisation, logs and nutrition. Clients are generated from this spec.
  * OpenAPI spec version: 0.1.0
  */
+import type { ExerciseDtoMechanic } from './exerciseDtoMechanic';
 
 export interface ExerciseDto {
   id: string;
@@ -19,4 +20,6 @@ export interface ExerciseDto {
   movements: string[];
   bodyweightLoaded: boolean;
   repTolerance: number;
+  /** @nullable */
+  mechanic: ExerciseDtoMechanic;
 }

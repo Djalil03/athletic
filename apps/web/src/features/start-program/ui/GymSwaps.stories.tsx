@@ -15,6 +15,7 @@ const ex = (id: string, name: string, equipment: string[]): ExerciseDto => ({
   movements: [],
   bodyweightLoaded: false,
   repTolerance: 1,
+  mechanic: null,
 });
 
 /** «Сила 5×5» in a gym with dumbbells, kettlebells and a bar, no barbell. */

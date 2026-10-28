@@ -1,5 +1,12 @@
 import {
+  autoWarmup,
   DEFAULT_LOAD_STEP_SETTINGS,
+  estimateDuration,
+  loadStep,
+  restTarget,
+  warmupSets,
+  type Equipment,
+  type WarmupSet,
   effectiveRule,
   isWeightRule,
   planExercise,
@@ -60,6 +67,12 @@ export interface PlannedTemplateSlot {
   pendingRollback: number | null;
   /** "В прошлый раз": the sets of the last workout (any kind) with this exercise (task 016). */
   lastTime: LastTime | null;
+  /** The rest to aim for after a set, seconds (task 048, W7). */
+  restTarget: number;
+  /** The warm-up that comes by itself (W6): first compound lift on iron from 40 kg; else null. */
+  autoWarmup: WarmupSet[] | null;
+  /** The best 1RM estimate of the exercise in the athlete's working sets; null the first time. */
+  bestOneRepMaxBefore: number | null;
 }
 
 /**
@@ -94,6 +107,46 @@ export interface SessionPlanInput {
   slotLoads?: ReadonlyMap<Id, SlotLoadState>;
   /** The athlete's dumbbell step, kg (task 032). */
   dumbbellStep?: number;
+  /** The best 1RM estimate per exercise so far (task 048, records). */
+  bestOneRepMaxes?: ReadonlyMap<Id, number>;
+}
+
+/** Reps a rest target goes by for an own slot, which has no range. */
+const OWN_SLOT_REPS = 10;
+
+/**
+ * What v2 adds to each planned slot (task 048): the rest target, the warm-up the first lift gets
+ * by itself, and the best estimate so far for records.
+ */
+function withV2(
+  slots: readonly Omit<PlannedSlot, 'restTarget' | 'autoWarmup' | 'bestOneRepMaxBefore'>[],
+  bestOneRepMaxes: ReadonlyMap<Id, number>,
+  dumbbellStep: number,
+): PlannedSlot[] {
+  return slots.map((slot, index) => {
+    const e = slot.exercise;
+    const equipment = e.equipment as Equipment[];
+    const warm =
+      slot.prescribedLoad !== null &&
+      autoWarmup(
+        { equipment, mechanic: e.mechanic, bodyweightLoaded: e.bodyweightLoaded },
+        slot.prescribedLoad,
+        index,
+      );
+    return {
+      ...slot,
+      restTarget: restTarget({ mechanic: e.mechanic }, slot.repsMin ?? OWN_SLOT_REPS),
+      autoWarmup: warm
+        ? warmupSets({
+            equipment,
+            bodyweightLoaded: e.bodyweightLoaded,
+            load: slot.prescribedLoad ?? 0,
+            step: loadStep(e, { dumbbellStep }),
+          })
+        : null,
+      bestOneRepMaxBefore: bestOneRepMaxes.get(e.id) ?? null,
+    } as PlannedSlot;
+  });
 }
 
 /** Sets/reps of a rule without a 1RM (so the UI can still show "3 × 6–8"). */
@@ -145,11 +198,12 @@ export class SessionPlan {
     lastTimes = new Map(),
     slotLoads = new Map(),
     dumbbellStep = DEFAULT_LOAD_STEP_SETTINGS.dumbbellStep,
+    bestOneRepMaxes = new Map(),
   }: SessionPlanInput): SessionPlan {
     const weightRules = new Map<Id, WeightRule>();
     const position = userProgram.position;
     const defaults = new Map(session.exercises.map((s) => [s.id, s.exerciseId]));
-    const planned: PlannedSlot[] = [];
+    const planned: Omit<PlannedSlot, 'restTarget' | 'autoWarmup' | 'bestOneRepMaxBefore'>[] = [];
     for (const slot of userProgram.slotsOf(session)) {
       if (slot.source === 'added') {
         // An exercise since removed from the catalogue drops out of the plan.
@@ -266,7 +320,7 @@ export class SessionPlan {
     }
     return new SessionPlan(
       session,
-      planned,
+      withV2(planned, bestOneRepMaxes, dumbbellStep),
       bodyweight,
       oneRepMaxes,
       method,
@@ -274,6 +328,18 @@ export class SessionPlan {
       slotLoads,
       dumbbellStep,
     );
+  }
+
+  /** About how long the session takes, minutes (H2, core estimateDuration). */
+  get durationMinutes(): number {
+    return estimateDuration({
+      exercises: this.exercises.map((s) => ({
+        sets: s.sets,
+        reps: s.repsMin ?? OWN_SLOT_REPS,
+        mechanic: s.exercise.mechanic,
+      })),
+      warmup: this.exercises.some((s) => s.autoWarmup !== null),
+    });
   }
 
   get sessionId(): Id {

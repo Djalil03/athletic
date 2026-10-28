@@ -16,6 +16,7 @@ const PULL: ExerciseDto = {
   movements: [],
   bodyweightLoaded: true,
   repTolerance: 1,
+  mechanic: null,
 };
 const planned: PlannedExerciseDto = {
   sessionExerciseId: 'slot-pull',
@@ -35,6 +36,9 @@ const planned: PlannedExerciseDto = {
   oneRepMax: 130,
   previousLoad: 22.5,
   lastTime: null,
+  restTarget: 120,
+  autoWarmup: null,
+  bestOneRepMaxBefore: null,
 };
 const item = (patch: Partial<NotebookExercise> = {}): NotebookExercise => ({
   key: 'pull',

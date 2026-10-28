@@ -13,6 +13,7 @@ const result = (r: Partial<ExerciseResultDto>): ExerciseResultDto => ({
   oneRepMaxAfter: null,
   nextLoad: null,
   suggestion: null,
+  isPr: false,
   ...r,
 });
 
@@ -22,7 +23,7 @@ const renderResult = (results: ExerciseResultDto[]) =>
       client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
     >
       <WorkoutResult
-        result={{ workoutId: 'w', results }}
+        result={{ workoutId: 'w', results, durationMinutes: null, tonnage: 0, records: [] }}
         exercises={{
           squat: { name: 'Присед', bodyweightLoaded: false },
           curl: { name: 'Сгибания на бицепс', bodyweightLoaded: false },
