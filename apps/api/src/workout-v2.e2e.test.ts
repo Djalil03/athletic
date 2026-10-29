@@ -268,6 +268,49 @@ describe.skipIf(!hasDb)('workout v2: warm-up, records, summary, calendar', () =>
     expect(item?.exercises[0].isPr).toBe(true);
   });
 
+  it('free workouts keep their records in the feed; a correction or a delete restates the later ones (task 058)', async () => {
+    const { auth } = await register('v2-free-record');
+    const free = async (load: number) =>
+      (
+        await http
+          .post('/api/me/workouts')
+          .set(auth)
+          .send({
+            kind: 'free',
+            clientId: randomUUID(),
+            performedOn: localDate,
+            exercises: [{ exerciseId: ex['back-squat'], sets: work(load, 5) }],
+          })
+          .expect(201)
+      ).body as Logged;
+    const isPr = async (id: string) =>
+      (await feed(auth)).find((w) => w.id === id)?.exercises[0].isPr;
+
+    const first = await free(100);
+    const second = await free(110);
+    const third = await free(105);
+    // A free workout has no results: the record is kept on its own.
+    expect(second.records).toEqual([
+      { exerciseId: ex['back-squat'], oneRepMax: expect.any(Number) },
+    ]);
+    expect(second.records[0].oneRepMax).toBeGreaterThan(110);
+    expect([await isPr(first.workoutId), await isPr(second.workoutId)]).toEqual([false, true]);
+    expect(await isPr(third.workoutId)).toBe(false);
+
+    // The 110 corrected down to 95: no record there, and the 105 after it beats the 100 now.
+    const [set] = (await feed(auth)).find((w) => w.id === second.workoutId)!.exercises[0].sets;
+    await http
+      .patch(`/api/me/workouts/${second.workoutId}`)
+      .set(auth)
+      .send({ sets: [{ setLogId: set.id, load: 95, reps: 5 }] })
+      .expect(200);
+    expect([await isPr(second.workoutId), await isPr(third.workoutId)]).toEqual([false, true]);
+
+    // The 100 deleted: the 95 is the first ever, so nothing to beat; the 105 still beats the 95.
+    await http.delete(`/api/me/workouts/${first.workoutId}`).set(auth).expect(204);
+    expect([await isPr(second.workoutId), await isPr(third.workoutId)]).toEqual([false, true]);
+  });
+
   it('the month summary and the calendar agree with the feed', async () => {
     const { auth } = await start('v2-summary');
     await http
@@ -285,6 +328,21 @@ describe.skipIf(!hasDb)('workout v2: warm-up, records, summary, calendar', () =>
     expect(summary.tonnage).toBe(items.reduce((sum, w) => sum + w.tonnage, 0));
     expect(summary.tonnage).toBe(50 * 33 + 40 * 48 + 50 * 36 + 40 * 48);
     expect(summary.bodyweight.value).toBe(81.5);
+
+    // Exactly 30 days to the client's today (task 058); a date far off — UTC today.
+    const shift = (days: number) =>
+      new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
+    const ahead = (
+      await http
+        .get(`/api/me/summary?period=month&date=${shift(1)}`)
+        .set(auth)
+        .expect(200)
+    ).body;
+    expect(ahead).toMatchObject({ from: shift(-28), to: shift(1), workouts: 2 });
+    const far = (
+      await http.get('/api/me/summary?period=month&date=2020-01-01').set(auth).expect(200)
+    ).body;
+    expect(far).toMatchObject({ from: shift(-29), to: shift(0) });
 
     await http.get('/api/me/summary?period=week').set(auth).expect(400);
     const calendar = (

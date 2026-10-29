@@ -12,7 +12,7 @@ import {
   useParseMeal,
 } from '@/shared/api';
 import { currentLocale } from '@/shared/i18n';
-import { errorText, formatKg, formatNumber, parseDecimal } from '@/shared/lib';
+import { errorText, formatKg, formatNumber, localIsoDate, parseDecimal } from '@/shared/lib';
 import {
   Badge,
   Button,
@@ -86,10 +86,13 @@ export function SayFood({
     setFailure(null);
     setConfirm(null);
     setDishName(null);
-    const res = await parse.mutateAsync({ data: { text: words } }).catch((e: unknown) => {
-      setFailure(errorText(t, e));
-      return null;
-    });
+    // The day of the limit is the local today (task 058), whatever day the diary shows.
+    const res = await parse
+      .mutateAsync({ data: { text: words, date: localIsoDate() } })
+      .catch((e: unknown) => {
+        setFailure(errorText(t, e));
+        return null;
+      });
     if (!res) return;
     setSaid(words);
     setMode(res.mode);
@@ -103,7 +106,13 @@ export function SayFood({
   const foodOf = async (line: SayLine): Promise<string> => {
     if (line.foodId) return line.foodId;
     if (line.createdFoodId) return line.createdFoodId;
-    const food = await createOwnFood({ name: line.name, ...per100Of(line), measures: [] });
+    // Marked as a guess (058); the same name again is the food made the first time.
+    const food = await createOwnFood({
+      name: line.name,
+      ...per100Of(line),
+      measures: [],
+      estimate: true,
+    });
     change(line.key, (l) => ({ ...l, createdFoodId: food.id }));
     return food.id;
   };

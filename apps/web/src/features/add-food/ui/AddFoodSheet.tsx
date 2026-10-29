@@ -3,7 +3,7 @@ import { ChevronLeft } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { invalidateDiary } from '@/entities/nutrition';
-import { ApiError, useAddFoodEntry, type FoodDto } from '@/shared/api';
+import { ApiError, getListFoodsQueryKey, useAddFoodEntry, type FoodDto } from '@/shared/api';
 import { errorText } from '@/shared/lib';
 import { IconButton, SegmentedControl, Sheet, toast } from '@/shared/ui';
 import { BarcodeScan } from './BarcodeScan';
@@ -17,6 +17,7 @@ type Step =
   | { kind: 'search' }
   | { kind: 'amount'; food: FoodDto }
   | { kind: 'create'; name: string; note?: string }
+  | { kind: 'edit'; food: FoodDto }
   | { kind: 'scan' };
 
 /**
@@ -136,7 +137,9 @@ function AddFoodBody({
               ? step.food.name
               : step.kind === 'create'
                 ? t('addFood.createTitle')
-                : t('addFood.scanTitle')}
+                : step.kind === 'edit'
+                  ? t('addFood.editTitle')
+                  : t('addFood.scanTitle')}
           </p>
         </div>
       )}
@@ -188,6 +191,20 @@ function AddFoodBody({
           onCreated={(food, grams) => void addEntry(food.id, { grams })}
         />
       )}
+      {step.kind === 'edit' && (
+        <OwnFoodForm
+          key={step.food.id}
+          initialName=""
+          mealTitle={mealTitle}
+          pending={false}
+          editing={step.food}
+          onCreated={() => undefined}
+          onSaved={(food) => {
+            void qc.invalidateQueries({ queryKey: getListFoodsQueryKey() });
+            toAmount(food);
+          }}
+        />
+      )}
       {step.kind === 'scan' && (
         <BarcodeScan
           onFound={toAmount}
@@ -202,7 +219,15 @@ function AddFoodBody({
         />
       )}
       {failure && step.kind === 'create' ? <p className="body-sm m-0">{failure}</p> : null}
-      <FoodCardSheet food={info} onClose={() => setInfo(null)} onChoose={toAmount} />
+      <FoodCardSheet
+        food={info}
+        onClose={() => setInfo(null)}
+        onChoose={toAmount}
+        onFix={(food) => {
+          setInfo(null);
+          setStep({ kind: 'edit', food });
+        }}
+      />
     </div>
   );
 }

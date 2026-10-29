@@ -1,4 +1,4 @@
-import { totalLoadOf, type Locale } from '@athletic/core';
+import { bestOneRepMax, totalLoadOf, type Locale } from '@athletic/core';
 import { Inject, Injectable } from '@nestjs/common';
 import type { Id } from '../../../shared/kernel/index.js';
 import { ATHLETE_SETTINGS, type AthleteSettings } from '../domain/athlete-settings.port.js';
@@ -17,7 +17,7 @@ import {
 import { SlotLoads, type SlotLoadChange } from '../domain/slot-load.js';
 import type { UserProgram } from '../domain/user-program.js';
 import { correctedResult, isEditable } from '../domain/workout-edit.js';
-import { WorkoutLog, type ExerciseResult } from '../domain/workout-log.js';
+import { WorkoutLog, type ExerciseResult, type PersonalRecord } from '../domain/workout-log.js';
 import { Clock } from './clock.js';
 
 /** What decides whether saved workouts can still be corrected (shared with the feed). */
@@ -182,17 +182,7 @@ export class EditWorkout {
       const points = await repos.oneRepMaxes.pointsOfWorkout(userId, workout.id);
       // Records again against what came before this workout (SPEC app-v2 7): a set corrected
       // down may not be one any more, one corrected up may become one.
-      const best = await repos.workouts.bestOneRepMaxes(
-        userId,
-        workout.exercises.map((e) => e.exerciseId),
-        { workoutId: workout.id, performedOn: workout.performedOn, createdAt: workout.createdAt },
-      );
-      const prs = new Set(
-        WorkoutLog.recordsOf(
-          workout.exercises.flatMap((e) => e.sets.map((s) => ({ ...s, exerciseId: e.exerciseId }))),
-          best,
-        ).map((r) => r.exerciseId),
-      );
+      const records = await restateRecords(repos, userId, workout);
       const results: ExerciseResult[] = [];
       for (const stored of workout.results) {
         const entry = workout.exercises.find((e) => e.position === stored.position);
@@ -215,8 +205,6 @@ export class EditWorkout {
             point !== undefined,
           ),
           ...(load && { nextLoad: load.nextLoad, suggestion: load.suggestion }),
-          // On the first result of the exercise, as when it was logged.
-          isPr: prs.delete(stored.exerciseId),
         };
         await repos.workouts.updateResult(workout.id, stored.position, next);
         results.push({ ...stored, ...next });
@@ -229,9 +217,42 @@ export class EditWorkout {
           }
         }
       }
-      return { workoutId: workout.id, results };
+      // On the first result of the exercise, as when it was logged.
+      return { workoutId: workout.id, results: WorkoutLog.markRecords(results, records) };
     });
   }
+}
+
+/**
+ * The records of a corrected or deleted workout's exercises, restated over it (while still there)
+ * and every later workout against what came before (task 058): a set corrected down hands its
+ * record back, a later set beats a lower best. Returns those of the workout itself.
+ */
+async function restateRecords(
+  repos: TrainingRepositories,
+  userId: Id,
+  workout: { id: Id; performedOn: string; createdAt: Date; exercises: { exerciseId: Id }[] },
+): Promise<PersonalRecord[]> {
+  const ids = [...new Set(workout.exercises.map((e) => e.exerciseId))];
+  const best = await repos.workouts.bestOneRepMaxes(userId, ids, {
+    workoutId: workout.id,
+    performedOn: workout.performedOn,
+    createdAt: workout.createdAt,
+  });
+  let own: PersonalRecord[] = [];
+  for (const later of await repos.workouts.workingSetsFrom(userId, ids, workout)) {
+    const records = WorkoutLog.recordsOf(
+      later.sets.map((s) => ({ ...s, kind: 'working' as const })),
+      best,
+    );
+    await repos.workouts.setRecords(later.workoutId, ids, records);
+    if (later.workoutId === workout.id) own = records;
+    for (const s of later.sets) {
+      const e1rm = bestOneRepMax([{ load: s.totalLoad, reps: s.reps }]);
+      if (e1rm > (best.get(s.exerciseId) ?? 0)) best.set(s.exerciseId, e1rm);
+    }
+  }
+  return own;
 }
 
 /**
@@ -277,6 +298,8 @@ export class DeleteWorkout {
         }
       }
       await repos.workouts.delete(workout.id);
+      // Its records go with it; the later workouts are measured without it (task 058).
+      await restateRecords(repos, userId, workout);
 
       const up = context.active;
       if (workout.kind !== 'program' || !up || workout.sessionId === null) return;

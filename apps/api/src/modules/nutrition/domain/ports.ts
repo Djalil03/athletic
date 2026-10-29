@@ -33,6 +33,8 @@ export interface FoodRepository {
   ): Promise<{ foods: Food[]; recent: Id[]; more: boolean }>;
   findVisible(userId: Id, id: Id): Promise<Food | null>;
   findOwn(userId: Id, id: Id): Promise<Food | null>;
+  /** One's own «примерно» food of this name, case and «ё» aside (058); null with none. */
+  findOwnEstimate(userId: Id, name: string): Promise<Food | null>;
   /** An own food has one name, in the language it was written in. */
   createOwn(userId: Id, locale: Locale, input: OwnFoodInput): Promise<Id>;
   updateOwn(id: Id, locale: Locale, input: OwnFoodInput): Promise<void>;
@@ -132,7 +134,10 @@ export interface MealParser {
 
 /** How often the model may be asked (SPEC app-v2 N5): per user and day, for everyone per minute. */
 export interface AiLimits {
-  /** Counts one more reading; false — over a limit (then it is the basic reading). */
+  /**
+   * Counts one more reading on both counters, or on none: false — over either limit (then it is
+   * the basic reading), and the other one is not spent (task 058).
+   */
   take(userId: Id, day: string, minute: string): Promise<boolean>;
 }
 

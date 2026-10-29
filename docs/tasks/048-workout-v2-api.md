@@ -44,6 +44,8 @@
 
 - Нет.
 
+## Результат
+
 **Сделано**
 
 - Миграция `0020_workout_v2`: `set_logs.kind` (`working | warmup`, по умолчанию `working`), `workout_exercise_results.is_pr` (по умолчанию `false`), `workouts.duration_minutes`.

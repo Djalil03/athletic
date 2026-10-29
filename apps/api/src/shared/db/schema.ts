@@ -201,7 +201,7 @@ export const bodyMetrics = pgTable(
 
 export const foodTypeEnum = pgEnum('food_type', ['product', 'dish']);
 /** athletic = our own base, off = Open Food Facts (041), user = an athlete's own. */
-export const foodSourceEnum = pgEnum('food_source', ['athletic', 'off', 'user']);
+export const foodSourceEnum = pgEnum('food_source', ['athletic', 'off', 'user', 'estimate']);
 
 export const foods = pgTable(
   'foods',
@@ -757,10 +757,27 @@ export const workoutExerciseResults = pgTable(
     /** A double / linear slot (task 032): the weight of the next session and why. */
     nextLoad: real(),
     suggestion: loadSuggestionEnum(),
-    /** A set beat the best 1RM estimate of the exercise before it (task 048, W8). */
-    isPr: boolean().notNull().default(false),
   },
   (t) => [index('workout_exercise_results_workout_idx').on(t.workoutId)],
+);
+
+/**
+ * A set of the workout beat the best 1RM estimate of the exercise before it (task 048, W8) — of
+ * any workout and any exercise in it, added and free ones too (task 058).
+ */
+export const workoutRecords = pgTable(
+  'workout_records',
+  {
+    workoutId: uuid()
+      .notNull()
+      .references(() => workouts.id, { onDelete: 'cascade' }),
+    exerciseId: uuid()
+      .notNull()
+      .references(() => exercises.id),
+    /** The estimate of the record set, kg. */
+    oneRepMax: real().notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.workoutId, t.exerciseId] })],
 );
 
 /** A slot's weight as a weight rule left it; the state before the last workout that moved it. */

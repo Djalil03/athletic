@@ -107,4 +107,39 @@ describe.skipIf(!hasDb)('own dish', () => {
     expect(bad.body.details).toEqual([{ path: 'ingredients.0.grams', code: 'out_of_range' }]);
     await http.post('/api/me/foods').set(auth).send({ name: 'Без КБЖУ' }).expect(400);
   });
+
+  it('«примерно» (task 058): one food per name, marked; corrected — the user’s own', async () => {
+    const auth = await register('estimate');
+    const guess = {
+      name: 'Опунция жареная',
+      estimate: true,
+      kcal: 150,
+      protein: 1,
+      fat: 9,
+      carbs: 15,
+      measures: [],
+    };
+    const first = await http.post('/api/me/foods').set(auth).send(guess).expect(201);
+    expect(first.body).toMatchObject({ source: 'estimate', own: true, kcal: 150 });
+    // The same words again, another case and «ё»: the same food, not a second one.
+    const again = await http
+      .post('/api/me/foods')
+      .set(auth)
+      .send({ ...guess, name: 'опунция ЖАРЁНАЯ', kcal: 170 })
+      .expect(201);
+    expect(again.body).toMatchObject({ id: first.body.id, kcal: 150 });
+    const mine = await http.get('/api/foods?query=опунция&scope=mine').set(auth).expect(200);
+    expect(mine.body.items).toHaveLength(1);
+
+    // A new name only: still a guess.
+    const id = String(first.body.id);
+    const renamed = await http
+      .patch(`/api/me/foods/${id}`)
+      .set(auth)
+      .send({ name: 'Опунция во фритюре' })
+      .expect(200);
+    expect(renamed.body.source).toBe('estimate');
+    const fixed = await http.patch(`/api/me/foods/${id}`).set(auth).send({ kcal: 180 }).expect(200);
+    expect(fixed.body).toMatchObject({ source: 'user', kcal: 180 });
+  });
 });

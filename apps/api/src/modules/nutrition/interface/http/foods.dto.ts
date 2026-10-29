@@ -10,6 +10,7 @@ import { Type } from 'class-transformer';
 import {
   ArrayMaxSize,
   IsArray,
+  IsBoolean,
   IsIn,
   IsInt,
   IsNumber,
@@ -145,6 +146,13 @@ export class OwnFoodInputDto {
   @ValidateIf((o: OwnFoodInputDto) => !o.ingredients?.length)
   @IsNumber()
   carbs: number;
+
+  @ApiPropertyOptional({
+    description: 'From a line «примерно» of «Словами»: one food per name, marked as an estimate',
+  })
+  @IsOptional()
+  @IsBoolean()
+  estimate?: boolean;
 
   @ApiPropertyOptional({
     type: [IngredientInputDto],

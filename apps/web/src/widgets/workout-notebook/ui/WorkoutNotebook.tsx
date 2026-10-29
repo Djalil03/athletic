@@ -56,6 +56,7 @@ import { RestBar, useRestTimerOn } from '@/features/rest-timer';
 import {
   clearDraft,
   draftKey,
+  draftRest,
   loadDraft,
   ResumeDraftCard,
   saveDraft,
@@ -165,7 +166,10 @@ export function WorkoutNotebook({ plan, own = null, resume = false, onCollapse, 
   // Opened or closed by the name; otherwise the current exercise is the open one.
   const [open, setOpen] = useState<Record<string, boolean>>({});
   const restOn = useRestTimerOn();
-  const [rest, setRest] = useState<{ key: string; index: number; since: number } | null>(null);
+  // A reload in the middle of a rest goes on with it (task 058).
+  const [rest, setRest] = useState<{ key: string; index: number; since: number } | null>(() =>
+    resume && draft && !stale ? draftRest(draft) : null,
+  );
   const phase: Phase = plan ? phaseAt(plan.cycle, plan.userProgram.position) : 'accumulation';
   const plannedOf = (slotId: string | null) =>
     planned?.exercises.find((p) => p.sessionExerciseId === slotId) ?? null;
@@ -221,8 +225,12 @@ export function WorkoutNotebook({ plan, own = null, resume = false, onCollapse, 
 
   // The draft after every change, once something happened (an untouched plan is no draft).
   useEffect(() => {
-    if (!asking && isTouched(nb, fresh)) saveDraft(key, nb);
-  }, [nb, asking, fresh, key]);
+    if (!asking && isTouched(nb, fresh))
+      saveDraft(key, {
+        ...nb,
+        rest: rest ? { exerciseKey: rest.key, index: rest.index, since: rest.since } : undefined,
+      });
+  }, [nb, rest, asking, fresh, key]);
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
@@ -412,6 +420,7 @@ export function WorkoutNotebook({ plan, own = null, resume = false, onCollapse, 
         yesterday={stale}
         onContinue={() => {
           setNb(draft);
+          setRest(draftRest(draft));
           setAsking(false);
         }}
         onRestart={() => {
@@ -779,7 +788,7 @@ export function WorkoutNotebook({ plan, own = null, resume = false, onCollapse, 
         title={
           replacing
             ? `${t('notebook.replace')}: ${replacing.exercise.name}`
-            : t('notebook.addExercise')
+            : t('notebook.addExerciseTitle')
         }
         alternatives={replacingPlan ? [replacingPlan.exercise, ...replacingPlan.alternatives] : []}
         exclude={replacing ? [replacing.exercise.id] : []}

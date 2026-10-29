@@ -27,6 +27,12 @@ export const MEAL_PARSE = {
   >,
   /** The amount of a food with nothing known: a 100 g. */
   unknownGrams: 100,
+  /**
+   * The model's per100 that cannot be food is dropped, the line is «unknown» (task 058): over
+   * 900 kcal (pure fat) or 100 g of a macro, macros over 100 g in all, kcal off 4·P + 9·F + 4·C
+   * by both more than a quarter and more than 40 kcal.
+   */
+  per100Limits: { maxKcal: 900, maxMacro: 100, maxMacros: 100, kcalOff: 0.25, kcalOffAbs: 40 },
 } as const;
 
 /** One position of the phrase, as the model or the basic reading gives it. */
@@ -155,18 +161,27 @@ export const basicItems = (text: string): MealItem[] =>
   }));
 
 const isNumber = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
+/** Values that can be food (058): see `MEAL_PARSE.per100Limits`. */
+export function sanePer100({ kcal, protein, fat, carbs }: Per100): boolean {
+  const l = MEAL_PARSE.per100Limits;
+  if (kcal > l.maxKcal || [protein, fat, carbs].some((m) => m > l.maxMacro)) return false;
+  if (protein + fat + carbs > l.maxMacros) return false;
+  const off = Math.abs(kcal - (4 * protein + 9 * fat + 4 * carbs));
+  return !(off > l.kcalOff * kcal && off > l.kcalOffAbs);
+}
+
 const per100Of = (v: unknown): Per100 | undefined => {
   if (typeof v !== 'object' || v === null) return undefined;
   const p = v as Record<string, unknown>;
   const ok = ['kcal', 'protein', 'fat', 'carbs'].every((k) => isNumber(p[k]) && p[k] >= 0);
-  return ok
-    ? {
-        kcal: p.kcal as number,
-        protein: p.protein as number,
-        fat: p.fat as number,
-        carbs: p.carbs as number,
-      }
-    : undefined;
+  if (!ok) return undefined;
+  const per100 = {
+    kcal: p.kcal as number,
+    protein: p.protein as number,
+    fat: p.fat as number,
+    carbs: p.carbs as number,
+  };
+  return sanePer100(per100) ? per100 : undefined;
 };
 
 /**

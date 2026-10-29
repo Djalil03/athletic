@@ -99,6 +99,21 @@ export interface WorkoutRepository {
     exerciseIds: readonly Id[],
     before?: { workoutId: Id; performedOn: string; createdAt: Date },
   ): Promise<Map<Id, number>>;
+  /**
+   * The working sets of these exercises in the user's workouts from `from` on (that one too, if
+   * still there), workout by workout in the order done: the records are restated over them (058).
+   */
+  workingSetsFrom(
+    userId: Id,
+    exerciseIds: readonly Id[],
+    from: { performedOn: string; createdAt: Date },
+  ): Promise<{ workoutId: Id; sets: { exerciseId: Id; totalLoad: number; reps: number }[] }[]>;
+  /** The records of a workout for these exercises, in place of those it had for them. */
+  setRecords(
+    workoutId: Id,
+    exerciseIds: readonly Id[],
+    records: readonly PersonalRecord[],
+  ): Promise<void>;
   /** The workouts of one block of a programme, with their sets (for the wave review). */
   forBlock(userProgramId: Id, block: number): Promise<BlockWorkout[]>;
   /** One of the user's workouts with its sets, in the order done; null when there is none. */
@@ -278,8 +293,9 @@ export interface WorkoutHistoryEntry {
       missedReps: number;
       oneRepMaxBefore: number | null;
       oneRepMaxAfter: number | null;
-      isPr: boolean;
     } | null;
+    /** A record of the workout (task 058): on the first place of its exercise. */
+    isPr: boolean;
   }[];
 }
 

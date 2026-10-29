@@ -44,6 +44,8 @@
 
 - Нет.
 
+## Результат
+
 **Сделано**
 
 - **«Фокус» (W3)** — `FocusView` в `widgets/workout-notebook`. Режим включён в `SegmentedControl` и помнится на устройстве.

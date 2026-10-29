@@ -126,7 +126,8 @@ export class DrizzleFoodRepository implements FoodRepository {
     const page = rows.rows.slice(0, q.limit);
     const byId = new Map((await this.byIds(page.map((r) => r.id))).map((f) => [f.id, f]));
     return {
-      foods: page.map((r) => byId.get(r.id)!),
+      // Deleted between the two reads (another request): not on the page, no crash (task 058).
+      foods: page.flatMap((r) => byId.get(r.id) ?? []),
       recent: page.filter((r) => r.recent).map((r) => r.id),
       more: rows.rows.length > q.limit,
     };
@@ -152,13 +153,25 @@ export class DrizzleFoodRepository implements FoodRepository {
     return row ? toFood(row) : null;
   }
 
+  async findOwnEstimate(userId: Id, name: string): Promise<Food | null> {
+    const rows = await this.db.execute<{ id: Id }>(sql`
+      select f.id from foods f
+      join food_translations t on t.food_id = f.id
+      where f.owner_id = ${userId} and f.source = 'estimate' and not f.hidden
+        and exercise_search_text(t.name) = exercise_search_text(${name}::text)
+      order by f.created_at
+      limit 1`);
+    const id = rows.rows[0]?.id;
+    return id ? this.findOwn(userId, id) : null;
+  }
+
   async createOwn(userId: Id, locale: Locale, input: OwnFoodInput): Promise<Id> {
     return this.db.transaction(async (tx) => {
       const [row] = await tx
         .insert(foods)
         .values({
           type: input.type ?? 'product',
-          source: 'user',
+          source: input.source ?? 'user',
           ownerId: userId,
           ingredients: input.ingredients ?? null,
           kcal: input.kcal,
@@ -183,6 +196,7 @@ export class DrizzleFoodRepository implements FoodRepository {
           fat: input.fat,
           carbs: input.carbs,
           measures: input.measures,
+          ...(input.source && { source: input.source }),
           updatedAt: new Date(),
         })
         .where(eq(foods.id, id));
@@ -235,7 +249,8 @@ export class DrizzleFoodRepository implements FoodRepository {
           coalesce((select max(similarity(split_part(exercise_search_text(a), ' ', 1),
             split_part(${term}, ' ', 1))) from unnest(t.aliases) a), 0)
         ))::float8 as head,
-        bool_or(f.owner_id is not null) as own,
+        bool_or(f.owner_id is not null and f.source <> 'estimate') as own,
+        bool_or(f.source = 'estimate') as estimate,
         bool_or(f.source = 'athletic') as ours
       from foods f
       join food_translations t on t.food_id = f.id and t.locale in (${locale}, 'ru')
@@ -247,10 +262,12 @@ export class DrizzleFoodRepository implements FoodRepository {
       group by f.id)
       select id, sim from scored
       where head >= ${sql.raw(String(MEAL_PARSE.headSimilarity))}
-        and (ours or own or sim >= ${sql.raw(String(MEAL_PARSE.offSimilarity))})
+        and (ours or own or estimate or sim >= ${sql.raw(String(MEAL_PARSE.offSimilarity))})
       -- Among the good matches: one's own, then our base (with its measures), then the same name
       -- said, then the closest — «кефир» is our «Кефир 1 %», not a bare Open Food Facts «Кефир».
-      order by (sim >= ${good}) desc, own desc, ours desc, exact desc, sim desc, id
+      -- One's own «примерно» (058) only after our base: a guess does not beat a measured food.
+      order by (sim >= ${good}) desc, own desc, ours desc, estimate desc, exact desc, head desc,
+        sim desc, id
       limit 1`);
     });
     const best = rows.rows[0];

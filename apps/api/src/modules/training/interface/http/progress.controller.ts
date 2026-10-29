@@ -53,7 +53,7 @@ export class ProgressController {
     @CurrentUser() user: AuthUser,
     @Query() query: SummaryQueryDto,
   ): Promise<TrainingSummaryDto> {
-    return this.summary.execute(user.id, query.period);
+    return this.summary.execute(user.id, query.period, query.date);
   }
 
   @Get('calendar')

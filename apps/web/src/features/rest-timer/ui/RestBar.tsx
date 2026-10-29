@@ -54,7 +54,8 @@ export function RestBar({
         aria-hidden
         className={cn(
           'absolute inset-y-0 left-0 motion-safe:transition-[width] motion-safe:duration-1000 motion-safe:ease-linear',
-          ready ? 'bg-ready-good/35' : 'bg-accent-soft',
+          // Dark: a neutral fill — the accent's soft tint reads as an error there (task 058).
+          ready ? 'bg-ready-good/35' : 'bg-accent-soft dark:bg-line',
         )}
         style={{ width: `${String(Math.min(100, (elapsed / Math.max(1, target)) * 100))}%` }}
       />
@@ -72,7 +73,8 @@ export function RestBar({
         {t('rest.line', { time: formatRest(elapsed), target: formatRest(target) })}
         {next && <span className="text-ink-muted"> · {t('rest.next', { name: next })}</span>}
       </span>
-      <Button variant="ghost" className="relative px-3" onClick={onHide}>
+      {/* Ink, not muted: it stays readable over the green of a rest that is over (task 058). */}
+      <Button variant="ghost" className="relative px-3 text-ink" onClick={onHide}>
         {t('rest.hide')}
       </Button>
     </div>

@@ -9,4 +9,8 @@ import type { GetSummaryPeriod } from './getSummaryPeriod';
 
 export type GetSummaryParams = {
 period: GetSummaryPeriod;
+/**
+ * The local today, YYYY-MM-DD; outside UTC today ± 1 day (or none) — UTC today
+ */
+date?: string;
 };

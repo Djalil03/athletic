@@ -183,6 +183,20 @@
       "when": 1793193482755,
       "tag": "0025_idea_dismissals",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1793260168500,
+      "tag": "0026_food_source_estimate",
+      "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1793260693569,
+      "tag": "0027_workout_records",
+      "breakpoints": true
     }
   ]
 }

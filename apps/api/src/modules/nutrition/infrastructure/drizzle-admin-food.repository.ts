@@ -54,7 +54,8 @@ export class DrizzleAdminFoodRepository implements AdminFoodRepository {
     const page = rows.rows.slice(0, f.limit).map((r) => r.id);
     const byId = new Map((await this.byIds(page)).map((x) => [x.id, x]));
     return {
-      foods: page.map((id) => byId.get(id)!),
+      // Deleted between the two reads (another request): not on the page, no crash (task 058).
+      foods: page.flatMap((id) => byId.get(id) ?? []),
       more: rows.rows.length > f.limit,
       total: rows.rows[0]?.total ?? 0,
     };

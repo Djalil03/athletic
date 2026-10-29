@@ -67,6 +67,15 @@ describe('MealCard', () => {
     expect(screen.queryByRole('button', { name: /Повторить/ })).toBeNull();
   });
 
+  it('an empty meal is one line: «Обед · пусто» and «Добавить» (task 058)', () => {
+    const onAdd = vi.fn();
+    renderCard({ meal: { ...meal, entries: [], total: { ...meal.total, kcal: 0 } }, onAdd });
+    expect(screen.getByRole('heading', { name: 'Обед · пусто' })).toBeTruthy();
+    expect(screen.queryByText(/ккал · Б/)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Добавить в «Обед»' }));
+    expect(onAdd).toHaveBeenCalledOnce();
+  });
+
   it('«Повторить вчерашний обед» when yesterday had something here; a tap on an entry edits it', () => {
     renderCard({ repeatable: true });
     expect(screen.getByRole('button', { name: 'Повторить вчерашний обед' })).toBeTruthy();

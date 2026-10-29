@@ -211,6 +211,42 @@ describe.skipIf(!hasDb)('food in words', () => {
     expect((await parse(other.auth, '3 манты')).mode).toBe('ai');
   });
 
+  it('25 at once → exactly 25 to the model, the 26th basic; over the day spends no minute; the day is the client’s (task 058)', async () => {
+    // Far enough from the turn of the minute for all of it to be one minute.
+    const second = new Date().getUTCSeconds();
+    if (second > 45) await new Promise((r) => setTimeout(r, (61 - second) * 1000));
+    await db.delete(aiCounters).where(like(aiCounters.key, 'global:%'));
+    model = { items: [{ name: 'манты', amount: 3, unit: 'pcs', amountEstimated: false }] };
+    const { auth } = await register('parse-burst');
+    const modes = await Promise.all(
+      Array.from({ length: 25 }, () => parse(auth, '3 манты').then((r) => r.mode)),
+    );
+    expect(asked).toBe(25);
+    expect(modes.filter((m) => m === 'ai')).toHaveLength(25);
+    expect((await parse(auth, '3 манты')).mode).toBe('basic');
+    expect(asked).toBe(25);
+
+    await db.delete(aiCounters).where(like(aiCounters.key, 'global:%'));
+    const tired = await register('parse-tired');
+    const utcDay = new Date().toISOString().slice(0, 10);
+    await db.insert(aiCounters).values({ key: `user:${tired.id}:${utcDay}`, count: 30 });
+    const on = async (date?: string) =>
+      (
+        await http
+          .post('/api/me/nutrition/parse')
+          .set(tired.auth)
+          .send({ text: '3 манты', ...(date && { date }) })
+          .expect(200)
+      ).body as Parsed;
+    expect((await on()).mode).toBe('basic');
+    const minute = await db.select().from(aiCounters).where(like(aiCounters.key, 'global:%'));
+    expect(minute.map((r) => r.count)).toEqual([0]);
+    // Tomorrow by the client's clock is a day of its own; a date far off counts as UTC today.
+    const tomorrow = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
+    expect((await on(tomorrow)).mode).toBe('ai');
+    expect((await on('2020-01-01')).mode).toBe('basic');
+  }, 30_000);
+
   it('the log has the provider, the mode and the count — never the words', async () => {
     const { auth } = await register('parse-log');
     const log = vi.spyOn(Logger.prototype, 'log');
@@ -223,6 +259,52 @@ describe.skipIf(!hasDb)('food in words', () => {
     } finally {
       log.mockRestore();
     }
+  });
+
+  it('without a model, everyday words find the base by their aliases (task 058)', async () => {
+    const plainHttp = request(plain.getHttpServer());
+    const { auth } = await register('parse-words', plainHttp);
+    const ids = async (text: string, locale?: string) => {
+      const res = await plainHttp
+        .post('/api/me/nutrition/parse')
+        .set(auth)
+        .send({ text, ...(locale && { locale }) })
+        .expect(200);
+      expect(res.body.mode).toBe('basic');
+      return (res.body as Parsed).items.map((i) => i.foodId);
+    };
+    expect(await ids('картошка вареная с курицей')).toEqual([
+      await slugId('potato-boiled'),
+      await slugId('chicken-breast-cooked'),
+    ]);
+    const three = await ids('гречка с курицей и салат');
+    expect(three.slice(0, 2)).toEqual([
+      await slugId('buckwheat-cooked'),
+      await slugId('chicken-breast-cooked'),
+    ]);
+    expect(three).toHaveLength(3);
+    expect(three.every((id) => id !== null)).toBe(true);
+    const manty = await ids('3 манты и кефир');
+    expect(manty[0]).toBe(await slugId('manty'));
+    expect(manty[1]).toBe(await slugId('kefir-2-5'));
+    expect(await ids('картоп пен тауық', 'kk')).toEqual([
+      await slugId('potato-boiled'),
+      await slugId('chicken-breast-cooked'),
+    ]);
+  });
+
+  it('one’s own «примерно» (task 058): after our base, found by its name otherwise', async () => {
+    const plainHttp = request(plain.getHttpServer());
+    const { auth } = await register('parse-guess', plainHttp);
+    for (const name of ['Картофель отварной', 'Опунция жареная'])
+      await plainHttp
+        .post('/api/me/foods')
+        .set(auth)
+        .send({ name, estimate: true, kcal: 150, protein: 1, fat: 9, carbs: 15, measures: [] })
+        .expect(201);
+    const res = await parse(auth, 'картофель отварной и опунция жареная', plainHttp);
+    expect(res.items[0]?.foodId).toBe(await slugId('potato-boiled'));
+    expect(res.items[1]).toMatchObject({ name: 'Опунция жареная', source: 'base' });
   });
 
   it('AI_PROVIDER=none: the basic reading; an empty or too long phrase — invalid_text', async () => {

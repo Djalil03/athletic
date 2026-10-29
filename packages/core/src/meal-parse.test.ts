@@ -38,6 +38,11 @@ describe('basicParse (task 047, N4)', () => {
     expect(basicParse('шаурма большая')).toEqual([{ text: 'шаурма', size: 1.3 }]);
   });
 
+  it('Kazakh: «картоп пен тауық», «нан мен шай және алма» (task 058)', () => {
+    expect(basicParse('картоп пен тауық').map((p) => p.text)).toEqual(['картоп', 'тауық']);
+    expect(basicParse('нан мен шай және алма').map((p) => p.text)).toEqual(['нан', 'шай', 'алма']);
+  });
+
   it('nothing left — nothing', () => {
     expect(basicParse('')).toEqual([]);
     expect(basicParse(' , и ')).toEqual([]);

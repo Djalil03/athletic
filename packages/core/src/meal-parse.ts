@@ -1,6 +1,6 @@
 /**
  * The basic reading of a meal in words (task 047, SPEC app-v2 N4): no model, only the phrase —
- * parts split by «, », « и », « с », «+», « плюс »; amounts in grams, pieces and spoons; a big
+ * parts split by «, », « и », « с », «+», « плюс »; amounts  in grams, pieces and spoons; a big
  * or a small plate. What each part is, the server finds in the base.
  */
 
@@ -18,7 +18,9 @@ export interface ParsedPart {
 
 export const PARSE_SIZES = { large: 1.3, small: 0.6 } as const;
 
-const SEPARATORS = /\s*,\s*|\s+и\s+|\s+с\s+|\s+со\s+|\s*\+\s*|\s+плюс\s+/i;
+// Kazakh too (task 058): «картоп пен тауық», «нан мен шай», «және».
+const SEPARATORS =
+  /\s*,\s*|\s+и\s+|\s+с\s+|\s+со\s+|\s*\+\s*|\s+плюс\s+|\s+(?:пен|мен|бен|және)\s+/i;
 const WORD_NUMBERS: Record<string, number> = {
   один: 1,
   одна: 1,
@@ -46,7 +48,7 @@ const SPOON = /^(ложк\p{L}*|л\.?)$/iu;
 const LARGE = /^(тарелк\p{L}*|больш\p{L}*)$/iu;
 const SMALL = /^(маленьк\p{L}*|немного|чуть-чуть|чуть)$/iu;
 /** A separator left on its own at an edge of the phrase: «, и». */
-const STOP_WORDS = new Set(['и', 'с', 'со', 'плюс']);
+const STOP_WORDS = new Set(['и', 'с', 'со', 'плюс', 'пен', 'мен', 'бен', 'және']);
 
 const unitOf = (word: string): MealUnit | null => UNITS.find((u) => u.re.test(word))?.unit ?? null;
 const numberOf = (word: string): number | null => {

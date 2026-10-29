@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Food } from './food.js';
-import { basicItems, gramsInBase, modelItems, resolveMealItem } from './meal-parse.js';
+import { basicItems, gramsInBase, modelItems, resolveMealItem, sanePer100 } from './meal-parse.js';
 
 const food = (patch: Partial<Food>): Food => ({
   id: 'f',
@@ -133,6 +133,28 @@ describe('reading a meal in words (task 055)', () => {
     ]);
     for (const bad of [null, 'text', { items: [] }, { items: [{ amount: 3 }] }, { other: 1 }])
       expect(() => modelItems(bad)).toThrow();
+  });
+
+  it('per100 that cannot be food is dropped: the line is unknown (task 058)', () => {
+    const per100 = (p: object) =>
+      modelItems({ items: [{ name: 'x', amount: 100, unit: 'g', per100: p }] })[0]?.per100;
+    expect(per100({ kcal: 5000, protein: 1, fat: 1, carbs: 1 })).toBeUndefined();
+    // Pure fat is the most there is: 900 kcal passes, 901 does not.
+    expect(sanePer100({ kcal: 900, protein: 0, fat: 100, carbs: 0 })).toBe(true);
+    expect(sanePer100({ kcal: 901, protein: 0, fat: 100, carbs: 0 })).toBe(false);
+    // A macro over 100 g.
+    expect(sanePer100({ kcal: 404, protein: 101, fat: 0, carbs: 0 })).toBe(false);
+    // Macros over 100 g in all.
+    expect(sanePer100({ kcal: 410, protein: 30, fat: 10, carbs: 50 })).toBe(true);
+    expect(sanePer100({ kcal: 454, protein: 30, fat: 10, carbs: 61 })).toBe(false);
+    // kcal off 4·P + 9·F + 4·C (229): by both more than 25 % and more than 40 kcal.
+    const pie = { protein: 10, fat: 9, carbs: 27 };
+    expect(sanePer100({ kcal: 300, ...pie })).toBe(true);
+    expect(sanePer100({ kcal: 320, ...pie })).toBe(false);
+    expect(sanePer100({ kcal: 150, ...pie })).toBe(false);
+    // Small values: 30 kcal off is under 40 — a cucumber guess stays.
+    expect(sanePer100({ kcal: 45, protein: 1, fat: 0, carbs: 3 })).toBe(true);
+    expect(per100({ kcal: 230, ...pie })).toEqual({ kcal: 230, ...pie });
   });
 
   it('the basic reading: the words are the name', () => {

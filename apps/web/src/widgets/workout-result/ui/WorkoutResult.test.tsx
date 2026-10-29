@@ -93,6 +93,21 @@ describe('WorkoutResult (046)', () => {
     );
   });
 
+  it('«Стритлифтинг», every set done: the wave says the weight grows, and it counts (task 058)', () => {
+    // A wave slot: no next load, the 1RM waits for the review of the wave.
+    renderResult([
+      result({
+        exerciseId: 'squat',
+        outcome: 'complete',
+        oneRepMaxBefore: 100,
+        oneRepMaxAfter: 100,
+      }),
+      result({ exerciseId: 'curl', position: 1, outcome: 'complete' }),
+    ]);
+    expect(screen.getByText(/на следующей неделе вес подрастёт/)).toBeTruthy();
+    expect(screen.getByText('прибавки').parentElement?.textContent).toContain('2');
+  });
+
   it.each([
     [2, 'рекорда', 'прибавки'],
     [5, 'рекордов', 'прибавок'],

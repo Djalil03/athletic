@@ -176,12 +176,18 @@ export class CreateOwnFood {
   ) {}
 
   async execute(userId: Id, input: OwnFoodDraft, locale: Locale): Promise<FoodView> {
+    const { estimate = false, ...draft } = input;
+    if (estimate) {
+      // «Примерно» of the same name again: the food made the first time (058).
+      const made = await this.foods.findOwnEstimate(userId, draft.name);
+      if (made) return this.card.execute(userId, made.id, locale);
+    }
     const id = await this.foods.createOwn(
       userId,
       locale,
-      input.ingredients?.length
-        ? await this.dish(userId, input.name, input.ingredients)
-        : checkOwnFood(input),
+      draft.ingredients?.length
+        ? await this.dish(userId, draft.name, draft.ingredients)
+        : { ...checkOwnFood(draft), source: estimate ? 'estimate' : 'user' },
     );
     return this.card.execute(userId, id, locale);
   }
@@ -223,7 +229,11 @@ export class UpdateOwnFood {
       carbs: patch.carbs ?? current.carbs,
       measures: patch.measures ?? current.measures,
     });
-    await this.foods.updateOwn(id, locale, input);
+    // Its values corrected by the athlete: no longer the model's guess (058).
+    const corrected =
+      current.source === 'estimate' &&
+      (['kcal', 'protein', 'fat', 'carbs'] as const).some((k) => input[k] !== current[k]);
+    await this.foods.updateOwn(id, locale, { ...input, ...(corrected && { source: 'user' }) });
     return this.card.execute(userId, id, locale);
   }
 }

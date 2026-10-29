@@ -22,6 +22,6 @@ export class MealParseController {
     @Body() dto: MealParseInputDto,
     @RequestLocale() locale: Locale,
   ): Promise<MealParseDto> {
-    return this.parse.execute(user.id, dto.text, dto.locale ?? locale);
+    return this.parse.execute(user.id, dto.text, dto.locale ?? locale, dto.date);
   }
 }

@@ -71,6 +71,31 @@ describe('WaterCard (task 052)', () => {
     expect(screen.getAllByRole('button', { name: /^Стакан \d+$/ })).toHaveLength(14);
   });
 
+  it('a tap and away before the pause: the PUT goes at once (task 058)', async () => {
+    const view = render(
+      <QueryClientProvider client={new QueryClient()}>
+        <WaterCard date="2026-10-28" />
+      </QueryClientProvider>,
+    );
+    await screen.findByText('0 из 2,75 л');
+    await userEvent.setup().click(glass(2));
+    view.unmount();
+    expect(puts).toEqual([{ url: '/api/me/water/2026-10-28', body: { glasses: 2 } }]);
+  });
+
+  it('the screen going dark sends the tap waiting', async () => {
+    renderCards();
+    await screen.findByText('0 из 2,75 л');
+    await userEvent.setup().click(glass(5));
+    Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+    Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true });
+    expect(puts.map((p) => p.body)).toEqual([{ glasses: 5 }]);
+    // Sent once: the pause has nothing left to send.
+    await new Promise((r) => setTimeout(r, 500));
+    expect(puts).toHaveLength(1);
+  });
+
   it('the same day on two screens is one value', async () => {
     renderCards(2);
     const [a, b] = await screen.findAllByText('0 из 2,75 л');

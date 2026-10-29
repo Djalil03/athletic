@@ -2,7 +2,7 @@ import { Plus, X } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { kcalMismatch, MEASURE_KEYS, type MeasureKey } from '@athletic/core';
-import { useCreateOwnFood, type FoodDto } from '@/shared/api';
+import { useCreateOwnFood, useUpdateOwnFood, type FoodDto } from '@/shared/api';
 import { errorText, fieldErrorsOf, parseDecimal, type FieldErrors } from '@/shared/lib';
 import { Button, ErrorNote, IconButton, Select, TextField } from '@/shared/ui';
 
@@ -12,13 +12,16 @@ type Values = Record<(typeof NUTRIENTS)[number], string>;
 /**
  * «Мой продукт» (task 044, SPEC nutrition 6): a name, the label's values per 100 g, measures if
  * wanted, and how much was eaten — created and added in one go. A label whose kcal do not
- * match its macros (±15 %) is flagged, not refused.
+ * match its macros (±15 %) is flagged, not refused. With `editing` (058) — one's own food
+ * corrected: its values in the fields, «Сохранить», no grams eaten.
  */
 export function OwnFoodForm({
   initialName,
   note,
   mealTitle,
   onCreated,
+  editing,
+  onSaved,
   pending,
 }: {
   initialName: string;
@@ -27,13 +30,29 @@ export function OwnFoodForm({
   mealTitle: string;
   /** The new food and the grams eaten: the sheet adds the entry. */
   onCreated: (food: FoodDto, grams: number) => void;
+  editing?: FoodDto;
+  onSaved?: (food: FoodDto) => void;
   pending: boolean;
 }) {
   const { t } = useTranslation();
   const create = useCreateOwnFood();
-  const [name, setName] = useState(initialName);
-  const [values, setValues] = useState<Values>({ kcal: '', protein: '', fat: '', carbs: '' });
-  const [measures, setMeasures] = useState<{ key: MeasureKey; grams: string }[]>([]);
+  const update = useUpdateOwnFood();
+  const save = editing ? update : create;
+  const [name, setName] = useState(editing?.name ?? initialName);
+  const [values, setValues] = useState<Values>(() =>
+    editing
+      ? {
+          kcal: String(editing.kcal),
+          protein: String(editing.protein),
+          fat: String(editing.fat),
+          carbs: String(editing.carbs),
+        }
+      : { kcal: '', protein: '', fat: '', carbs: '' },
+  );
+  const [measures, setMeasures] = useState<{ key: MeasureKey; grams: string }[]>(
+    () =>
+      editing?.measures.map((m) => ({ key: m.key, grams: String(m.grams) })) ?? [],
+  );
   const [eaten, setEaten] = useState('100');
   const [errors, setErrors] = useState<FieldErrors>({});
   const err = (path: string) => (errors[path] ? t(`fieldErrors.${errors[path]}`) : undefined);
@@ -50,29 +69,29 @@ export function OwnFoodForm({
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!(grams > 0)) {
+    if (!editing && !(grams > 0)) {
       setErrors({ eaten: 'not_positive' });
       return;
     }
-    const food = await create
-      .mutateAsync({
-        data: {
-          name,
-          ...n,
-          measures: measures.map((m) => ({ key: m.key, grams: parseDecimal(m.grams) })),
-        },
-      })
-      .catch((error: unknown) => {
-        setErrors(fieldErrorsOf(error) ?? {});
-        return null;
-      });
+    const data = {
+      name,
+      ...n,
+      measures: measures.map((m) => ({ key: m.key, grams: parseDecimal(m.grams) })),
+    };
+    const food = await (
+      editing ? update.mutateAsync({ id: editing.id, data }) : create.mutateAsync({ data })
+    ).catch((error: unknown) => {
+      setErrors(fieldErrorsOf(error) ?? {});
+      return null;
+    });
     if (!food) return;
     setErrors({});
-    onCreated(food, grams);
+    if (editing) onSaved?.(food);
+    else onCreated(food, grams);
   };
 
   const unused = MEASURE_KEYS.filter((k) => !measures.some((m) => m.key === k));
-  const failed = create.error && !fieldErrorsOf(create.error) ? create.error : null;
+  const failed = save.error && !fieldErrorsOf(save.error) ? save.error : null;
   return (
     <form onSubmit={(e) => void submit(e)} className="flex flex-col gap-4 px-1 pt-1" noValidate>
       {note && <p className="body m-0">{note}</p>}
@@ -158,17 +177,19 @@ export function OwnFoodForm({
         )}
       </fieldset>
 
-      <TextField
-        label={t('addFood.eaten')}
-        suffix={t('nutrition.grams')}
-        numeric
-        value={eaten}
-        onChange={(e) => setEaten(e.target.value)}
-        error={err('eaten')}
-      />
+      {!editing && (
+        <TextField
+          label={t('addFood.eaten')}
+          suffix={t('nutrition.grams')}
+          numeric
+          value={eaten}
+          onChange={(e) => setEaten(e.target.value)}
+          error={err('eaten')}
+        />
+      )}
       {failed ? <ErrorNote>{errorText(t, failed)}</ErrorNote> : null}
-      <Button type="submit" variant="primary" size="lg" block loading={create.isPending || pending}>
-        {t('addFood.createAndAdd')} · {mealTitle}
+      <Button type="submit" variant="primary" size="lg" block loading={save.isPending || pending}>
+        {editing ? t('addFood.save') : `${t('addFood.createAndAdd')} · ${mealTitle}`}
       </Button>
     </form>
   );

@@ -13,4 +13,5 @@ export const AdminFoodDtoSource = {
   athletic: 'athletic',
   off: 'off',
   user: 'user',
+  estimate: 'estimate',
 } as const;

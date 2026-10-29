@@ -63,10 +63,14 @@ export function NextLoadLine({
   return <span className="body-sm text-ink-muted">{t(`result.load.${r.suggestion}`, { kg })}</span>;
 }
 
-/** A weight up next time, or a 1RM grown: what the workout gave (W9). */
+/**
+ * A weight up next time: what the workout gave (W9) — the next load up, a 1RM grown, or every set
+ * done in a wave, the one told «на следующей неделе вес подрастёт» (task 058).
+ */
 const isGain = (r: ExerciseResultDto) =>
   r.suggestion === 'increase' ||
-  (has(r.oneRepMaxBefore) && has(r.oneRepMaxAfter) && r.oneRepMaxAfter > r.oneRepMaxBefore);
+  (has(r.oneRepMaxBefore) && has(r.oneRepMaxAfter) && r.oneRepMaxAfter > r.oneRepMaxBefore) ||
+  (!r.suggestion && r.outcome === 'complete');
 
 /**
  * After logging (task 051, SPEC app-v2 W9): «Записано», the session and how long it took; tonnes

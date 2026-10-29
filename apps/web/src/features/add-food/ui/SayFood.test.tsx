@@ -3,6 +3,7 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { MealParseDto, ParsedFoodDto } from '@/shared/api';
+import { localIsoDate } from '@/shared/lib';
 import { SayFood } from './SayFood';
 
 const line = (patch: Partial<ParsedFoodDto>): ParsedFoodDto => ({
@@ -92,7 +93,10 @@ describe('SayFood (task 056, SPEC app-v2 N3)', () => {
     await user.type(screen.getByLabelText('Что съели'), 'картошка вареная с курицей');
     await user.keyboard('{Control>}{Enter}{/Control}');
     expect(await screen.findByText('Картофель отварной')).toBeTruthy();
-    expect(posts('/parse')[0].body).toEqual({ text: 'картошка вареная с курицей' });
+    expect(posts('/parse')[0].body).toEqual({
+      text: 'картошка вареная с курицей',
+      date: localIsoDate(),
+    });
     expect(screen.getByText(/^Итого/).textContent).toContain('394 ккал');
     // The chicken's amount was guessed: «примерно».
     const chicken = screen.getByText('Куриная грудка отварная').closest('li')!;
@@ -146,6 +150,7 @@ describe('SayFood (task 056, SPEC app-v2 N3)', () => {
       fat: 9,
       carbs: 15,
       measures: [],
+      estimate: true,
     });
     expect(posts('/entries')).toHaveLength(1);
     expect(posts('/entries')[0].body).toMatchObject({ foodId: 'own-1', grams: 200 });

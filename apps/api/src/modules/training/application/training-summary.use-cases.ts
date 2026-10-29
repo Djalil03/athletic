@@ -26,7 +26,10 @@ const addDays = (iso: string, days: number): string => {
   return d.toISOString().slice(0, 10);
 };
 
-/** Workouts, tonnage and body weight over the last month, quarter or year (task 048). */
+/**
+ * Workouts, tonnage and body weight over the last month, quarter or year (task 048): exactly
+ * 30 / 90 / 365 days ending on the client's local today, inclusive (task 058).
+ */
 @Injectable()
 export class GetTrainingSummary {
   constructor(
@@ -34,11 +37,10 @@ export class GetTrainingSummary {
     private readonly clock: Clock,
   ) {}
 
-  async execute(userId: Id, period: SummaryPeriod): Promise<TrainingSummaryView> {
+  async execute(userId: Id, period: SummaryPeriod, date?: string): Promise<TrainingSummaryView> {
     const days = PERIOD_DAYS[period];
-    // A local date may run a day ahead of UTC (as dates are accepted, CLAUDE.md).
-    const to = addDays(this.clock.utcToday(), 1);
-    const from = addDays(this.clock.utcToday(), -(days - 1));
+    const to = this.clock.localToday(date);
+    const from = addDays(to, -(days - 1));
     const totals = await this.progress.workoutTotals(userId, from, to);
     const points = await this.progress.bodyMetrics(userId, { to });
     const last = points.at(-1);
@@ -53,7 +55,7 @@ export class GetTrainingSummary {
           ? changeOver(
               points.map((p) => ({ date: p.measuredOn, value: p.weightKg })),
               last.weightKg,
-              this.clock.utcToday(),
+              to,
               days,
             )
           : null,

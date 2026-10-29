@@ -77,7 +77,7 @@ describe('CorrectWorkoutNotebook', () => {
     expect(screen.getByRole('heading', { name: 'Турник' })).toBeTruthy();
     expect(screen.queryAllByRole('checkbox')).toHaveLength(0);
     expect(screen.queryByRole('button', { name: '+ подход' })).toBeNull();
-    expect(screen.queryByRole('button', { name: '+ упражнение' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Упражнение' })).toBeNull();
     expect(screen.queryByRole('button', { name: /^Действия/ })).toBeNull();
     expect(screen.queryByRole('button', { name: /^Перетащить/ })).toBeNull();
     // The timed rest stays with its set.

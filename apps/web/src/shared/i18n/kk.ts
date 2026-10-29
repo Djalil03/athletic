@@ -535,7 +535,8 @@ export const kk: Messages = {
     over: 'жоспардан тыс +{{n}}', // вычитка
     addSet: '+ тәсіл', // вычитка
     removeSet: 'Соңғы тәсілді алып тастау', // вычитка
-    addExercise: '+ жаттығу', // вычитка
+    addExercise: 'Жаттығу', // вычитка
+    addExerciseTitle: 'Жаттығу қосу', // вычитка
     replace: 'Ауыстыру', // вычитка
     remove: 'Алып тастау', // вычитка
     removed: 'Алынды', // вычитка
@@ -596,6 +597,7 @@ export const kk: Messages = {
     warmupAdd: 'Қыздыру қосу', // вычитка
     warmupRemove: 'Қыздыруды алып тастау', // вычитка
     warmupShort: 'қ', // вычитка
+    warmupPercent: 'қыздыру · {{percent}} %', // вычитка
     warmupSet: '{{n}}-қыздыру: {{w}} × {{r}}', // вычитка
     resumeYesterday: 'Кешегі жаттығуды жалғастыру керек пе?', // вычитка
     drop: 'Тастау', // вычитка
@@ -1099,7 +1101,7 @@ export const kk: Messages = {
     repeated_many: '{{count}} жазба қосылды', // вычитка
     repeated_other: '{{count}} жазба қосылды', // вычитка
     repeatedNone: 'Бұрын қосылған', // вычитка
-    emptyMeal: 'Әзірге ештеңе жоқ', // вычитка
+    emptyMeal: 'бос', // вычитка
     weightChanged: 'Салмақ өзгерді. Норманы жаңарту керек пе?', // вычитка
     weightChangedHint:
       'Өз нормаңыз басқа салмақта берілген. Оны жаңа салмақтан қайта есептейміз бе?', // вычитка
@@ -1202,6 +1204,11 @@ export const kk: Messages = {
     pinnedHint: 'Бекітілген; ұзақ басу — босату', // вычитка
   },
   addFood: {
+    estimate: 'шамамен', // вычитка
+    estimateHint: 'ҚБМК — шамалау. Нақтырақ білсең, түзет', // вычитка
+    fix: 'Түзету', // вычитка
+    editTitle: 'Өнімді түзету', // вычитка
+    save: 'Сақтау', // вычитка
     title: '«{{meal}}» ішіне қосу', // вычитка
     search: 'Өнімді табу', // вычитка
     tabsLabel: 'Қандай өнімдер', // вычитка
@@ -1252,6 +1259,7 @@ export const kk: Messages = {
     createAndAdd: 'Құру және қосу', // вычитка
     measureOption: '1 {{unit}} = {{grams}} г', // вычитка
     card: {
+      estimate: 'Сөзбен бағалау', // вычитка
       source: 'Дереккөз', // вычитка
       athletic: 'Athletic базасы', // вычитка
       off: 'Open Food Facts', // вычитка
@@ -1280,6 +1288,7 @@ export const kk: Messages = {
       hidden: 'жасырын', // вычитка
     },
     sources: {
+      estimate: '«Сөзбен» бағалаулар', // вычитка
       athletic: 'Өз базамыз', // вычитка
       off: 'Open Food Facts', // вычитка
       user: 'Пайдаланушылардікі', // вычитка

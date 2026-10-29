@@ -57,6 +57,8 @@ export interface OwnFoodInput {
   measures: Measure[];
   /** «Моё блюдо» (056): a dish, with what it is made of. */
   type?: FoodType;
+  /** One's own: user, or estimate — the model's «примерно» until corrected (058). */
+  source?: 'user' | 'estimate';
   ingredients?: FoodIngredient[] | null;
 }
 
@@ -94,8 +96,10 @@ export function dishOf(
 }
 
 /** What the client sent: the measure keys are checked by core. */
-export type OwnFoodDraft = Omit<OwnFoodInput, 'measures'> & {
+export type OwnFoodDraft = Omit<OwnFoodInput, 'measures' | 'source'> & {
   measures: { key: string; grams: number }[];
+  /** Made from a line «примерно» of «Словами» (058): the same name again is the same food. */
+  estimate?: boolean;
 };
 
 /** The own food as it is stored, or 400 invalid_food with the fields (core validateFood). */

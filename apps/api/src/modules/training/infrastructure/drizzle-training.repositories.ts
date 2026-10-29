@@ -11,12 +11,12 @@ import {
   setLogs,
   userPrograms,
   workoutExerciseResults,
+  workoutRecords,
   workouts,
 } from '../../../shared/db/schema.js';
 import type { Id } from '../../../shared/kernel/index.js';
 import type { BlockWorkout } from '../domain/cycle-review.js';
 import { ClientIdReusedError } from '../domain/errors.js';
-import { OneRepMax } from '../domain/one-rep-max.js';
 import type {
   BodyMetricRepository,
   CycleReviewRepository,
@@ -35,7 +35,7 @@ import type {
   WorkoutRepository,
 } from '../domain/repositories.js';
 import { UserProgram, type NewUserProgram } from '../domain/user-program.js';
-import type { WorkoutLog } from '../domain/workout-log.js';
+import { WorkoutLog, type PersonalRecord } from '../domain/workout-log.js';
 import { DrizzleCycleReviewRepository } from './drizzle-cycle-review.repository.js';
 import { DrizzleSlotLoadRepository } from './drizzle-slot-load.repository.js';
 
@@ -326,9 +326,78 @@ class DrizzleWorkoutRepository implements WorkoutRepository {
     if (log.results.length) {
       await this.db
         .insert(workoutExerciseResults)
-        .values(log.results.map((r) => ({ ...r, workoutId: workout.id })));
+        .values(log.results.map(({ isPr, ...r }) => ({ ...r, workoutId: workout.id })));
+    }
+    if (log.records.length) {
+      await this.db
+        .insert(workoutRecords)
+        .values(log.records.map((r) => ({ ...r, workoutId: workout.id })));
     }
     return workout.id;
+  }
+
+  /** What a workout set (task 058); `isPr` on its results is read from here. */
+  private recordsOf(workoutId: Id): Promise<PersonalRecord[]> {
+    return this.db
+      .select({ exerciseId: workoutRecords.exerciseId, oneRepMax: workoutRecords.oneRepMax })
+      .from(workoutRecords)
+      .where(eq(workoutRecords.workoutId, workoutId));
+  }
+
+  async workingSetsFrom(
+    userId: Id,
+    exerciseIds: readonly Id[],
+    from: { performedOn: string; createdAt: Date },
+  ) {
+    const ids = [...new Set(exerciseIds)];
+    if (ids.length === 0) return [];
+    const rows = await this.db
+      .select({
+        workoutId: setLogs.workoutId,
+        exerciseId: setLogs.exerciseId,
+        totalLoad: setLogs.totalLoad,
+        reps: setLogs.reps,
+      })
+      .from(setLogs)
+      .innerJoin(workouts, eq(workouts.id, setLogs.workoutId))
+      .where(
+        and(
+          eq(workouts.userId, userId),
+          inArray(setLogs.exerciseId, ids),
+          eq(setLogs.kind, 'working'),
+          or(
+            sql`${workouts.performedOn} > ${from.performedOn}`,
+            and(
+              eq(workouts.performedOn, from.performedOn),
+              sql`${workouts.createdAt} >= ${from.createdAt.toISOString()}`,
+            ),
+          ),
+        ),
+      )
+      .orderBy(asc(workouts.performedOn), asc(workouts.createdAt), asc(setLogs.workoutId));
+    const out: { workoutId: Id; sets: { exerciseId: Id; totalLoad: number; reps: number }[] }[] =
+      [];
+    for (const { workoutId, ...set } of rows) {
+      const last = out.at(-1);
+      if (last?.workoutId === workoutId) last.sets.push(set);
+      else out.push({ workoutId, sets: [set] });
+    }
+    return out;
+  }
+
+  async setRecords(workoutId: Id, exerciseIds: readonly Id[], records: readonly PersonalRecord[]) {
+    if (exerciseIds.length === 0) return;
+    await this.db
+      .delete(workoutRecords)
+      .where(
+        and(
+          eq(workoutRecords.workoutId, workoutId),
+          inArray(workoutRecords.exerciseId, [...exerciseIds]),
+        ),
+      );
+    if (records.length) {
+      await this.db.insert(workoutRecords).values(records.map((r) => ({ ...r, workoutId })));
+    }
   }
 
   async forBlock(userProgramId: Id, block: number): Promise<BlockWorkout[]> {
@@ -419,17 +488,20 @@ class DrizzleWorkoutRepository implements WorkoutRepository {
       notes: w.notes,
       bodyweightKg: w.bodyweightKg,
       createdAt: w.createdAt,
-      results: results.map((r) => ({
-        exerciseId: r.exerciseId,
-        position: r.position,
-        outcome: r.outcome,
-        missedReps: r.missedReps,
-        oneRepMaxBefore: r.oneRepMaxBefore,
-        oneRepMaxAfter: r.oneRepMaxAfter,
-        nextLoad: r.nextLoad,
-        suggestion: r.suggestion,
-        isPr: r.isPr,
-      })),
+      results: WorkoutLog.markRecords(
+        results.map((r) => ({
+          exerciseId: r.exerciseId,
+          position: r.position,
+          outcome: r.outcome,
+          missedReps: r.missedReps,
+          oneRepMaxBefore: r.oneRepMaxBefore,
+          oneRepMaxAfter: r.oneRepMaxAfter,
+          nextLoad: r.nextLoad,
+          suggestion: r.suggestion,
+          isPr: false,
+        })),
+        await this.recordsOf(w.id),
+      ),
       plannedSlots: w.plannedSlots,
       exercises,
     };
@@ -480,7 +552,6 @@ class DrizzleWorkoutRepository implements WorkoutRepository {
       oneRepMaxAfter: number | null;
       nextLoad: number | null;
       suggestion: 'increase' | 'hold' | 'rollback' | 'start' | null;
-      isPr?: boolean;
     },
   ): Promise<void> {
     await this.db
@@ -522,24 +593,13 @@ class DrizzleWorkoutRepository implements WorkoutRepository {
       .from(workoutExerciseResults)
       .where(eq(workoutExerciseResults.workoutId, workout.id))
       .orderBy(asc(workoutExerciseResults.position));
-    // The tonnage and the records again, from the stored working sets (task 048).
+    // The tonnage again, from the stored working sets (task 048); the records as stored (058).
     const sets = await this.db
       .select()
       .from(setLogs)
       .where(and(eq(setLogs.workoutId, workout.id), eq(setLogs.kind, 'working')));
     const tonnage = Math.round(sets.reduce((sum, s) => sum + s.totalLoad * s.reps, 0) * 10) / 10;
-    const records = results
-      .filter((r) => r.isPr)
-      .map((r) => ({
-        exerciseId: r.exerciseId,
-        oneRepMax: OneRepMax.round(
-          bestOneRepMax(
-            sets
-              .filter((s) => s.exerciseId === r.exerciseId)
-              .map((s) => ({ load: s.totalLoad, reps: s.reps })),
-          ),
-        ),
-      }));
+    const records = await this.recordsOf(workout.id);
     return {
       workoutId: workout.id,
       kind: workout.kind,
@@ -547,17 +607,20 @@ class DrizzleWorkoutRepository implements WorkoutRepository {
       durationMinutes: workout.durationMinutes,
       tonnage,
       records,
-      results: results.map((r) => ({
-        exerciseId: r.exerciseId,
-        position: r.position,
-        outcome: r.outcome,
-        missedReps: r.missedReps,
-        oneRepMaxBefore: r.oneRepMaxBefore,
-        oneRepMaxAfter: r.oneRepMaxAfter,
-        nextLoad: r.nextLoad,
-        suggestion: r.suggestion,
-        isPr: r.isPr,
-      })),
+      results: WorkoutLog.markRecords(
+        results.map((r) => ({
+          exerciseId: r.exerciseId,
+          position: r.position,
+          outcome: r.outcome,
+          missedReps: r.missedReps,
+          oneRepMaxBefore: r.oneRepMaxBefore,
+          oneRepMaxAfter: r.oneRepMaxAfter,
+          nextLoad: r.nextLoad,
+          suggestion: r.suggestion,
+          isPr: false,
+        })),
+        records,
+      ),
     };
   }
 

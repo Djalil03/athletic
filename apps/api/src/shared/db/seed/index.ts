@@ -13,6 +13,7 @@ import {
   sessionTranslations,
 } from '../schema.js';
 import { SEED_EXERCISES } from './exercises.js';
+import { SEED_ALIASES } from './foods/aliases.js';
 import { SEED_FOODS } from './foods/index.js';
 import { CATALOG_V1 } from './catalog-v1.js';
 import { STREETLIFTING, type SeedProgram } from './streetlifting.js';
@@ -183,5 +184,37 @@ for (const f of SEED_FOODS) {
   ]);
 }
 console.log(`foods: ${String(SEED_FOODS.length)} (${String(foodsAdded)} added)`);
+
+// What people call them (task 058): aliases are only added — none is removed, the names stay. A
+// Kazakh translation read through in the admin area (status reviewed) is left as it is.
+const norm = (s: string) => s.trim().toLocaleLowerCase('ru').replace(/ё/g, 'е');
+let aliasesAdded = 0;
+for (const a of SEED_ALIASES) {
+  const food = await db.query.foods.findFirst({
+    where: and(eq(foods.slug, a.slug), isNull(foods.ownerId)),
+    columns: { id: true },
+    with: { translations: true },
+  });
+  if (!food) {
+    console.warn(`aliases: no food ${a.slug}`);
+    continue;
+  }
+  for (const [locale, words] of [
+    ['ru', a.ru],
+    ['kk', a.kk],
+  ] as const) {
+    const t = food.translations.find((x) => x.locale === locale);
+    if (!t || (locale === 'kk' && t.status === 'reviewed')) continue;
+    const known = new Set([t.name, ...t.aliases].map(norm));
+    const missing = words.filter((w) => !known.has(norm(w)));
+    if (missing.length === 0) continue;
+    aliasesAdded += missing.length;
+    await db
+      .update(foodTranslations)
+      .set({ aliases: [...t.aliases, ...missing] })
+      .where(and(eq(foodTranslations.foodId, food.id), eq(foodTranslations.locale, locale)));
+  }
+}
+console.log(`food aliases: ${String(aliasesAdded)} added`);
 
 await pool.end();

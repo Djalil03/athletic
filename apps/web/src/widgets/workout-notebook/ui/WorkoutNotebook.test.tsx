@@ -332,6 +332,26 @@ describe('WorkoutNotebook', () => {
     expect(disc(PULL.name, 1).getAttribute('aria-checked')).toBe('true');
   });
 
+  it('a reload during the rest brings the bar back with the same time; after 15 minutes it does not (task 058)', async () => {
+    const now = vi.spyOn(Date, 'now').mockReturnValue(1_000_000);
+    try {
+      const first = renderNotebook();
+      await userEvent.setup().click(disc(PULL.name, 1));
+      first.unmount();
+
+      now.mockReturnValue(1_000_000 + 45_000);
+      const second = renderNotebook(vi.fn(), { resume: true });
+      expect(screen.getByRole('timer').textContent).toBe('отдых 0:45 / 2:00');
+      second.unmount();
+
+      now.mockReturnValue(1_000_000 + 16 * 60_000);
+      renderNotebook(vi.fn(), { resume: true });
+      expect(screen.queryByRole('timer')).toBeNull();
+    } finally {
+      now.mockRestore();
+    }
+  });
+
   it('"Начать заново" drops the draft', async () => {
     const first = renderNotebook();
     await userEvent.setup().click(disc(PULL.name, 1));

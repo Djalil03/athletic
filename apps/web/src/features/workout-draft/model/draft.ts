@@ -41,6 +41,19 @@ export function saveDraft(key: string, notebook: Notebook): void {
   }
 }
 
+/** A rest older than this is over by now: not brought back (task 058). */
+export const REST_RESTORE_MS = 15 * 60_000;
+
+/** The rest of a draft to go on with, or null — none, or too old. */
+export function draftRest(
+  notebook: Notebook,
+  now = Date.now(),
+): { key: string; index: number; since: number } | null {
+  const rest = notebook.rest;
+  if (!rest || now - rest.since > REST_RESTORE_MS) return null;
+  return { key: rest.exerciseKey, index: rest.index, since: rest.since };
+}
+
 export function clearDraft(key: string): void {
   try {
     localStorage.removeItem(key);

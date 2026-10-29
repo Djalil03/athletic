@@ -79,3 +79,24 @@ export const MyDish: Story = {
     },
   },
 };
+
+/** One's own «примерно» (058): a guess, with the way to correct it. */
+export const Estimate: Story = {
+  args: {
+    onFix: () => undefined,
+    food: {
+      ...kefir,
+      source: 'estimate',
+      own: true,
+      name: 'Опунция жареная',
+      brand: null,
+      barcode: null,
+      kcal: 150,
+      protein: 1,
+      fat: 9,
+      carbs: 15,
+      measures: [],
+      attribution: null,
+    },
+  },
+};

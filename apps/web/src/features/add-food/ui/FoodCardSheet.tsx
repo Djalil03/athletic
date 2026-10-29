@@ -3,20 +3,24 @@ import { MACROS } from '@/entities/nutrition';
 import type { FoodDto } from '@/shared/api';
 import { currentLocale } from '@/shared/i18n';
 import { formatKg, formatNumber } from '@/shared/lib';
-import { Button, Sheet } from '@/shared/ui';
+import { Badge, Button, Sheet } from '@/shared/ui';
 
 /**
  * The card of a food (task 044, SPEC nutrition 6): per 100 g, its measures, where it comes from;
- * Open Food Facts is credited as its licence asks.
+ * Open Food Facts is credited as its licence asks. One's own «примерно» (058) says it is a guess
+ * and offers to correct it.
  */
 export function FoodCardSheet({
   food,
   onClose,
   onChoose,
+  onFix,
 }: {
   food: FoodDto | null;
   onClose: () => void;
   onChoose: (food: FoodDto) => void;
+  /** Correct one's own food: the form with its values. */
+  onFix?: (food: FoodDto) => void;
 }) {
   const { t } = useTranslation();
   const locale = currentLocale();
@@ -39,6 +43,13 @@ export function FoodCardSheet({
     >
       {food && (
         <div className="flex flex-col gap-5">
+          {food.source === 'estimate' && (
+            <section className="flex flex-col items-start gap-2">
+              <Badge>{t('addFood.estimate')}</Badge>
+              <p className="body-sm m-0">{t('addFood.estimateHint')}</p>
+              {onFix && <Button onClick={() => onFix(food)}>{t('addFood.fix')}</Button>}
+            </section>
+          )}
           <section className="flex flex-col gap-2">
             <h3 className="label m-0 text-ink-muted">{t('addFood.per100')}</h3>
             <dl className="m-0 grid grid-cols-4 gap-2">

@@ -355,7 +355,10 @@ export function NotebookExerciseCard({
                           {t('notebook.warmupShort')}
                         </abbr>
                       </td>
-                      <td className="caption">{w.percent}%</td>
+                      {/* Told as the warm-up, so the percent is not read as last time (058). */}
+                      <td className="caption">
+                        {t('notebook.warmupPercent', { percent: w.percent })}
+                      </td>
                       <td className="body-sm text-center tabular-nums">
                         {kg(parseDecimal(w.load) || 0)}
                       </td>

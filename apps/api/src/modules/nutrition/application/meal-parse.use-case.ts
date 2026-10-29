@@ -43,13 +43,14 @@ export class ParseMeal {
     private readonly clock: Clock,
   ) {}
 
-  async execute(userId: Id, text: string, locale: Locale): Promise<MealParseView> {
+  async execute(userId: Id, text: string, locale: Locale, date?: string): Promise<MealParseView> {
     const phrase = text.trim();
     if (!phrase || phrase.length > MEAL_PARSE.maxText) throw new InvalidTextError();
     const started = Date.now();
     let mode: MealParseView['mode'] = 'basic';
     let items: MealItem[] | null = null;
-    if (this.parser && (await this.limits.take(userId, this.clock.utcToday(), minuteNow()))) {
+    // Counted only when going to the model; the day is the client's (task 058).
+    if (this.parser && (await this.limits.take(userId, this.clock.localToday(date), minuteNow()))) {
       items = await this.parser.parse(phrase, locale).catch(() => null);
       if (items) mode = 'ai';
     }

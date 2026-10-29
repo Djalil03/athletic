@@ -8,6 +8,7 @@ import {
   IsOptional,
   IsString,
   IsUUID,
+  Matches,
   Max,
   MaxLength,
   Min,
@@ -37,6 +38,14 @@ export class SummaryQueryDto {
   @ApiProperty({ enum: SUMMARY_PERIODS, example: 'month' })
   @IsIn(SUMMARY_PERIODS)
   period: SummaryPeriod;
+
+  @ApiPropertyOptional({
+    example: '2026-10-29',
+    description: 'The local today, YYYY-MM-DD; outside UTC today ± 1 day (or none) — UTC today',
+  })
+  @IsOptional()
+  @Matches(/^\d{4}-\d{2}-\d{2}$/)
+  date?: string;
 }
 
 export class CalendarQueryDto {

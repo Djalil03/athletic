@@ -12,4 +12,6 @@ export interface MealParseInputDto {
   text: string;
   /** The language of the phrase; else the request’s */
   locale?: MealParseInputDtoLocale;
+  /** The local today — the day of the limit; outside UTC today ± 1 day — UTC today */
+  date?: string;
 }

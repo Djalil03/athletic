@@ -116,7 +116,7 @@ export function AdminFoodsPage() {
             className={select}
           >
             <option value="">{t('adminFoods.allSources')}</option>
-            {(['athletic', 'off', 'user'] as const).map((s) => (
+            {(['athletic', 'off', 'user', 'estimate'] as const).map((s) => (
               <option key={s} value={s}>
                 {t(`adminFoods.sources.${s}`)}
               </option>

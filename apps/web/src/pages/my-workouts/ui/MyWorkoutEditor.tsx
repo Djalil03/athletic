@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, Plus, X } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ExercisePicker } from '@/features/pick-exercise';
@@ -165,6 +165,7 @@ export function MyWorkoutEditor({ value: w, onChange, errors }: Props) {
         className="self-start"
         onClick={() => setPicking({ mode: 'add' })}
       >
+        <Plus size={20} strokeWidth={2.4} aria-hidden />
         {t('notebook.addExercise')}
       </Button>
 
@@ -174,7 +175,7 @@ export function MyWorkoutEditor({ value: w, onChange, errors }: Props) {
         title={
           replacing
             ? `${t('notebook.replace')}: ${replacing.exercise.name}`
-            : t('notebook.addExercise')
+            : t('notebook.addExerciseTitle')
         }
         exclude={replacing ? [replacing.exercise.id] : []}
         onPick={(exercise) => {

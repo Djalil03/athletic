@@ -50,6 +50,8 @@ export interface Notebook {
   /** When it was opened (ISO): the duration of the workout (task 048). Old drafts have none. */
   startedAt?: string;
   exercises: NotebookExercise[];
+  /** The rest running after a set (task 058), kept with the draft: a reload brings the bar back. */
+  rest?: { exerciseKey: string; index: number; since: number };
 }
 
 let next = 0;

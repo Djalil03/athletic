@@ -11,6 +11,7 @@ import {
   setLogs,
   userPrograms,
   workoutExerciseResults,
+  workoutRecords,
   workouts,
 } from '../../../shared/db/schema.js';
 import type { Id } from '../../../shared/kernel/index.js';
@@ -267,7 +268,7 @@ export class DrizzleProgressReader implements ProgressReader {
     shown: (typeof workouts.$inferSelect)[],
   ): Promise<Map<Id, WorkoutHistoryEntry>> {
     const ids = shown.map((w) => w.id);
-    const [sets, results] = await Promise.all([
+    const [sets, results, records] = await Promise.all([
       this.db
         .select()
         .from(setLogs)
@@ -278,6 +279,10 @@ export class DrizzleProgressReader implements ProgressReader {
         .from(workoutExerciseResults)
         .where(inArray(workoutExerciseResults.workoutId, ids))
         .orderBy(asc(workoutExerciseResults.position)),
+      this.db
+        .select({ workoutId: workoutRecords.workoutId, exerciseId: workoutRecords.exerciseId })
+        .from(workoutRecords)
+        .where(inArray(workoutRecords.workoutId, ids)),
     ]);
 
     const entries = new Map(
@@ -292,6 +297,7 @@ export class DrizzleProgressReader implements ProgressReader {
               exerciseId: s.exerciseId,
               sets: [],
               result: null,
+              isPr: false,
             };
             entry.sets.push({
               id: s.id,
@@ -309,17 +315,22 @@ export class DrizzleProgressReader implements ProgressReader {
               exerciseId: r.exerciseId,
               sets: [],
               result: null,
+              isPr: false,
             };
             entry.result = {
               outcome: r.outcome,
               missedReps: r.missedReps,
               oneRepMaxBefore: r.oneRepMaxBefore,
               oneRepMaxAfter: r.oneRepMaxAfter,
-              isPr: r.isPr,
             };
             byPlace.set(r.position, entry);
           }
           const exercises = [...byPlace.entries()].sort(([a], [b]) => a - b).map(([, e]) => e);
+          // Any exercise can hold a record, an added or a free one too (task 058).
+          const left = new Set(
+            records.filter((r) => r.workoutId === w.id).map((r) => r.exerciseId),
+          );
+          for (const e of exercises) e.isPr = left.delete(e.exerciseId);
           const tonnage = exercises
             .flatMap((e) => e.sets)
             .filter((s) => s.kind === 'working')

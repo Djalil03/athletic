@@ -155,7 +155,11 @@ export class DrizzleExerciseRepository implements ExerciseRepository {
     const page = rows.rows.slice(0, q.limit);
     const byId = new Map((await this.byIds(page.map((r) => r.id))).map((e) => [e.id, e]));
     return {
-      hits: page.map((r) => ({ exercise: byId.get(r.id)!, recent: r.recent })),
+      // Deleted between the two reads (another request): not on the page, no crash (task 058).
+      hits: page.flatMap((r) => {
+        const exercise = byId.get(r.id);
+        return exercise ? [{ exercise, recent: r.recent }] : [];
+      }),
       more: rows.rows.length > q.limit,
     };
   }

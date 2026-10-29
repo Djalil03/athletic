@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { GetSummaryPeriod, useGetSummary } from '@/shared/api';
 import { currentLocale } from '@/shared/i18n';
-import { formatKg } from '@/shared/lib';
+import { formatKg, localIsoDate } from '@/shared/lib';
 import { Card, SegmentedControl, Skeleton, StatNumber } from '@/shared/ui';
 
 /**
@@ -13,7 +13,8 @@ export function MonthSummary() {
   const { t } = useTranslation();
   const locale = currentLocale();
   const [period, setPeriod] = useState<GetSummaryPeriod>(GetSummaryPeriod.month);
-  const summary = useGetSummary({ period });
+  // Ending on the local today (task 058), not the server's.
+  const summary = useGetSummary({ period, date: localIsoDate() });
   const data = summary.data;
   const kg = t('today.kg');
   const change = data?.bodyweight.change;

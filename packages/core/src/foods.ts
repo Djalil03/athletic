@@ -8,7 +8,8 @@ import { KCAL_PER_G } from './nutrition';
 export const FOOD_TYPES = ['product', 'dish'] as const;
 export type FoodType = (typeof FOOD_TYPES)[number];
 
-export const FOOD_SOURCES = ['athletic', 'off', 'user'] as const;
+/** estimate — one's own food made from the model's «примерно» (task 058), until corrected. */
+export const FOOD_SOURCES = ['athletic', 'off', 'user', 'estimate'] as const;
 export type FoodSource = (typeof FOOD_SOURCES)[number];
 
 /** «1 порция», «1 штука», «1 ст. ложка», «1 ч. ложка», «1 стакан», «1 упаковка», «1 ломтик». */

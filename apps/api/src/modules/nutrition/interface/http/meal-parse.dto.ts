@@ -1,6 +1,6 @@
 import { LOCALES, MEAL_UNITS, type Locale, type MealUnit } from '@athletic/core';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsIn, IsOptional, IsString, MaxLength } from 'class-validator';
+import { IsIn, IsOptional, IsString, Matches, MaxLength } from 'class-validator';
 
 export class MealParseInputDto {
   @ApiProperty({ maxLength: 300, example: 'картошка вареная с курицей' })
@@ -16,6 +16,14 @@ export class MealParseInputDto {
   @IsOptional()
   @IsIn(LOCALES)
   locale?: Locale;
+
+  @ApiPropertyOptional({
+    example: '2026-10-29',
+    description: 'The local today — the day of the limit; outside UTC today ± 1 day — UTC today',
+  })
+  @IsOptional()
+  @Matches(/^\d{4}-\d{2}-\d{2}$/)
+  date?: string;
 }
 
 export class ParsedFoodDto {

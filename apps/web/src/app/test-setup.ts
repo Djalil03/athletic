@@ -24,5 +24,12 @@ globalThis.PointerEvent ??= class extends MouseEvent {
     this.pointerId = init.pointerId ?? 0;
   }
 } as unknown as typeof PointerEvent;
+// …nor pointer capture: the Radix toast asks for it when it is swiped or tapped (task 058).
+if (!('hasPointerCapture' in Element.prototype))
+  Object.assign(Element.prototype, {
+    hasPointerCapture: () => false,
+    setPointerCapture: () => undefined,
+    releasePointerCapture: () => undefined,
+  });
 
 afterEach(cleanup);

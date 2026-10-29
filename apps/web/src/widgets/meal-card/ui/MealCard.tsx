@@ -13,7 +13,7 @@ import { FrequentFoods } from './FrequentFoods';
 /**
  * A meal of the day (task 043, SPEC nutrition 5): its totals in one line, the entries (a tap
  * edits one), «Частое» (054), «Добавить» and «Повторить вчерашний {приём}» when yesterday had
- * something here.
+ * something here. An empty one is a single line, «{Приём} · пусто» with «Добавить» (task 058).
  */
 export function MealCard({
   meal,
@@ -52,16 +52,45 @@ export function MealCard({
     );
   };
 
+  const empty = meal.entries.length === 0;
+  const add = (
+    <Button
+      onClick={() => onAdd(meal)}
+      aria-label={t('nutrition.addTo', { meal: title })}
+      disabled={meal.hidden}
+      className="shrink-0"
+    >
+      <Plus size={18} strokeWidth={2.4} aria-hidden />
+      {t('nutrition.add')}
+    </Button>
+  );
+  const repeatButton = repeatable && !meal.hidden && (
+    <Button variant="ghost" loading={copy.isPending} onClick={() => void repeat()}>
+      <Repeat size={18} strokeWidth={2.2} aria-hidden />
+      {t('nutrition.repeat', { meal: title.toLowerCase() })}
+    </Button>
+  );
+
   return (
     <Card tone="flat" className="flex flex-col gap-3">
-      <header className="flex flex-col gap-0.5">
-        <h2 className="heading m-0">{title}</h2>
-        <p className="body-sm m-0 text-ink-muted tabular-nums">
-          {macrosText(meal.total, t, locale)}
-        </p>
-      </header>
+      {empty ? (
+        <header className="flex items-center justify-between gap-3">
+          <h2 className="heading m-0 min-w-0 truncate">
+            {title}
+            <span className="text-ink-muted"> · {t('nutrition.emptyMeal')}</span>
+          </h2>
+          {add}
+        </header>
+      ) : (
+        <header className="flex flex-col gap-0.5">
+          <h2 className="heading m-0">{title}</h2>
+          <p className="body-sm m-0 text-ink-muted tabular-nums">
+            {macrosText(meal.total, t, locale)}
+          </p>
+        </header>
+      )}
 
-      {meal.entries.length > 0 ? (
+      {!empty && (
         <ul className="m-0 flex list-none flex-col p-0">
           {meal.entries.map((e) => (
             <li key={e.id} className="border-t border-line first:border-t-0">
@@ -82,28 +111,18 @@ export function MealCard({
             </li>
           ))}
         </ul>
-      ) : (
-        <p className="body-sm m-0 text-ink-muted">{t('nutrition.emptyMeal')}</p>
       )}
 
       {!meal.hidden && <FrequentFoods mealId={meal.id} mealTitle={title} date={date} />}
 
-      <div className="flex flex-wrap gap-2">
-        <Button
-          onClick={() => onAdd(meal)}
-          aria-label={t('nutrition.addTo', { meal: title })}
-          disabled={meal.hidden}
-        >
-          <Plus size={18} strokeWidth={2.4} aria-hidden />
-          {t('nutrition.add')}
-        </Button>
-        {repeatable && !meal.hidden && (
-          <Button variant="ghost" loading={copy.isPending} onClick={() => void repeat()}>
-            <Repeat size={18} strokeWidth={2.2} aria-hidden />
-            {t('nutrition.repeat', { meal: title.toLowerCase() })}
-          </Button>
-        )}
-      </div>
+      {empty ? (
+        repeatButton && <div className="flex">{repeatButton}</div>
+      ) : (
+        <div className="flex flex-wrap gap-2">
+          {add}
+          {repeatButton}
+        </div>
+      )}
 
       {editing && (
         <EntrySheet

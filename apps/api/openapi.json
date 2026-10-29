@@ -1929,6 +1929,16 @@
                 "year"
               ]
             }
+          },
+          {
+            "name": "date",
+            "required": false,
+            "in": "query",
+            "description": "The local today, YYYY-MM-DD; outside UTC today ± 1 day (or none) — UTC today",
+            "schema": {
+              "example": "2026-10-29",
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -3555,7 +3565,8 @@
               "enum": [
                 "athletic",
                 "off",
-                "user"
+                "user",
+                "estimate"
               ]
             }
           },
@@ -9014,7 +9025,8 @@
             "enum": [
               "athletic",
               "off",
-              "user"
+              "user",
+              "estimate"
             ],
             "description": "athletic = our base, off = Open Food Facts"
           },
@@ -9163,6 +9175,10 @@
           "carbs": {
             "type": "number",
             "example": 1.8
+          },
+          "estimate": {
+            "type": "boolean",
+            "description": "From a line «примерно» of «Словами»: one food per name, marked as an estimate"
           },
           "ingredients": {
             "description": "«Моё блюдо» (056): a dish of these; its values per 100 g and «1 порция» follow",
@@ -9790,6 +9806,11 @@
               "en"
             ],
             "description": "The language of the phrase; else the request’s"
+          },
+          "date": {
+            "type": "string",
+            "example": "2026-10-29",
+            "description": "The local today — the day of the limit; outside UTC today ± 1 day — UTC today"
           }
         },
         "required": [
@@ -9995,7 +10016,8 @@
             "enum": [
               "athletic",
               "off",
-              "user"
+              "user",
+              "estimate"
             ]
           },
           "ownerId": {

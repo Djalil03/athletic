@@ -179,7 +179,9 @@ export function FoodSearch({
                   .join(' · ')}
               </span>
             </span>
-            {f.own ? (
+            {f.source === 'estimate' ? (
+              <Badge className="shrink-0">{t('addFood.estimate')}</Badge>
+            ) : f.own ? (
               <Badge className="shrink-0">{t('addFood.own')}</Badge>
             ) : f.type === 'dish' ? (
               <Badge className="shrink-0">{t('addFood.dish')}</Badge>

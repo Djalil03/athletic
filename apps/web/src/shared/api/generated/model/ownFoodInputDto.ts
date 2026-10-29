@@ -15,6 +15,8 @@ export interface OwnFoodInputDto {
   protein?: number;
   fat?: number;
   carbs?: number;
+  /** From a line «примерно» of «Словами»: one food per name, marked as an estimate */
+  estimate?: boolean;
   /** «Моё блюдо» (056): a dish of these; its values per 100 g and «1 порция» follow */
   ingredients?: IngredientInputDto[];
   measures?: MeasureDto[];
