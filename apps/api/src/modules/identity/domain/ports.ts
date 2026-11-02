@@ -37,7 +37,15 @@ export interface TokenService {
   fingerprint(token: string): string;
 }
 
+/** Who may register (task 059): anyone, or whoever has the invite code. */
+export interface InvitePolicy {
+  codeRequired(): boolean;
+  /** Always true when no code is required; compares in constant time otherwise. */
+  accepts(code: string | undefined): boolean;
+}
+
 export const USER_REPOSITORY = Symbol('UserRepository');
 export const REFRESH_TOKEN_REPOSITORY = Symbol('RefreshTokenRepository');
 export const PASSWORD_HASHER = Symbol('PasswordHasher');
 export const TOKEN_SERVICE = Symbol('TokenService');
+export const INVITE_POLICY = Symbol('InvitePolicy');

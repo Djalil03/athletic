@@ -7,15 +7,17 @@ import { GetMe } from './application/get-me.use-case.js';
 import { Login } from './application/login.use-case.js';
 import { Logout } from './application/logout.use-case.js';
 import { RefreshSession } from './application/refresh-session.use-case.js';
-import { Register } from './application/register.use-case.js';
+import { GetRegistrationRules, Register } from './application/register.use-case.js';
 import { SessionIssuer } from './application/session-issuer.js';
 import { UpdateMe } from './application/update-me.use-case.js';
 import {
+  INVITE_POLICY,
   PASSWORD_HASHER,
   REFRESH_TOKEN_REPOSITORY,
   TOKEN_SERVICE,
   USER_REPOSITORY,
 } from './domain/ports.js';
+import { ConfigInvitePolicy } from './infrastructure/config-invite-policy.js';
 import { DrizzleRefreshTokenRepository } from './infrastructure/drizzle-refresh-token.repository.js';
 import { DrizzleUserRepository } from './infrastructure/drizzle-user.repository.js';
 import { JwtTokenService } from './infrastructure/jwt-token.service.js';
@@ -41,8 +43,10 @@ import { AuthController } from './interface/http/auth.controller.js';
     { provide: REFRESH_TOKEN_REPOSITORY, useClass: DrizzleRefreshTokenRepository },
     { provide: PASSWORD_HASHER, useClass: ScryptPasswordHasher },
     { provide: TOKEN_SERVICE, useClass: JwtTokenService },
+    { provide: INVITE_POLICY, useClass: ConfigInvitePolicy },
     SessionIssuer,
     Register,
+    GetRegistrationRules,
     Login,
     RefreshSession,
     Logout,

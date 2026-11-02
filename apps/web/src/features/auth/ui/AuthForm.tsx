@@ -2,7 +2,7 @@ import { useNavigate } from '@tanstack/react-router';
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { sessionStore } from '@/entities/session';
-import { useLogin, useRegister } from '@/shared/api';
+import { useGetRegistration, useLogin, useRegister } from '@/shared/api';
 import { currentLocale } from '@/shared/i18n';
 import { errorText } from '@/shared/lib';
 import { Button, ErrorNote, TextField } from '@/shared/ui';
@@ -13,6 +13,10 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [displayName, setDisplayName] = useState('');
+  const [inviteCode, setInviteCode] = useState('');
+  // REGISTRATION_CODE on the server (task 059): the field shows only when a code is asked for.
+  const rules = useGetRegistration({ query: { enabled: mode === 'register' } });
+  const codeRequired = mode === 'register' && rules.data?.codeRequired === true;
   const login = useLogin();
   const register = useRegister();
   const pending = login.isPending || register.isPending;
@@ -24,7 +28,15 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
       mode === 'login'
         ? await login.mutateAsync({ data: { email, password } }).catch(() => null)
         : await register
-            .mutateAsync({ data: { email, password, displayName, locale: currentLocale() } })
+            .mutateAsync({
+              data: {
+                email,
+                password,
+                displayName,
+                locale: currentLocale(),
+                ...(codeRequired ? { inviteCode: inviteCode.trim() } : {}),
+              },
+            })
             .catch(() => null);
     if (!res) return;
     sessionStore.set(sessionStore.fromResponse(res));
@@ -60,6 +72,16 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
         hint={mode === 'register' ? t('auth.passwordHint') : undefined}
         autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
       />
+      {codeRequired && (
+        <TextField
+          label={t('auth.inviteCode')}
+          value={inviteCode}
+          onChange={(e) => setInviteCode(e.target.value)}
+          required
+          autoComplete="off"
+          hint={t('auth.inviteCodeHint')}
+        />
+      )}
       {error ? <ErrorNote>{errorText(t, error)}</ErrorNote> : null}
       <Button type="submit" variant="primary" size="lg" block loading={pending} className="mt-2">
         {mode === 'login' ? t('auth.signIn') : t('auth.signUp')}

@@ -4,7 +4,7 @@ import { CONFIG, type AppConfig } from '../config/config.js';
 import { createDb } from './client.js';
 
 export const DB = Symbol('DB');
-const POOL = Symbol('POOL');
+export const POOL = Symbol('POOL');
 
 @Global()
 @Module({

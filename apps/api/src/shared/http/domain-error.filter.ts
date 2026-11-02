@@ -2,6 +2,7 @@ import {
   BadRequestException,
   Catch,
   ConflictException,
+  ForbiddenException,
   HttpException,
   HttpStatus,
   NotFoundException,
@@ -27,6 +28,7 @@ const EXCEPTION: Record<DomainErrorKind, new (message?: string) => HttpException
   notFound: NotFoundException,
   conflict: ConflictException,
   unauthorized: UnauthorizedException,
+  forbidden: ForbiddenException,
   tooMany: TooManyRequestsException,
 };
 

@@ -13,6 +13,8 @@ export const ru = {
     name: 'Имя',
     haveAccount: 'Уже есть аккаунт?',
     noAccount: 'Нет аккаунта?',
+    inviteCode: 'Код приглашения',
+    inviteCodeHint: 'Регистрация пока по приглашениям — код даст владелец',
   },
   errors: {
     invalid_amount: 'Проверьте количество',
@@ -35,6 +37,7 @@ export const ru = {
     unknown_set: 'Тренировка изменилась. Обновите страницу',
     invalid_credentials: 'Неверный email или пароль',
     email_taken: 'Этот email уже зарегистрирован — войдите',
+    invite_required: 'Код приглашения не подошёл — проверьте его',
     session_not_available: 'Эта тренировка уже записана или пропущена. Обновите страницу',
     week_mismatch: 'Неделя уже сменилась. Обновите страницу',
     bodyweight_required: 'Укажите вес тела — он нужен для турника и брусьев',

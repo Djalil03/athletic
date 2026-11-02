@@ -50,8 +50,7 @@ export function OwnFoodForm({
       : { kcal: '', protein: '', fat: '', carbs: '' },
   );
   const [measures, setMeasures] = useState<{ key: MeasureKey; grams: string }[]>(
-    () =>
-      editing?.measures.map((m) => ({ key: m.key, grams: String(m.grams) })) ?? [],
+    () => editing?.measures.map((m) => ({ key: m.key, grams: String(m.grams) })) ?? [],
   );
   const [eaten, setEaten] = useState('100');
   const [errors, setErrors] = useState<FieldErrors>({});

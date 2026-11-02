@@ -1,9 +1,18 @@
-import { SwaggerModule } from '@nestjs/swagger';
-import { buildOpenApi, createApp } from './app.js';
-import { loadConfig } from './shared/config/config.js';
+import { createApp, setupDocs } from './app.js';
+import { ConfigError, describeConfig, loadConfig } from './shared/config/config.js';
 
-const config = loadConfig();
+function configOrExit() {
+  try {
+    return loadConfig();
+  } catch (error) {
+    if (!(error instanceof ConfigError)) throw error;
+    console.error(error.message);
+    process.exit(1);
+  }
+}
+
+const config = configOrExit();
 const app = await createApp(config);
-SwaggerModule.setup('api/docs', app, buildOpenApi(app));
+setupDocs(app, config);
 await app.listen(config.port);
-console.log(`Athletic API on http://localhost:${config.port}/api  (docs: /api/docs)`);
+console.log(describeConfig(config));

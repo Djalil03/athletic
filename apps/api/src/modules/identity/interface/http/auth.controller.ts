@@ -1,11 +1,17 @@
-import { Body, Controller, HttpCode, Post } from '@nestjs/common';
-import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import { Body, Controller, Get, HttpCode, Post } from '@nestjs/common';
+import { ApiForbiddenResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { Public } from '../../../../shared/http/auth.js';
 import { Login } from '../../application/login.use-case.js';
 import { Logout } from '../../application/logout.use-case.js';
 import { RefreshSession } from '../../application/refresh-session.use-case.js';
-import { Register } from '../../application/register.use-case.js';
-import { AuthResponseDto, LoginDto, RefreshDto, RegisterDto } from './auth.dto.js';
+import { GetRegistrationRules, Register } from '../../application/register.use-case.js';
+import {
+  AuthResponseDto,
+  LoginDto,
+  RefreshDto,
+  RegisterDto,
+  RegistrationRulesDto,
+} from './auth.dto.js';
 import { toAuthResponseDto } from './mappers.js';
 
 @ApiTags('auth')
@@ -14,13 +20,23 @@ import { toAuthResponseDto } from './mappers.js';
 export class AuthController {
   constructor(
     private readonly registerUser: Register,
+    private readonly registrationRules: GetRegistrationRules,
     private readonly loginUser: Login,
     private readonly refreshSession: RefreshSession,
     private readonly logoutUser: Logout,
   ) {}
 
+  @Get('registration')
+  @ApiOkResponse({ type: RegistrationRulesDto })
+  getRegistration(): RegistrationRulesDto {
+    return this.registrationRules.execute();
+  }
+
   @Post('register')
   @ApiOkResponse({ type: AuthResponseDto })
+  @ApiForbiddenResponse({
+    description: 'invite_required: REGISTRATION_CODE is set and the code is not it',
+  })
   async register(@Body() dto: RegisterDto): Promise<AuthResponseDto> {
     return toAuthResponseDto(await this.registerUser.execute(dto));
   }

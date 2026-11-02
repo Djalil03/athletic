@@ -13,4 +13,6 @@ export interface RegisterDto {
   password: string;
   displayName: string;
   locale?: RegisterDtoLocale;
+  /** Needed when GET /auth/registration says so */
+  inviteCode?: string;
 }

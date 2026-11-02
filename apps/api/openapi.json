@@ -3,15 +3,99 @@
   "paths": {
     "/api/health": {
       "get": {
+        "deprecated": true,
         "operationId": "health",
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Use /health/live and /health/ready",
+        "tags": [
+          "health"
+        ]
+      }
+    },
+    "/api/health/live": {
+      "get": {
+        "operationId": "getLiveness",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LivenessDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "The process is alive; the database is not asked",
+        "tags": [
+          "health"
+        ]
+      }
+    },
+    "/api/health/ready": {
+      "get": {
+        "operationId": "getReadiness",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadinessDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadinessDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Ready for traffic: the database answers and the process is not stopping",
+        "tags": [
+          "health"
+        ]
+      }
+    },
+    "/api/auth/registration": {
+      "get": {
+        "operationId": "getRegistration",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegistrationRulesDto"
+                }
+              }
+            }
           }
         },
         "tags": [
-          "Health"
+          "auth"
         ]
       }
     },
@@ -39,6 +123,9 @@
                 }
               }
             }
+          },
+          "403": {
+            "description": "invite_required: REGISTRATION_CODE is set and the code is not it"
           }
         },
         "tags": [
@@ -3918,6 +4005,67 @@
       }
     },
     "schemas": {
+      "HealthDto": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ]
+      },
+      "LivenessDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "ReadinessDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "error",
+              "stopping"
+            ]
+          },
+          "db": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "down"
+            ],
+            "description": "Absent while stopping"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "RegistrationRulesDto": {
+        "type": "object",
+        "properties": {
+          "codeRequired": {
+            "type": "boolean",
+            "description": "Registration asks for an invite code (REGISTRATION_CODE)"
+          }
+        },
+        "required": [
+          "codeRequired"
+        ]
+      },
       "RegisterDto": {
         "type": "object",
         "properties": {
@@ -3940,6 +4088,10 @@
               "kk",
               "en"
             ]
+          },
+          "inviteCode": {
+            "type": "string",
+            "description": "Needed when GET /auth/registration says so"
           }
         },
         "required": [

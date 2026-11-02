@@ -35,6 +35,12 @@ import {
   workouts,
 } from '../shared/db/schema.js';
 
+// Fake workouts in a real user's history are not undone by hand (task 059).
+if (process.env.NODE_ENV === 'production') {
+  console.error('db:seed:history makes a demo history and does not run with NODE_ENV=production');
+  process.exit(1);
+}
+
 const [email, countArg] = process.argv.slice(2);
 const count = Number(countArg ?? 120);
 if (!email || !Number.isInteger(count) || count < 1 || count > 1000) {

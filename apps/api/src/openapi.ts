@@ -5,6 +5,7 @@ import { buildOpenApi, createApp } from './app.js';
 import { mediaDir } from './shared/config/config.js';
 
 const app = await createApp({
+  env: 'development',
   databaseUrl: process.env.DATABASE_URL ?? 'postgres://unused@localhost/unused',
   jwtAccessSecret: 'openapi',
   jwtRefreshSecret: 'openapi',
@@ -12,6 +13,9 @@ const app = await createApp({
   refreshTtlSeconds: 2592000,
   port: 0,
   webOrigin: [],
+  trustProxy: 'loopback',
+  apiDocs: false,
+  registrationCode: '',
   mediaDir: mediaDir(),
   openFoodFacts: { url: 'http://unused', contact: '' },
   ai: { provider: 'none', apiKey: '', model: null },

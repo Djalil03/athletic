@@ -18,6 +18,8 @@ export const kk: Messages = {
     name: 'Аты',
     haveAccount: 'Аккаунтың бар ма?',
     noAccount: 'Аккаунтың жоқ па?',
+    inviteCode: 'Шақыру коды', // вычитка
+    inviteCodeHint: 'Әзірге тіркелу шақыру бойынша — кодты иесі береді', // вычитка
   },
   errors: {
     invalid_amount: 'Мөлшерді тексеріңіз', // вычитка
@@ -40,6 +42,7 @@ export const kk: Messages = {
     unknown_set: 'Жаттығу өзгерді. Бетті жаңартыңыз', // вычитка
     invalid_credentials: 'Email немесе құпиясөз қате',
     email_taken: 'Бұл email тіркелген — кіріңіз',
+    invite_required: 'Шақыру коды сәйкес келмеді — тексеріңіз', // вычитка
     session_not_available: 'Бұл жаттығу жазылып немесе өткізіліп қойған. Бетті жаңартыңыз', // вычитка
     week_mismatch: 'Апта ауысып кетті. Бетті жаңартыңыз', // вычитка
     bodyweight_required: 'Дене салмағын көрсетіңіз — турник пен брусьяға керек',

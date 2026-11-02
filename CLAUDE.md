@@ -29,9 +29,10 @@ modules/
     <module>.module.ts, index.ts — публичный API модуля для других модулей
 shared/
   kernel/     DomainError, Id, pickTranslation, isoToday — единственное из shared, что можно домену
-  http/       AuthGuard, @Public / @Roles / @CurrentUser, RequestLocale, DomainErrorFilter
+  http/       AuthGuard, @Public / @Roles / @CurrentUser, RequestLocale, DomainErrorFilter, UnhandledErrorFilter (лог без параметров SQL)
+  health/     /api/health/live и /ready, Drain — остановка по SIGTERM (059)
   db/         Drizzle-клиент, schema.ts (один файл на все таблицы), migrate, seed
-  config/     переменные окружения
+  config/     переменные окружения; NODE_ENV=production — строгие проверки при старте (059)
 app.ts        корневой модуль; порядок модулей = порядок путей в openapi.json
 ```
 
@@ -41,7 +42,7 @@ app.ts        корневой модуль; порядок модулей = п�
 - `application/` зависит от портов домена, а не от Drizzle. Реализации подставляются через DI-токены в `<module>.module.ts`. Транзакции в training — через `TrainingUnitOfWork.transaction()`.
 - Контроллеры тонкие: DTO → use case → маппер в ответный DTO. Запросов к БД в контроллерах нет.
 - Модули общаются через публичный `index.ts` и порты, не через чужие таблицы: `training` читает каталог через порт `CatalogReader`, его реализует `CatalogReaderService` из `catalog`.
-- Доменные ошибки — классы с `code` и `kind` (`invalid` → 400, `notFound` → 404, `conflict` → 409, `unauthorized` → 401, `tooMany` → 429). `DomainErrorFilter` отдаёт их с тем же телом, что отдавал бы Nest.
+- Доменные ошибки — классы с `code` и `kind` (`invalid` → 400, `notFound` → 404, `conflict` → 409, `unauthorized` → 401, `forbidden` → 403, `tooMany` → 429). `DomainErrorFilter` отдаёт их с тем же телом, что отдавал бы Nest.
 - Новый модуль подключается в `app.ts` с оглядкой на порядок: от него зависят `openapi.json` и сгенерированные клиенты.
 
 ### Веб — Feature-Sliced Design (`apps/web/src`)
@@ -85,9 +86,12 @@ pnpm --filter @athletic/api db:generate   # после изменения schema
 pnpm check:design     # нет ручных цветов в apps/web/src (в CI)
 pnpm --filter @athletic/web storybook     # :6006, все компоненты в обеих темах; build-storybook — в CI
 pnpm --filter @athletic/web icons         # favicon, PWA-иконки и manifest из public/brand/athletic-app-icon.svg
+bash scripts/check-prod.sh                # после pnpm build: прод-запуск из dist без dev-пакетов (в CI)
 ```
 
 `apps/api/.env` создаётся из `.env.example`. E2E-тесты API требуют мигрированную и засиженную БД.
+
+На сервере (059, [docs/operations.md](docs/operations.md)) — после `pnpm build` команды из `dist` без `tsc` и без `.env`: `start:prod`, `migrate`, `seed`, `import:exercises`, `import:off`, `set-role`. Новая переменная окружения — в `config.ts`, `.env.example` и таблицу `docs/operations.md`.
 
 ## Правила домена (не нарушать)
 

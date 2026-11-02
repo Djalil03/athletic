@@ -40,3 +40,6 @@ jobs:
       - run: pnpm db:migrate
       - run: pnpm db:seed
       - run: pnpm test
+      # The API from dist with production dependencies only, on an empty database, in
+      # NODE_ENV=production: migrate, seed, imports, start:prod, ready, SIGTERM → 0 (task 059).
+      - run: bash scripts/check-prod.sh

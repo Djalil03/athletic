@@ -7,6 +7,14 @@ export class EmailTakenError extends DomainError {
   }
 }
 
+/** Registration asks for an invite code (REGISTRATION_CODE, task 059) and this one is not it. */
+export class InviteRequiredError extends DomainError {
+  readonly kind = 'forbidden';
+  constructor() {
+    super('invite_required');
+  }
+}
+
 export class InvalidCredentialsError extends DomainError {
   readonly kind = 'unauthorized';
   constructor() {

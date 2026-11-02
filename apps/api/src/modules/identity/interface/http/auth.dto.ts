@@ -23,6 +23,17 @@ export class RegisterDto {
   @IsOptional()
   @IsIn(LOCALES)
   locale?: Locale;
+
+  @ApiProperty({ required: false, description: 'Needed when GET /auth/registration says so' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  inviteCode?: string;
+}
+
+export class RegistrationRulesDto {
+  @ApiProperty({ description: 'Registration asks for an invite code (REGISTRATION_CODE)' })
+  codeRequired: boolean;
 }
 
 export class LoginDto {
