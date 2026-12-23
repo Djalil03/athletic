@@ -86,6 +86,7 @@ pnpm --filter @athletic/api db:generate   # после изменения schema
 pnpm check:design     # нет ручных цветов в apps/web/src (в CI)
 pnpm --filter @athletic/web storybook     # :6006, все компоненты в обеих темах; build-storybook — в CI
 pnpm --filter @athletic/web icons         # favicon, PWA-иконки и manifest из public/brand/athletic-app-icon.svg
+pnpm share [ngrok|cloudflare]             # собрать и открыть наружу через туннель для тестировщиков (docs/sharing.md)
 bash scripts/check-prod.sh                # после pnpm build: прод-запуск из dist без dev-пакетов (в CI)
 ```
 

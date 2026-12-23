@@ -19,7 +19,9 @@ export default defineConfig({
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   server: {
     port: 5173,
-    // The API runs on :3000; same-origin /api in dev avoids CORS hassle.
+    // `pnpm share` (scripts/share.mjs): the public tunnel hosts; `vite preview` takes them from here.
+    allowedHosts: ['.trycloudflare.com', '.ngrok-free.app', '.ngrok-free.dev', '.ngrok.app'],
+    // The API runs on :3000; same-origin /api in dev avoids CORS hassle. `vite preview` uses it too.
     proxy: { '/api': 'http://localhost:3000', '/media': 'http://localhost:3000' },
   },
 });
