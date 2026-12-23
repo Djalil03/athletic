@@ -234,10 +234,12 @@ export class DrizzleFoodRepository implements FoodRepository {
       select f.id,
         max(greatest(
           similarity(exercise_search_text(t.name), ${term}),
-          word_similarity(${term}, exercise_search_text(t.name)),
+          word_similarity(${term}, exercise_search_text(t.name))
+        ))::float8 as name_sim,
+        max(greatest(
           similarity(exercise_search_text(t.aliases), ${term}),
           word_similarity(${term}, exercise_search_text(t.aliases))
-        ))::float8 as sim,
+        ))::float8 as alias_sim,
         bool_or(
           exercise_search_text(t.name) = ${term}
           or exists (select 1 from unnest(t.aliases) a where exercise_search_text(a) = ${term})
@@ -259,15 +261,18 @@ export class DrizzleFoodRepository implements FoodRepository {
           or ${term} <% exercise_search_text(t.name)
           or exercise_search_text(t.aliases) % ${term}
           or ${term} <% exercise_search_text(t.aliases))
-      group by f.id)
-      select id, sim from scored
+      group by f.id),
+      ranked as (select *, greatest(name_sim, alias_sim) as sim from scored)
+      select id, sim from ranked
       where head >= ${sql.raw(String(MEAL_PARSE.headSimilarity))}
         and (ours or own or estimate or sim >= ${sql.raw(String(MEAL_PARSE.offSimilarity))})
       -- Among the good matches: one's own, then our base (with its measures), then the same name
       -- said, then the closest — «кефир» is our «Кефир 1 %», not a bare Open Food Facts «Кефир».
       -- One's own «примерно» (058) only after our base: a guess does not beat a measured food.
+      -- Equally close: the food whose alias says it (the author's own word for it) goes first, so
+      -- the pick does not depend on the ids (task 060).
       order by (sim >= ${good}) desc, own desc, ours desc, estimate desc, exact desc, head desc,
-        sim desc, id
+        sim desc, (alias_sim > name_sim) desc, id
       limit 1`);
     });
     const best = rows.rows[0];

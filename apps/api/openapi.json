@@ -126,6 +126,9 @@
           },
           "403": {
             "description": "invite_required: REGISTRATION_CODE is set and the code is not it"
+          },
+          "429": {
+            "description": "too_many_attempts: wrong invite codes from this IP"
           }
         },
         "tags": [
@@ -157,6 +160,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "description": "too_many_attempts: five failures of this address from this IP in 15 minutes, or fifty from the IP. Retry-After in seconds"
           }
         },
         "tags": [

@@ -2,9 +2,11 @@ import { DEFAULT_LOCALE, type Locale } from '@athletic/core';
 import { Inject, Injectable } from '@nestjs/common';
 import { EmailTakenError, InviteRequiredError } from '../domain/errors.js';
 import {
+  ATTEMPT_LIMITER,
   INVITE_POLICY,
   PASSWORD_HASHER,
   USER_REPOSITORY,
+  type AttemptLimiter,
   type InvitePolicy,
   type PasswordHasher,
   type UserRepository,
@@ -18,6 +20,7 @@ export interface RegisterInput {
   displayName: string;
   locale?: Locale;
   inviteCode?: string;
+  ip: string;
 }
 
 /** Whether registration asks for a code; the form shows the field by it (task 059). */
@@ -37,11 +40,17 @@ export class Register {
     @Inject(PASSWORD_HASHER) private readonly hasher: PasswordHasher,
     private readonly sessions: SessionIssuer,
     @Inject(INVITE_POLICY) private readonly invites: InvitePolicy,
+    @Inject(ATTEMPT_LIMITER) private readonly attempts: AttemptLimiter,
   ) {}
 
   async execute(input: RegisterInput): Promise<Session> {
     // Before the e-mail check: without the code nobody learns which addresses are taken.
-    if (!this.invites.accepts(input.inviteCode)) throw new InviteRequiredError();
+    // Guessing the code is slowed down per IP (task 060).
+    if (this.invites.codeRequired()) await this.attempts.inviteChecked(input.ip);
+    if (!this.invites.accepts(input.inviteCode)) {
+      await this.attempts.inviteWrong(input.ip);
+      throw new InviteRequiredError();
+    }
     const email = normalizeEmail(input.email);
     if (await this.users.findByEmail(email)) throw new EmailTakenError();
 

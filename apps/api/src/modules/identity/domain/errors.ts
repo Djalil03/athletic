@@ -15,6 +15,14 @@ export class InviteRequiredError extends DomainError {
   }
 }
 
+/** Too many failed sign-ins or wrong invite codes lately (task 060). */
+export class TooManyAttemptsError extends DomainError {
+  readonly kind = 'tooMany';
+  constructor(override readonly retryAfterSeconds: number) {
+    super('too_many_attempts', { retryAfterSeconds });
+  }
+}
+
 export class InvalidCredentialsError extends DomainError {
   readonly kind = 'unauthorized';
   constructor() {

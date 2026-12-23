@@ -11,6 +11,7 @@ import { GetRegistrationRules, Register } from './application/register.use-case.
 import { SessionIssuer } from './application/session-issuer.js';
 import { UpdateMe } from './application/update-me.use-case.js';
 import {
+  ATTEMPT_LIMITER,
   INVITE_POLICY,
   PASSWORD_HASHER,
   REFRESH_TOKEN_REPOSITORY,
@@ -18,6 +19,7 @@ import {
   USER_REPOSITORY,
 } from './domain/ports.js';
 import { ConfigInvitePolicy } from './infrastructure/config-invite-policy.js';
+import { DrizzleAttemptLimiter } from './infrastructure/drizzle-attempt-limiter.js';
 import { DrizzleRefreshTokenRepository } from './infrastructure/drizzle-refresh-token.repository.js';
 import { DrizzleUserRepository } from './infrastructure/drizzle-user.repository.js';
 import { JwtTokenService } from './infrastructure/jwt-token.service.js';
@@ -44,6 +46,7 @@ import { AuthController } from './interface/http/auth.controller.js';
     { provide: PASSWORD_HASHER, useClass: ScryptPasswordHasher },
     { provide: TOKEN_SERVICE, useClass: JwtTokenService },
     { provide: INVITE_POLICY, useClass: ConfigInvitePolicy },
+    { provide: ATTEMPT_LIMITER, useClass: DrizzleAttemptLimiter },
     SessionIssuer,
     Register,
     GetRegistrationRules,

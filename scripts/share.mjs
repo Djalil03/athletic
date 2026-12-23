@@ -8,6 +8,7 @@
 // The first run writes apps/api/.env.share (not in git): fresh JWT secrets — the ones in .env come
 // from .env.example and are public, so anyone could forge an admin token — and an invite code.
 import { spawn, spawnSync } from 'node:child_process';
+import { createRequire } from 'node:module';
 import { randomBytes } from 'node:crypto';
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -101,6 +102,10 @@ for (const file of [`${apiDir}/dist/main.js`, `${webDir}/dist/index.html`]) {
 const vite = `${webDir}/node_modules/vite/bin/vite.js`;
 if (!existsSync(vite)) fail('vite is not installed: run pnpm install');
 
+// The tunnel is not opened onto this database while it holds an administrator of the tests or
+// lets anyone register (task 060).
+await checkDatabase();
+
 const children = [];
 let stopping = false;
 
@@ -179,11 +184,101 @@ const watchTunnel = (line) => {
     console.log(`\n[share] public address: ${url}`);
     console.log(`[share] invite code:    ${inviteCode || '(none — registration is open)'}`);
     console.log('[share] Ctrl+C stops everything\n');
+    void probeClientIp(url);
   }
   return /lvl=(eror|crit)|ERR_|error/i.test(line);
 };
 prefixed(tunnel, tunnelProcess.stdout, watchTunnel);
 prefixed(tunnel, tunnelProcess.stderr, watchTunnel);
+
+/** The settings the API starts with: the environment, then .env.share over .env. */
+function apiEnv() {
+  const read = (file) =>
+    existsSync(file)
+      ? Object.fromEntries(
+          readFileSync(file, 'utf8')
+            .split(/\r?\n/)
+            .map((line) => /^([A-Z_]+)=(.*)$/.exec(line.trim()))
+            .filter(Boolean)
+            .map(([, key, value]) => [key, value.trim()]),
+        )
+      : {};
+  return { ...read(`${apiDir}/.env`), ...read(shareEnv), ...process.env };
+}
+
+async function withDatabase(use) {
+  const { DATABASE_URL: url } = apiEnv();
+  if (!url) fail('DATABASE_URL is not set (apps/api/.env)');
+  const pg = createRequire(`${apiDir}/package.json`)('pg');
+  const client = new pg.Client({ connectionString: url, connectionTimeoutMillis: 5000 });
+  try {
+    await client.connect();
+  } catch (error) {
+    fail(`the database is not reachable (${error.message}): pnpm db:up`);
+  }
+  try {
+    return await use(client);
+  } finally {
+    await client.end();
+  }
+}
+
+async function checkDatabase() {
+  const problems = [];
+  if (!inviteCode)
+    problems.push(
+      `REGISTRATION_CODE is empty in ${shareEnv}: anyone could register. Set a value there (any string).`,
+    );
+  const admins = await withDatabase(async (client) => {
+    const { rows } = await client.query(
+      "select email from users where role = 'admin' and email ilike '%@example.com' order by email",
+    );
+    return rows.map((r) => r.email);
+  });
+  if (admins.length > 0)
+    problems.push(
+      `${String(admins.length)} administrator(s) of the tests (${admins.slice(0, 3).join(', ')}${admins.length > 3 ? ', …' : ''}) ` +
+        'have a password from the test code. What would be deleted: pnpm --filter @athletic/api db:clean-tests ' +
+        '(after a backup and a look at the list: … db:clean-tests --yes)',
+    );
+  if (problems.length > 0) fail(`the tunnel is not opened:\n  - ${problems.join('\n  - ')}`);
+}
+
+/**
+ * One wrong sign-in through the public address, to see which IP the API counts it for. When it is
+ * this machine or its network, not the visitor, X-Forwarded-For does not get through, and the
+ * limit on attempts (task 060) would be one limit for all the testers.
+ */
+async function probeClientIp(publicUrl) {
+  const probe = 'share-check@athletic.example.com';
+  try {
+    await fetch(`${publicUrl}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'ngrok-skip-browser-warning': '1' },
+      body: JSON.stringify({ email: probe, password: 'share-check' }),
+    });
+    const ip = await withDatabase(async (client) => {
+      const { rows } = await client.query(
+        'delete from auth_attempts where email = $1 returning ip',
+        [probe],
+      );
+      return rows[0]?.ip;
+    });
+    if (!ip) {
+      console.warn('[share] the check of the visitors’ addresses got no answer');
+      return;
+    }
+    const own = /^(::1$|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|fe80:|f[cd])/i;
+    if (own.test(ip.replace(/^::ffff:/, '')))
+      console.warn(
+        `[share] WARNING: the API sees visitors as ${ip}, an address of this computer or its network: ` +
+          'X-Forwarded-For does not get through the tunnel. All testers would share one limit on sign-in attempts.',
+      );
+    else console.log(`[share] visitors are told apart: the API saw this check as ${ip}`);
+  } catch (error) {
+    console.warn(`[share] the check of the visitors’ addresses failed: ${error.message}`);
+  }
+}
 
 async function apiReady() {
   // The first start after a build can be slow on Windows (antivirus scans the new dist files).

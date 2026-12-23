@@ -5,6 +5,7 @@ const KNOWN = [
   'invalid_credentials',
   'email_taken',
   'invite_required',
+  'too_many_attempts',
   'session_not_available',
   'week_mismatch',
   'bodyweight_required',
@@ -34,12 +35,20 @@ const KNOWN = [
   'copy_same_day',
 ] as const;
 
+/** «Try in n minutes» of a 429 (task 060): the seconds the API sends, rounded up. */
+function retryMinutes(body: unknown): number {
+  const seconds = (body as { details?: { retryAfterSeconds?: unknown } } | null)?.details
+    ?.retryAfterSeconds;
+  return typeof seconds === 'number' ? Math.max(1, Math.ceil(seconds / 60)) : 1;
+}
+
 /** API error codes → human text in the current language. */
 export function errorText(t: TFunction, error: unknown): string {
   if (error instanceof ApiError) {
     // Some codes carry what they are about after a colon (unknown_set:<id>).
     const code = error.message.split(':')[0];
-    if ((KNOWN as readonly string[]).includes(code)) return t(`errors.${code}`);
+    if ((KNOWN as readonly string[]).includes(code))
+      return t(`errors.${code}`, { n: retryMinutes(error.body) });
     if (error.status === 400 && Array.isArray((error.body as { message?: unknown })?.message)) {
       return (error.body as { message: string[] }).message.join('. ');
     }

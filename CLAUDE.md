@@ -81,6 +81,7 @@ pnpm --filter @athletic/api db:seed:history <email> [n]   # dev: n тренир�
 pnpm dev              # API :3000 (+ /api/docs) и веб :5173 (прокси /api)
 pnpm lint && pnpm build && pnpm test   # обязательно перед тем, как считать задачу сделанной
 pnpm --filter @athletic/api user:role <email> admin   # назначить админа (действует после refresh токена)
+pnpm --filter @athletic/api db:clean-tests [--yes]    # тестовые аккаунты @example.com: без флага только список; --yes — удалить (после pg_dump)
 pnpm api:client       # после ЛЮБОГО изменения API: openapi.json + клиент для веба
 pnpm --filter @athletic/api db:generate   # после изменения schema.ts → новая миграция
 pnpm check:design     # нет ручных цветов в apps/web/src (в CI)
@@ -90,7 +91,7 @@ pnpm share [ngrok|cloudflare]             # собрать и открыть н�
 bash scripts/check-prod.sh                # после pnpm build: прод-запуск из dist без dev-пакетов (в CI)
 ```
 
-`apps/api/.env` создаётся из `.env.example`. E2E-тесты API требуют мигрированную и засиженную БД.
+`apps/api/.env` создаётся из `.env.example`. E2E-тесты API идут в отдельной базе `athletic_test` (`TEST_DATABASE_URL` или `<база>_test` рядом с `DATABASE_URL`): её создаёт, мигрирует и засевает сам `pnpm test`, имя без `_test` — отказ; рабочая база тестами не пишется. Вход ограничен: 5 неудач на пару почта+IP и 50 на IP за 15 минут → 429 `too_many_attempts` с `Retry-After`.
 
 На сервере (059, [docs/operations.md](docs/operations.md)) — после `pnpm build` команды из `dist` без `tsc` и без `.env`: `start:prod`, `migrate`, `seed`, `import:exercises`, `import:off`, `set-role`. Новая переменная окружения — в `config.ts`, `.env.example` и таблицу `docs/operations.md`.
 

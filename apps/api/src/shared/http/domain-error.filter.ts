@@ -39,9 +39,10 @@ export class DomainErrorFilter implements ExceptionFilter<DomainError> {
     const Exception = EXCEPTION[error.kind];
     const http = error.code === null ? new Exception() : new Exception(error.code);
     const body = http.getResponse() as Record<string, unknown>;
-    host
-      .switchToHttp()
-      .getResponse<Response>()
+    const response = host.switchToHttp().getResponse<Response>();
+    if (error.retryAfterSeconds !== undefined)
+      response.setHeader('Retry-After', String(error.retryAfterSeconds));
+    response
       .status(http.getStatus())
       .json(error.details === undefined ? body : { ...body, details: error.details });
   }

@@ -8,6 +8,9 @@ export type DomainErrorKind =
 export abstract class DomainError extends Error {
   abstract readonly kind: DomainErrorKind;
 
+  /** Answered with a Retry-After header, in seconds (429 of a limit on attempts, task 060). */
+  readonly retryAfterSeconds?: number;
+
   /**
    * `code` is the string clients translate; null → the bare HTTP status text.
    * `details` (field errors, where a thing is used, …) is sent along as `details`.

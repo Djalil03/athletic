@@ -1,5 +1,10 @@
-import { Body, Controller, Get, HttpCode, Post } from '@nestjs/common';
-import { ApiForbiddenResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import { Body, Controller, Get, HttpCode, Ip, Post } from '@nestjs/common';
+import {
+  ApiForbiddenResponse,
+  ApiOkResponse,
+  ApiTags,
+  ApiTooManyRequestsResponse,
+} from '@nestjs/swagger';
 import { Public } from '../../../../shared/http/auth.js';
 import { Login } from '../../application/login.use-case.js';
 import { Logout } from '../../application/logout.use-case.js';
@@ -37,15 +42,20 @@ export class AuthController {
   @ApiForbiddenResponse({
     description: 'invite_required: REGISTRATION_CODE is set and the code is not it',
   })
-  async register(@Body() dto: RegisterDto): Promise<AuthResponseDto> {
-    return toAuthResponseDto(await this.registerUser.execute(dto));
+  @ApiTooManyRequestsResponse({ description: 'too_many_attempts: wrong invite codes from this IP' })
+  async register(@Body() dto: RegisterDto, @Ip() ip: string): Promise<AuthResponseDto> {
+    return toAuthResponseDto(await this.registerUser.execute({ ...dto, ip }));
   }
 
   @Post('login')
   @HttpCode(200)
   @ApiOkResponse({ type: AuthResponseDto })
-  async login(@Body() dto: LoginDto): Promise<AuthResponseDto> {
-    return toAuthResponseDto(await this.loginUser.execute(dto));
+  @ApiTooManyRequestsResponse({
+    description:
+      'too_many_attempts: five failures of this address from this IP in 15 minutes, or fifty from the IP. Retry-After in seconds',
+  })
+  async login(@Body() dto: LoginDto, @Ip() ip: string): Promise<AuthResponseDto> {
+    return toAuthResponseDto(await this.loginUser.execute({ ...dto, ip }));
   }
 
   @Post('refresh')

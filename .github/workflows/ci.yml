@@ -37,8 +37,8 @@ jobs:
       - run: pnpm build
       # Every component has stories in both themes; a broken story fails the build.
       - run: pnpm --filter @athletic/web build-storybook
-      - run: pnpm db:migrate
-      - run: pnpm db:seed
+      # The tests make athletic_test themselves: migrations, the seed and the exercise catalogue
+      # (task 060). The database of .env is not touched.
       - run: pnpm test
       # The API from dist with production dependencies only, on an empty database, in
       # NODE_ENV=production: migrate, seed, imports, start:prod, ready, SIGTERM → 0 (task 059).

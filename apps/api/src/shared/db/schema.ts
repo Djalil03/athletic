@@ -332,6 +332,27 @@ export const aiCounters = pgTable(
   (t) => [index('ai_counters_created_idx').on(t.createdAt)],
 );
 
+/**
+ * Failed sign-ins and wrong invite codes of the last minutes (task 060): the limit on attempts
+ * lives in the database, so it holds across server processes. A sign-in attempt is written before
+ * the password is checked and removed when it succeeds, so parallel guesses cannot slip past.
+ */
+export const authAttempts = pgTable(
+  'auth_attempts',
+  {
+    id: id(),
+    kind: text({ enum: ['login', 'invite'] }).notNull(),
+    /** The normalised address of a sign-in; empty for a wrong invite code. */
+    email: text().notNull(),
+    ip: text().notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index('auth_attempts_ip_idx').on(t.kind, t.ip, t.createdAt),
+    index('auth_attempts_pair_idx').on(t.kind, t.email, t.ip, t.createdAt),
+  ],
+);
+
 /** «Идея под остаток» closed for the day (task 057, SPEC app-v2 N7): not shown again that date. */
 export const ideaDismissals = pgTable(
   'idea_dismissals',

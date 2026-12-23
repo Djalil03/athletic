@@ -7,6 +7,7 @@ import {
   bodyMetrics,
   oneRepMaxHistory,
   oneRepMaxes,
+  programSessions,
   sessionSkips,
   setLogs,
   userPrograms,
@@ -667,16 +668,19 @@ class DrizzleSessionSkipRepository implements SessionSkipRepository {
   constructor(private readonly db: DbOrTx) {}
 
   async forWeek(userProgramId: Id, block: number, week: number): Promise<Id[]> {
+    // In the order of the programme, not of the table: a repeated request answers the same list.
     const rows = await this.db
       .select({ sessionId: sessionSkips.sessionId })
       .from(sessionSkips)
+      .innerJoin(programSessions, eq(programSessions.id, sessionSkips.sessionId))
       .where(
         and(
           eq(sessionSkips.userProgramId, userProgramId),
           eq(sessionSkips.block, block),
           eq(sessionSkips.week, week),
         ),
-      );
+      )
+      .orderBy(asc(programSessions.position));
     return rows.map((r) => r.sessionId);
   }
 

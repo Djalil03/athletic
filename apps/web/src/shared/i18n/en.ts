@@ -41,6 +41,7 @@ export const en: Messages = {
     invalid_credentials: 'Wrong email or password',
     email_taken: 'This email is already registered — sign in instead',
     invite_required: 'The invite code did not work — check it',
+    too_many_attempts: 'Too many attempts. Try again in {{n}} min',
     session_not_available: 'This workout is already logged or skipped. Reload the page',
     week_mismatch: 'The week has already moved on. Reload the page',
     bodyweight_required: 'Add your body weight — pull-ups and dips need it',

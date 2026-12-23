@@ -72,6 +72,22 @@ describe('AuthForm: invite code (task 059)', () => {
     expect(bodyOf(fetchMock)).toMatchObject({ inviteCode: 'let-me-in' });
   });
 
+  it('too many failed sign-ins: the wait in minutes, rounded up (task 060)', async () => {
+    const user = userEvent.setup();
+    server(
+      false,
+      json(
+        { message: 'too_many_attempts', statusCode: 429, details: { retryAfterSeconds: 841 } },
+        429,
+      ),
+    );
+    renderForm('login');
+    await user.type(await screen.findByLabelText('Email'), 'd@example.com');
+    await user.type(screen.getByLabelText('Пароль'), 'password123');
+    await user.click(screen.getByRole('button', { name: 'Войти' }));
+    expect(await screen.findByText('Слишком много попыток. Попробуй через 15 мин')).toBeTruthy();
+  });
+
   it('sign-in does not ask the server about registration', async () => {
     const fetchMock = server(true, json({}));
     renderForm('login');
