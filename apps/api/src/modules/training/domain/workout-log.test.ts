@@ -2,16 +2,19 @@ import { estimateOneRepMax } from '@athletic/core';
 import { describe, expect, it } from 'vitest';
 import {
   BodyweightRequiredError,
+  EmptyWorkoutError,
   SessionNotAvailableError,
   UnknownExerciseError,
   UnknownSessionExerciseError,
 } from './errors.js';
-import { CATALOG, planFor, userProgram, WAVE_REVIEW } from './fixtures.test-helpers.js';
+import { CATALOG, exercise, planFor, userProgram, WAVE_REVIEW } from './fixtures.test-helpers.js';
 import { OneRepMax } from './one-rep-max.js';
 import type { SessionPlan } from './session-plan.js';
 import { WorkoutLog, type LoggedExercise } from './workout-log.js';
 
 const BODYWEIGHT = 80;
+
+const plan = () => planFor(userProgram(), { 'pull-up': 120 }, BODYWEIGHT);
 
 const record = (plan: SessionPlan, exercises: LoggedExercise[], sessionId = plan.sessionId) =>
   WorkoutLog.record(
@@ -51,9 +54,17 @@ describe('WorkoutLog.record', () => {
   });
 
   it('takes any exercise of the catalogue in a slot, refuses an unknown one', () => {
-    const swapped = { sessionExerciseId: 'a1', exerciseId: 'leg-press', sets: [] };
+    const swapped = {
+      sessionExerciseId: 'a1',
+      exerciseId: 'leg-press',
+      sets: [{ load: 100, reps: 5 }],
+    };
     expect(() => record(plan, [swapped])).not.toThrow();
-    const unknown = { sessionExerciseId: 'a1', exerciseId: 'nope', sets: [] };
+    const unknown = {
+      sessionExerciseId: 'a1',
+      exerciseId: 'nope',
+      sets: [{ load: 100, reps: 5 }],
+    };
     expect(() => record(plan, [unknown])).toThrow(UnknownExerciseError);
   });
 
@@ -332,5 +343,87 @@ describe('WorkoutLog.recordFree', () => {
       exercises: [{ exerciseId: 'pull-up', sets: [{ load: 20, reps: 5 }] }],
     };
     expect(() => WorkoutLog.recordFree(input, CATALOG, null)).toThrow(BodyweightRequiredError);
+  });
+});
+
+describe('a weight not typed and an empty workout (task 061)', () => {
+  // The leg press on a machine: it needs a weight; the catalogue here has none on it otherwise.
+  const MACHINE = exercise('leg-press', { equipment: ['machine'] });
+  const catalog = new Map([...CATALOG, [MACHINE.id, MACHINE]]);
+  const legs = (sets: { load: number; reps: number }[], current: Record<string, number> = {}) =>
+    WorkoutLog.record(
+      userProgram(),
+      planFor(userProgram(), current, BODYWEIGHT, undefined, 'session-b'),
+      {
+        clientId: 'client-061',
+        sessionId: 'session-b',
+        readiness: 'green',
+        performedOn: '2026-10-21',
+        exercises: [{ sessionExerciseId: 'b1', exerciseId: 'leg-press', sets }],
+      },
+      catalog,
+    );
+
+  it('0 kg on a machine is kept but sets no 1RM, even the first one', () => {
+    const log = legs([
+      { load: 0, reps: 10 },
+      { load: 0, reps: 10 },
+    ]);
+    expect(log.sets).toHaveLength(2);
+    expect(log.oneRepMaxUpdates.size).toBe(0);
+    expect(log.results[0]).toMatchObject({
+      outcome: 'firstSession',
+      oneRepMaxBefore: null,
+      oneRepMaxAfter: null,
+    });
+    expect(log.records).toEqual([]);
+  });
+
+  it('0 kg does not change a 1RM the lift already has', () => {
+    const log = legs([{ load: 0, reps: 10 }], { 'leg-press': 150 });
+    expect(log.oneRepMaxUpdates.size).toBe(0);
+    expect(log.results[0]).toMatchObject({ oneRepMaxBefore: 150, oneRepMaxAfter: 150 });
+  });
+
+  it('the sets with a weight still count when only some are 0', () => {
+    const log = legs([
+      { load: 0, reps: 10 },
+      { load: 100, reps: 5 },
+    ]);
+    expect(log.oneRepMaxUpdates.get('leg-press')).toBe(OneRepMax.round(estimateOneRepMax(100, 5)));
+  });
+
+  it('a body-weight lift at 0 is a choice: it counts as before', () => {
+    const log = record(plan(), [
+      {
+        sessionExerciseId: 'a1',
+        exerciseId: 'pull-up',
+        sets: [{ load: 0, reps: 8 }],
+      },
+    ]);
+    expect(log.results[0].oneRepMaxAfter).not.toBeNull();
+  });
+
+  it('a workout with no working set of a rep is refused', () => {
+    expect(() => legs([{ load: 100, reps: 0 }])).toThrow(EmptyWorkoutError);
+    expect(() => legs([])).toThrow(EmptyWorkoutError);
+    const warmupOnly = [{ load: 40, reps: 5, kind: 'warmup' as const }];
+    expect(() =>
+      record(plan(), [{ sessionExerciseId: 'a1', exerciseId: 'pull-up', sets: warmupOnly }]),
+    ).toThrow(EmptyWorkoutError);
+  });
+
+  it('a free workout of zero reps is refused too', () => {
+    expect(() =>
+      WorkoutLog.recordFree(
+        {
+          clientId: 'free-1',
+          performedOn: '2026-10-21',
+          exercises: [{ exerciseId: 'squat', sets: [{ load: 60, reps: 0 }] }],
+        },
+        CATALOG,
+        BODYWEIGHT,
+      ),
+    ).toThrow(EmptyWorkoutError);
   });
 });

@@ -140,3 +140,28 @@ export const REP_TOLERANCE_RANGE = [0.5, 1.2] as const;
 
 /** Slugs of exercises and programmes: lowercase latin, digits, single hyphens. */
 export const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+/** Equipment whose weight is the whole point of a set: the bar, the dumbbell, the stack, plates. */
+export const LOADED_EQUIPMENT: readonly Equipment[] = [
+  'barbell',
+  'ez-bar',
+  'dumbbells',
+  'kettlebell',
+  'cable',
+  'machine',
+  'loading-pin',
+];
+
+/**
+ * Does a set of this exercise need a weight typed (task 061)? Yes with a bar, dumbbells, a
+ * kettlebell, a cable, a machine or plates: an empty weight there is a forgotten one, not zero.
+ * Bands, the body and the like do not; nor do pull-ups and dips (`bodyweightLoaded`), where
+ * «без веса» is a choice the athlete makes and a weight is only extra.
+ */
+export function needsWeight(exercise: {
+  equipment: readonly string[];
+  bodyweightLoaded?: boolean;
+}): boolean {
+  if (exercise.bodyweightLoaded) return false;
+  return exercise.equipment.some((e) => (LOADED_EQUIPMENT as readonly string[]).includes(e));
+}

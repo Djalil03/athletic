@@ -191,3 +191,11 @@ export class NoPendingRollbackError extends DomainError {
     super('no_pending_rollback');
   }
 }
+
+/** A workout with no working set of at least one rep says nothing: nothing to keep (task 061). */
+export class EmptyWorkoutError extends DomainError {
+  readonly kind = 'invalid';
+  constructor() {
+    super('empty_workout');
+  }
+}

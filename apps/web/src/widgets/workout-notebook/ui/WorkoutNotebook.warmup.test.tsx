@@ -137,6 +137,8 @@ describe('warm-up in the notebook (task 051, SPEC app-v2 W6)', () => {
     await user.click(screen.getByRole('button', { name: /^Самочувствие/ }));
     await user.click(await screen.findByRole('radio', { name: 'Хорошо' }));
     await user.click(screen.getByRole('button', { name: 'Записать тренировку' }));
+    // Less than half of the sets ticked: it asks first (task 061).
+    await user.click(await screen.findByRole('button', { name: 'Записать' }));
     await waitFor(() => expect(posted).toHaveLength(1));
     const [squat] = (posted[0] as { exercises: { sets: object[] }[] }).exercises;
     expect(squat.sets).toEqual([

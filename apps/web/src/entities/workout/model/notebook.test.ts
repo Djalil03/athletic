@@ -5,9 +5,11 @@ import {
   carryTargets,
   currentOf,
   isComplete,
+  firstBlocked,
   progressOf,
   setsLine,
   tickAll,
+  tickBlock,
   type Notebook,
   type NotebookExercise,
   type NotebookSet,
@@ -111,5 +113,44 @@ describe('notebook (task 049)', () => {
     expect(line([set('50', 12, true), set('45', 10, true)])).toBe('50 × 12 · 45 × 10');
     expect(line([set('22,5', 5, true), set('22,5', 5, true)], true)).toBe('2 × +22,5 × 5');
     expect(line([set('50', 12)])).toBe('');
+  });
+});
+
+describe('a set that cannot be ticked yet (task 061)', () => {
+  const barbell = { ...exercise('bench'), equipment: ['barbell', 'bench'] };
+  const pull = { ...exercise('pull', true), equipment: ['pull-up-bar'] };
+  const pushUp = { ...exercise('push-up'), equipment: ['body-only'] };
+
+  it('a bar with no weight typed lacks a weight; 0 reps lack reps; both: the weight first', () => {
+    const e = item('bench', [set('', 10), set('40', 0), set('', 0), set('40', 10)], {
+      exercise: barbell,
+    });
+    expect(e.sets.map((s, i) => tickBlock(e, s, i))).toEqual(['load', 'reps', 'load', null]);
+  });
+
+  it('pull-ups and dips ask for the weight too: «Без веса» is an answer, not a default', () => {
+    const e = item('pull', [set('', 8), set('0', 8)], { exercise: pull });
+    expect(e.sets.map((s, i) => tickBlock(e, s, i))).toEqual(['load', null]);
+  });
+
+  it('body-weight work with no weight needs none; reps still do', () => {
+    const e = item('push-up', [set('', 15), set('', 0)], { exercise: pushUp });
+    expect(e.sets.map((s, i) => tickBlock(e, s, i))).toEqual([null, 'reps']);
+  });
+
+  it('last time’s set fills a weight left empty, so the tick goes through', () => {
+    const e = item('bench', [set('', 10)], {
+      exercise: barbell,
+      lastTime: { performedOn: '2026-10-01', sets: [{ load: 60, reps: 8, restSeconds: null }] },
+    });
+    expect(tickBlock(e, e.sets[0], 0)).toBeNull();
+  });
+
+  it('«Всё по плану» ticks the sets it can and leaves the others for the sheet', () => {
+    const e = item('bench', [set('40', 10), set('', 10), set('40', 0)], { exercise: barbell });
+    const after = tickAll(nb(e), 'bench').exercises[0];
+    expect(after.sets.map((s) => s.done)).toEqual([true, false, false]);
+    expect(firstBlocked(after)).toEqual({ index: 1, block: 'load' });
+    expect(firstBlocked(item('x', [set('40', 5, true)], { exercise: barbell }))).toBeNull();
   });
 });

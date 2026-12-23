@@ -2,6 +2,7 @@ import {
   bestOneRepMax,
   isPersonalRecord,
   lastTime as lastOf,
+  needsWeight,
   type Readiness,
 } from '@athletic/core';
 import type { ExerciseDto, LastTimeDto, PlannedExerciseDto, TodayDto } from '@/shared/api';
@@ -157,24 +158,54 @@ export const toggleSet = (
     }),
   }));
 
+/** What a tick fills in: the weight of last time's set when there is none, and its reps if 0. */
+function filled(e: NotebookExercise, s: NotebookSet, index: number): NotebookSet {
+  const last = e.lastTime ? lastOf(e.lastTime.sets, index) : null;
+  return s.load.trim() === '' && last
+    ? { ...s, load: formatKg(last.load, currentLocale()), reps: s.reps > 0 ? s.reps : last.reps }
+    : s;
+}
+
+/** What a tick still lacks (task 061): a weight that must be typed, or a rep. */
+export type TickBlock = 'load' | 'reps';
+
+/**
+ * Can this set be ticked as it is (task 061)? With nothing typed a bar, dumbbell or machine has
+ * no weight, not 0 kg; pull-ups and dips ask too, and «Без веса» is the answer. A set of 0 reps
+ * was not done. Bodyweight work with no weight needs none. Null: it can.
+ */
+export function tickBlock(e: NotebookExercise, s: NotebookSet, index: number): TickBlock | null {
+  const set = filled(e, s, index);
+  const askLoad = needsWeight(e.exercise) || e.exercise.bodyweightLoaded;
+  if (askLoad && set.load.trim() === '') return 'load';
+  if (set.reps < 1) return 'reps';
+  return null;
+}
+
+/** The first set not ticked that cannot be, with what it lacks; null when all can. */
+export function firstBlocked(e: NotebookExercise): { index: number; block: TickBlock } | null {
+  for (const [index, s] of e.sets.entries()) {
+    if (s.done) continue;
+    const block = tickBlock(e, s, index);
+    if (block) return { index, block };
+  }
+  return null;
+}
+
 /** A set ticked: what the plan has not given — the weight, and the reps when there are none. */
 function ticked(e: NotebookExercise, s: NotebookSet, index: number, rest: number | null) {
-  const last = e.lastTime ? lastOf(e.lastTime.sets, index) : null;
-  const fill =
-    s.load.trim() === '' && last
-      ? { load: formatKg(last.load, currentLocale()), reps: s.reps > 0 ? s.reps : last.reps }
-      : {};
-  return { ...s, ...fill, done: true, restSeconds: rest };
+  return { ...filled(e, s, index), done: true, restSeconds: rest };
 }
 
 /**
  * «Всё по плану» (SPEC app-v2 W2): every set not ticked yet, ticked as it stands — the plan's
- * weight and reps are already in it. No rest is timed for them.
+ * weight and reps are already in it. No rest is timed for them. A set that lacks a weight or reps
+ * stays as it is (task 061): the notebook asks for it.
  */
 export const tickAll = (nb: Notebook, key: string): Notebook =>
   change(nb, key, (e) => ({
     ...e,
-    sets: e.sets.map((s, i) => (s.done ? s : ticked(e, s, i, null))),
+    sets: e.sets.map((s, i) => (s.done || tickBlock(e, s, i) ? s : ticked(e, s, i, null))),
     // The warm-up too: it was done before the work (W6).
     warmup: e.warmup?.map((w) => ({ ...w, done: true })),
   }));

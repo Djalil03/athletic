@@ -1,10 +1,12 @@
 export type { ExerciseEntry, SetEntry } from './model/entry';
+export { refreshAfterWorkoutChange } from './model/refresh';
 export {
   addExercise,
   addSet,
   carryLoad,
   carryTargets,
   currentOf,
+  firstBlocked,
   isComplete,
   isTouched,
   move,
@@ -20,6 +22,7 @@ export {
   setWarmup,
   setsLine,
   tickAll,
+  tickBlock,
   toggleWarmup,
   toggleSet,
   updateSet,
@@ -28,5 +31,6 @@ export {
   type Notebook,
   type NotebookExercise,
   type NotebookSet,
+  type TickBlock,
   type WarmupNotebookSet,
 } from './model/notebook';

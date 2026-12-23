@@ -1,4 +1,4 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { onlineManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -147,9 +147,17 @@ const rate = async () => {
   await user.click(screen.getByRole('button', { name: /^Самочувствие/ }));
   await user.click(await screen.findByRole('radio', { name: 'Хорошо' }));
 };
+/** «Записать тренировку»; with less than half of the sets ticked it asks first (task 061). */
+const finish = async (user: ReturnType<typeof userEvent.setup>) => {
+  await user.click(screen.getByRole('button', { name: 'Записать тренировку' }));
+  const yes = await screen
+    .findByRole('button', { name: 'Записать' }, { timeout: 300 })
+    .catch(() => null);
+  if (yes) await user.click(yes);
+};
 const log = async () => {
   await rate();
-  await userEvent.setup().click(screen.getByRole('button', { name: 'Записать тренировку' }));
+  await finish(userEvent.setup());
   await waitFor(() => expect(posted).toHaveLength(1));
 };
 
@@ -261,9 +269,62 @@ describe('WorkoutNotebook', () => {
     await user.click(screen.getByRole('button', { name: 'Записать тренировку' }));
     const sheet = await screen.findByRole('dialog', { name: 'Самочувствие' });
     await user.click(within(sheet).getByRole('radio', { name: 'Хорошо' }));
-    await user.click(screen.getByRole('button', { name: 'Записать тренировку' }));
+    await finish(user);
     await waitFor(() => expect(posted).toHaveLength(1));
     expect((posted[0] as { readiness: string }).readiness).toBe('green');
+  });
+
+  it('less than half of the sets ticked: «Записать 1 из 6 подходов?» — back sends nothing, «Записать» does', async () => {
+    renderNotebook();
+    const user = userEvent.setup();
+    await rate();
+    await user.click(disc(PULL.name, 1));
+    await user.click(screen.getByRole('button', { name: 'Записать тренировку' }));
+    const sheet = await screen.findByRole('dialog', { name: 'Записать 1 из 6 подходов?' });
+    await user.click(within(sheet).getByRole('button', { name: 'Вернуться' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(posted).toHaveLength(0);
+
+    await user.click(screen.getByRole('button', { name: 'Записать тренировку' }));
+    const again = await screen.findByRole('dialog', { name: 'Записать 1 из 6 подходов?' });
+    await user.click(within(again).getByRole('button', { name: 'Записать' }));
+    await waitFor(() => expect(posted).toHaveLength(1));
+  });
+
+  it('no network: a plain word instead of «Сохраняю…», and it goes by itself when it is back', async () => {
+    renderNotebook();
+    const user = userEvent.setup();
+    await rate();
+    for (const n of [1, 2, 3]) await user.click(disc(PULL.name, n));
+    onlineManager.setOnline(false);
+    try {
+      await user.click(screen.getByRole('button', { name: 'Записать тренировку' }));
+      expect(
+        await screen.findByText('Нет сети. Тренировка сохранена на телефоне и отправится сама'),
+      ).toBeDefined();
+      expect(screen.queryByText('Сохраняю…')).toBeNull();
+      expect(posted).toHaveLength(0);
+    } finally {
+      onlineManager.setOnline(true);
+    }
+    await waitFor(() => expect(posted).toHaveLength(1));
+    expect(await screen.findByText('Тренировка отправлена')).toBeDefined();
+    expect(posted).toHaveLength(1);
+  });
+
+  it('half of the sets ticked or more goes without a question; none ticked is not sent', async () => {
+    renderNotebook();
+    const user = userEvent.setup();
+    await rate();
+    await user.click(screen.getByRole('button', { name: 'Записать тренировку' }));
+    expect(
+      (await screen.findByText('В тренировке нет ни одного выполненного подхода')).tagName,
+    ).toBeDefined();
+    expect(posted).toHaveLength(0);
+    for (const n of [1, 2, 3]) await user.click(disc(PULL.name, n));
+    await user.click(screen.getByRole('button', { name: 'Записать тренировку' }));
+    await waitFor(() => expect(posted).toHaveLength(1));
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 
   it('the rest between two ticked sets goes with the second one', async () => {

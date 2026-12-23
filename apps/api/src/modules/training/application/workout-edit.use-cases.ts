@@ -82,10 +82,11 @@ async function correctSlotLoads(
       rule: load.rule,
       current: earlier ? earlier.after : load.previous,
       exercise,
-      // The warm-up counts for nothing (task 048, W6).
-      sets: entry.sets
-        .filter((s) => s.kind === 'working')
-        .map((s) => ({ load: s.load, reps: s.reps })),
+      // The warm-up counts for nothing (task 048, W6), nor does a weight not typed (061).
+      sets: WorkoutLog.weighted(
+        exercise,
+        entry.sets.filter((s) => s.kind === 'working'),
+      ).map((s) => ({ load: s.load, reps: s.reps })),
       dumbbellStep,
     });
     if (!change) continue;
@@ -201,7 +202,10 @@ export class EditWorkout {
           ...correctedResult(
             stored,
             planned,
-            working.map((s) => ({ load: s.totalLoad, reps: s.reps })),
+            (exercises.has(entry.exerciseId)
+              ? WorkoutLog.weighted(exercises.get(entry.exerciseId)!, working)
+              : working
+            ).map((s) => ({ load: s.totalLoad, reps: s.reps })),
             point !== undefined,
           ),
           ...(load && { nextLoad: load.nextLoad, suggestion: load.suggestion }),

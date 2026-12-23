@@ -55,3 +55,40 @@ export const AddedWeight: Story = {
     last: { load: 20, reps: 7 },
   },
 };
+
+/** A tick with no weight on a bar (task 061): the sheet says what is missing and waits for it. */
+export const AsksForWeight: Story = {
+  args: {
+    index: 0,
+    set: { load: '', reps: 8 },
+    plan: null,
+    previous: null,
+    last: null,
+    ask: 'load',
+  },
+};
+
+/** Pull-ups with no weight: «Без веса» is an answer of its own — an explicit 0. */
+export const AsksForWeightPullUps: Story = {
+  args: {
+    ...AddedWeight.args,
+    index: 0,
+    set: { load: '', reps: 6 },
+    plan: null,
+    previous: null,
+    last: null,
+    ask: 'load',
+  },
+};
+
+/** A tick with 0 reps: the sheet asks for the reps. */
+export const AsksForReps: Story = {
+  args: {
+    index: 0,
+    set: { load: '40', reps: 0 },
+    plan: null,
+    previous: null,
+    last: null,
+    ask: 'reps',
+  },
+};

@@ -1,5 +1,5 @@
 import { cva, type VariantProps } from 'class-variance-authority';
-import type { ButtonHTMLAttributes } from 'react';
+import type { ButtonHTMLAttributes, Ref } from 'react';
 import { cn } from '../lib/cn';
 
 const iconButtonVariants = cva(
@@ -20,6 +20,8 @@ export interface IconButtonProps
   extends ButtonHTMLAttributes<HTMLButtonElement>, VariantProps<typeof iconButtonVariants> {
   /** Required: an icon alone says nothing to a screen reader. */
   'aria-label': string;
+  /** React 19: a ref is an ordinary prop. */
+  ref?: Ref<HTMLButtonElement>;
 }
 
 /** A round 40px button holding one lucide icon. */

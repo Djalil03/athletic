@@ -27,6 +27,7 @@ import {
   carryLoad,
   carryTargets,
   currentOf,
+  firstBlocked,
   isComplete,
   isTouched,
   move,
@@ -41,11 +42,13 @@ import {
   setRestTarget,
   setWarmup,
   tickAll,
+  tickBlock,
   toggleSet,
   toggleWarmup,
   updateSet,
   type Notebook,
   type NotebookExercise,
+  type TickBlock,
 } from '@/entities/workout';
 import { ExerciseCardSheet } from '@/entities/exercise';
 import { EditSetSheet, type SetValues } from '@/features/edit-set';
@@ -153,7 +156,12 @@ export function WorkoutNotebook({ plan, own = null, resume = false, onCollapse, 
   const [info, setInfo] = useState<ExerciseDto | null>(null);
   const [noting, setNoting] = useState(false);
   const [rating, setRating] = useState(false);
-  const [editing, setEditing] = useState<{ key: string; index: number } | null>(null);
+  // `ask`: a tick was refused for this (task 061) — the sheet asks for it and ticks the set after.
+  const [editing, setEditing] = useState<{
+    key: string;
+    index: number;
+    ask?: TickBlock;
+  } | null>(null);
   const [warn, setWarn] = useState<string | null>(null);
   const [mode, setMode] = useState<NotebookMode>(loadMode);
   // «Фокус» is on this exercise; null — the current one.
@@ -273,22 +281,36 @@ export function WorkoutNotebook({ plan, own = null, resume = false, onCollapse, 
     toast(t('notebook.recordToast', { kg: formatKg(value, locale) }));
   };
 
-  const tick = (exKey: string, index: number) => {
+  /**
+   * The tick of a set. `values` are what the sheet just asked for (task 061): they go into the
+   * set first. A set with no weight (where one is needed) or no reps is not ticked: the sheet
+   * opens on what it lacks.
+   */
+  const tick = (exKey: string, index: number, values?: SetValues) => {
     const item = nb.exercises.find((e) => e.key === exKey);
-    const set = item?.sets[index];
-    if (!item || !set) return;
+    const current = item?.sets[index];
+    if (!item || !current) return;
+    const set = values ? { ...current, ...values } : current;
+    const withValues = (n: Notebook) =>
+      values ? updateSet(n, exKey, index, (s) => ({ ...s, ...values })) : n;
     const now = moment();
     if (set.done) {
       setNb((n) => toggleSet(n, exKey, index, null));
       if (rest?.key === exKey && rest.index === index) setRest(null);
       return;
     }
+    const block = tickBlock(item, set, index);
+    if (block) {
+      setNb(withValues);
+      setEditing({ key: exKey, index, ask: block });
+      return;
+    }
     // The rest since the last ticked set goes with this one (T4); the clock starts again here.
     const seconds = restOn && rest ? restToStore((now - rest.since) / 1000) : null;
-    setNb((n) => toggleSet(n, exKey, index, seconds));
+    setNb((n) => toggleSet(withValues(n), exKey, index, seconds));
     setRest(restOn ? { key: exKey, index, since: now } : null);
     setRestHidden(false);
-    const after = toggleSet(nb, exKey, index, seconds);
+    const after = toggleSet(withValues(nb), exKey, index, seconds);
     const afterItem = after.exercises.find((e) => e.key === exKey);
     announce(item, afterItem);
     // «Фокус»: the exercise done, the next one not done comes after a moment (W3).
@@ -315,6 +337,14 @@ export function WorkoutNotebook({ plan, own = null, resume = false, onCollapse, 
         after.exercises.find((e) => e.key === exKey),
       );
     setNb((n) => tickAll(n, exKey));
+    // A set still lacking a weight or reps (task 061): the rest are ticked; this one is asked for.
+    const afterItem = after.exercises.find((e) => e.key === exKey);
+    const blocked = afterItem ? firstBlocked(afterItem) : null;
+    if (blocked) {
+      setOpen((o) => ({ ...o, [exKey]: true }));
+      setEditing({ key: exKey, index: blocked.index, ask: blocked.block });
+      return;
+    }
     if (mode === 'focus') {
       const next = nextUndone(after, exKey);
       if (next) setFocusKey(next);
@@ -330,6 +360,11 @@ export function WorkoutNotebook({ plan, own = null, resume = false, onCollapse, 
     const item = nb.exercises.find((e) => e.key === target.key);
     const before = item?.sets[target.index];
     if (!item || !before) return;
+    // Opened by a refused tick: the set is ticked with what was asked for.
+    if (target.ask) {
+      tick(target.key, target.index, values);
+      return;
+    }
     setNb((n) => updateSet(n, target.key, target.index, (s) => ({ ...s, ...values })));
     if (values.load !== before.load) carry(item, target.index, values.load);
     if (before.done)
@@ -536,7 +571,7 @@ export function WorkoutNotebook({ plan, own = null, resume = false, onCollapse, 
         {active.length > 0 && (
           <nav aria-label={t('notebook.exercises')}>
             {/* Scrolls on its own; the page never does sideways. */}
-            <ol className="-mx-4 m-0 flex list-none gap-2 overflow-x-auto px-4 py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <ol className="relative -mx-4 m-0 flex list-none gap-2 overflow-x-auto px-4 py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {active.map((e) => {
                 const { done, total } = progressOf(e);
                 // The chip of what is in front: the current one, or «Фокус»'s.
@@ -750,6 +785,7 @@ export function WorkoutNotebook({ plan, own = null, resume = false, onCollapse, 
         exercise={editingItem?.exercise ?? EMPTY_EXERCISE}
         index={editing?.index ?? 0}
         set={editingSet ?? { load: '', reps: 0 }}
+        ask={editing?.ask ?? null}
         plan={
           editingPlan && editingItem && editingPlan.exercise.id === editingItem.exercise.id
             ? {

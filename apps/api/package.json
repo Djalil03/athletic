@@ -17,6 +17,7 @@
     "db:import:off": "tsc -p tsconfig.build.json && node --env-file-if-exists=.env dist/scripts/import-off.js",
     "db:seed:history": "tsc -p tsconfig.build.json && node --env-file-if-exists=.env dist/scripts/seed-history.js",
     "db:clean-tests": "tsc -p tsconfig.build.json && node --env-file-if-exists=.env dist/scripts/clean-tests.js",
+    "db:report:zero-loads": "tsc -p tsconfig.build.json && node --env-file-if-exists=.env dist/scripts/report-zero-loads.js",
     "user:role": "tsc -p tsconfig.build.json && node --env-file-if-exists=.env dist/scripts/set-role.js",
     "openapi": "tsc -p tsconfig.build.json && node dist/openapi.js",
     "migrate": "node dist/shared/db/migrate.js",
@@ -24,6 +25,7 @@
     "import:exercises": "node dist/shared/db/import-exercises.js",
     "import:off": "node dist/scripts/import-off.js",
     "clean-tests": "node dist/scripts/clean-tests.js",
+    "report:zero-loads": "node dist/scripts/report-zero-loads.js",
     "set-role": "node dist/scripts/set-role.js",
     "lint": "eslint ."
   },

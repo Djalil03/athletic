@@ -1,5 +1,5 @@
 import { Minus, Plus } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ExerciseDto } from '@/shared/api';
 import { currentLocale } from '@/shared/i18n';
@@ -33,6 +33,11 @@ interface Props {
   previous: SetValues | null;
   /** The same set last time: «В прошлый раз». */
   last: { load: number; reps: number } | null;
+  /**
+   * Why it opened (task 061): a tick was refused for lack of a weight or of reps. The sheet says
+   * so, puts the cursor there and does not finish without it.
+   */
+  ask?: 'load' | 'reps' | null;
   onDone: (values: SetValues) => void;
 }
 
@@ -57,7 +62,7 @@ export function EditSetSheet(props: Props) {
   );
 }
 
-function Editor({ exercise, set, plan, previous, last, onDone }: Props) {
+function Editor({ exercise, set, plan, previous, last, ask = null, onDone }: Props) {
   const { t } = useTranslation();
   const locale = currentLocale();
   const step = useLoadStep(exercise);
@@ -67,6 +72,16 @@ function Editor({ exercise, set, plan, previous, last, onDone }: Props) {
   const kg = (v: number) => `${plus && v > 0 ? plus : ''}${formatKg(v, locale)}`;
   const typed = load.trim() === '' ? null : parseDecimal(load);
   const value = typed === null || Number.isNaN(typed) ? null : typed;
+  const loadRef = useRef<HTMLInputElement>(null);
+  const moreRepsRef = useRef<HTMLButtonElement>(null);
+  // The cursor goes to what is asked for; with a weight to type, the field is ready for it.
+  useEffect(() => {
+    if (ask === 'reps') moreRepsRef.current?.focus();
+    else if (ask === 'load') loadRef.current?.focus();
+  }, [ask]);
+  // Pull-ups and dips: no weight is an answer of its own — an explicit 0.
+  const noWeight = exercise.bodyweightLoaded && value === null;
+  const missing = (ask === 'load' && value === null) || (ask === 'reps' && reps < 1);
 
   const stepLoad = (delta: number) => {
     const base = value ?? plan?.load ?? 0;
@@ -103,6 +118,11 @@ function Editor({ exercise, set, plan, previous, last, onDone }: Props) {
 
   return (
     <div className="flex flex-col gap-5">
+      {ask && (
+        <p role="alert" className="body m-0 font-medium text-ink">
+          {ask === 'load' ? t('editSet.askLoad') : t('editSet.askReps')}
+        </p>
+      )}
       <div className="grid grid-cols-2 gap-3">
         <div className="flex flex-col items-center gap-2 rounded-lg bg-surface-sunken p-3">
           <label htmlFor="edit-set-load" className="caption text-ink-muted">
@@ -110,6 +130,7 @@ function Editor({ exercise, set, plan, previous, last, onDone }: Props) {
           </label>
           <input
             id="edit-set-load"
+            ref={loadRef}
             inputMode="decimal"
             autoComplete="off"
             value={load}
@@ -162,6 +183,7 @@ function Editor({ exercise, set, plan, previous, last, onDone }: Props) {
               <Minus size={20} strokeWidth={2.4} aria-hidden />
             </IconButton>
             <IconButton
+              ref={moreRepsRef}
               variant="raised"
               className="size-12"
               aria-label={t('today.moreReps')}
@@ -173,6 +195,12 @@ function Editor({ exercise, set, plan, previous, last, onDone }: Props) {
           </div>
         </div>
       </div>
+
+      {noWeight && (
+        <Button variant="secondary" onClick={() => onDone({ load: formatKg(0, locale), reps })}>
+          {t('editSet.noWeight')}
+        </Button>
+      )}
 
       {quick.length > 0 && (
         <div className="flex flex-wrap gap-2">
@@ -188,7 +216,7 @@ function Editor({ exercise, set, plan, previous, last, onDone }: Props) {
         variant="primary"
         size="lg"
         block
-        disabled={value === null && load.trim() !== ''}
+        disabled={(value === null && load.trim() !== '') || missing}
         onClick={() => onDone({ load: value === null ? '' : formatKg(value, locale), reps })}
       >
         {t('editSet.done')}

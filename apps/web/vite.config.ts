@@ -13,6 +13,9 @@ const tokenColorsInHtml = (): Plugin => ({
       .replaceAll('%ATHLETIC_BG_DARK%', tokens.color.dark.bg),
 });
 
+// A second API for a look at a change without touching the one on :3000 (VITE_DEV_API).
+const apiTarget = process.env.VITE_DEV_API ?? 'http://localhost:3000';
+
 export default defineConfig({
   plugins: [react(), tailwindcss(), tokenColorsInHtml()],
   // FSD layers: @/app, @/pages, @/widgets, @/features, @/entities, @/shared (see tsconfig paths).
@@ -22,6 +25,6 @@ export default defineConfig({
     // `pnpm share` (scripts/share.mjs): the public tunnel hosts; `vite preview` takes them from here.
     allowedHosts: ['.trycloudflare.com', '.ngrok-free.app', '.ngrok-free.dev', '.ngrok.app'],
     // The API runs on :3000; same-origin /api in dev avoids CORS hassle. `vite preview` uses it too.
-    proxy: { '/api': 'http://localhost:3000', '/media': 'http://localhost:3000' },
+    proxy: { '/api': apiTarget, '/media': apiTarget },
   },
 });

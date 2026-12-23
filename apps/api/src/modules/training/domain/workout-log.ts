@@ -2,6 +2,7 @@ import {
   bestOneRepMax,
   evaluateSession,
   isPersonalRecord,
+  needsWeight,
   restToStore,
   totalLoadOf,
   type PerformedSet,
@@ -12,6 +13,7 @@ import type { Id } from '../../../shared/kernel/index.js';
 import type { ExerciseInfo } from './catalog-reader.port.js';
 import {
   BodyweightRequiredError,
+  EmptyWorkoutError,
   SessionNotAvailableError,
   UnknownExerciseError,
   UnknownSessionExerciseError,
@@ -253,6 +255,23 @@ export class WorkoutLog {
     return sets.filter((s) => s.kind === 'working');
   }
 
+  /**
+   * The sets that may move a 1RM or a slot's weight (task 061): a set with a bar, dumbbells, a
+   * machine and the like at 0 kg is a weight not typed, which an old client may still send; it is
+   * kept, but it says nothing about the lift.
+   */
+  static weighted<T extends { load: number }>(
+    exercise: Pick<ExerciseInfo, 'equipment' | 'bodyweightLoaded'>,
+    sets: readonly T[],
+  ): T[] {
+    return needsWeight(exercise) ? sets.filter((s) => s.load > 0) : [...sets];
+  }
+
+  /** A workout needs a working set with a rep in it (task 061). */
+  private static assertNotEmpty(sets: readonly SetRecord[]): void {
+    if (!sets.some((s) => s.kind === 'working' && s.reps >= 1)) throw new EmptyWorkoutError();
+  }
+
   static record(
     userProgram: UserProgram,
     plan: SessionPlan,
@@ -300,7 +319,24 @@ export class WorkoutLog {
         repsMin: planned.repsMin,
       });
       sets.push(...recorded);
-      const working = WorkoutLog.working(recorded);
+      const worked = WorkoutLog.working(recorded);
+      const working = WorkoutLog.weighted(exercise, worked);
+      if (worked.length > 0 && working.length === 0) {
+        // Every working set without its weight: kept, no outcome to judge and nothing to move.
+        const current = oneRepMaxes.get(exercise.id) ?? null;
+        results.push({
+          exerciseId: exercise.id,
+          position,
+          outcome: 'firstSession',
+          missedReps: 0,
+          oneRepMaxBefore: current,
+          oneRepMaxAfter: current,
+          nextLoad: null,
+          suggestion: null,
+          isPr: false,
+        });
+        return;
+      }
 
       const change = OneRepMax.afterSession({
         current: oneRepMaxes.get(exercise.id) ?? null,
@@ -345,6 +381,7 @@ export class WorkoutLog {
         isPr: false,
       });
     });
+    WorkoutLog.assertNotEmpty(sets);
     const records = WorkoutLog.recordsOf(sets, extras.bestBefore ?? new Map());
 
     const { block, week } = userProgram.position;
@@ -417,8 +454,11 @@ export class WorkoutLog {
         const planned = slotOf(logged);
         const exercise = exercises.get(logged.exerciseId);
         if (!planned || !exercise) return;
-        // The warm-up counts for nothing (W6).
-        const working = logged.sets.filter((s) => (s.kind ?? 'working') === 'working');
+        // The warm-up counts for nothing (W6), nor does a weight not typed (061).
+        const working = WorkoutLog.weighted(
+          exercise,
+          logged.sets.filter((s) => (s.kind ?? 'working') === 'working'),
+        );
         const rule = plan.weightRules.get(planned.sessionExerciseId);
         const change = rule
           ? SlotLoads.afterSession({
@@ -453,6 +493,7 @@ export class WorkoutLog {
           isPr: false,
         });
       });
+    WorkoutLog.assertNotEmpty(sets);
     // A record is a fact of the sets, so a free workout can set one too (W8).
     const records = WorkoutLog.recordsOf(sets, extras.bestBefore ?? new Map());
     return new WorkoutLog(
