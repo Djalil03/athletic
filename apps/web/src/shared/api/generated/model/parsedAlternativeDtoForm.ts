@@ -6,8 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type ParsedAlternativeDtoForm = typeof ParsedAlternativeDtoForm[keyof typeof ParsedAlternativeDtoForm];
-
+export type ParsedAlternativeDtoForm =
+  (typeof ParsedAlternativeDtoForm)[keyof typeof ParsedAlternativeDtoForm];
 
 export const ParsedAlternativeDtoForm = {
   dry: 'dry',

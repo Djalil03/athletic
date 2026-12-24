@@ -9,8 +9,8 @@
 /**
  * Dumbbell / kettlebell weight step, kg per hand: the gym’s set of weights
  */
-export type UpdateMeDtoDumbbellStep = typeof UpdateMeDtoDumbbellStep[keyof typeof UpdateMeDtoDumbbellStep];
-
+export type UpdateMeDtoDumbbellStep =
+  (typeof UpdateMeDtoDumbbellStep)[keyof typeof UpdateMeDtoDumbbellStep];
 
 export const UpdateMeDtoDumbbellStep = {
   NUMBER_1: 1,

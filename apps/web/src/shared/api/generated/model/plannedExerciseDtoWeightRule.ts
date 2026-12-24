@@ -10,8 +10,8 @@
  * The slot’s weight grows by its own rule (no 1RM); null — planned from the 1RM
  * @nullable
  */
-export type PlannedExerciseDtoWeightRule = typeof PlannedExerciseDtoWeightRule[keyof typeof PlannedExerciseDtoWeightRule] | null;
-
+export type PlannedExerciseDtoWeightRule =
+  (typeof PlannedExerciseDtoWeightRule)[keyof typeof PlannedExerciseDtoWeightRule] | null;
 
 export const PlannedExerciseDtoWeightRule = {
   double: 'double',

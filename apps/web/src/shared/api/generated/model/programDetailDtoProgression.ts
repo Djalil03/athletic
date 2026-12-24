@@ -10,4 +10,4 @@ import type { ProgressionMethodDto } from './progressionMethodDto';
 /**
  * How the 1RM changes, per variant
  */
-export type ProgramDetailDtoProgression = {[key: string]: ProgressionMethodDto};
+export type ProgramDetailDtoProgression = { [key: string]: ProgressionMethodDto };

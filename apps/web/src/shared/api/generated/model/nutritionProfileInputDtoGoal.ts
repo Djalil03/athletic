@@ -9,8 +9,8 @@
 /**
  * cut −15 %, maintain, bulk +10 %
  */
-export type NutritionProfileInputDtoGoal = typeof NutritionProfileInputDtoGoal[keyof typeof NutritionProfileInputDtoGoal];
-
+export type NutritionProfileInputDtoGoal =
+  (typeof NutritionProfileInputDtoGoal)[keyof typeof NutritionProfileInputDtoGoal];
 
 export const NutritionProfileInputDtoGoal = {
   cut: 'cut',

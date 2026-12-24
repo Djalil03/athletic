@@ -78,3 +78,16 @@ export class AuthResponseDto {
   @ApiProperty({ description: 'Access token lifetime, seconds' }) expiresIn: number;
   @ApiProperty({ type: UserDto }) user: UserDto;
 }
+
+export class ResetPasswordDto {
+  @ApiProperty({ description: 'The token of the link /reset/:token' })
+  @IsString()
+  @MaxLength(200)
+  token: string;
+
+  @ApiProperty({ minLength: 8 })
+  @IsString()
+  @MinLength(8)
+  @MaxLength(128)
+  password: string;
+}

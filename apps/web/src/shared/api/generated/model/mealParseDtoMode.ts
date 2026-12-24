@@ -9,8 +9,7 @@
 /**
  * basic — the phrase split by its words
  */
-export type MealParseDtoMode = typeof MealParseDtoMode[keyof typeof MealParseDtoMode];
-
+export type MealParseDtoMode = (typeof MealParseDtoMode)[keyof typeof MealParseDtoMode];
 
 export const MealParseDtoMode = {
   ai: 'ai',

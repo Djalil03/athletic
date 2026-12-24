@@ -1,6 +1,7 @@
 import { Body, Controller, Get, HttpCode, Ip, Post } from '@nestjs/common';
 import {
   ApiForbiddenResponse,
+  ApiNoContentResponse,
   ApiOkResponse,
   ApiTags,
   ApiTooManyRequestsResponse,
@@ -8,6 +9,7 @@ import {
 import { Public } from '../../../../shared/http/auth.js';
 import { Login } from '../../application/login.use-case.js';
 import { Logout } from '../../application/logout.use-case.js';
+import { ResetPassword } from '../../application/password-reset.use-cases.js';
 import { RefreshSession } from '../../application/refresh-session.use-case.js';
 import { GetRegistrationRules, Register } from '../../application/register.use-case.js';
 import {
@@ -16,6 +18,7 @@ import {
   RefreshDto,
   RegisterDto,
   RegistrationRulesDto,
+  ResetPasswordDto,
 } from './auth.dto.js';
 import { toAuthResponseDto } from './mappers.js';
 
@@ -29,6 +32,7 @@ export class AuthController {
     private readonly loginUser: Login,
     private readonly refreshSession: RefreshSession,
     private readonly logoutUser: Logout,
+    private readonly resetPassword: ResetPassword,
   ) {}
 
   @Get('registration')
@@ -69,5 +73,18 @@ export class AuthController {
   @HttpCode(204)
   logout(@Body() dto: RefreshDto): Promise<void> {
     return this.logoutUser.execute(dto.refreshToken);
+  }
+
+  @Post('reset')
+  @HttpCode(204)
+  @ApiTooManyRequestsResponse({
+    description: 'too_many_attempts: too many links of this IP that did not work',
+  })
+  @ApiNoContentResponse({
+    description:
+      'The password is set and every session of the user ended; 400 reset_link_invalid — used, out of date, replaced or unknown',
+  })
+  async reset(@Body() dto: ResetPasswordDto, @Ip() ip: string): Promise<void> {
+    await this.resetPassword.execute({ token: dto.token, password: dto.password, ip });
   }
 }

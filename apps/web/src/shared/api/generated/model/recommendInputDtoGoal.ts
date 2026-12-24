@@ -6,8 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type RecommendInputDtoGoal = typeof RecommendInputDtoGoal[keyof typeof RecommendInputDtoGoal];
-
+export type RecommendInputDtoGoal =
+  (typeof RecommendInputDtoGoal)[keyof typeof RecommendInputDtoGoal];
 
 export const RecommendInputDtoGoal = {
   mass: 'mass',

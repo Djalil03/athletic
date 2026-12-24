@@ -9,8 +9,8 @@
 /**
  * @nullable
  */
-export type AdminProgramDtoGoal = typeof AdminProgramDtoGoal[keyof typeof AdminProgramDtoGoal] | null;
-
+export type AdminProgramDtoGoal =
+  (typeof AdminProgramDtoGoal)[keyof typeof AdminProgramDtoGoal] | null;
 
 export const AdminProgramDtoGoal = {
   mass: 'mass',

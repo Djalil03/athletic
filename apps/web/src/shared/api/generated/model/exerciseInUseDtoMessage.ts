@@ -6,8 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type ExerciseInUseDtoMessage = typeof ExerciseInUseDtoMessage[keyof typeof ExerciseInUseDtoMessage];
-
+export type ExerciseInUseDtoMessage =
+  (typeof ExerciseInUseDtoMessage)[keyof typeof ExerciseInUseDtoMessage];
 
 export const ExerciseInUseDtoMessage = {
   exercise_in_use: 'exercise_in_use',

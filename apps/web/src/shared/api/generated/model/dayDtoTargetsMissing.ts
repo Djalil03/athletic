@@ -9,8 +9,8 @@
 /**
  * @nullable
  */
-export type DayDtoTargetsMissing = typeof DayDtoTargetsMissing[keyof typeof DayDtoTargetsMissing] | null;
-
+export type DayDtoTargetsMissing =
+  (typeof DayDtoTargetsMissing)[keyof typeof DayDtoTargetsMissing] | null;
 
 export const DayDtoTargetsMissing = {
   profile_required: 'profile_required',

@@ -6,8 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type SessionTranslationDtoLocale = typeof SessionTranslationDtoLocale[keyof typeof SessionTranslationDtoLocale];
-
+export type SessionTranslationDtoLocale =
+  (typeof SessionTranslationDtoLocale)[keyof typeof SessionTranslationDtoLocale];
 
 export const SessionTranslationDtoLocale = {
   ru: 'ru',

@@ -163,6 +163,25 @@ export const refreshTokens = pgTable(
   (t) => [index('refresh_tokens_user_idx').on(t.userId)],
 );
 
+/**
+ * «Ссылка для нового пароля» (task 064): only the hash of the token is kept; one use, 24 hours;
+ * a new link of the user takes the earlier ones away.
+ */
+export const passwordResetTokens = pgTable(
+  'password_reset_tokens',
+  {
+    id: id(),
+    userId: uuid()
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    tokenHash: text().notNull().unique(),
+    expiresAt: timestamp({ withTimezone: true }).notNull(),
+    usedAt: timestamp({ withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [index('password_reset_tokens_user_idx').on(t.userId)],
+);
+
 /** What the daily targets are worked out from (task 039, SPEC nutrition 4). */
 export const nutritionProfiles = pgTable('nutrition_profiles', {
   userId: uuid()
@@ -348,7 +367,7 @@ export const authAttempts = pgTable(
   'auth_attempts',
   {
     id: id(),
-    kind: text({ enum: ['login', 'invite'] }).notNull(),
+    kind: text({ enum: ['login', 'invite', 'reset'] }).notNull(),
     /** The normalised address of a sign-in; empty for a wrong invite code. */
     email: text().notNull(),
     ip: text().notNull(),

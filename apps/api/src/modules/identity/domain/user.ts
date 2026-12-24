@@ -25,3 +25,12 @@ export type ProfilePatch = Partial<
 
 /** Emails are unique regardless of case and stored trimmed and lowercased. */
 export const normalizeEmail = (email: string): string => email.trim().toLowerCase();
+
+/** A line of the admin list of users (task 064): who, never what they trained or ate. */
+export interface UserSummary {
+  id: Id;
+  email: string;
+  displayName: string;
+  role: Role;
+  createdAt: Date;
+}

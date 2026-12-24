@@ -7,6 +7,6 @@
  */
 
 export type ListBodyMetricsParams = {
-from?: string;
-to?: string;
+  from?: string;
+  to?: string;
 };

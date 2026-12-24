@@ -6,8 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type NutritionProfileInputDtoActivity = typeof NutritionProfileInputDtoActivity[keyof typeof NutritionProfileInputDtoActivity];
-
+export type NutritionProfileInputDtoActivity =
+  (typeof NutritionProfileInputDtoActivity)[keyof typeof NutritionProfileInputDtoActivity];
 
 export const NutritionProfileInputDtoActivity = {
   sedentary: 'sedentary',

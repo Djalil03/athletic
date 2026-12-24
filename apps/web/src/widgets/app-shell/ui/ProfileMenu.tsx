@@ -1,5 +1,5 @@
 import { useNavigate } from '@tanstack/react-router';
-import { Dumbbell, Info, LogOut, Settings } from 'lucide-react';
+import { Dumbbell, Info, LogOut, Settings, UserRound } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isAdmin, useSession } from '@/entities/session';
@@ -43,6 +43,12 @@ export function ProfileMenu() {
         <RestTimerMenuItem />
         <MenuItem onSelect={() => setGym(true)} icon={<Dumbbell size={18} aria-hidden />}>
           {t('picker.myGym')}
+        </MenuItem>
+        <MenuItem
+          onSelect={() => void navigate({ to: '/account' })}
+          icon={<UserRound size={18} aria-hidden />}
+        >
+          {t('nav.account')}
         </MenuItem>
         <MenuItem
           onSelect={() => void navigate({ to: '/about' })}

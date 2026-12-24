@@ -6,8 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type OwnExercisePatchDtoEquipmentItem = typeof OwnExercisePatchDtoEquipmentItem[keyof typeof OwnExercisePatchDtoEquipmentItem];
-
+export type OwnExercisePatchDtoEquipmentItem =
+  (typeof OwnExercisePatchDtoEquipmentItem)[keyof typeof OwnExercisePatchDtoEquipmentItem];
 
 export const OwnExercisePatchDtoEquipmentItem = {
   barbell: 'barbell',

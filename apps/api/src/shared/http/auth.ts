@@ -1,7 +1,9 @@
 import {
   createParamDecorator,
   ForbiddenException,
+  Inject,
   Injectable,
+  Optional,
   SetMetadata,
   UnauthorizedException,
   type CanActivate,
@@ -20,6 +22,12 @@ export interface AccessTokenPayload {
   sub: string;
   role: AuthUser['role'];
 }
+
+/** The role of a user as it is stored now (task 064): what a route restricted to roles believes. */
+export interface RoleLookup {
+  roleOf(userId: string): Promise<AuthUser['role'] | null>;
+}
+export const ROLE_LOOKUP = Symbol('RoleLookup');
 
 const IS_PUBLIC = 'isPublic';
 const ROLES = 'roles';
@@ -41,6 +49,7 @@ export class AuthGuard implements CanActivate {
   constructor(
     private readonly jwt: JwtService,
     private readonly reflector: Reflector,
+    @Optional() @Inject(ROLE_LOOKUP) private readonly roles?: RoleLookup,
   ) {}
 
   async canActivate(ctx: ExecutionContext): Promise<boolean> {
@@ -60,7 +69,13 @@ export class AuthGuard implements CanActivate {
     req.user = { id: payload.sub, role: payload.role };
 
     const roles = this.reflector.getAllAndOverride<AuthUser['role'][] | undefined>(ROLES, targets);
-    if (roles && !roles.includes(payload.role)) throw new ForbiddenException();
+    if (!roles) return true;
+    // A route for roles trusts the database, not the token: a role taken away stops at once, a
+    // deleted account is signed out (task 064).
+    const role = this.roles ? await this.roles.roleOf(payload.sub) : payload.role;
+    if (!role) throw new UnauthorizedException();
+    req.user = { id: payload.sub, role };
+    if (!roles.includes(role)) throw new ForbiddenException();
     return true;
   }
 }

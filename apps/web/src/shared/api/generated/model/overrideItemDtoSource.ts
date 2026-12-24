@@ -6,8 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type OverrideItemDtoSource = typeof OverrideItemDtoSource[keyof typeof OverrideItemDtoSource];
-
+export type OverrideItemDtoSource =
+  (typeof OverrideItemDtoSource)[keyof typeof OverrideItemDtoSource];
 
 export const OverrideItemDtoSource = {
   template: 'template',

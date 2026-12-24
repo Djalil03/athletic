@@ -10,8 +10,8 @@
  * The catalogue (task 033). Left out: stays as it is
  * @nullable
  */
-export type ProgramInputDtoGoal = typeof ProgramInputDtoGoal[keyof typeof ProgramInputDtoGoal] | null;
-
+export type ProgramInputDtoGoal =
+  (typeof ProgramInputDtoGoal)[keyof typeof ProgramInputDtoGoal] | null;
 
 export const ProgramInputDtoGoal = {
   mass: 'mass',

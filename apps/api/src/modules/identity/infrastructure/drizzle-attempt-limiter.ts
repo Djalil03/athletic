@@ -55,6 +55,18 @@ export class DrizzleAttemptLimiter implements AttemptLimiter {
     await this.db.insert(authAttempts).values({ kind: 'invite', email: '', ip });
   }
 
+  async resetChecked(ip: string): Promise<void> {
+    const wait = await this.db.transaction(async (tx) => {
+      await this.lock(tx, ip);
+      return this.secondsLeft(tx, ATTEMPT_LIMITS.perIp, { kind: 'reset', ip });
+    });
+    if (wait !== null) throw new TooManyAttemptsError(wait);
+  }
+
+  async resetWrong(ip: string): Promise<void> {
+    await this.db.insert(authAttempts).values({ kind: 'reset', email: '', ip });
+  }
+
   private async lock(tx: DbOrTx, ip: string) {
     await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${`auth:${ip}`}, 0))`);
   }
@@ -66,7 +78,7 @@ export class DrizzleAttemptLimiter implements AttemptLimiter {
   private async secondsLeft(
     tx: DbOrTx,
     limit: number,
-    where: { kind: 'login' | 'invite'; ip: string; email?: string },
+    where: { kind: 'login' | 'invite' | 'reset'; ip: string; email?: string },
   ): Promise<number | null> {
     const email = where.email === undefined ? sql`` : sql` and email = ${where.email}`;
     const { rows } = await tx.execute<{ left: number }>(sql`

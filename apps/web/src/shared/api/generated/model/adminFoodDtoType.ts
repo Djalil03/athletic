@@ -6,8 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type AdminFoodDtoType = typeof AdminFoodDtoType[keyof typeof AdminFoodDtoType];
-
+export type AdminFoodDtoType = (typeof AdminFoodDtoType)[keyof typeof AdminFoodDtoType];
 
 export const AdminFoodDtoType = {
   product: 'product',

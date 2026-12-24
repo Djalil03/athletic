@@ -36,6 +36,10 @@ const KNOWN = [
   'entry_not_found',
   'meal_not_found',
   'copy_same_day',
+  'wrong_password',
+  'reset_link_invalid',
+  'last_admin',
+  'user_not_found',
 ] as const;
 
 /** «Try in n minutes» of a 429 (task 060): the seconds the API sends, rounded up. */

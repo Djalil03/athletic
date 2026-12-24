@@ -9,4 +9,4 @@
 /**
  * sessionExerciseId → chosen exerciseId for "of choice" slots
  */
-export type StartProgramDtoChoices = {[key: string]: string};
+export type StartProgramDtoChoices = { [key: string]: string };

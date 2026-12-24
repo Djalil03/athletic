@@ -6,8 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type ProgramSummaryDtoTier = typeof ProgramSummaryDtoTier[keyof typeof ProgramSummaryDtoTier];
-
+export type ProgramSummaryDtoTier =
+  (typeof ProgramSummaryDtoTier)[keyof typeof ProgramSummaryDtoTier];
 
 export const ProgramSummaryDtoTier = {
   author: 'author',

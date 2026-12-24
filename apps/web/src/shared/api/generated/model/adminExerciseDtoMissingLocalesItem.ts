@@ -6,8 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type AdminExerciseDtoMissingLocalesItem = typeof AdminExerciseDtoMissingLocalesItem[keyof typeof AdminExerciseDtoMissingLocalesItem];
-
+export type AdminExerciseDtoMissingLocalesItem =
+  (typeof AdminExerciseDtoMissingLocalesItem)[keyof typeof AdminExerciseDtoMissingLocalesItem];
 
 export const AdminExerciseDtoMissingLocalesItem = {
   ru: 'ru',

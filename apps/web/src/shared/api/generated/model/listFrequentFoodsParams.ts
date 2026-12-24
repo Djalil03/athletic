@@ -7,5 +7,5 @@
  */
 
 export type ListFrequentFoodsParams = {
-mealId: string;
+  mealId: string;
 };

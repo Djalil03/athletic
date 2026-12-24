@@ -9,8 +9,7 @@
 /**
  * The answer, as given
  */
-export type DaysGapDtoWanted = typeof DaysGapDtoWanted[keyof typeof DaysGapDtoWanted];
-
+export type DaysGapDtoWanted = (typeof DaysGapDtoWanted)[keyof typeof DaysGapDtoWanted];
 
 export const DaysGapDtoWanted = {
   NUMBER_2: '2',

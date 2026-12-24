@@ -10,7 +10,8 @@ import { ProfileMenu } from './ProfileMenu';
  */
 export function AdminShell() {
   const { t } = useTranslation();
-  const tab = 'label rounded-pill px-4 py-2 text-ink-muted transition-colors hover:text-ink';
+  const tab =
+    'label shrink-0 rounded-pill px-4 py-2 text-ink-muted transition-colors hover:text-ink';
   return (
     <div className="mx-auto flex min-h-dvh max-w-6xl flex-col px-4 pb-16 sm:px-6">
       <header className="flex flex-wrap items-center justify-between gap-3 py-5">
@@ -22,7 +23,7 @@ export function AdminShell() {
         </div>
         <ProfileMenu />
       </header>
-      <nav className="mb-6 flex gap-1 self-start rounded-pill bg-surface-sunken p-1">
+      <nav className="mb-6 flex max-w-full gap-1 self-start overflow-x-auto rounded-pill bg-surface-sunken p-1">
         <Link
           to="/admin/exercises"
           className={tab}
@@ -43,6 +44,13 @@ export function AdminShell() {
           activeProps={{ className: 'bg-surface !text-ink shadow-sm' }}
         >
           {t('adminUi.foods')}
+        </Link>
+        <Link
+          to="/admin/users"
+          className={tab}
+          activeProps={{ className: 'bg-surface !text-ink shadow-sm' }}
+        >
+          {t('adminUi.users')}
         </Link>
       </nav>
       <main className="flex flex-1 flex-col">

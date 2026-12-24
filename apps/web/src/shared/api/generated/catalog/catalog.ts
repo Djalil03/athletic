@@ -5,10 +5,7 @@
  * Training periodisation, logs and nutrition. Clients are generated from this spec.
  * OpenAPI spec version: 0.1.0
  */
-import {
-  useMutation,
-  useQuery
-} from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import type {
   DataTag,
   DefinedInitialDataOptions,
@@ -21,7 +18,7 @@ import type {
   UseMutationOptions,
   UseMutationResult,
   UseQueryOptions,
-  UseQueryResult
+  UseQueryResult,
 } from '@tanstack/react-query';
 
 import type {
@@ -32,15 +29,12 @@ import type {
   ProgramDetailDto,
   ProgramSummaryDto,
   RecommendInputDto,
-  RecommendationDto
+  RecommendationDto,
 } from '../model';
 
 import { http } from '../../http';
 
-
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
-
-
 
 const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
   const result = { queryKey } as T & { queryKey: K };
@@ -57,11 +51,11 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result;
 };
 
-export const getListExercisesUrl = (params?: ListExercisesParams,) => {
+export const getListExercisesUrl = (params?: ListExercisesParams) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
-    const explodeParameters = ["equipment","category"];
+    const explodeParameters = ['equipment', 'category'];
 
     if (Array.isArray(value) && explodeParameters.includes(key)) {
       value.forEach((v) => {
@@ -71,312 +65,364 @@ export const getListExercisesUrl = (params?: ListExercisesParams,) => {
     }
 
     if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
+      normalizedParams.append(key, value === null ? 'null' : String(value));
     }
   });
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/api/exercises?${stringifiedParams}` : `/api/exercises`
-}
+  return stringifiedParams.length > 0 ? `/api/exercises?${stringifiedParams}` : `/api/exercises`;
+};
 
-export const listExercises = async (params?: ListExercisesParams, options?: Parameters<typeof http>[1]): Promise<ExercisePageDto> => {
-
-  return http<ExercisePageDto>(getListExercisesUrl(params),
-  {
+export const listExercises = async (
+  params?: ListExercisesParams,
+  options?: Parameters<typeof http>[1],
+): Promise<ExercisePageDto> => {
+  return http<ExercisePageDto>(getListExercisesUrl(params), {
     ...options,
-    method: 'GET'
+    method: 'GET',
+  });
+};
 
+export const getListExercisesQueryKey = (params?: ListExercisesParams) => {
+  return [`/api/exercises`, ...(params ? [params] : [])] as const;
+};
 
-  }
-);}
-
-
-
-
-
-export const getListExercisesQueryKey = (params?: ListExercisesParams,) => {
-    return [
-    `/api/exercises`, ...(params ? [params] : [])
-    ] as const;
-    }
-
-
-export const getListExercisesQueryOptions = <TData = Awaited<ReturnType<typeof listExercises>>, TError = unknown>(params?: ListExercisesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listExercises>>, TError, TData>>, request?: SecondParameter<typeof http>}
+export const getListExercisesQueryOptions = <
+  TData = Awaited<ReturnType<typeof listExercises>>,
+  TError = unknown,
+>(
+  params?: ListExercisesParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listExercises>>, TError, TData>>;
+    request?: SecondParameter<typeof http>;
+  },
 ) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-const {query: queryOptions, request: requestOptions} = options ?? {};
+  const queryKey = queryOptions?.queryKey ?? getListExercisesQueryKey(params);
 
-  const queryKey =  queryOptions?.queryKey ?? getListExercisesQueryKey(params);
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listExercises>>> = ({ signal }) =>
+    listExercises(params, { signal, ...requestOptions });
 
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listExercises>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
 
+export type ListExercisesQueryResult = NonNullable<Awaited<ReturnType<typeof listExercises>>>;
+export type ListExercisesQueryError = unknown;
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof listExercises>>> = ({ signal }) => listExercises(params, { signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listExercises>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type ListExercisesQueryResult = NonNullable<Awaited<ReturnType<typeof listExercises>>>
-export type ListExercisesQueryError = unknown
-
-
-export function useListExercises<TData = Awaited<ReturnType<typeof listExercises>>, TError = unknown>(
- params: undefined |  ListExercisesParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listExercises>>, TError, TData>> & Pick<
+export function useListExercises<
+  TData = Awaited<ReturnType<typeof listExercises>>,
+  TError = unknown,
+>(
+  params: undefined | ListExercisesParams,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof listExercises>>, TError, TData>> &
+      Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof listExercises>>,
           TError,
           Awaited<ReturnType<typeof listExercises>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof http>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useListExercises<TData = Awaited<ReturnType<typeof listExercises>>, TError = unknown>(
- params?: ListExercisesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listExercises>>, TError, TData>> & Pick<
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListExercises<
+  TData = Awaited<ReturnType<typeof listExercises>>,
+  TError = unknown,
+>(
+  params?: ListExercisesParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listExercises>>, TError, TData>> &
+      Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof listExercises>>,
           TError,
           Awaited<ReturnType<typeof listExercises>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof http>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useListExercises<TData = Awaited<ReturnType<typeof listExercises>>, TError = unknown>(
- params?: ListExercisesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listExercises>>, TError, TData>>, request?: SecondParameter<typeof http>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListExercises<
+  TData = Awaited<ReturnType<typeof listExercises>>,
+  TError = unknown,
+>(
+  params?: ListExercisesParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listExercises>>, TError, TData>>;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-export function useListExercises<TData = Awaited<ReturnType<typeof listExercises>>, TError = unknown>(
- params?: ListExercisesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listExercises>>, TError, TData>>, request?: SecondParameter<typeof http>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+export function useListExercises<
+  TData = Awaited<ReturnType<typeof listExercises>>,
+  TError = unknown,
+>(
+  params?: ListExercisesParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listExercises>>, TError, TData>>;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getListExercisesQueryOptions(params, options);
 
-  const queryOptions = getListExercisesQueryOptions(params,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
 
+export const getGetExerciseUrl = (idOrSlug: string) => {
+  return `/api/exercises/${idOrSlug}`;
+};
 
-
-
-
-
-export const getGetExerciseUrl = (idOrSlug: string,) => {
-
-
-
-
-  return `/api/exercises/${idOrSlug}`
-}
-
-export const getExercise = async (idOrSlug: string, options?: Parameters<typeof http>[1]): Promise<ExerciseCardDto> => {
-
-  return http<ExerciseCardDto>(getGetExerciseUrl(idOrSlug),
-  {
+export const getExercise = async (
+  idOrSlug: string,
+  options?: Parameters<typeof http>[1],
+): Promise<ExerciseCardDto> => {
+  return http<ExerciseCardDto>(getGetExerciseUrl(idOrSlug), {
     ...options,
-    method: 'GET'
+    method: 'GET',
+  });
+};
 
+export const getGetExerciseQueryKey = (idOrSlug: string) => {
+  return [`/api/exercises/${idOrSlug}`] as const;
+};
 
-  }
-);}
-
-
-
-
-
-export const getGetExerciseQueryKey = (idOrSlug: string,) => {
-    return [
-    `/api/exercises/${idOrSlug}`
-    ] as const;
-    }
-
-
-export const getGetExerciseQueryOptions = <TData = Awaited<ReturnType<typeof getExercise>>, TError = unknown>(idOrSlug: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getExercise>>, TError, TData>>, request?: SecondParameter<typeof http>}
+export const getGetExerciseQueryOptions = <
+  TData = Awaited<ReturnType<typeof getExercise>>,
+  TError = unknown,
+>(
+  idOrSlug: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getExercise>>, TError, TData>>;
+    request?: SecondParameter<typeof http>;
+  },
 ) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-const {query: queryOptions, request: requestOptions} = options ?? {};
+  const queryKey = queryOptions?.queryKey ?? getGetExerciseQueryKey(idOrSlug);
 
-  const queryKey =  queryOptions?.queryKey ?? getGetExerciseQueryKey(idOrSlug);
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getExercise>>> = ({ signal }) =>
+    getExercise(idOrSlug, { signal, ...requestOptions });
 
+  return {
+    queryKey,
+    queryFn,
+    enabled: idOrSlug !== null && idOrSlug !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof getExercise>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+};
 
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getExercise>>> = ({ signal }) => getExercise(idOrSlug, { signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: idOrSlug !== null && idOrSlug !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getExercise>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type GetExerciseQueryResult = NonNullable<Awaited<ReturnType<typeof getExercise>>>
-export type GetExerciseQueryError = unknown
-
+export type GetExerciseQueryResult = NonNullable<Awaited<ReturnType<typeof getExercise>>>;
+export type GetExerciseQueryError = unknown;
 
 export function useGetExercise<TData = Awaited<ReturnType<typeof getExercise>>, TError = unknown>(
- idOrSlug: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getExercise>>, TError, TData>> & Pick<
+  idOrSlug: string,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getExercise>>, TError, TData>> &
+      Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getExercise>>,
           TError,
           Awaited<ReturnType<typeof getExercise>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof http>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 export function useGetExercise<TData = Awaited<ReturnType<typeof getExercise>>, TError = unknown>(
- idOrSlug: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getExercise>>, TError, TData>> & Pick<
+  idOrSlug: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getExercise>>, TError, TData>> &
+      Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getExercise>>,
           TError,
           Awaited<ReturnType<typeof getExercise>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof http>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 export function useGetExercise<TData = Awaited<ReturnType<typeof getExercise>>, TError = unknown>(
- idOrSlug: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getExercise>>, TError, TData>>, request?: SecondParameter<typeof http>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  idOrSlug: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getExercise>>, TError, TData>>;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
 export function useGetExercise<TData = Awaited<ReturnType<typeof getExercise>>, TError = unknown>(
- idOrSlug: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getExercise>>, TError, TData>>, request?: SecondParameter<typeof http>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  idOrSlug: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getExercise>>, TError, TData>>;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetExerciseQueryOptions(idOrSlug, options);
 
-  const queryOptions = getGetExerciseQueryOptions(idOrSlug,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
 
-
-
-
-
-
-export const getListProgramsUrl = (params?: ListProgramsParams,) => {
+export const getListProgramsUrl = (params?: ListProgramsParams) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
-
     if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
+      normalizedParams.append(key, value === null ? 'null' : String(value));
     }
   });
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/api/programs?${stringifiedParams}` : `/api/programs`
-}
+  return stringifiedParams.length > 0 ? `/api/programs?${stringifiedParams}` : `/api/programs`;
+};
 
-export const listPrograms = async (params?: ListProgramsParams, options?: Parameters<typeof http>[1]): Promise<ProgramSummaryDto[]> => {
-
-  return http<ProgramSummaryDto[]>(getListProgramsUrl(params),
-  {
+export const listPrograms = async (
+  params?: ListProgramsParams,
+  options?: Parameters<typeof http>[1],
+): Promise<ProgramSummaryDto[]> => {
+  return http<ProgramSummaryDto[]>(getListProgramsUrl(params), {
     ...options,
-    method: 'GET'
+    method: 'GET',
+  });
+};
 
+export const getListProgramsQueryKey = (params?: ListProgramsParams) => {
+  return [`/api/programs`, ...(params ? [params] : [])] as const;
+};
 
-  }
-);}
-
-
-
-
-
-export const getListProgramsQueryKey = (params?: ListProgramsParams,) => {
-    return [
-    `/api/programs`, ...(params ? [params] : [])
-    ] as const;
-    }
-
-
-export const getListProgramsQueryOptions = <TData = Awaited<ReturnType<typeof listPrograms>>, TError = unknown>(params?: ListProgramsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPrograms>>, TError, TData>>, request?: SecondParameter<typeof http>}
+export const getListProgramsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listPrograms>>,
+  TError = unknown,
+>(
+  params?: ListProgramsParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listPrograms>>, TError, TData>>;
+    request?: SecondParameter<typeof http>;
+  },
 ) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-const {query: queryOptions, request: requestOptions} = options ?? {};
+  const queryKey = queryOptions?.queryKey ?? getListProgramsQueryKey(params);
 
-  const queryKey =  queryOptions?.queryKey ?? getListProgramsQueryKey(params);
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listPrograms>>> = ({ signal }) =>
+    listPrograms(params, { signal, ...requestOptions });
 
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listPrograms>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
 
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof listPrograms>>> = ({ signal }) => listPrograms(params, { signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listPrograms>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type ListProgramsQueryResult = NonNullable<Awaited<ReturnType<typeof listPrograms>>>
-export type ListProgramsQueryError = unknown
-
+export type ListProgramsQueryResult = NonNullable<Awaited<ReturnType<typeof listPrograms>>>;
+export type ListProgramsQueryError = unknown;
 
 export function useListPrograms<TData = Awaited<ReturnType<typeof listPrograms>>, TError = unknown>(
- params: undefined |  ListProgramsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPrograms>>, TError, TData>> & Pick<
+  params: undefined | ListProgramsParams,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof listPrograms>>, TError, TData>> &
+      Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof listPrograms>>,
           TError,
           Awaited<ReturnType<typeof listPrograms>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof http>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 export function useListPrograms<TData = Awaited<ReturnType<typeof listPrograms>>, TError = unknown>(
- params?: ListProgramsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPrograms>>, TError, TData>> & Pick<
+  params?: ListProgramsParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listPrograms>>, TError, TData>> &
+      Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof listPrograms>>,
           TError,
           Awaited<ReturnType<typeof listPrograms>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof http>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 export function useListPrograms<TData = Awaited<ReturnType<typeof listPrograms>>, TError = unknown>(
- params?: ListProgramsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPrograms>>, TError, TData>>, request?: SecondParameter<typeof http>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  params?: ListProgramsParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listPrograms>>, TError, TData>>;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
 export function useListPrograms<TData = Awaited<ReturnType<typeof listPrograms>>, TError = unknown>(
- params?: ListProgramsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listPrograms>>, TError, TData>>, request?: SecondParameter<typeof http>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  params?: ListProgramsParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listPrograms>>, TError, TData>>;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getListProgramsQueryOptions(params, options);
 
-  const queryOptions = getListProgramsQueryOptions(params,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
 
-
-
-
-
-
 export const getRecommendProgramsUrl = () => {
+  return `/api/programs/recommend`;
+};
 
-
-
-
-  return `/api/programs/recommend`
-}
-
-export const recommendPrograms = async (recommendInputDto: RecommendInputDto, options?: Parameters<typeof http>[1]): Promise<RecommendationDto[]> => {
-
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+export const recommendPrograms = async (
+  recommendInputDto: RecommendInputDto,
+  options?: Parameters<typeof http>[1],
+): Promise<RecommendationDto[]> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -385,221 +431,254 @@ export const recommendPrograms = async (recommendInputDto: RecommendInputDto, op
     }
     return headers;
   };
-return http<RecommendationDto[]>(getRecommendProgramsUrl(),
-  {
+  return http<RecommendationDto[]>(getRecommendProgramsUrl(), {
     ...options,
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(recommendInputDto)
-  }
-);}
-
-
-
-
+    body: JSON.stringify(recommendInputDto),
+  });
+};
 
 export const getRecommendProgramsMutationKey = () => ['recommendPrograms'] as const;
 
-export const getRecommendProgramsMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recommendPrograms>>, TError,RecommendProgramsMutationVariables, TContext>, request?: SecondParameter<typeof http>}
-): UseMutationOptions<Awaited<ReturnType<typeof recommendPrograms>>, TError,RecommendProgramsMutationVariables, TContext> => {
+export const getRecommendProgramsMutationOptions = <
+  TError = unknown,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof recommendPrograms>>,
+    TError,
+    RecommendProgramsMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof http>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof recommendPrograms>>,
+  TError,
+  RecommendProgramsMutationVariables,
+  TContext
+> => {
+  const mutationKey = getRecommendProgramsMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
 
-const mutationKey = getRecommendProgramsMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof recommendPrograms>>,
+    RecommendProgramsMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
 
+    return recommendPrograms(data, requestOptions);
+  };
 
+  return { mutationFn, ...mutationOptions };
+};
 
+export type RecommendProgramsMutationResult = NonNullable<
+  Awaited<ReturnType<typeof recommendPrograms>>
+>;
+export type RecommendProgramsMutationBody = RecommendInputDto;
+export type RecommendProgramsMutationError = unknown;
+export type RecommendProgramsMutationVariables = { data: RecommendInputDto };
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof recommendPrograms>>, RecommendProgramsMutationVariables> = (props) => {
-          const {data} = props ?? {};
+export const useRecommendPrograms = <TError = unknown, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof recommendPrograms>>,
+      TError,
+      RecommendProgramsMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof recommendPrograms>>,
+  TError,
+  RecommendProgramsMutationVariables,
+  TContext
+> => {
+  return useMutation(getRecommendProgramsMutationOptions(options), queryClient);
+};
+export const getGetProgramUrl = (idOrSlug: string) => {
+  return `/api/programs/${idOrSlug}`;
+};
 
-          return  recommendPrograms(data,requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type RecommendProgramsMutationResult = NonNullable<Awaited<ReturnType<typeof recommendPrograms>>>
-    export type RecommendProgramsMutationBody = RecommendInputDto
-    export type RecommendProgramsMutationError = unknown
-    export type RecommendProgramsMutationVariables = {data: RecommendInputDto}
-
-    export const useRecommendPrograms = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof recommendPrograms>>, TError,RecommendProgramsMutationVariables, TContext>, request?: SecondParameter<typeof http>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof recommendPrograms>>,
-        TError,
-        RecommendProgramsMutationVariables,
-        TContext
-      > => {
-      return useMutation(getRecommendProgramsMutationOptions(options), queryClient);
-    }
-    export const getGetProgramUrl = (idOrSlug: string,) => {
-
-
-
-
-  return `/api/programs/${idOrSlug}`
-}
-
-export const getProgram = async (idOrSlug: string, options?: Parameters<typeof http>[1]): Promise<ProgramDetailDto> => {
-
-  return http<ProgramDetailDto>(getGetProgramUrl(idOrSlug),
-  {
+export const getProgram = async (
+  idOrSlug: string,
+  options?: Parameters<typeof http>[1],
+): Promise<ProgramDetailDto> => {
+  return http<ProgramDetailDto>(getGetProgramUrl(idOrSlug), {
     ...options,
-    method: 'GET'
+    method: 'GET',
+  });
+};
 
+export const getGetProgramQueryKey = (idOrSlug: string) => {
+  return [`/api/programs/${idOrSlug}`] as const;
+};
 
-  }
-);}
-
-
-
-
-
-export const getGetProgramQueryKey = (idOrSlug: string,) => {
-    return [
-    `/api/programs/${idOrSlug}`
-    ] as const;
-    }
-
-
-export const getGetProgramQueryOptions = <TData = Awaited<ReturnType<typeof getProgram>>, TError = unknown>(idOrSlug: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getProgram>>, TError, TData>>, request?: SecondParameter<typeof http>}
+export const getGetProgramQueryOptions = <
+  TData = Awaited<ReturnType<typeof getProgram>>,
+  TError = unknown,
+>(
+  idOrSlug: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getProgram>>, TError, TData>>;
+    request?: SecondParameter<typeof http>;
+  },
 ) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-const {query: queryOptions, request: requestOptions} = options ?? {};
+  const queryKey = queryOptions?.queryKey ?? getGetProgramQueryKey(idOrSlug);
 
-  const queryKey =  queryOptions?.queryKey ?? getGetProgramQueryKey(idOrSlug);
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getProgram>>> = ({ signal }) =>
+    getProgram(idOrSlug, { signal, ...requestOptions });
 
+  return {
+    queryKey,
+    queryFn,
+    enabled: idOrSlug !== null && idOrSlug !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof getProgram>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+};
 
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getProgram>>> = ({ signal }) => getProgram(idOrSlug, { signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: idOrSlug !== null && idOrSlug !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getProgram>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type GetProgramQueryResult = NonNullable<Awaited<ReturnType<typeof getProgram>>>
-export type GetProgramQueryError = unknown
-
+export type GetProgramQueryResult = NonNullable<Awaited<ReturnType<typeof getProgram>>>;
+export type GetProgramQueryError = unknown;
 
 export function useGetProgram<TData = Awaited<ReturnType<typeof getProgram>>, TError = unknown>(
- idOrSlug: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getProgram>>, TError, TData>> & Pick<
+  idOrSlug: string,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getProgram>>, TError, TData>> &
+      Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getProgram>>,
           TError,
           Awaited<ReturnType<typeof getProgram>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof http>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 export function useGetProgram<TData = Awaited<ReturnType<typeof getProgram>>, TError = unknown>(
- idOrSlug: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getProgram>>, TError, TData>> & Pick<
+  idOrSlug: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getProgram>>, TError, TData>> &
+      Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getProgram>>,
           TError,
           Awaited<ReturnType<typeof getProgram>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof http>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 export function useGetProgram<TData = Awaited<ReturnType<typeof getProgram>>, TError = unknown>(
- idOrSlug: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getProgram>>, TError, TData>>, request?: SecondParameter<typeof http>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  idOrSlug: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getProgram>>, TError, TData>>;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
 export function useGetProgram<TData = Awaited<ReturnType<typeof getProgram>>, TError = unknown>(
- idOrSlug: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getProgram>>, TError, TData>>, request?: SecondParameter<typeof http>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  idOrSlug: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getProgram>>, TError, TData>>;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetProgramQueryOptions(idOrSlug, options);
 
-  const queryOptions = getGetProgramQueryOptions(idOrSlug,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
 
+export const getCopyProgramUrl = (idOrSlug: string) => {
+  return `/api/programs/${idOrSlug}/copy`;
+};
 
-
-
-
-
-export const getCopyProgramUrl = (idOrSlug: string,) => {
-
-
-
-
-  return `/api/programs/${idOrSlug}/copy`
-}
-
-export const copyProgram = async (idOrSlug: string, options?: Parameters<typeof http>[1]): Promise<ProgramDetailDto> => {
-
-  return http<ProgramDetailDto>(getCopyProgramUrl(idOrSlug),
-  {
+export const copyProgram = async (
+  idOrSlug: string,
+  options?: Parameters<typeof http>[1],
+): Promise<ProgramDetailDto> => {
+  return http<ProgramDetailDto>(getCopyProgramUrl(idOrSlug), {
     ...options,
-    method: 'POST'
-
-
-  }
-);}
-
-
-
-
+    method: 'POST',
+  });
+};
 
 export const getCopyProgramMutationKey = () => ['copyProgram'] as const;
 
-export const getCopyProgramMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof copyProgram>>, TError,CopyProgramMutationVariables, TContext>, request?: SecondParameter<typeof http>}
-): UseMutationOptions<Awaited<ReturnType<typeof copyProgram>>, TError,CopyProgramMutationVariables, TContext> => {
+export const getCopyProgramMutationOptions = <TError = unknown, TContext = unknown>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof copyProgram>>,
+    TError,
+    CopyProgramMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof http>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof copyProgram>>,
+  TError,
+  CopyProgramMutationVariables,
+  TContext
+> => {
+  const mutationKey = getCopyProgramMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
 
-const mutationKey = getCopyProgramMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof copyProgram>>,
+    CopyProgramMutationVariables
+  > = (props) => {
+    const { idOrSlug } = props ?? {};
 
+    return copyProgram(idOrSlug, requestOptions);
+  };
 
+  return { mutationFn, ...mutationOptions };
+};
 
+export type CopyProgramMutationResult = NonNullable<Awaited<ReturnType<typeof copyProgram>>>;
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof copyProgram>>, CopyProgramMutationVariables> = (props) => {
-          const {idOrSlug} = props ?? {};
+export type CopyProgramMutationError = unknown;
+export type CopyProgramMutationVariables = { idOrSlug: string };
 
-          return  copyProgram(idOrSlug,requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type CopyProgramMutationResult = NonNullable<Awaited<ReturnType<typeof copyProgram>>>
-
-    export type CopyProgramMutationError = unknown
-    export type CopyProgramMutationVariables = {idOrSlug: string}
-
-    export const useCopyProgram = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof copyProgram>>, TError,CopyProgramMutationVariables, TContext>, request?: SecondParameter<typeof http>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof copyProgram>>,
-        TError,
-        CopyProgramMutationVariables,
-        TContext
-      > => {
-      return useMutation(getCopyProgramMutationOptions(options), queryClient);
-    }
+export const useCopyProgram = <TError = unknown, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof copyProgram>>,
+      TError,
+      CopyProgramMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof copyProgram>>,
+  TError,
+  CopyProgramMutationVariables,
+  TContext
+> => {
+  return useMutation(getCopyProgramMutationOptions(options), queryClient);
+};

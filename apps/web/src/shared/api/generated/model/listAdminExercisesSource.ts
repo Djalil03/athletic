@@ -6,8 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type ListAdminExercisesSource = typeof ListAdminExercisesSource[keyof typeof ListAdminExercisesSource];
-
+export type ListAdminExercisesSource =
+  (typeof ListAdminExercisesSource)[keyof typeof ListAdminExercisesSource];
 
 export const ListAdminExercisesSource = {
   user: 'user',

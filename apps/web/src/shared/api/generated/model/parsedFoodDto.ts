@@ -14,9 +14,9 @@ export interface ParsedFoodDto {
   /** The words of the phrase it comes from */
   text: string;
   /**
-     * Found in the base
-     * @nullable
-     */
+   * Found in the base
+   * @nullable
+   */
   foodId?: string | null;
   name: string;
   grams: number;
@@ -35,13 +35,13 @@ export interface ParsedFoodDto {
   /** No amount said: the usual portion («примерно») */
   amountEstimated: boolean;
   /**
-     * Dry or cooked, where the base has the food both ways (task 065)
-     * @nullable
-     */
+   * Dry or cooked, where the base has the food both ways (task 065)
+   * @nullable
+   */
   form?: ParsedFoodDtoForm;
   /**
-     * The other form of the same food: a tap switches the line to it
-     * @nullable
-     */
+   * The other form of the same food: a tap switches the line to it
+   * @nullable
+   */
   alternative?: ParsedAlternativeDto | null;
 }

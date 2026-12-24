@@ -6,8 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type FoodTranslationDtoStatus = typeof FoodTranslationDtoStatus[keyof typeof FoodTranslationDtoStatus];
-
+export type FoodTranslationDtoStatus =
+  (typeof FoodTranslationDtoStatus)[keyof typeof FoodTranslationDtoStatus];
 
 export const FoodTranslationDtoStatus = {
   machine: 'machine',

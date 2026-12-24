@@ -8,14 +8,17 @@ import {
 import { isAdmin, sessionStore } from '@/entities/session';
 import { AdminExercisesPage, ExerciseEditPage, ExercisePlaceholder } from '@/pages/admin-exercises';
 import { AdminFoodsPage, FoodEditPage, FoodPlaceholder } from '@/pages/admin-foods';
+import { AdminUsersPage } from '@/pages/admin-users';
 import { AdminProgramsPage, ProgramEditPage, ProgramPlaceholder } from '@/pages/admin-programs';
 import { AboutPage } from '@/pages/about';
+import { AccountPage } from '@/pages/account';
 import { AuthPage } from '@/pages/auth';
 import { CycleReviewPage } from '@/pages/cycle-review';
 import { ExercisePage } from '@/pages/exercise';
 import { ProgramPage } from '@/pages/program';
 import { ProgramsPage } from '@/pages/programs';
 import { ProgressPage } from '@/pages/progress';
+import { ResetPasswordPage } from '@/pages/reset-password';
 import { StartProgramPage } from '@/pages/start-program';
 import { TodayPage } from '@/pages/today';
 import { CorrectWorkoutPage, FreeWorkoutPage, OwnWorkoutPage, WorkoutPage } from '@/pages/workout';
@@ -50,6 +53,16 @@ const register = createRoute({
   path: '/register',
   beforeLoad: guestOnly,
   component: () => <AuthPage mode="register" />,
+});
+
+// Whoever has the link has no session: outside the app frame, signed in or not (task 064).
+const resetPassword = createRoute({
+  getParentRoute: () => root,
+  path: '/reset/$token',
+  component: function Reset() {
+    const { token } = resetPassword.useParams();
+    return <ResetPasswordPage token={token} />;
+  },
 });
 
 const app = createRoute({
@@ -160,6 +173,11 @@ const nutritionProfile = createRoute({
   component: NutritionProfilePage,
 });
 const about = createRoute({ getParentRoute: () => app, path: '/about', component: AboutPage });
+const account = createRoute({
+  getParentRoute: () => app,
+  path: '/account',
+  component: AccountPage,
+});
 
 const programs = createRoute({
   getParentRoute: () => app,
@@ -253,9 +271,16 @@ const adminFood = createRoute({
   },
 });
 
+const adminUsers = createRoute({
+  getParentRoute: () => admin,
+  path: 'users',
+  component: AdminUsersPage,
+});
+
 const routeTree = root.addChildren([
   login,
   register,
+  resetPassword,
   app.addChildren([
     today,
     freeWorkout,
@@ -273,6 +298,7 @@ const routeTree = root.addChildren([
     startProgram,
     nutrition,
     nutritionProfile,
+    account,
     about,
   ]),
   admin.addChildren([
@@ -280,6 +306,7 @@ const routeTree = root.addChildren([
     adminExercises.addChildren([adminExercisesIndex, adminExercise]),
     adminPrograms.addChildren([adminProgramsIndex, adminProgram]),
     adminFoods.addChildren([adminFoodsIndex, adminFood]),
+    adminUsers,
   ]),
 ]);
 
@@ -287,7 +314,8 @@ export const router = createRouter({ routeTree, defaultPreload: 'intent' });
 
 // Signed out (or refresh token expired) → back to the login screen.
 sessionStore.subscribe((s) => {
-  if (!s && !location.pathname.startsWith('/login') && !location.pathname.startsWith('/register')) {
+  const open = ['/login', '/register', '/reset/'];
+  if (!s && !open.some((p) => location.pathname.startsWith(p))) {
     void router.navigate({ to: '/login' });
   }
 });

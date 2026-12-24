@@ -22,9 +22,9 @@ export interface CycleReviewExerciseDto {
   /** kg, ascending; a negative one goes back to the weight before the last increment */
   options: number[];
   /**
-     * Current 1RM, total load
-     * @nullable
-     */
+   * Current 1RM, total load
+   * @nullable
+   */
   oneRepMax?: number | null;
   /** One per option */
   previews: ReviewPreviewDto[];

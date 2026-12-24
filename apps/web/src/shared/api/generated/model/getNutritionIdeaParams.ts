@@ -7,9 +7,9 @@
  */
 
 export type GetNutritionIdeaParams = {
-date: string;
-/**
- * The device’s time: no idea before 15:00
- */
-localTime: string;
+  date: string;
+  /**
+   * The device’s time: no idea before 15:00
+   */
+  localTime: string;
 };

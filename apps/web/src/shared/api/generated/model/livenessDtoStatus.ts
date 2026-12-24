@@ -6,8 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type LivenessDtoStatus = typeof LivenessDtoStatus[keyof typeof LivenessDtoStatus];
-
+export type LivenessDtoStatus = (typeof LivenessDtoStatus)[keyof typeof LivenessDtoStatus];
 
 export const LivenessDtoStatus = {
   ok: 'ok',

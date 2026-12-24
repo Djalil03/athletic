@@ -9,8 +9,7 @@
 /**
  * base — from our base; estimate — the model’s «примерно»; unknown — «не нашли»
  */
-export type ParsedFoodDtoSource = typeof ParsedFoodDtoSource[keyof typeof ParsedFoodDtoSource];
-
+export type ParsedFoodDtoSource = (typeof ParsedFoodDtoSource)[keyof typeof ParsedFoodDtoSource];
 
 export const ParsedFoodDtoSource = {
   base: 'base',

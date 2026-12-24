@@ -28,65 +28,65 @@ export interface PlannedExerciseDto {
   modifiers?: SetModifiersDto | null;
   sets: number;
   /**
-     * Null for an own slot
-     * @nullable
-     */
+   * Null for an own slot
+   * @nullable
+   */
   repsMin?: number | null;
   /**
-     * Null for an own slot
-     * @nullable
-     */
+   * Null for an own slot
+   * @nullable
+   */
   repsMax?: number | null;
   deload: boolean;
   /** No 1RM yet: the user picks a weight, the first session sets the 1RM */
   needsOneRepMax: boolean;
   /**
-     * kg on the bar / belt
-     * @nullable
-     */
+   * kg on the bar / belt
+   * @nullable
+   */
   prescribedLoad?: number | null;
   /** @nullable */
   totalLoad?: number | null;
   /**
-     * Share of 1RM, 0..1
-     * @nullable
-     */
+   * Share of 1RM, 0..1
+   * @nullable
+   */
   percent?: number | null;
   belowBodyweight: boolean;
   /** @nullable */
   oneRepMax?: number | null;
   /**
-     * Main lift: this week at the 1RM before the last increment (the lowering hint); null without one
-     * @nullable
-     */
+   * Main lift: this week at the 1RM before the last increment (the lowering hint); null without one
+   * @nullable
+   */
   previousLoad?: number | null;
   /**
-     * The slot’s weight grows by its own rule (no 1RM); null — planned from the 1RM
-     * @nullable
-     */
+   * The slot’s weight grows by its own rule (no 1RM); null — planned from the 1RM
+   * @nullable
+   */
   weightRule?: PlannedExerciseDtoWeightRule;
   /**
-     * A weight slot with no weight for this exercise yet: the athlete picks one
-     * @nullable
-     */
+   * A weight slot with no weight for this exercise yet: the athlete picks one
+   * @nullable
+   */
   pickWeight?: PickWeightDto | null;
   /**
-     * "Снизить до … кг?" waiting for an answer (POST /me/slot-loads/:slotId/rollback)
-     * @nullable
-     */
+   * "Снизить до … кг?" waiting for an answer (POST /me/slot-loads/:slotId/rollback)
+   * @nullable
+   */
   pendingRollback?: number | null;
   /** @nullable */
   lastTime?: LastTimeDto | null;
   /** The rest to aim for after a set, seconds (SPEC app-v2 W7) */
   restTarget: number;
   /**
-     * The warm-up that comes by itself (first compound lift on iron, 40 kg+); else null
-     * @nullable
-     */
+   * The warm-up that comes by itself (first compound lift on iron, 40 kg+); else null
+   * @nullable
+   */
   autoWarmup?: WarmupSetDto[] | null;
   /**
-     * The best 1RM estimate of the exercise so far (records); null the first time
-     * @nullable
-     */
+   * The best 1RM estimate of the exercise so far (records); null the first time
+   * @nullable
+   */
   bestOneRepMaxBefore?: number | null;
 }

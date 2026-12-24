@@ -6,8 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type ProgramInputDtoTier = typeof ProgramInputDtoTier[keyof typeof ProgramInputDtoTier];
-
+export type ProgramInputDtoTier = (typeof ProgramInputDtoTier)[keyof typeof ProgramInputDtoTier];
 
 export const ProgramInputDtoTier = {
   author: 'author',

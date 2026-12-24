@@ -6,8 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type ProgressionMethodDtoType = typeof ProgressionMethodDtoType[keyof typeof ProgressionMethodDtoType];
-
+export type ProgressionMethodDtoType =
+  (typeof ProgressionMethodDtoType)[keyof typeof ProgressionMethodDtoType];
 
 export const ProgressionMethodDtoType = {
   waveReview: 'waveReview',

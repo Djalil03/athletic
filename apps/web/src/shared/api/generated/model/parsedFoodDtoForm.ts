@@ -10,8 +10,7 @@
  * Dry or cooked, where the base has the food both ways (task 065)
  * @nullable
  */
-export type ParsedFoodDtoForm = typeof ParsedFoodDtoForm[keyof typeof ParsedFoodDtoForm] | null;
-
+export type ParsedFoodDtoForm = (typeof ParsedFoodDtoForm)[keyof typeof ParsedFoodDtoForm] | null;
 
 export const ParsedFoodDtoForm = {
   dry: 'dry',

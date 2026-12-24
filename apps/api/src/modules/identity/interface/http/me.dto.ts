@@ -1,5 +1,5 @@
 import { DUMBBELL_STEPS, EQUIPMENT, LOCALES, type Equipment, type Locale } from '@athletic/core';
-import { ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Trim } from '../../../../shared/http/validation.js';
 import {
   ArrayMaxSize,
@@ -56,4 +56,13 @@ export class UpdateMeDto {
   @Min(500)
   @Max(6000)
   waterGoalMl?: number | null;
+}
+
+export class ChangePasswordDto {
+  @ApiProperty() @IsString() @MaxLength(128) currentPassword: string;
+  @ApiProperty({ minLength: 8 }) @IsString() @MinLength(8) @MaxLength(128) newPassword: string;
+}
+
+export class DeleteAccountDto {
+  @ApiProperty() @IsString() @MaxLength(128) password: string;
 }

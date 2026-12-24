@@ -9,8 +9,8 @@
 /**
  * @nullable
  */
-export type AdminExerciseDtoForce = typeof AdminExerciseDtoForce[keyof typeof AdminExerciseDtoForce] | null;
-
+export type AdminExerciseDtoForce =
+  (typeof AdminExerciseDtoForce)[keyof typeof AdminExerciseDtoForce] | null;
 
 export const AdminExerciseDtoForce = {
   push: 'push',

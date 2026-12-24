@@ -12,14 +12,14 @@ import type { RecommendationDtoReason } from './recommendationDtoReason';
 export interface RecommendationDto {
   program: ProgramSummaryDto;
   /**
-     * Why the first one fits best; null for the others
-     * @nullable
-     */
+   * Why the first one fits best; null for the others
+   * @nullable
+   */
   reason?: RecommendationDtoReason;
   /**
-     * No way of the programme has the days asked for: its nearest one; else null
-     * @nullable
-     */
+   * No way of the programme has the days asked for: its nearest one; else null
+   * @nullable
+   */
   daysGap: DaysGapDto | null;
   /** The asked goal had no programme: this is the nearest of others */
   otherGoal: boolean;

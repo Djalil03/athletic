@@ -6,8 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type NutritionProfileDtoGoal = typeof NutritionProfileDtoGoal[keyof typeof NutritionProfileDtoGoal];
-
+export type NutritionProfileDtoGoal =
+  (typeof NutritionProfileDtoGoal)[keyof typeof NutritionProfileDtoGoal];
 
 export const NutritionProfileDtoGoal = {
   cut: 'cut',

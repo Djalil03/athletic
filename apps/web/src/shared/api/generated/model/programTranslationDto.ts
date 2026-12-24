@@ -13,8 +13,8 @@ export interface ProgramTranslationDto {
   /** @nullable */
   description?: string | null;
   /**
-     * «Подходит, если…»
-     * @nullable
-     */
+   * «Подходит, если…»
+   * @nullable
+   */
   fitsIf?: string | null;
 }

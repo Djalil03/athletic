@@ -40,6 +40,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
       <section className="flex flex-col gap-4">
         <h2 className="sr-only">{mode === 'login' ? t('auth.signIn') : t('auth.signUp')}</h2>
         <AuthForm mode={mode} />
+        {mode === 'login' && <p className="body-sm m-0 text-ink-muted">{t('auth.forgot')}</p>}
         <Button asChild variant="ghost" size="lg" block>
           <Link to={mode === 'login' ? '/register' : '/login'}>
             {mode === 'login' ? t('auth.signUp') : t('auth.signIn')}

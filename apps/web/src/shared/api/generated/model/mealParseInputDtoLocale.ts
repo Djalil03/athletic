@@ -9,8 +9,8 @@
 /**
  * The language of the phrase; else the request’s
  */
-export type MealParseInputDtoLocale = typeof MealParseInputDtoLocale[keyof typeof MealParseInputDtoLocale];
-
+export type MealParseInputDtoLocale =
+  (typeof MealParseInputDtoLocale)[keyof typeof MealParseInputDtoLocale];
 
 export const MealParseInputDtoLocale = {
   ru: 'ru',

@@ -11,16 +11,16 @@ import type { FrequentFoodDtoMeasureKey } from './frequentFoodDtoMeasureKey';
 export interface FrequentFoodDto {
   food: FoodDto;
   /**
-     * Pinned: its pin
-     * @nullable
-     */
+   * Pinned: its pin
+   * @nullable
+   */
   pinId?: string | null;
   /** Last time’s amount, g */
   grams: number;
   /**
-     * «2 шт»: the measure
-     * @nullable
-     */
+   * «2 шт»: the measure
+   * @nullable
+   */
   measureKey?: FrequentFoodDtoMeasureKey;
   /** @nullable */
   measureAmount?: number | null;

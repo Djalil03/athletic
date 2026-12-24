@@ -13,33 +13,33 @@ export interface WorkoutChangeDto {
   index: number;
   kind: WorkoutChangeDtoKind;
   /**
-     * The slot; for add, the own slot it would become; null for reorder
-     * @nullable
-     */
+   * The slot; for add, the own slot it would become; null for reorder
+   * @nullable
+   */
   slotId?: string | null;
   /**
-     * replace: the new one; hide: the one left out; sets: the slot’s; add: the added one
-     * @nullable
-     */
+   * replace: the new one; hide: the one left out; sets: the slot’s; add: the added one
+   * @nullable
+   */
   exercise?: NamedExerciseDto | null;
   /**
-     * replace: the one before
-     * @nullable
-     */
+   * replace: the one before
+   * @nullable
+   */
   previous?: NamedExerciseDto | null;
   /**
-     * sets / add: from now on
-     * @nullable
-     */
+   * sets / add: from now on
+   * @nullable
+   */
   sets?: number | null;
   /**
-     * sets: what the plan had
-     * @nullable
-     */
+   * sets: what the plan had
+   * @nullable
+   */
   previousSets?: number | null;
   /**
-     * reorder: the exercises in the new order
-     * @nullable
-     */
+   * reorder: the exercises in the new order
+   * @nullable
+   */
   order?: NamedExerciseDto[] | null;
 }

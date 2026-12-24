@@ -9,8 +9,7 @@
 /**
  * free: outside any programme, no userProgramId / sessionId, no week, no 1RM
  */
-export type LogWorkoutDtoKind = typeof LogWorkoutDtoKind[keyof typeof LogWorkoutDtoKind];
-
+export type LogWorkoutDtoKind = (typeof LogWorkoutDtoKind)[keyof typeof LogWorkoutDtoKind];
 
 export const LogWorkoutDtoKind = {
   program: 'program',

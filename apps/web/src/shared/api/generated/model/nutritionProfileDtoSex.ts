@@ -6,8 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type NutritionProfileDtoSex = typeof NutritionProfileDtoSex[keyof typeof NutritionProfileDtoSex];
-
+export type NutritionProfileDtoSex =
+  (typeof NutritionProfileDtoSex)[keyof typeof NutritionProfileDtoSex];
 
 export const NutritionProfileDtoSex = {
   male: 'male',

@@ -9,8 +9,7 @@
 /**
  * Absent while stopping
  */
-export type ReadinessDtoDb = typeof ReadinessDtoDb[keyof typeof ReadinessDtoDb];
-
+export type ReadinessDtoDb = (typeof ReadinessDtoDb)[keyof typeof ReadinessDtoDb];
 
 export const ReadinessDtoDb = {
   ok: 'ok',

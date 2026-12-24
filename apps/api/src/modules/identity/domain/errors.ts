@@ -44,3 +44,34 @@ export class SessionUserMissingError extends DomainError {
     super(null);
   }
 }
+
+/** The password given to confirm a change or a deletion is not the account's (not a 401: the session is fine). */
+export class WrongPasswordError extends DomainError {
+  readonly kind = 'invalid';
+  constructor() {
+    super('wrong_password');
+  }
+}
+
+/** The link for a new password is used, out of date, replaced or never was (task 064). */
+export class ResetLinkInvalidError extends DomainError {
+  readonly kind = 'invalid';
+  constructor() {
+    super('reset_link_invalid');
+  }
+}
+
+/** The last administrator keeps the role and the account (task 064). */
+export class LastAdminError extends DomainError {
+  readonly kind = 'conflict';
+  constructor() {
+    super('last_admin');
+  }
+}
+
+export class UserNotFoundError extends DomainError {
+  readonly kind = 'notFound';
+  constructor() {
+    super('user_not_found');
+  }
+}

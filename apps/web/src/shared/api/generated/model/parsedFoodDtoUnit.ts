@@ -9,8 +9,7 @@
 /**
  * @nullable
  */
-export type ParsedFoodDtoUnit = typeof ParsedFoodDtoUnit[keyof typeof ParsedFoodDtoUnit] | null;
-
+export type ParsedFoodDtoUnit = (typeof ParsedFoodDtoUnit)[keyof typeof ParsedFoodDtoUnit] | null;
 
 export const ParsedFoodDtoUnit = {
   g: 'g',

@@ -15,20 +15,20 @@ export interface WeekDto {
   /** In template order */
   items: WeekSessionDto[];
   /**
-     * The first session to do, in template order (a hint, not a queue)
-     * @nullable
-     */
+   * The first session to do, in template order (a hint, not a queue)
+   * @nullable
+   */
   next?: string | null;
   /** Open 10+ days since its first workout: offer the next week */
   stalled: boolean;
   /**
-     * Local date of the week’s first workout; null before it
-     * @nullable
-     */
+   * Local date of the week’s first workout; null before it
+   * @nullable
+   */
   startedOn?: string | null;
   /**
-     * Days since the week’s first workout; null before it
-     * @nullable
-     */
+   * Days since the week’s first workout; null before it
+   * @nullable
+   */
   days?: number | null;
 }

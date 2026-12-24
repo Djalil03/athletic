@@ -9,8 +9,8 @@
 /**
  * added: a slot of the athlete’s own — sets only, no reps or weight
  */
-export type PlannedExerciseDtoSource = typeof PlannedExerciseDtoSource[keyof typeof PlannedExerciseDtoSource];
-
+export type PlannedExerciseDtoSource =
+  (typeof PlannedExerciseDtoSource)[keyof typeof PlannedExerciseDtoSource];
 
 export const PlannedExerciseDtoSource = {
   template: 'template',

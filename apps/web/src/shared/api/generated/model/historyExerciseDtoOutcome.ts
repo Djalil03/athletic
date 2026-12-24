@@ -10,8 +10,8 @@
  * Null for an exercise added during the workout, a free workout, and workouts logged before results were stored
  * @nullable
  */
-export type HistoryExerciseDtoOutcome = typeof HistoryExerciseDtoOutcome[keyof typeof HistoryExerciseDtoOutcome] | null;
-
+export type HistoryExerciseDtoOutcome =
+  (typeof HistoryExerciseDtoOutcome)[keyof typeof HistoryExerciseDtoOutcome] | null;
 
 export const HistoryExerciseDtoOutcome = {
   complete: 'complete',

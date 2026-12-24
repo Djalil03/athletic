@@ -6,8 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type ListExercisesMuscle = typeof ListExercisesMuscle[keyof typeof ListExercisesMuscle];
-
+export type ListExercisesMuscle = (typeof ListExercisesMuscle)[keyof typeof ListExercisesMuscle];
 
 export const ListExercisesMuscle = {
   chest: 'chest',

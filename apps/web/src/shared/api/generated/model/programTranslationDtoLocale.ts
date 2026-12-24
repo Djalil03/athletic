@@ -6,8 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type ProgramTranslationDtoLocale = typeof ProgramTranslationDtoLocale[keyof typeof ProgramTranslationDtoLocale];
-
+export type ProgramTranslationDtoLocale =
+  (typeof ProgramTranslationDtoLocale)[keyof typeof ProgramTranslationDtoLocale];
 
 export const ProgramTranslationDtoLocale = {
   ru: 'ru',

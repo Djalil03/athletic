@@ -10,8 +10,8 @@
  * «2 шт»: the measure
  * @nullable
  */
-export type FrequentFoodDtoMeasureKey = typeof FrequentFoodDtoMeasureKey[keyof typeof FrequentFoodDtoMeasureKey] | null;
-
+export type FrequentFoodDtoMeasureKey =
+  (typeof FrequentFoodDtoMeasureKey)[keyof typeof FrequentFoodDtoMeasureKey] | null;
 
 export const FrequentFoodDtoMeasureKey = {
   portion: 'portion',

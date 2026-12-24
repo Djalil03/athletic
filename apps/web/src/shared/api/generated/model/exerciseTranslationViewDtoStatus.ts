@@ -6,8 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type ExerciseTranslationViewDtoStatus = typeof ExerciseTranslationViewDtoStatus[keyof typeof ExerciseTranslationViewDtoStatus];
-
+export type ExerciseTranslationViewDtoStatus =
+  (typeof ExerciseTranslationViewDtoStatus)[keyof typeof ExerciseTranslationViewDtoStatus];
 
 export const ExerciseTranslationViewDtoStatus = {
   machine: 'machine',
