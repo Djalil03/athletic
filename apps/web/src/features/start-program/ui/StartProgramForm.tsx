@@ -10,7 +10,7 @@ import {
   useStartProgram,
   type ProgramDetailDto,
 } from '@/shared/api';
-import { errorText, localIsoDate, parseDecimal } from '@/shared/lib';
+import { errorText, localIsoDate, parseDecimal, validationErrorsOf } from '@/shared/lib';
 import { Button, Card, ErrorNote, SegmentedControl, TextField } from '@/shared/ui';
 import { periodisedLifts } from '../model/periodised-lifts';
 import { GymSwaps } from './GymSwaps';
@@ -50,23 +50,62 @@ export function StartProgramForm({ program: p }: { program: ProgramDetailDto }) 
   );
   const [choices, setChoices] = useState<Record<string, string>>({});
 
+  /** Field → text: what is wrong before a request goes out (task 062); the values stay as typed. */
+  const [problems, setProblems] = useState<Record<string, string>>({});
+
+  const check = (): Record<string, string> => {
+    const out: Record<string, string> = {};
+    const bw = parseDecimal(bodyweight);
+    if (needsBodyweight) {
+      if (bodyweight.trim() === '' || !Number.isFinite(bw))
+        out.bodyweightKg = t('validation.required', { name: t('validation.field.bodyweightKg') });
+      else if (bw < 20 || bw > 300)
+        out.bodyweightKg = t('validation.range', {
+          name: t('validation.field.bodyweightKg'),
+          min: 20,
+          max: 300,
+          unit: ` ${t('validation.unit.bodyweightKg')}`,
+        });
+    }
+    for (const l of lifts) {
+      const load = (sets[l.id]?.load ?? '').trim();
+      const reps = (sets[l.id]?.reps ?? '').trim();
+      if (load === '' && reps === '') continue; // both empty: no 1RM for this lift
+      if (load === '')
+        out[`${l.id}.load`] = t('start.needLoad', { name: t('validation.field.load') });
+      else if (!Number.isFinite(parseDecimal(load)) || parseDecimal(load) < 0)
+        out[`${l.id}.load`] = t('validation.check', { name: t('validation.field.load') });
+      if (reps === '') out[`${l.id}.reps`] = t('start.needReps');
+      else if (!/^\d+$/.test(reps) || Number(reps) < 1 || Number(reps) > 20)
+        out[`${l.id}.reps`] = t('validation.range', {
+          name: t('validation.field.reps'),
+          min: 1,
+          max: 20,
+          unit: '',
+        });
+    }
+    return out;
+  };
+
   const submit = async (e: FormEvent) => {
     e.preventDefault();
+    const found = check();
+    setProblems(found);
+    if (Object.keys(found).length > 0) {
+      // To the first wrong field, clear of the sticky bar under it.
+      requestAnimationFrame(() => {
+        const first = document.querySelector<HTMLElement>('[aria-invalid="true"]');
+        first?.focus({ preventScroll: true });
+        first?.scrollIntoView?.({ block: 'center' });
+      });
+      return;
+    }
     const oneRepMaxes = lifts
+      .filter((l) => (sets[l.id]?.load ?? '').trim() !== '')
       .map((l) => ({
         exerciseId: l.id,
-        load: parseDecimal(sets[l.id]?.load ?? ''),
-        reps: Number(sets[l.id]?.reps),
-      }))
-      .filter(
-        (x) =>
-          Number.isFinite(x.load) &&
-          x.load >= 0 &&
-          x.reps >= 1 &&
-          x.reps <= 20 &&
-          sets[x.exerciseId]?.load !== '',
-      )
-      .map((x) => ({ exerciseId: x.exerciseId, set: { load: x.load, reps: x.reps } }));
+        set: { load: parseDecimal(sets[l.id]?.load ?? ''), reps: Number(sets[l.id]?.reps) },
+      }));
     const bw = parseDecimal(bodyweight);
     const res = await start
       .mutateAsync({
@@ -85,6 +124,10 @@ export function StartProgramForm({ program: p }: { program: ProgramDetailDto }) 
     await navigate({ to: '/' });
   };
 
+  // A server answer that names fields goes to those fields, the rest to the note below.
+  const fromServer = validationErrorsOf(t, start.error);
+  const problemOf = (key: string) => problems[key] ?? fromServer?.[key];
+
   const setField = (id: string, field: 'load' | 'reps', value: string) =>
     setSets((all) => ({
       ...all,
@@ -92,7 +135,7 @@ export function StartProgramForm({ program: p }: { program: ProgramDetailDto }) 
     }));
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-6">
+    <form onSubmit={submit} noValidate className="flex flex-col gap-6">
       <header className="flex flex-col gap-1">
         <p className="body-sm m-0 text-ink-muted">{t('start.title')}</p>
         <h1 className="display m-0">{p.name}</h1>
@@ -139,6 +182,7 @@ export function StartProgramForm({ program: p }: { program: ProgramDetailDto }) 
           numeric
           value={bodyweight}
           onChange={(e) => setBodyweight(e.target.value)}
+          error={problemOf('bodyweightKg')}
           required
         />
       )}
@@ -159,6 +203,7 @@ export function StartProgramForm({ program: p }: { program: ProgramDetailDto }) 
                   suffix={t('today.kg')}
                   numeric
                   value={sets[l.id]?.load ?? ''}
+                  error={problemOf(`${l.id}.load`)}
                   onChange={(e) => setField(l.id, 'load', e.target.value)}
                 />
                 <TextField
@@ -166,6 +211,7 @@ export function StartProgramForm({ program: p }: { program: ProgramDetailDto }) 
                   aria-label={`${l.name}: ${t('today.reps')}`}
                   inputMode="numeric"
                   value={sets[l.id]?.reps ?? ''}
+                  error={problemOf(`${l.id}.reps`)}
                   onChange={(e) => setField(l.id, 'reps', e.target.value)}
                 />
               </div>
@@ -175,7 +221,10 @@ export function StartProgramForm({ program: p }: { program: ProgramDetailDto }) 
       )}
 
       <div className="sticky bottom-[calc(var(--nav-h)+var(--space-3))] z-20 -mx-2 flex flex-col gap-3 rounded-xl bg-glass p-2 shadow-lg [-webkit-backdrop-filter:var(--glass-blur)] [backdrop-filter:var(--glass-blur)] md:bottom-4">
-        {start.error ? <ErrorNote>{errorText(t, start.error)}</ErrorNote> : null}
+        {start.error &&
+        (!fromServer || Object.keys(fromServer).some((k) => k !== 'bodyweightKg')) ? (
+          <ErrorNote>{errorText(t, start.error)}</ErrorNote>
+        ) : null}
         <Button type="submit" variant="primary" size="lg" block loading={start.isPending}>
           {t('start.cta')}
         </Button>

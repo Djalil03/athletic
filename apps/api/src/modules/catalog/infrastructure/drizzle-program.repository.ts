@@ -1,4 +1,4 @@
-import type { ProgramProgression } from '@athletic/core';
+import type { Equipment, ProgramProgression, TemplateSlot } from '@athletic/core';
 import { Inject, Injectable } from '@nestjs/common';
 import {
   and,
@@ -16,6 +16,7 @@ import {
 import type { Db, Tx } from '../../../shared/db/client.js';
 import { DB } from '../../../shared/db/db.module.js';
 import {
+  exercises,
   programs,
   programSessions,
   programTranslations,
@@ -136,7 +137,7 @@ export class DrizzleProgramRepository implements ProgramRepository {
   async listVisible(
     userId: Id,
     options: { admin?: boolean; goal?: string; level?: string; days?: number } = {},
-  ): Promise<(ProgramHeader & { sessionCount: number })[]> {
+  ): Promise<(ProgramHeader & { sessionCount: number; slots: TemplateSlot[][] })[]> {
     const { admin, goal, level, days } = options;
     const rows = await this.db.query.programs.findMany({
       where: and(
@@ -145,10 +146,60 @@ export class DrizzleProgramRepository implements ProgramRepository {
         level ? sql`${programs.level}::text = ${level}` : undefined,
         days !== undefined ? sql`${days} = any(${programs.daysPerWeek})` : undefined,
       ),
-      with: { translations: true, sessions: { columns: { id: true } } },
+      with: {
+        translations: true,
+        sessions: {
+          columns: { id: true },
+          orderBy: asc(programSessions.position),
+          with: {
+            exercises: {
+              columns: { exerciseId: true, rules: true },
+              orderBy: asc(sessionExercises.position),
+            },
+          },
+        },
+      },
       orderBy: [asc(programs.tier), asc(programs.slug)],
     });
-    return rows.map((p) => ({ ...toHeader(p), sessionCount: p.sessions.length }));
+    // What a slot's exercise adds to a session's length: its mechanic and kit (task 062).
+    const ids = [
+      ...new Set(
+        rows.flatMap((p) => p.sessions.flatMap((s) => s.exercises.map((e) => e.exerciseId))),
+      ),
+    ];
+    const kit = new Map(
+      (ids.length === 0
+        ? []
+        : await this.db
+            .select({
+              id: exercises.id,
+              mechanic: exercises.mechanic,
+              equipment: exercises.equipment,
+              bodyweightLoaded: exercises.bodyweightLoaded,
+            })
+            .from(exercises)
+            .where(inArray(exercises.id, ids))
+      ).map((e) => [e.id, e]),
+    );
+    return rows.map((p) => ({
+      ...toHeader(p),
+      sessionCount: p.sessions.length,
+      slots: p.sessions.map((s) =>
+        s.exercises.flatMap((e) => {
+          const x = kit.get(e.exerciseId);
+          return x
+            ? [
+                {
+                  rules: e.rules,
+                  mechanic: x.mechanic,
+                  equipment: x.equipment as Equipment[],
+                  bodyweightLoaded: x.bodyweightLoaded,
+                },
+              ]
+            : [];
+        }),
+      ),
+    }));
   }
 
   findVisible(userId: Id, idOrSlug: string, admin = false): Promise<Program | null> {

@@ -166,10 +166,12 @@ describe.skipIf(!hasDb)('the programme catalogue', () => {
     await http.get(`/api/programs/${p.id}`).set(admin).expect(200);
 
     expect((await publish(p.id, true).expect(200)).body.published).toBe(true);
-    expect((await list(user)).find((x) => x.id === p.id)).toMatchObject({
-      ...fullbody,
-      published: true,
-    });
+    // The card's length is worked out from the slots (task 062), not the author's figure.
+    const { sessionMinutes: _author, ...catalogFields } = fullbody;
+    const card = (await list(user)).find((x) => x.id === p.id);
+    expect(card).toMatchObject({ ...catalogFields, published: true });
+    expect(card?.sessionMinutes).toBeGreaterThan(0);
+    expect(card!.sessionMinutes! % 5).toBe(0);
     await http.get(`/api/programs/${p.id}`).set(user).expect(200);
 
     await publish(p.id, false).expect(200);
@@ -224,9 +226,9 @@ describe.skipIf(!hasDb)('the programme catalogue', () => {
     expect(street.find((x) => x.slug === 'streetlifting')).toMatchObject({
       level: 'intermediate',
       daysPerWeek: [5],
-      sessionMinutes: 75,
       published: true,
     });
+    expect(street.find((x) => x.slug === 'streetlifting')?.sessionMinutes).toBeGreaterThan(0);
     await http.get('/api/programs?goal=fun').set(user).expect(400);
   });
 

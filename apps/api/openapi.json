@@ -4690,6 +4690,29 @@
           "experience"
         ]
       },
+      "DaysGapDto": {
+        "type": "object",
+        "properties": {
+          "offered": {
+            "type": "number",
+            "description": "Days a week the programme offers"
+          },
+          "wanted": {
+            "type": "string",
+            "enum": [
+              "2",
+              "3",
+              "4",
+              "5-6"
+            ],
+            "description": "The answer, as given"
+          }
+        },
+        "required": [
+          "offered",
+          "wanted"
+        ]
+      },
       "RecommendationDto": {
         "type": "object",
         "properties": {
@@ -4706,10 +4729,26 @@
             ],
             "nullable": true,
             "description": "Why the first one fits best; null for the others"
+          },
+          "daysGap": {
+            "nullable": true,
+            "description": "No way of the programme has the days asked for: its nearest one; else null",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DaysGapDto"
+              }
+            ]
+          },
+          "otherGoal": {
+            "type": "boolean",
+            "description": "The asked goal had no programme: this is the nearest of others"
           }
         },
         "required": [
-          "program"
+          "program",
+          "daysGap",
+          "otherGoal"
         ]
       },
       "ProgressionMethodDto": {

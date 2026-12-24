@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { sessionStore } from '@/entities/session';
 import { useGetRegistration, useLogin, useRegister } from '@/shared/api';
 import { currentLocale } from '@/shared/i18n';
-import { errorText } from '@/shared/lib';
+import { errorText, validationErrorsOf } from '@/shared/lib';
 import { Button, ErrorNote, TextField } from '@/shared/ui';
 
 export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
@@ -22,8 +22,17 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
   const pending = login.isPending || register.isPending;
   const error = login.error ?? register.error;
 
+  const [nameProblem, setNameProblem] = useState<string | null>(null);
+  const fields = validationErrorsOf(t, error);
+
   const submit = async (e: FormEvent) => {
     e.preventDefault();
+    // A name of spaces is no name (task 062); what is sent is trimmed.
+    if (mode === 'register' && displayName.trim() === '') {
+      setNameProblem(t('validation.required', { name: t('validation.field.displayName') }));
+      return;
+    }
+    setNameProblem(null);
     const res =
       mode === 'login'
         ? await login.mutateAsync({ data: { email, password } }).catch(() => null)
@@ -32,7 +41,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
               data: {
                 email,
                 password,
-                displayName,
+                displayName: displayName.trim(),
                 locale: currentLocale(),
                 ...(codeRequired ? { inviteCode: inviteCode.trim() } : {}),
               },
@@ -44,12 +53,13 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
   };
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-4">
+    <form onSubmit={submit} noValidate className="flex flex-col gap-4">
       {mode === 'register' && (
         <TextField
           label={t('auth.name')}
           value={displayName}
           onChange={(e) => setDisplayName(e.target.value)}
+          error={nameProblem ?? fields?.displayName}
           required
           autoComplete="given-name"
         />
@@ -59,6 +69,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
         type="email"
         value={email}
         onChange={(e) => setEmail(e.target.value)}
+        error={fields?.email}
         required
         autoComplete="email"
       />
@@ -67,6 +78,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
         type="password"
         value={password}
         onChange={(e) => setPassword(e.target.value)}
+        error={fields?.password}
         required
         minLength={mode === 'register' ? 8 : undefined}
         hint={mode === 'register' ? t('auth.passwordHint') : undefined}
@@ -82,7 +94,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
           hint={t('auth.inviteCodeHint')}
         />
       )}
-      {error ? <ErrorNote>{errorText(t, error)}</ErrorNote> : null}
+      {error && !fields ? <ErrorNote>{errorText(t, error)}</ErrorNote> : null}
       <Button type="submit" variant="primary" size="lg" block loading={pending} className="mt-2">
         {mode === 'login' ? t('auth.signIn') : t('auth.signUp')}
       </Button>

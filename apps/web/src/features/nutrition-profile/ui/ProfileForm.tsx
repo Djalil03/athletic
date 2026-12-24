@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import {
   ACTIVITY_LEVELS,
   NUTRITION_GOALS,
+  NUTRITION_PROFILE_LIMITS,
   validateNutritionProfile,
   type ActivityLevel,
   type NutritionGoal,
@@ -24,6 +25,7 @@ import {
   formatKg,
   localIsoDate,
   parseDecimal,
+  validationText,
   type FieldErrors,
 } from '@/shared/lib';
 import { Button, ErrorNote, SegmentedControl, TextField, Toggle } from '@/shared/ui';
@@ -33,6 +35,17 @@ const MACRO_FIELDS = ['kcal', 'protein', 'fat', 'carbs'] as const;
 type Custom = Record<(typeof MACRO_FIELDS)[number], string>;
 /** A body weight the questionnaire takes, kg. */
 const WEIGHT_KG = [20, 400] as const;
+const LIMITS = NUTRITION_PROFILE_LIMITS;
+/** Bounds per error path, as the core checks them. */
+const RANGES: Record<string, readonly [number, number]> = {
+  heightCm: LIMITS.heightCm,
+  weight: WEIGHT_KG,
+  birthDate: LIMITS.ageYears,
+  'customTargets.kcal': LIMITS.kcal,
+  'customTargets.protein': LIMITS.grams,
+  'customTargets.fat': LIMITS.grams,
+  'customTargets.carbs': LIMITS.grams,
+};
 
 /**
  * The nutrition questionnaire on one screen (task 043, SPEC nutrition 4): sex, date of birth,
@@ -70,7 +83,15 @@ export function ProfileForm({
     carbs: c ? String(c.carbs) : '',
   });
   const [errors, setErrors] = useState<FieldErrors>({});
-  const err = (path: string) => (errors[path] ? t(`fieldErrors.${errors[path]}`) : undefined);
+  const err = (path: string) => {
+    const code = errors[path];
+    if (!code) return undefined;
+    const [min, max] = RANGES[path] ?? [];
+    // «Рост — от 100 до 250 см»: the bounds are named, not just «вне диапазона» (task 062).
+    if (code === 'out_of_range' && min !== undefined && max !== undefined)
+      return validationText(t, { field: path, rule: 'min', min, max });
+    return t(`fieldErrors.${code}`);
+  };
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();

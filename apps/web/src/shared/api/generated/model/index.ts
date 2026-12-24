@@ -70,6 +70,8 @@ export * from './dayDto';
 export * from './dayDtoTargetsMissing';
 export * from './dayMealDto';
 export * from './dayMealDtoKey';
+export * from './daysGapDto';
+export * from './daysGapDtoWanted';
 export * from './decideCycleReviewDto';
 export * from './editedWorkoutDto';
 export * from './editWorkoutDto';

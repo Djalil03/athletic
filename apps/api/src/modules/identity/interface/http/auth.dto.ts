@@ -1,5 +1,6 @@
 import { EQUIPMENT, LOCALES, type Equipment, type Locale } from '@athletic/core';
 import { ApiProperty } from '@nestjs/swagger';
+import { Trim } from '../../../../shared/http/validation.js';
 import { IsEmail, IsIn, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
 
 export class RegisterDto {
@@ -14,6 +15,7 @@ export class RegisterDto {
   password: string;
 
   @ApiProperty({ example: 'Джалиль' })
+  @Trim()
   @IsString()
   @MinLength(1)
   @MaxLength(60)

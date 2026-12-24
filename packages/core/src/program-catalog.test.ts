@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  nearestProgram,
   publishBlockers,
   recommendPrograms,
   validateProgramMeta,
@@ -130,5 +131,23 @@ describe('the catalogue fields (task 033)', () => {
         equipment: [],
       }),
     ).toEqual(['goal:required', 'level:required', 'daysPerWeek:required']);
+  });
+});
+
+describe('the pick never ends empty (task 062)', () => {
+  it('no way with the days asked for: the nearest one, and how far it is', () => {
+    const [first] = recommendPrograms(V1, { goal: 'strength', days: '4', experience: 'under1' });
+    expect(first).toMatchObject({ daysGap: { offered: 3, wanted: '4' }, otherGoal: false });
+    const five = recommendPrograms(V1, { goal: 'mass', days: '5-6', experience: '1to3' });
+    expect(five[0]?.daysGap).toBeNull(); // ppl has a 6-day way
+  });
+
+  it('a goal without programmes: the nearest of the others, flagged', () => {
+    const none = { goal: 'sport', sport: 'armwrestling', days: '3', experience: '1to3' } as const;
+    expect(recommendPrograms(V1, none)).toEqual([]);
+    const near = nearestProgram(V1, none);
+    expect(near).toMatchObject({ otherGoal: true });
+    expect(near?.program.daysPerWeek).toContain(3);
+    expect(nearestProgram([], none)).toBeNull();
   });
 });

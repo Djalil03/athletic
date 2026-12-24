@@ -96,3 +96,40 @@ describe('AuthForm: invite code (task 059)', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 });
+
+describe('AuthForm: the name and the field errors (task 062)', () => {
+  it('a name of spaces: the error at the name, nothing is sent; edges are trimmed', async () => {
+    const user = userEvent.setup();
+    const fetchMock = server(false, json({ message: 'email_taken' }, 409));
+    renderForm('register');
+    await user.type(await screen.findByLabelText('Имя'), '   ');
+    await user.type(screen.getByLabelText('Email'), 'd@example.com');
+    await user.type(screen.getByLabelText(/^Пароль/), 'password123');
+    await user.click(screen.getByRole('button', { name: 'Создать аккаунт' }));
+    expect(await screen.findByText('Имя — обязательное поле')).toBeTruthy();
+    expect(fetchMock.mock.calls.some(([url]) => url.endsWith('/auth/register'))).toBe(false);
+
+    await user.type(screen.getByLabelText('Имя'), ' Аня  ');
+    await user.click(screen.getByRole('button', { name: 'Создать аккаунт' }));
+    await screen.findByText('Этот email уже зарегистрирован — войдите');
+    expect(bodyOf(fetchMock)).toMatchObject({ displayName: 'Аня' });
+  });
+
+  it('a field the server names is shown at the field, in Russian', async () => {
+    const user = userEvent.setup();
+    server(
+      false,
+      json(
+        {
+          message: 'validation_failed',
+          fields: [{ field: 'password', rule: 'minLength', min: 8, max: 72 }],
+        },
+        400,
+      ),
+    );
+    renderForm('register');
+    await fill(user);
+    await user.click(screen.getByRole('button', { name: 'Создать аккаунт' }));
+    expect(await screen.findByText('Пароль — не короче 8 симв.')).toBeTruthy();
+  });
+});

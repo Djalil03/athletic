@@ -1,5 +1,6 @@
 import {
   autoWarmup,
+  OWN_SLOT_REPS,
   DEFAULT_LOAD_STEP_SETTINGS,
   estimateDuration,
   loadStep,
@@ -112,7 +113,6 @@ export interface SessionPlanInput {
 }
 
 /** Reps a rest target goes by for an own slot, which has no range. */
-const OWN_SLOT_REPS = 10;
 
 /**
  * What v2 adds to each planned slot (task 048): the rest target, the warm-up the first lift gets

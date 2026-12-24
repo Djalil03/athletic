@@ -19,13 +19,14 @@ import { ProgressPage } from '@/pages/progress';
 import { StartProgramPage } from '@/pages/start-program';
 import { TodayPage } from '@/pages/today';
 import { CorrectWorkoutPage, FreeWorkoutPage, OwnWorkoutPage, WorkoutPage } from '@/pages/workout';
+import { NotFoundPage } from '@/pages/not-found';
 import { MyProgramBuilderPage } from '@/pages/my-program-builder';
 import { NutritionPage, NutritionProfilePage } from '@/pages/nutrition';
 import { MyWorkoutEditPage, MyWorkoutsPage } from '@/pages/my-workouts';
 import { AdminShell } from '@/widgets/admin-shell';
 import { AppShell } from '@/widgets/app-shell';
 
-const root = createRootRoute({ component: Outlet });
+const root = createRootRoute({ component: Outlet, notFoundComponent: NotFoundPage });
 
 const requireAuth = () => {
   if (!sessionStore.get()) throw redirect({ to: '/login' });

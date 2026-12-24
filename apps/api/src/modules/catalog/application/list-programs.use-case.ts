@@ -2,6 +2,8 @@ import {
   DAYS_ANSWERS,
   EXPERIENCE_ANSWERS,
   PROGRAM_GOALS,
+  programSessionMinutes,
+  nearestProgram,
   recommendPrograms,
   type Locale,
   type ProgramAnswers,
@@ -33,7 +35,9 @@ export class ListPrograms {
     admin = false,
   ): Promise<ProgramSummaryView[]> {
     const rows = await this.programs.listVisible(userId, { ...filters, admin });
-    return rows.map((p) => toSummaryView(p, locale, p.sessionCount));
+    return rows.map((p) =>
+      toSummaryView(p, locale, p.sessionCount, programSessionMinutes(p.variants[0], p.slots)),
+    );
   }
 }
 
@@ -52,9 +56,19 @@ export class RecommendPrograms {
   ): Promise<RecommendationView[]> {
     const parsed = parseAnswers(answers);
     const catalogue = (await this.programs.listVisible(userId)).filter((p) => p.ownerId === null);
-    return recommendPrograms(catalogue, parsed).map((r) => ({
-      program: toSummaryView(r.program, locale, r.program.sessionCount),
+    const found = recommendPrograms(catalogue, parsed);
+    // The goal has none: the nearest of the others, never an empty answer (task 062).
+    const near = found.length === 0 ? nearestProgram(catalogue, parsed) : null;
+    return (near ? [near] : found).map((r) => ({
+      program: toSummaryView(
+        r.program,
+        locale,
+        r.program.sessionCount,
+        programSessionMinutes(r.program.variants[0], r.program.slots),
+      ),
       reason: r.reason,
+      daysGap: r.daysGap,
+      otherGoal: r.otherGoal,
     }));
   }
 }

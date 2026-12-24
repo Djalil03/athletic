@@ -126,6 +126,7 @@ bash scripts/check-prod.sh                # после pnpm build: прод-за
 - DTO — классы с `class-validator` + `@ApiProperty`; ответы тоже описывать DTO, иначе клиенты будут без типов. `operationId` = имя метода контроллера, поэтому имена методов должны быть понятными (`getToday`, `logWorkout`).
 - `apps/web/src/shared/api/generated` — сгенерированный код, руками не править. Запросы идут через `shared/api/http.ts` (токен, refresh, язык). Токены хранит `entities/session`, к клиенту она подключается через `bindAuth` в `app/main.tsx`.
 - Ошибки API — коды-строки (`email_taken`, `not_the_current_session`). Ошибки форм — `400 { message, details: [{ path, code }] }`, путь — до поля (`sessions.1.exercises.0.rules.strength.weeks.0.reps`); веб показывает их у поля (`fieldErrorsOf`, `fieldErrors.*` в i18n). В API это доменные ошибки (см. выше), на вебе они переводятся в `shared/lib/errors.ts` + `errors.*` в i18n.
+- Проверка полей DTO (class-validator) даёт 400 `{ message: 'validation_failed', fields: [{ field, rule, min?, max? }] }` (`shared/http/validation.ts`), без английских фраз; веб переводит и показывает у поля (`shared/lib/validation.ts`, ключи `validation.*`). Имена в DTO — с `@Trim()`. Длина тренировки — одна функция `estimateDuration` (план дня и `programSessionMinutes` для карточки программы).
 - Компонентные тесты веба — vitest + Testing Library + jsdom: `*.test.tsx` рядом с компонентом, setup — `apps/web/src/app/test-setup.ts` (русские строки). Входят в `pnpm test`.
 - Форматирование — Prettier (`pnpm format`).
 

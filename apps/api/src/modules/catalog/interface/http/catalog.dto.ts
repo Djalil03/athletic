@@ -282,6 +282,20 @@ export class RecommendationDto {
     description: 'Why the first one fits best; null for the others',
   })
   reason: 'daysAndLevel' | 'days' | 'level' | 'goal' | null;
+  @ApiProperty({
+    type: () => DaysGapDto,
+    nullable: true,
+    description: 'No way of the programme has the days asked for: its nearest one; else null',
+  })
+  daysGap: DaysGapDto | null;
+  @ApiProperty({ description: 'The asked goal had no programme: this is the nearest of others' })
+  otherGoal: boolean;
+}
+
+export class DaysGapDto {
+  @ApiProperty({ description: 'Days a week the programme offers' }) offered: number;
+  @ApiProperty({ enum: ['2', '3', '4', '5-6'], description: 'The answer, as given' })
+  wanted: '2' | '3' | '4' | '5-6';
 }
 
 export class PauseDto {

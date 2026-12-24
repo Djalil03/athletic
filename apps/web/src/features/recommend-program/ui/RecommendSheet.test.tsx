@@ -91,8 +91,18 @@ afterEach(() => {
 describe('RecommendSheet (task 035)', () => {
   it('mass, 3 days, under a year: the full body first, «Лучше всего подходит» with the reason', async () => {
     serve([
-      { program: summary('fullbody-3', 'Фулбади 3 дня'), reason: 'daysAndLevel' },
-      { program: summary('ppl-3', 'Тяни / толкай / ноги — 3 дня'), reason: null },
+      {
+        program: summary('fullbody-3', 'Фулбади 3 дня'),
+        reason: 'daysAndLevel',
+        daysGap: null,
+        otherGoal: false,
+      },
+      {
+        program: summary('ppl-3', 'Тяни / толкай / ноги — 3 дня'),
+        reason: null,
+        daysGap: null,
+        otherGoal: false,
+      },
     ]);
     const { onSeeAll } = renderSheet();
     const user = userEvent.setup();
@@ -133,5 +143,45 @@ describe('RecommendSheet (task 035)', () => {
       }),
     );
     expect(await screen.findByText('Под эти ответы программы пока нет')).toBeTruthy();
+  });
+
+  it('no way with the days asked for: how far it is, and the free workout is offered (task 062)', async () => {
+    serve([
+      {
+        program: summary('upper-lower', 'Верх / низ'),
+        reason: 'level',
+        daysGap: { offered: 4, wanted: '3' },
+        otherGoal: false,
+      },
+    ]);
+    renderSheet();
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: 'Набрать массу' }));
+    await user.click(await screen.findByRole('button', { name: '3' }));
+    await user.click(await screen.findByRole('button', { name: '1–3 года' }));
+    const card = await screen.findByRole('link', { name: /Верх \/ низ/ });
+    expect(card.textContent).toContain('Тренировок в неделю: 4 вместо 3');
+    expect(screen.getByRole('link', { name: 'Свободная тренировка' }).getAttribute('href')).toBe(
+      '/workout/free',
+    );
+  });
+
+  it('a goal with nothing in it: the nearest programme of another, said so', async () => {
+    serve([
+      {
+        program: summary('fullbody-3', 'Фулбади 3 дня'),
+        reason: 'days',
+        daysGap: null,
+        otherGoal: true,
+      },
+    ]);
+    renderSheet();
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: 'Вид спорта' }));
+    await user.click(screen.getByRole('button', { name: 'Стритлифтинг' }));
+    await user.click(await screen.findByRole('button', { name: '3' }));
+    await user.click(await screen.findByRole('button', { name: '1–3 года' }));
+    expect(await screen.findByText(/программы пока нет — вот ближайшая/)).toBeTruthy();
+    expect(await screen.findByRole('link', { name: /Фулбади 3 дня/ })).toBeTruthy();
   });
 });

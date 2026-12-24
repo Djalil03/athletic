@@ -5,6 +5,7 @@
  * Training periodisation, logs and nutrition. Clients are generated from this spec.
  * OpenAPI spec version: 0.1.0
  */
+import type { DaysGapDto } from './daysGapDto';
 import type { ProgramSummaryDto } from './programSummaryDto';
 import type { RecommendationDtoReason } from './recommendationDtoReason';
 
@@ -15,4 +16,11 @@ export interface RecommendationDto {
      * @nullable
      */
   reason?: RecommendationDtoReason;
+  /**
+     * No way of the programme has the days asked for: its nearest one; else null
+     * @nullable
+     */
+  daysGap: DaysGapDto | null;
+  /** The asked goal had no programme: this is the nearest of others */
+  otherGoal: boolean;
 }

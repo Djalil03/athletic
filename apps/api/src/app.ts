@@ -10,6 +10,7 @@ import { DomainErrorFilter } from './shared/http/domain-error.filter.js';
 import { DbModule } from './shared/db/db.module.js';
 import { Drain } from './shared/health/drain.js';
 import { HealthModule } from './shared/health/health.module.js';
+import { validationException } from './shared/http/validation.js';
 import { UnhandledErrorFilter } from './shared/http/unhandled-error.filter.js';
 import { NutritionModule } from './modules/nutrition/index.js';
 import { TrainingModule } from './modules/training/index.js';
@@ -50,7 +51,14 @@ export async function createApp(config: AppConfig = loadConfig()): Promise<INest
   app.useStaticAssets(config.mediaDir, { prefix: '/media/', maxAge: '365d', immutable: true });
   app.enableCors({ origin: config.webOrigin, credentials: true });
   app.useGlobalPipes(
-    new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }),
+    new ValidationPipe({
+      whitelist: true,
+      forbidNonWhitelisted: true,
+      transform: true,
+      // The target gives the bounds of a failed field (task 062).
+      validationError: { target: true, value: false },
+      exceptionFactory: validationException,
+    }),
   );
   // The catch-all first: Nest tries the global filters from the last one registered.
   app.useGlobalFilters(

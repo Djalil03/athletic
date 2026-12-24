@@ -1,5 +1,6 @@
 import type { TFunction } from 'i18next';
 import { ApiError } from '../api';
+import { validationSummary } from './validation';
 
 const KNOWN = [
   'invalid_credentials',
@@ -50,9 +51,9 @@ export function errorText(t: TFunction, error: unknown): string {
     const code = error.message.split(':')[0];
     if ((KNOWN as readonly string[]).includes(code))
       return t(`errors.${code}`, { n: retryMinutes(error.body) });
-    if (error.status === 400 && Array.isArray((error.body as { message?: unknown })?.message)) {
-      return (error.body as { message: string[] }).message.join('. ');
-    }
+    // The fields of a failed body, worded here (task 062): the API sends rules, not sentences.
+    const fields = validationSummary(t, error);
+    if (fields) return fields;
   }
   return t('errors.generic');
 }

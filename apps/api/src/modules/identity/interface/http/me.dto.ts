@@ -1,5 +1,6 @@
 import { DUMBBELL_STEPS, EQUIPMENT, LOCALES, type Equipment, type Locale } from '@athletic/core';
 import { ApiPropertyOptional } from '@nestjs/swagger';
+import { Trim } from '../../../../shared/http/validation.js';
 import {
   ArrayMaxSize,
   IsArray,
@@ -10,10 +11,17 @@ import {
   Max,
   MaxLength,
   Min,
+  MinLength,
 } from 'class-validator';
 
 export class UpdateMeDto {
-  @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(60) displayName?: string;
+  @ApiPropertyOptional()
+  @IsOptional()
+  @Trim()
+  @IsString()
+  @MinLength(1)
+  @MaxLength(60)
+  displayName?: string;
   @ApiPropertyOptional({ enum: LOCALES }) @IsOptional() @IsIn(LOCALES) locale?: Locale;
 
   @ApiPropertyOptional({

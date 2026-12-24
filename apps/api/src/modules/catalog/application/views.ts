@@ -1,5 +1,8 @@
 import {
   programCycle,
+  type DaysAnswer,
+  programSessionMinutes,
+  type Equipment,
   type CycleWeek,
   type Locale,
   type ProgramGoal,
@@ -55,6 +58,10 @@ export interface RecommendationView {
   program: ProgramSummaryView;
   /** Why the first one fits best; null for the others. */
   reason: RecommendReason | null;
+  /** The nearest way the programme has to the days asked for; null: one matches. */
+  daysGap: { offered: number; wanted: DaysAnswer } | null;
+  /** The asked goal had no programme: this one is the nearest of the others. */
+  otherGoal: boolean;
 }
 
 export interface SessionSlotView extends Pick<
@@ -102,6 +109,8 @@ export function toSummaryView(
   p: ProgramHeader,
   locale: Locale,
   sessionsPerWeek: number,
+  /** The computed length (core programSessionMinutes); null: the author's figure stands. */
+  minutes: number | null = null,
 ): ProgramSummaryView {
   const t = pickTranslation(p.translations, locale);
   return {
@@ -118,7 +127,7 @@ export function toSummaryView(
     goal: p.goal,
     level: p.level,
     daysPerWeek: p.daysPerWeek,
-    sessionMinutes: p.sessionMinutes,
+    sessionMinutes: minutes ?? p.sessionMinutes,
     equipment: p.equipment,
     fitsIf: t?.fitsIf ?? null,
     published: p.published,
@@ -153,9 +162,31 @@ export function toDetailView(
   }));
   const cycle = p.variants[0] ? programCycle(p, p.variants[0]) : [];
   return {
-    ...toSummaryView(p, locale, sessions.length),
+    ...toSummaryView(p, locale, sessions.length, detailMinutes(p, exercises)),
     sessions,
     progression: p.progression,
     cycle,
   };
+}
+
+/** The length of a programme's session from its slots, by the function the day's plan uses. */
+function detailMinutes(p: Program, exercises: ReadonlyMap<Id, ExerciseView>): number | null {
+  return programSessionMinutes(
+    p.variants[0],
+    p.sessions.map((s) =>
+      s.exercises.flatMap((e) => {
+        const x = exercises.get(e.exerciseId);
+        return x
+          ? [
+              {
+                rules: e.rules,
+                mechanic: x.mechanic,
+                equipment: x.equipment as Equipment[],
+                bodyweightLoaded: x.bodyweightLoaded,
+              },
+            ]
+          : [];
+      }),
+    ),
+  );
 }

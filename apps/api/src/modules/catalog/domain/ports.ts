@@ -1,4 +1,4 @@
-import type { Locale } from '@athletic/core';
+import type { Locale, TemplateSlot } from '@athletic/core';
 import type { Id } from '../../../shared/kernel/index.js';
 import type { Exercise, ExerciseDraft, ExerciseUsage, TranslationPatch } from './exercise.js';
 import type { ExerciseHit, ExerciseSearch } from './exercise-search.js';
@@ -56,7 +56,7 @@ export interface ProgramRepository {
   listVisible(
     userId: Id,
     options?: { admin?: boolean; goal?: string; level?: string; days?: number },
-  ): Promise<(ProgramHeader & { sessionCount: number })[]>;
+  ): Promise<(ProgramHeader & { sessionCount: number; slots: TemplateSlot[][] })[]>;
   /** By UUID or slug, only if visible to the user (unpublished ones to the admin only). */
   findVisible(userId: Id, idOrSlug: string, admin?: boolean): Promise<Program | null>;
   /** Regardless of owner (for programmes a user already runs). */

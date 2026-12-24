@@ -190,6 +190,9 @@ export function RecommendSheet({ open, onOpenChange, sports, onSeeAll }: Props) 
       {step === 3 && results && (
         <div className="flex flex-col gap-4">
           {results.length === 0 && <p className="body m-0 text-ink-muted">{t('recommend.none')}</p>}
+          {results[0]?.otherGoal && (
+            <p className="body-sm m-0 text-ink-muted">{t('recommend.otherGoal')}</p>
+          )}
           {results.map((r, i) => (
             <Link
               key={r.program.id}
@@ -211,10 +214,19 @@ export function RecommendSheet({ open, onOpenChange, sports, onSeeAll }: Props) 
               {r.reason && (
                 <span className="body-sm text-ink-muted">{t(`recommend.reason.${r.reason}`)}</span>
               )}
+              {/* The days differ: how far, so the choice is a knowing one (task 062). */}
+              {r.daysGap && (
+                <span className="body-sm text-ink-muted">
+                  {t('recommend.daysGap', {
+                    offered: r.daysGap.offered,
+                    wanted: r.daysGap.wanted.replace('-', '–'),
+                  })}
+                </span>
+              )}
             </Link>
           ))}
           <div className="flex flex-col gap-2">
-            {goal && (
+            {goal && !results[0]?.otherGoal && (
               <Button
                 variant="primary"
                 block
@@ -227,6 +239,11 @@ export function RecommendSheet({ open, onOpenChange, sports, onSeeAll }: Props) 
                 {t('recommend.seeAll')}
               </Button>
             )}
+            <Button asChild variant="secondary" block>
+              <Link to="/workout/free" onClick={() => onOpenChange(false)}>
+                {t('today.freeWorkout')}
+              </Link>
+            </Button>
             <Button variant="secondary" block onClick={reset}>
               {t('recommend.again')}
             </Button>
