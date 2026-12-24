@@ -60,6 +60,10 @@ import {
   TranslationPatchDto,
 } from './admin-catalog.dto.js';
 
+/** The updatedAt a form was opened with (task 063); none: no check. */
+const expectedOf = (dto: { expectedUpdatedAt?: string }): Date | undefined =>
+  dto.expectedUpdatedAt ? new Date(dto.expectedUpdatedAt) : undefined;
+
 const toExerciseDraft = (dto: ExerciseInputDto) => ({
   equipment: dto.equipment,
   primaryMuscles: dto.primaryMuscles,
@@ -126,6 +130,7 @@ const toProgramDraft = (dto: ProgramInputDto): ProgramDraftInput => ({
 
 const toExerciseDto = (e: AdminExerciseView): AdminExerciseDto => ({
   id: e.id,
+  updatedAt: (e.updatedAt ?? new Date(0)).toISOString(),
   slug: e.slug,
   equipment: e.equipment,
   primaryMuscles: e.primaryMuscles,
@@ -154,6 +159,7 @@ const toExerciseDto = (e: AdminExerciseView): AdminExerciseDto => ({
 
 const toProgramDto = (p: AdminProgramView): AdminProgramDto => ({
   id: p.id,
+  updatedAt: (p.updatedAt ?? new Date(0)).toISOString(),
   slug: p.slug,
   // Admin lists and edits author and base programmes only.
   tier: p.tier as AdminProgramDto['tier'],
@@ -263,7 +269,7 @@ export class AdminExercisesController {
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: ExerciseInputDto,
   ): Promise<AdminExerciseDto> {
-    return toExerciseDto(await this.replace.execute(id, toExerciseDraft(dto)));
+    return toExerciseDto(await this.replace.execute(id, toExerciseDraft(dto), expectedOf(dto)));
   }
 
   @Delete(':id')
@@ -319,7 +325,7 @@ export class AdminProgramsController {
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: ProgramInputDto,
   ): Promise<AdminProgramDto> {
-    return toProgramDto(await this.replace.execute(id, toProgramDraft(dto)));
+    return toProgramDto(await this.replace.execute(id, toProgramDraft(dto), expectedOf(dto)));
   }
 
   @Put(':id/published')

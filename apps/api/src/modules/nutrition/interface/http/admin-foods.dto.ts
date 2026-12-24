@@ -7,6 +7,7 @@ import {
   IsBoolean,
   IsIn,
   IsInt,
+  IsISO8601,
   IsNumber,
   IsOptional,
   IsString,
@@ -33,6 +34,8 @@ export class FoodTranslationDto {
 
 export class AdminFoodDto {
   @ApiProperty() id: string;
+  @ApiProperty({ description: 'ISO time of the last change; send it back as expectedUpdatedAt' })
+  updatedAt: string;
   @ApiProperty({ type: String, nullable: true }) slug: string | null;
   @ApiProperty({ enum: FOOD_TYPES }) type: FoodType;
   @ApiProperty({ enum: FOOD_SOURCES }) source: FoodSource;
@@ -113,6 +116,14 @@ export class AdminFoodQueryDto {
 
 /** A food of the admin area: checked by core (400 invalid_food with field errors). */
 export class AdminFoodInputDto {
+  @ApiPropertyOptional({
+    description:
+      'The updatedAt the form was opened with: a newer record answers 409 changed_meanwhile',
+  })
+  @IsOptional()
+  @IsISO8601()
+  expectedUpdatedAt?: string;
+
   @ApiProperty({ enum: FOOD_TYPES }) @IsIn(FOOD_TYPES) type: FoodType;
   @ApiProperty({ description: 'Per 100 g' }) @IsNumber() kcal: number;
   @ApiProperty() @IsNumber() protein: number;

@@ -16,6 +16,8 @@ import type { ExerciseInputDtoSecondaryMusclesItem } from './exerciseInputDtoSec
 import type { ExerciseTranslationDto } from './exerciseTranslationDto';
 
 export interface ExerciseInputDto {
+  /** The updatedAt the form was opened with: a newer record answers 409 changed_meanwhile */
+  expectedUpdatedAt?: string;
   equipment: ExerciseInputDtoEquipmentItem[];
   primaryMuscles: ExerciseInputDtoPrimaryMusclesItem[];
   secondaryMuscles: ExerciseInputDtoSecondaryMusclesItem[];

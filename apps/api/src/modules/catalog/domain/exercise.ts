@@ -59,12 +59,14 @@ export interface Exercise {
   /** One of the 100 most used: read through first (task 029, set by the import). */
   reviewPriority: boolean;
   translations: ExerciseTranslation[];
+  /** When it last changed: the admin's form is checked against it (task 063). */
+  updatedAt?: Date;
 }
 
 /** An exercise as the admin submits it (the slug is fixed after creation; the origin is not edited). */
 export type ExerciseDraft = Omit<
   Exercise,
-  'id' | 'source' | 'sourceRef' | 'ownerId' | 'reviewPriority'
+  'id' | 'source' | 'sourceRef' | 'ownerId' | 'reviewPriority' | 'updatedAt'
 >;
 
 /** A quick edit of one language (task 029): what is sent changes. */

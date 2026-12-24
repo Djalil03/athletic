@@ -79,7 +79,7 @@ export interface AdminFoodRepository {
   /** A food of our own base (source athletic). */
   create(input: AdminFoodInput): Promise<Id>;
   /** Everything replaced; the edit time keeps it from the next Open Food Facts import. */
-  replace(id: Id, input: AdminFoodInput): Promise<void>;
+  replace(id: Id, input: AdminFoodInput, expected?: Date): Promise<void>;
   setTranslation(id: Id, translation: FoodTranslation): Promise<void>;
   delete(id: Id): Promise<void>;
   /** An athlete's own food becomes one of our base; its names wait for the read-through. */

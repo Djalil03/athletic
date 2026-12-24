@@ -37,6 +37,8 @@ export interface Food {
   translations: FoodTranslation[];
   /** «Моё блюдо» (task 056): what it is made of; none for the rest. */
   ingredients?: FoodIngredient[] | null;
+  /** When it last changed: the admin's form is checked against it (task 063). */
+  updatedAt?: Date;
 }
 
 export interface FoodIngredient {

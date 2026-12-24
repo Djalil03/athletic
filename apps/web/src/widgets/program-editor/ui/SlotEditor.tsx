@@ -66,14 +66,14 @@ export function SlotEditor({
     <article className="flex flex-col gap-4 rounded-2xl border border-line p-4">
       <div className="flex items-start gap-2">
         <span className="font-numeral tabular-nums pt-9 text-sm text-ink-muted">{index + 1}</span>
-        <div className="grid flex-1 gap-3 sm:grid-cols-[1fr_11rem]">
+        <div className="grid min-w-0 flex-1 gap-3 sm:grid-cols-[minmax(0,1fr)_11rem]">
           <div className="flex min-w-0 flex-col gap-1.5">
             <span id={`slot-${String(index)}-exercise`} className="text-sm text-ink-muted">
               {t('programForm.exercise')}
             </span>
             <button
               type="button"
-              aria-labelledby={`slot-${String(index)}-exercise slot-${String(index)}-name`}
+              aria-describedby={`slot-${String(index)}-exercise`}
               onClick={() => setPicking('exercise')}
               className="flex h-11 min-w-0 cursor-pointer items-center rounded-xl border border-line bg-surface px-3 text-left hover:border-line-strong"
             >

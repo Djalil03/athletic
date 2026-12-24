@@ -4,6 +4,7 @@ import { ReviewCard } from './ReviewCard';
 
 const exercise = {
   id: 'ab',
+  updatedAt: '2026-12-01T10:00:00.000Z',
   slug: 'ab-roller',
   equipment: ['other'],
   primaryMuscles: ['core'],

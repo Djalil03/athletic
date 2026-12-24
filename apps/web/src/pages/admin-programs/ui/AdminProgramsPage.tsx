@@ -125,6 +125,8 @@ function ProgramEditSession({
   );
   const [form, setForm] = useState(baseline);
   const [errors, setErrors] = useState<FieldErrors>({});
+  // Counts failed saves: the editor goes to the first wrong field each time (task 063).
+  const [failures, setFailures] = useState(0);
   const dirty = JSON.stringify(form) !== JSON.stringify(baseline);
   const options = useMemo<ExerciseOption[]>(
     () =>
@@ -151,6 +153,7 @@ function ProgramEditSession({
         }}
         errors={errors}
         exercises={options}
+        focusErrorToken={failures}
       />
       <ProgramActions
         program={program}
@@ -158,6 +161,7 @@ function ProgramEditSession({
         dirty={dirty}
         hasErrors={Object.keys(errors).length > 0}
         onErrors={setErrors}
+        onFailed={() => setFailures((n) => n + 1)}
         onSaved={(saved) => {
           const next = programFormOf(saved);
           setBaseline(next);

@@ -10,6 +10,8 @@ import type { FoodTranslationDto } from './foodTranslationDto';
 import type { MeasureDto } from './measureDto';
 
 export interface AdminFoodInputDto {
+  /** The updatedAt the form was opened with: a newer record answers 409 changed_meanwhile */
+  expectedUpdatedAt?: string;
   type: AdminFoodInputDtoType;
   /** Per 100 g */
   kcal: number;

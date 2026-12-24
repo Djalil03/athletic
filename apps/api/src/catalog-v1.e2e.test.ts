@@ -99,7 +99,15 @@ describe.skipIf(!hasDb)('catalogue v1 as seeded', () => {
       ]);
       expect(body.missingLocales).toEqual([]);
       // What the editor sends back: everything but the read-only fields.
-      const { id: _i, activeUsers: _a, missingLocales: _m, published: _p, ...draft } = body;
+      const {
+        id: _i,
+        activeUsers: _a,
+        missingLocales: _m,
+        published: _p,
+        updatedAt,
+        ...draft
+      } = body;
+      draft.expectedUpdatedAt = updatedAt;
       draft.sessions = draft.sessions.map(
         ({
           position: _s,

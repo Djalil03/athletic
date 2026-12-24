@@ -17,6 +17,7 @@ import {
 } from 'drizzle-orm';
 import type { Db } from '../../../shared/db/client.js';
 import { DB } from '../../../shared/db/db.module.js';
+import { assertUnchanged } from '../../../shared/db/optimistic-lock.js';
 import {
   exercises,
   exerciseTranslations,
@@ -68,6 +69,7 @@ const toExercise = (r: Row): Exercise => ({
   ownerId: r.ownerId,
   reviewPriority: r.reviewPriority,
   translations: r.translations,
+  updatedAt: r.updatedAt,
 });
 
 @Injectable()
@@ -230,8 +232,9 @@ export class DrizzleExerciseRepository implements ExerciseRepository {
     });
   }
 
-  async replace(id: Id, draft: Omit<ExerciseDraft, 'slug'>): Promise<void> {
+  async replace(id: Id, draft: Omit<ExerciseDraft, 'slug'>, expected?: Date): Promise<void> {
     await this.db.transaction(async (tx) => {
+      await assertUnchanged(tx, exercises, exercises, id, expected);
       const { translations, ...fields } = draft;
       // updatedAt past importedAt: the import leaves this exercise as the admin made it (024).
       await tx

@@ -44,6 +44,7 @@ export const kk: Messages = {
     email_taken: 'Бұл email тіркелген — кіріңіз',
     invite_required: 'Шақыру коды сәйкес келмеді — тексеріңіз', // вычитка
     too_many_attempts: 'Әрекет тым көп. {{n}} мин кейін қайталап көр', // вычитка
+    changed_meanwhile: 'Өңдеп жатқанда жазба өзгерді', // вычитка
     empty_workout: 'Жаттығуда орындалған бірде-бір тәсіл жоқ', // вычитка
     session_not_available: 'Бұл жаттығу жазылып немесе өткізіліп қойған. Бетті жаңартыңыз', // вычитка
     week_mismatch: 'Апта ауысып кетті. Бетті жаңартыңыз', // вычитка
@@ -95,6 +96,13 @@ export const kk: Messages = {
   },
   // вычитка: весь блок
   // вычитка: adminUi, exerciseForm, programForm, fieldErrors, catalog — черновой перевод (002)
+  changedMeanwhile: {
+    title: 'Өңдеп жатқанда жазба өзгерді', // вычитка
+    text: 'Оны басқа адам бұрын сақтады — ашық форма ескірген.', // вычитка
+    hint: 'Жаңа нұсқаны ашу — формадағы өзгерістер жоғалады. Меніңкін жазу — басқа адам сақтағанның үстінен жазылады.', // вычитка
+    openNew: 'Жаңа нұсқаны ашу', // вычитка
+    overwrite: 'Меніңкін жазу', // вычитка
+  },
   adminUi: {
     draft: 'Жоба', // вычитка
     publishProgram: 'Жариялау', // вычитка
@@ -222,6 +230,8 @@ export const kk: Messages = {
     dndCancelled: 'Жылжыту тоқтатылды',
     sessionKey: 'Кілт',
     sessionName: 'Атауы',
+    sessionSummary: '{{exercises}} жаттығу · {{sets}} сет', // вычитка
+    sessionHasErrors: 'Қате', // вычитка
     addExercise: 'Жаттығу қосу',
     removeExercise: 'Жаттығуды алып тастау',
     removeAlternative: 'Баламаны алып тастау', // вычитка
@@ -287,6 +297,7 @@ export const kk: Messages = {
   },
   validation: {
     check: '«{{name}}» өрісін тексер', // вычитка
+    number: '{{name}} — санды енгізіңіз', // вычитка
     required: '{{name}} — міндетті өріс', // вычитка
     range: '{{name}} — {{min}}-ден {{max}}-ге дейін{{unit}}', // вычитка
     atLeast: '{{name}} — {{min}}{{unit}} кем емес', // вычитка
@@ -308,6 +319,9 @@ export const kk: Messages = {
       heightCm: 'Бойы', // вычитка
       ageYears: 'Жасы', // вычитка
       waterGoalMl: 'Су мақсаты', // вычитка
+      grams: 'Өлшемдегі грамм', // вычитка
+      measure: 'Өлшем', // вычитка
+      aliases: 'Синонимдер', // вычитка
       kcal: 'Калория', // вычитка
       protein: 'Ақуыз', // вычитка
       fat: 'Май', // вычитка
@@ -328,6 +342,7 @@ export const kk: Messages = {
       heightCm: 'см', // вычитка
       ageYears: 'жас', // вычитка
       waterGoalMl: 'мл', // вычитка
+      grams: 'г', // вычитка
     },
   },
   fieldErrors: {

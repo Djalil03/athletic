@@ -23,3 +23,14 @@ export abstract class DomainError extends Error {
     this.name = new.target.name;
   }
 }
+
+/**
+ * A save over a record that changed after the form was opened (task 063): the admin's form carries
+ * the `updatedAt` it was opened with, and the server refuses to write over a newer one.
+ */
+export class ChangedMeanwhileError extends DomainError {
+  readonly kind = 'conflict' as const;
+  constructor() {
+    super('changed_meanwhile');
+  }
+}

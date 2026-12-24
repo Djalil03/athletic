@@ -5473,6 +5473,10 @@
           "id": {
             "type": "string"
           },
+          "updatedAt": {
+            "type": "string",
+            "description": "ISO time of the last change; send it back as expectedUpdatedAt"
+          },
           "slug": {
             "type": "string"
           },
@@ -5697,6 +5701,7 @@
         },
         "required": [
           "id",
+          "updatedAt",
           "slug",
           "equipment",
           "primaryMuscles",
@@ -5787,6 +5792,10 @@
       "CreateExerciseDto": {
         "type": "object",
         "properties": {
+          "expectedUpdatedAt": {
+            "type": "string",
+            "description": "The updatedAt the form was opened with: a newer record answers 409 changed_meanwhile"
+          },
           "equipment": {
             "type": "array",
             "items": {
@@ -5987,6 +5996,10 @@
       "ExerciseInputDto": {
         "type": "object",
         "properties": {
+          "expectedUpdatedAt": {
+            "type": "string",
+            "description": "The updatedAt the form was opened with: a newer record answers 409 changed_meanwhile"
+          },
           "equipment": {
             "type": "array",
             "items": {
@@ -6318,6 +6331,10 @@
           "id": {
             "type": "string"
           },
+          "updatedAt": {
+            "type": "string",
+            "description": "ISO time of the last change; send it back as expectedUpdatedAt"
+          },
           "slug": {
             "type": "string"
           },
@@ -6420,6 +6437,7 @@
         },
         "required": [
           "id",
+          "updatedAt",
           "slug",
           "tier",
           "sport",
@@ -6549,6 +6567,10 @@
       "ProgramInputDto": {
         "type": "object",
         "properties": {
+          "expectedUpdatedAt": {
+            "type": "string",
+            "description": "The updatedAt the form was opened with: a newer record answers 409 changed_meanwhile"
+          },
           "slug": {
             "type": "string",
             "example": "streetlifting"
@@ -10197,6 +10219,10 @@
           "id": {
             "type": "string"
           },
+          "updatedAt": {
+            "type": "string",
+            "description": "ISO time of the last change; send it back as expectedUpdatedAt"
+          },
           "slug": {
             "type": "string",
             "nullable": true
@@ -10264,6 +10290,7 @@
         },
         "required": [
           "id",
+          "updatedAt",
           "slug",
           "type",
           "source",
@@ -10307,6 +10334,10 @@
       "AdminFoodInputDto": {
         "type": "object",
         "properties": {
+          "expectedUpdatedAt": {
+            "type": "string",
+            "description": "The updatedAt the form was opened with: a newer record answers 409 changed_meanwhile"
+          },
           "type": {
             "type": "string",
             "enum": [

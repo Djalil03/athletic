@@ -15,6 +15,7 @@ import {
 } from 'drizzle-orm';
 import type { Db, Tx } from '../../../shared/db/client.js';
 import { DB } from '../../../shared/db/db.module.js';
+import { assertUnchanged } from '../../../shared/db/optimistic-lock.js';
 import {
   exercises,
   programs,
@@ -60,6 +61,7 @@ const toHeader = (p: ProgramRow): ProgramHeader => ({
   sessionMinutes: p.sessionMinutes,
   equipment: p.equipment,
   published: p.published,
+  updatedAt: p.updatedAt,
 });
 
 const toSession = (s: SessionRow): ProgramSession => ({
@@ -339,9 +341,13 @@ export class DrizzleProgramRepository implements ProgramRepository {
     });
   }
 
-  async replace(id: Id, draft: ProgramDraft): Promise<void> {
+  async replace(id: Id, draft: ProgramDraft, expected?: Date): Promise<void> {
     await this.db.transaction(async (tx) => {
-      await tx.update(programs).set(headerValues(draft)).where(eq(programs.id, id));
+      await assertUnchanged(tx, programs, programs, id, expected);
+      await tx
+        .update(programs)
+        .set({ ...headerValues(draft), updatedAt: new Date() })
+        .where(eq(programs.id, id));
       await tx.delete(programTranslations).where(eq(programTranslations.programId, id));
       // Temporary keys first, so sessions can swap keys without hitting (program_id, key).
       await tx

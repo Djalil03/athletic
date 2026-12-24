@@ -263,4 +263,46 @@ describe.skipIf(!hasDb)('admin foods', () => {
 
     await http.post(`/api/admin/foods/${own.body.id}/publish`).set(admin).expect(409);
   });
+
+  it('two tabs, one food: the second save is refused with 409 changed_meanwhile (task 063)', async () => {
+    const food = (
+      await http
+        .post('/api/admin/foods')
+        .set(admin)
+        .send(dish(`Двойной ${run}`))
+        .expect(201)
+    ).body as AdminFood & { updatedAt: string };
+    made.push(food.id);
+    const save = (name: string, expectedUpdatedAt?: string) =>
+      http
+        .put(`/api/admin/foods/${food.id}`)
+        .set(admin)
+        .send({ ...dish(name), ...(expectedUpdatedAt && { expectedUpdatedAt }) });
+    const first = await save(`Первый ${run}`, food.updatedAt).expect(200);
+    expect(first.body.updatedAt).not.toBe(food.updatedAt);
+    const late = await save(`Второй ${run}`, food.updatedAt).expect(409);
+    expect(late.body.message).toBe('changed_meanwhile');
+    const now = (await http.get(`/api/admin/foods/${food.id}`).set(admin).expect(200))
+      .body as AdminFood;
+    expect(now.translations.find((t) => t.locale === 'ru')?.name).toBe(`Первый ${run}`);
+    await save(`Третий ${run}`, first.body.updatedAt).expect(200);
+  });
+
+  it('the admin search treats ё as е (task 063)', async () => {
+    const tag = run.replace(/[^a-z]/g, '');
+    const food = (
+      await http
+        .post('/api/admin/foods')
+        .set(admin)
+        .send(dish(`Лёгкий йогурт ${tag}`))
+        .expect(201)
+    ).body as AdminFood;
+    made.push(food.id);
+    const res = await http
+      .get('/api/admin/foods')
+      .query({ query: `легкий йогурт ${tag}` })
+      .set(admin)
+      .expect(200);
+    expect(res.body.items.map((f: { id: string }) => f.id)).toContain(food.id);
+  });
 });

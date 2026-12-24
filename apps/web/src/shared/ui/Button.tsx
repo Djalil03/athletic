@@ -48,11 +48,13 @@ export function Button({
   ...props
 }: ButtonProps) {
   const Comp = asChild ? Slot.Root : 'button';
+  // A button in a form submits it only when it says so: `type="submit"` (task 063).
   return (
     <Comp
       className={cn(buttonVariants({ variant, size, block }), className)}
       disabled={asChild ? undefined : disabled || loading}
       aria-busy={loading || undefined}
+      {...(asChild ? {} : { type: 'button' as const })}
       {...props}
     >
       {loading && loadingText ? loadingText : children}

@@ -27,7 +27,8 @@ export interface ExerciseRepository {
   existing(ids: readonly Id[]): Promise<Set<Id>>;
   create(draft: ExerciseDraft): Promise<Id>;
   /** Fields and translations replaced; the slug stays. */
-  replace(id: Id, draft: Omit<ExerciseDraft, 'slug'>): Promise<void>;
+  /** `expected`: the updatedAt the admin's form was opened with (task 063). */
+  replace(id: Id, draft: Omit<ExerciseDraft, 'slug'>, expected?: Date): Promise<void>;
   /** Program names in `locale`. */
   usage(id: Id, locale: Locale): Promise<ExerciseUsage>;
   delete(id: Id): Promise<void>;
@@ -79,7 +80,7 @@ export interface ProgramRepository {
    * Replaces the template in one transaction: existing sessions and slots updated by id, new ones
    * inserted, missing ones deleted.
    */
-  replace(id: Id, draft: ProgramDraft): Promise<void>;
+  replace(id: Id, draft: ProgramDraft, expected?: Date): Promise<void>;
   delete(id: Id): Promise<void>;
   /** In the catalogue for everyone, or out of it (task 033). */
   setPublished(id: Id, published: boolean): Promise<void>;

@@ -350,12 +350,13 @@ describe.skipIf(!hasDb)('admin catalogue', () => {
       source: _source,
       sourceRef: _ref,
       reviewPriority: _priority,
+      updatedAt: opened,
       ...pullInput
     } = pullRow;
     await http
       .put(`/api/admin/exercises/${pull.id}`)
       .set(admin)
-      .send({ ...pullInput, repTolerance: 0.8 })
+      .send({ ...pullInput, repTolerance: 0.8, expectedUpdatedAt: opened })
       .expect(200);
     const after = (await http.get('/api/me/today').set(user).expect(200)).body;
     expect(after.exercises[0].prescribedLoad).toBeLessThan(before.exercises[0].prescribedLoad);
@@ -562,5 +563,82 @@ describe.skipIf(!hasDb)('admin catalogue', () => {
     await http.delete(`/api/admin/programs/${p.body.id}`).set(admin).expect(204);
     await http.get(`/api/admin/programs/${p.body.id}`).set(admin).expect(404);
     await http.delete(`/api/admin/exercises/${spare.id}`).set(admin).expect(204);
+  });
+
+  it('two tabs, one record: the second save is refused with 409 changed_meanwhile (task 063)', async () => {
+    const row = await createExercise(exercise('twin'));
+    const opened = (await http.get('/api/admin/exercises').set(admin)).body.find(
+      (e: { id: string }) => e.id === row.id,
+    ) as { updatedAt: string; translations: { locale: string; name: string }[] };
+    const { id: _id, ...input } = { ...exercise('twin'), id: row.id };
+    const edit = (name: string, expectedUpdatedAt: string | undefined) =>
+      http
+        .put(`/api/admin/exercises/${row.id}`)
+        .set(admin)
+        .send({
+          ...input,
+          slug: undefined,
+          translations: [{ locale: 'ru', name, technique: null }],
+          ...(expectedUpdatedAt && { expectedUpdatedAt }),
+        });
+    const first = await edit('Первая правка', opened.updatedAt).expect(200);
+    expect(first.body.updatedAt).not.toBe(opened.updatedAt);
+    const late = await edit('Вторая, со старой формы', opened.updatedAt).expect(409);
+    expect(late.body.message).toBe('changed_meanwhile');
+    const now = (await http.get('/api/admin/exercises').set(admin)).body.find(
+      (e: { id: string }) => e.id === row.id,
+    ) as { translations: { name: string }[] };
+    expect(now.translations[0].name).toBe('Первая правка');
+    // The new version opened: it goes through; no date at all is no check.
+    await edit('Третья', first.body.updatedAt).expect(200);
+    await edit('Четвёртая, без проверки', undefined).expect(200);
+  });
+
+  it('the same for a programme: its own updatedAt moves with every save', async () => {
+    const lift = await createExercise(exercise('twin-lift'));
+    const body = {
+      slug: `e2e-twin-${run}`,
+      tier: 'author',
+      sport: 'test',
+      variants: ['strength'],
+      weeksPerBlock: 1,
+      blocks: 1,
+      translations: [{ locale: 'ru', name: 'Двойная', description: null }],
+      sessions: [session('A', [slot(lift.id, straight(3, 5))])],
+    };
+    const made = await http.post('/api/admin/programs').set(admin).send(body).expect(201);
+    created.programs.push(made.body.id);
+    const opened = made.body.updatedAt as string;
+    expect(typeof opened).toBe('string');
+    const put = (name: string, expectedUpdatedAt: string) =>
+      http
+        .put(`/api/admin/programs/${made.body.id}`)
+        .set(admin)
+        .send({
+          ...body,
+          translations: [{ locale: 'ru', name, description: null }],
+          expectedUpdatedAt,
+        });
+    const first = await put('Первая', opened).expect(200);
+    expect(first.body.updatedAt).not.toBe(opened);
+    const late = await put('Вторая', opened).expect(409);
+    expect(late.body.message).toBe('changed_meanwhile');
+    const kept = await http.get(`/api/admin/programs/${made.body.id}`).set(admin).expect(200);
+    expect(kept.body.translations[0].name).toBe('Первая');
+  });
+
+  it('«жим лежа» finds «Жим лёжа»: ё is е in the search (task 063)', async () => {
+    const word = `лёжа${run.replace(/[^a-z0-9]/g, '')}`.replace(/[0-9]/g, '');
+    const row = await createExercise(
+      exercise('bench-yo', {
+        translations: [{ locale: 'ru', name: `Жим ${word}`, technique: null }],
+      }),
+    );
+    const found = await http
+      .get('/api/exercises')
+      .query({ query: `жим ${word.replace('ё', 'е')}` })
+      .set(user)
+      .expect(200);
+    expect(found.body.items.map((e: { id: string }) => e.id)).toContain(row.id);
   });
 });

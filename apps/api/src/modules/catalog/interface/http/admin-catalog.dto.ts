@@ -29,6 +29,7 @@ import {
   IsBoolean,
   IsIn,
   IsInt,
+  IsISO8601,
   IsNumber,
   IsObject,
   IsOptional,
@@ -76,6 +77,14 @@ export class ExerciseTranslationViewDto {
 }
 
 export class ExerciseInputDto {
+  @ApiPropertyOptional({
+    description:
+      'The updatedAt the form was opened with: a newer record answers 409 changed_meanwhile',
+  })
+  @IsOptional()
+  @IsISO8601()
+  expectedUpdatedAt?: string;
+
   @ApiProperty({ enum: EQUIPMENT, isArray: true })
   @IsArray()
   @IsString({ each: true })
@@ -204,6 +213,8 @@ export class TranslationPatchDto {
 
 export class AdminExerciseDto {
   @ApiProperty() id: string;
+  @ApiProperty({ description: 'ISO time of the last change; send it back as expectedUpdatedAt' })
+  updatedAt: string;
   @ApiProperty() slug: string;
   @ApiProperty({ enum: EQUIPMENT, isArray: true }) equipment: string[];
   @ApiProperty({ enum: MUSCLES, isArray: true }) primaryMuscles: string[];
@@ -334,6 +345,14 @@ export class SessionInputDto {
 }
 
 export class ProgramInputDto {
+  @ApiPropertyOptional({
+    description:
+      'The updatedAt the form was opened with: a newer record answers 409 changed_meanwhile',
+  })
+  @IsOptional()
+  @IsISO8601()
+  expectedUpdatedAt?: string;
+
   @ApiProperty({ example: 'streetlifting' }) @IsString() @MaxLength(60) slug: string;
   @ApiProperty({ enum: ['author', 'base'] }) @IsIn(['author', 'base']) tier: 'author' | 'base';
   @ApiProperty({ example: 'streetlifting' }) @IsString() @MaxLength(40) sport: string;
@@ -432,6 +451,8 @@ export class AdminSessionDto {
 @ApiExtraModels(ProgressionMethodDto)
 export class AdminProgramDto {
   @ApiProperty() id: string;
+  @ApiProperty({ description: 'ISO time of the last change; send it back as expectedUpdatedAt' })
+  updatedAt: string;
   @ApiProperty() slug: string;
   @ApiProperty({ enum: ['author', 'base'] }) tier: 'author' | 'base';
   @ApiProperty() sport: string;

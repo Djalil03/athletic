@@ -7,6 +7,7 @@ const KNOWN = [
   'email_taken',
   'invite_required',
   'too_many_attempts',
+  'changed_meanwhile',
   'empty_workout',
   'session_not_available',
   'week_mismatch',

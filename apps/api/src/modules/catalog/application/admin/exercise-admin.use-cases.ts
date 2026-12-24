@@ -79,7 +79,11 @@ export class CreateExercise {
 export class ReplaceExercise {
   constructor(@Inject(EXERCISE_REPOSITORY) private readonly exercises: ExerciseRepository) {}
 
-  async execute(id: Id, input: Omit<ExerciseInput, 'slug'>): Promise<AdminExerciseView> {
+  async execute(
+    id: Id,
+    input: Omit<ExerciseInput, 'slug'>,
+    expectedUpdatedAt?: Date,
+  ): Promise<AdminExerciseView> {
     const current = await this.exercises.findShared(id);
     if (!current) throw new ExerciseNotFoundError();
     const { slug: _slug, ...draft } = draftOf(
@@ -89,7 +93,7 @@ export class ReplaceExercise {
     );
     const errors = validateExerciseDraft({ ...draft, slug: current.slug });
     if (errors.length) throw new InvalidExerciseError(errors);
-    await this.exercises.replace(id, draft);
+    await this.exercises.replace(id, draft, expectedUpdatedAt);
     return toAdminExercise((await this.exercises.findShared(id))!);
   }
 }

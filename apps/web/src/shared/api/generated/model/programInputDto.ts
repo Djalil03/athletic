@@ -14,6 +14,8 @@ import type { ProgramTranslationDto } from './programTranslationDto';
 import type { SessionInputDto } from './sessionInputDto';
 
 export interface ProgramInputDto {
+  /** The updatedAt the form was opened with: a newer record answers 409 changed_meanwhile */
+  expectedUpdatedAt?: string;
   slug: string;
   tier: ProgramInputDtoTier;
   sport: string;

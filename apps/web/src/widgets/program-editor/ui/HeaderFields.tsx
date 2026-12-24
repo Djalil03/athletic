@@ -66,16 +66,16 @@ export function HeaderFields({ value: f, onChange, errors }: Props) {
         multiline
       />
 
-      <fieldset className="flex flex-col gap-2">
+      <fieldset className="flex min-w-0 flex-col gap-2">
         <legend className="mb-1 text-sm text-ink-muted">{t('programForm.variants')}</legend>
         <p className="text-xs text-ink-muted">{t('programForm.variantsHint')}</p>
-        <div className="grid gap-3">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
           {f.variants.map((v, i) => (
             <div
               key={i}
               role="group"
               aria-label={v}
-              className="flex flex-col gap-3 rounded-2xl border border-line p-4"
+              className="flex min-w-0 flex-col gap-3 rounded-2xl border border-line p-4"
             >
               <VariantName
                 label={`${t('programForm.variants')} ${String(i + 1)}`}

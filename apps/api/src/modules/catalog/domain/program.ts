@@ -80,6 +80,8 @@ export interface ProgramHeader {
   published: boolean;
   /** template: one to run; library: «мои тренировки»; custom: «моя программа» (task 037). */
   kind: ProgramKind;
+  /** When it last changed: the admin's form is checked against it (task 063). */
+  updatedAt?: Date;
 }
 
 export type ProgramKind = 'template' | 'library' | 'custom';

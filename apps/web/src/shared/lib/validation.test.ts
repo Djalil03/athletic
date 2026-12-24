@@ -16,6 +16,12 @@ describe('validationText (task 062)', () => {
     );
   });
 
+  it('a food measure left without grams: the field named, not the key', () => {
+    expect(validationText(t, { field: 'measures.2.grams', rule: 'isNumber' })).toBe(
+      'Граммы в мере — введите число',
+    );
+  });
+
   it('a name that is empty, too long; a field and a rule it does not know — never English', () => {
     expect(validationText(t, { field: 'displayName', rule: 'minLength', min: 1, max: 60 })).toBe(
       'Имя — обязательное поле',

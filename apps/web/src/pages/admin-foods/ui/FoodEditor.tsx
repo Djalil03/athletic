@@ -11,6 +11,7 @@ import {
   type MeasureKey,
 } from '@athletic/core';
 import {
+  getAdminFood,
   useCreateAdminFood,
   useDeleteAdminFood,
   usePublishFood,
@@ -25,6 +26,7 @@ import {
   errorText,
   fieldErrorsOf,
   formatNumber,
+  isChangedMeanwhile,
   parseDecimal,
   textOf,
   type FieldErrors,
@@ -33,6 +35,7 @@ import {
 import {
   Badge,
   Button,
+  ChangedMeanwhileSheet,
   ChipSelect,
   ErrorNote,
   IconButton,
@@ -128,6 +131,9 @@ export function FoodEditor({
   const [form, setForm] = useState(baseline);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [confirmDelete, setConfirmDelete] = useState(false);
+  // The version the form was opened with; the server refuses a save over a newer one (task 063).
+  const [version, setVersion] = useState(food?.updatedAt);
+  const [conflict, setConflict] = useState(false);
   const create = useCreateAdminFood();
   const replace = useReplaceAdminFood();
   const remove = useDeleteAdminFood();
@@ -152,21 +158,47 @@ export function FoodEditor({
   const complete = [n.kcal, n.protein, n.fat, n.carbs].every(Number.isFinite);
   const mismatch = complete && kcalMismatch(n);
 
-  const save = async () => {
+  const save = async (expected = version) => {
     try {
       const saved = food
-        ? await replace.mutateAsync({ id: food.id, data: inputOf(form) })
+        ? await replace.mutateAsync({
+            id: food.id,
+            data: { ...inputOf(form), expectedUpdatedAt: expected },
+          })
         : await create.mutateAsync({ data: inputOf(form) });
       const next = formOf(saved);
       setBaseline(next);
       setForm(next);
+      setVersion(saved.updatedAt);
+      setConflict(false);
       await refresh();
       toast(t(food ? 'adminFoods.saved' : 'adminFoods.created'));
       onSaved(saved);
     } catch (e) {
+      if (isChangedMeanwhile(e)) {
+        setConflict(true);
+        return;
+      }
       setErrors(fieldErrorsOf(e) ?? {});
       if (!fieldErrorsOf(e)) toast(errorText(t, e), 'error');
     }
+  };
+  const openNew = async () => {
+    if (!food) return;
+    const fresh = await getAdminFood(food.id).catch(() => null);
+    if (!fresh) return;
+    const next = formOf(fresh);
+    setBaseline(next);
+    setForm(next);
+    setVersion(fresh.updatedAt);
+    setErrors({});
+    setConflict(false);
+    await refresh();
+  };
+  const overwrite = async () => {
+    if (!food) return;
+    const fresh = await getAdminFood(food.id).catch(() => null);
+    if (fresh) await save(fresh.updatedAt);
   };
   const del = async () => {
     if (!food) return;
@@ -205,6 +237,13 @@ export function FoodEditor({
       noValidate
     >
       <UnsavedChangesGuard when={dirty} />
+      <ChangedMeanwhileSheet
+        open={conflict}
+        onOpenChange={setConflict}
+        onOpenNew={() => void openNew()}
+        onOverwrite={() => void overwrite()}
+        busy={replace.isPending}
+      />
       <header className="flex flex-col gap-2">
         <h2 className="title m-0">{title}</h2>
         {food && (

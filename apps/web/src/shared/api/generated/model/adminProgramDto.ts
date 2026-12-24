@@ -15,6 +15,8 @@ import type { ProgramTranslationDto } from './programTranslationDto';
 
 export interface AdminProgramDto {
   id: string;
+  /** ISO time of the last change; send it back as expectedUpdatedAt */
+  updatedAt: string;
   slug: string;
   tier: AdminProgramDtoTier;
   sport: string;

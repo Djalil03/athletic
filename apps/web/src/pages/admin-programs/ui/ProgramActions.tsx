@@ -10,10 +10,17 @@ import {
   useReplaceProgram,
   useSetProgramPublished,
   type AdminProgramDto,
+  getAdminProgram,
   type ProgramUsageDto,
 } from '@/shared/api';
-import { errorDetails, errorText, fieldErrorsOf, type FieldErrors } from '@/shared/lib';
-import { Button, ErrorNote, toast } from '@/shared/ui';
+import {
+  errorDetails,
+  errorText,
+  fieldErrorsOf,
+  isChangedMeanwhile,
+  type FieldErrors,
+} from '@/shared/lib';
+import { Button, ChangedMeanwhileSheet, ErrorNote, toast } from '@/shared/ui';
 
 interface Props {
   /** null = a new programme. */
@@ -25,6 +32,8 @@ interface Props {
   hasErrors: boolean;
   onSaved: (program: AdminProgramDto) => void;
   onDeleted: () => void;
+  /** A failed save or publication: the editor scrolls to the first wrong field (task 063). */
+  onFailed?: () => void;
 }
 
 /**
@@ -39,6 +48,7 @@ export function ProgramActions({
   hasErrors,
   onSaved,
   onDeleted,
+  onFailed,
 }: Props) {
   const { t } = useTranslation();
   const qc = useQueryClient();
@@ -47,27 +57,51 @@ export function ProgramActions({
   const remove = useDeleteProgram();
   const publication = useSetProgramPublished();
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [conflict, setConflict] = useState(false);
   const saving = create.isPending || replace.isPending;
 
-  const save = async () => {
+  const save = async (over?: AdminProgramDto) => {
     const local = validateProgramForm(form);
     if (Object.keys(local).length) {
       onErrors(local);
+      onFailed?.();
       return;
     }
     try {
-      const data = programInputOf(form);
+      // The form is checked against the version it was opened with (task 063).
+      const data = { ...programInputOf(form), expectedUpdatedAt: (over ?? program)?.updatedAt };
       const saved = program
         ? await replace.mutateAsync({ id: program.id, data })
         : await create.mutateAsync({ data });
+      setConflict(false);
       onErrors({});
       qc.setQueryData(getGetAdminProgramQueryKey(saved.id), saved);
       await qc.invalidateQueries({ queryKey: getListAdminProgramsQueryKey() });
       toast(t('adminUi.saved'));
       onSaved(saved);
     } catch (error) {
+      if (isChangedMeanwhile(error)) {
+        setConflict(true);
+        return;
+      }
       onErrors(fieldErrorsOf(error) ?? {});
+      onFailed?.();
     }
+  };
+
+  /** What is saved now: to open it, or to write over it knowingly. */
+  const latest = () => (program ? getAdminProgram(program.id) : Promise.resolve(null));
+  const openNew = async () => {
+    const fresh = await latest().catch(() => null);
+    if (!fresh) return;
+    qc.setQueryData(getGetAdminProgramQueryKey(fresh.id), fresh);
+    setConflict(false);
+    onErrors({});
+    onSaved(fresh);
+  };
+  const overwrite = async () => {
+    const fresh = await latest().catch(() => null);
+    if (fresh) await save(fresh);
   };
 
   const destroy = async () => {
@@ -94,6 +128,7 @@ export function ProgramActions({
       onSaved(saved);
     } catch (error) {
       onErrors(fieldErrorsOf(error) ?? {});
+      onFailed?.();
     }
   };
 
@@ -150,13 +185,20 @@ export function ProgramActions({
         <Button
           variant="primary"
           type="button"
-          onClick={save}
+          onClick={() => void save()}
           disabled={saving || (!dirty && program !== null)}
           className="ml-auto"
         >
           {saving ? t('adminUi.saving') : t('adminUi.save')}
         </Button>
       </div>
+      <ChangedMeanwhileSheet
+        open={conflict}
+        onOpenChange={setConflict}
+        onOpenNew={() => void openNew()}
+        onOverwrite={() => void overwrite()}
+        busy={replace.isPending}
+      />
     </div>
   );
 }

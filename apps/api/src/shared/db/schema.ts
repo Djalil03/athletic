@@ -538,6 +538,8 @@ export const programs = pgTable('programs', {
   /** Unpublished: only the admin sees it in the catalogue. */
   published: boolean().notNull().default(false),
   kind: programKindEnum().notNull().default('template'),
+  /** The admin's form is checked against it: a save over a newer one is refused (task 063). */
+  updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   createdAt: createdAt(),
 });
 

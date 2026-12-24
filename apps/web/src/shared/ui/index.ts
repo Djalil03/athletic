@@ -2,6 +2,7 @@
 export { Badge, type BadgeTone } from './Badge';
 export { Button, buttonVariants, type ButtonProps } from './Button';
 export { Card, cardVariants, type CardProps } from './Card';
+export { ChangedMeanwhileSheet } from './ChangedMeanwhileSheet';
 export { IconButton, type IconButtonProps } from './IconButton';
 export { Menu, MenuCheckboxItem, MenuItem, MenuLabel, MenuRadioGroup, MenuSeparator } from './Menu';
 export { SegmentedControl, type SegmentedOption } from './SegmentedControl';

@@ -3,6 +3,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { eq, inArray, sql, type SQL } from 'drizzle-orm';
 import type { Db } from '../../../shared/db/client.js';
 import { DB } from '../../../shared/db/db.module.js';
+import { assertUnchanged } from '../../../shared/db/optimistic-lock.js';
 import { foodEntries, foods, foodTranslations } from '../../../shared/db/schema.js';
 import type { Id } from '../../../shared/kernel/index.js';
 import type { AdminFoodFilter, AdminFoodInput } from '../domain/admin-food.js';
@@ -80,8 +81,9 @@ export class DrizzleAdminFoodRepository implements AdminFoodRepository {
     });
   }
 
-  async replace(id: Id, input: AdminFoodInput): Promise<void> {
+  async replace(id: Id, input: AdminFoodInput, expected?: Date): Promise<void> {
     await this.db.transaction(async (tx) => {
+      await assertUnchanged(tx, foods, foods, id, expected);
       await tx
         .update(foods)
         .set({ ...values(input), updatedAt: new Date() })

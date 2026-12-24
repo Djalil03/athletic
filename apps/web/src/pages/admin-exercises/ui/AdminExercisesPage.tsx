@@ -6,7 +6,7 @@ import { exerciseName } from '@/entities/exercise';
 import { ExerciseEditor } from './ExerciseEditor';
 import { useListAdminExercises, type AdminExerciseDto } from '@/shared/api';
 import { currentLocale } from '@/shared/i18n';
-import { errorText } from '@/shared/lib';
+import { errorText, searchText } from '@/shared/lib';
 import { Button, ErrorNote, SegmentedControl, Spinner } from '@/shared/ui';
 import { ReviewQueue } from './ReviewQueue';
 import { UserExercises } from './UserExercises';
@@ -27,7 +27,7 @@ export function AdminExercisesPage() {
   const [tab, setTab] = useState<'catalog' | 'user' | 'review'>('catalog');
 
   const shown = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const q = searchText(query.trim());
     return (list.data ?? [])
       .filter(
         (e) => !muscle || [...e.primaryMuscles, ...e.secondaryMuscles].some((m) => m === muscle),
@@ -38,7 +38,11 @@ export function AdminExercisesPage() {
         (e) =>
           !q ||
           e.slug.includes(q) ||
-          e.translations.some((tr) => tr.name.toLowerCase().includes(q)),
+          e.translations.some(
+            (tr) =>
+              searchText(tr.name).includes(q) ||
+              searchText((tr.aliases ?? []).join(' ')).includes(q),
+          ),
       )
       .sort((a, b) => exerciseName(a, locale).localeCompare(exerciseName(b, locale), locale));
   }, [list.data, query, muscle, movement, equipment, locale]);

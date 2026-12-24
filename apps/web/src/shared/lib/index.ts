@@ -1,6 +1,8 @@
 export { cn } from './cn';
 export { errorText } from './errors';
 export { errorDetails, fieldErrorsOf, type FieldErrors } from './field-errors';
+export { searchText } from './search-text';
+export { isChangedMeanwhile } from './changed-meanwhile';
 export {
   validationErrorsOf,
   validationFieldsOf,

@@ -12,6 +12,7 @@ import {
 } from '@/entities/exercise';
 import {
   getListAdminExercisesQueryKey,
+  listAdminExercises,
   useCreateExercise,
   useDeleteExercise,
   useReplaceExercise,
@@ -19,7 +20,14 @@ import {
   type ExerciseUsageDto,
 } from '@/shared/api';
 import { currentLocale } from '@/shared/i18n';
-import { errorDetails, errorText, fieldErrorsOf, formatKg, type FieldErrors } from '@/shared/lib';
+import {
+  errorDetails,
+  errorText,
+  fieldErrorsOf,
+  formatKg,
+  isChangedMeanwhile,
+  type FieldErrors,
+} from '@/shared/lib';
 import {
   Button,
   ChipSelect,
@@ -30,6 +38,7 @@ import {
   Toggle,
   TranslatedField,
   UnsavedChangesGuard,
+  ChangedMeanwhileSheet,
 } from '@/shared/ui';
 
 /** The "not set" item of the level / mechanic / force lists. */
@@ -53,6 +62,9 @@ export function ExerciseEditor({ exercise, onSaved, onDeleted }: Props) {
   const [form, setForm] = useState(baseline);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [confirmDelete, setConfirmDelete] = useState(false);
+  // The version the form was opened with; the server refuses a save over a newer one (task 063).
+  const [version, setVersion] = useState(exercise?.updatedAt);
+  const [conflict, setConflict] = useState(false);
   const create = useCreateExercise();
   const replace = useReplaceExercise();
   const remove = useDeleteExercise();
@@ -69,20 +81,45 @@ export function ExerciseEditor({ exercise, onSaved, onDeleted }: Props) {
       Record<Locale, string>
     >;
 
-  const save = async () => {
+  const save = async (expected = version) => {
     try {
       const saved = exercise
-        ? await replace.mutateAsync({ id: exercise.id, data: exerciseInputOf(form) })
+        ? await replace.mutateAsync({
+            id: exercise.id,
+            data: { ...exerciseInputOf(form), expectedUpdatedAt: expected },
+          })
         : await create.mutateAsync({ data: createExerciseInputOf(form) });
       const next = exerciseFormOf(saved);
       setBaseline(next);
       setForm(next);
+      setVersion(saved.updatedAt);
+      setConflict(false);
       await qc.invalidateQueries({ queryKey: getListAdminExercisesQueryKey() });
       toast(t('adminUi.saved'));
       onSaved(saved);
     } catch (error) {
-      setErrors(fieldErrorsOf(error) ?? {});
+      if (isChangedMeanwhile(error)) setConflict(true);
+      else setErrors(fieldErrorsOf(error) ?? {});
     }
+  };
+
+  /** What is saved now (the list is the only read the admin API has for one exercise). */
+  const latest = async () =>
+    exercise ? (await listAdminExercises()).find((e) => e.id === exercise.id) : undefined;
+  const openNew = async () => {
+    const fresh = await latest().catch(() => undefined);
+    if (!fresh) return;
+    const next = exerciseFormOf(fresh);
+    setBaseline(next);
+    setForm(next);
+    setVersion(fresh.updatedAt);
+    setErrors({});
+    setConflict(false);
+    await qc.invalidateQueries({ queryKey: getListAdminExercisesQueryKey() });
+  };
+  const overwrite = async () => {
+    const fresh = await latest().catch(() => undefined);
+    if (fresh) await save(fresh.updatedAt);
   };
 
   const destroy = async () => {
@@ -109,6 +146,7 @@ export function ExerciseEditor({ exercise, onSaved, onDeleted }: Props) {
 
   return (
     <form
+      noValidate
       className="flex flex-col gap-6"
       onSubmit={(e) => {
         e.preventDefault();
@@ -116,6 +154,13 @@ export function ExerciseEditor({ exercise, onSaved, onDeleted }: Props) {
       }}
     >
       <UnsavedChangesGuard when={dirty} />
+      <ChangedMeanwhileSheet
+        open={conflict}
+        onOpenChange={setConflict}
+        onOpenNew={() => void openNew()}
+        onOverwrite={() => void overwrite()}
+        busy={replace.isPending}
+      />
 
       {exercise ? (
         <header className="flex flex-col gap-1">

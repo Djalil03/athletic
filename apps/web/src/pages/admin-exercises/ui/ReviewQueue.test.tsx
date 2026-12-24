@@ -7,6 +7,7 @@ import { ReviewQueue } from './ReviewQueue';
 
 const exercise = (i: number, top = true): AdminExerciseDto => ({
   id: `e${String(i)}`,
+  updatedAt: '2026-12-01T10:00:00.000Z',
   slug: `exercise-${String(i)}`,
   equipment: [],
   primaryMuscles: ['chest'],

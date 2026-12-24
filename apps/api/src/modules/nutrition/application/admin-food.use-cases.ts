@@ -35,6 +35,8 @@ export interface AdminFoodView {
   measures: Measure[];
   hidden: boolean;
   translations: FoodTranslation[];
+  /** The form is checked against it when saved (task 063). */
+  updatedAt: string;
   /** 4·P + 4·C + 9·F is more than 15 % off the kcal (core kcalMismatch). */
   mismatch: boolean;
 }
@@ -54,6 +56,7 @@ export const toAdminFoodView = (f: Food): AdminFoodView => ({
   measures: f.measures,
   hidden: f.hidden,
   translations: f.translations,
+  updatedAt: (f.updatedAt ?? new Date(0)).toISOString(),
   mismatch: kcalMismatch(f),
 });
 
@@ -120,9 +123,9 @@ export class CreateAdminFood {
 export class ReplaceAdminFood {
   constructor(@Inject(ADMIN_FOOD_REPOSITORY) private readonly foods: AdminFoodRepository) {}
 
-  async execute(id: Id, draft: AdminFoodDraft): Promise<AdminFoodView> {
+  async execute(id: Id, draft: AdminFoodDraft, expectedUpdatedAt?: Date): Promise<AdminFoodView> {
     await found(this.foods, id);
-    await this.foods.replace(id, checkAdminFood(draft));
+    await this.foods.replace(id, checkAdminFood(draft), expectedUpdatedAt);
     return toAdminFoodView(await found(this.foods, id));
   }
 }

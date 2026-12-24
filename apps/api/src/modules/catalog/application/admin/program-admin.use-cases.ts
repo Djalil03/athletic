@@ -91,12 +91,16 @@ export class ReplaceProgram {
   ) {}
 
   /** Without a progression the current methods stay (new variants get 'none'). */
-  async execute(id: Id, input: ProgramDraftInput): Promise<AdminProgramView> {
+  async execute(
+    id: Id,
+    input: ProgramDraftInput,
+    expectedUpdatedAt?: Date,
+  ): Promise<AdminProgramView> {
     const current = await this.programs.findShared(id);
     if (!current) throw new ProgramNotFoundError();
     const draft = completeDraft(input, current);
     await check(draft, this.exercises, this.programs, current);
-    await this.programs.replace(id, draft);
+    await this.programs.replace(id, draft, expectedUpdatedAt);
     return this.get.execute(id);
   }
 }

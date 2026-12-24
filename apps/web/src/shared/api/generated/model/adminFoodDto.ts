@@ -12,6 +12,8 @@ import type { MeasureDto } from './measureDto';
 
 export interface AdminFoodDto {
   id: string;
+  /** ISO time of the last change; send it back as expectedUpdatedAt */
+  updatedAt: string;
   /** @nullable */
   slug: string | null;
   type: AdminFoodDtoType;

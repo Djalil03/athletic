@@ -88,7 +88,12 @@ export class AdminFoodsController {
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: AdminFoodInputDto,
   ): Promise<AdminFoodDto> {
-    return this.replace.execute(id, dto);
+    const { expectedUpdatedAt, ...draft } = dto;
+    return this.replace.execute(
+      id,
+      draft,
+      expectedUpdatedAt ? new Date(expectedUpdatedAt) : undefined,
+    );
   }
 
   /** The read-through (as exercises, 029): one language of one food. */

@@ -44,6 +44,8 @@ export function validationText(t: TFunction, f: ValidationField): string {
     case 'isDefined':
     case 'isString':
       return t('validation.required', p);
+    case 'isNumber':
+      return t('validation.number', p);
     case 'isEmail':
       return t('validation.email');
     case 'arrayMaxSize':

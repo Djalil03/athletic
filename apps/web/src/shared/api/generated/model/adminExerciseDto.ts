@@ -20,6 +20,8 @@ import type { ExerciseTranslationViewDto } from './exerciseTranslationViewDto';
 
 export interface AdminExerciseDto {
   id: string;
+  /** ISO time of the last change; send it back as expectedUpdatedAt */
+  updatedAt: string;
   slug: string;
   equipment: AdminExerciseDtoEquipmentItem[];
   primaryMuscles: AdminExerciseDtoPrimaryMusclesItem[];

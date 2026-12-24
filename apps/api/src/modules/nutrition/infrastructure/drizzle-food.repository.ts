@@ -34,6 +34,7 @@ export const toFood = (r: Row): Food => ({
   measures: r.measures,
   hidden: r.hidden,
   ingredients: r.ingredients,
+  updatedAt: r.updatedAt,
   translations: r.translations.map((t) => ({
     locale: t.locale,
     name: t.name,
