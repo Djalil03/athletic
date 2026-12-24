@@ -322,6 +322,37 @@ describe.skipIf(!hasDb)('progress', () => {
     await http.get('/api/me/workouts').query({ limit: 500 }).set(auth).expect(400);
   });
 
+  it('without a programme the lift done most often in 90 days opens the list (066)', async () => {
+    const auth = await register('frequent');
+    for (const slug of ['barbell-curl', 'bench-press'])
+      await http
+        .put('/api/me/one-rep-maxes')
+        .set(auth)
+        .send({ exerciseId: ex[slug], set: { load: 40, reps: 5 } })
+        .expect(200);
+    const free = (slug: string, performedOn: string) =>
+      http
+        .post('/api/me/workouts')
+        .set(auth)
+        .send({
+          clientId: randomUUID(),
+          performedOn,
+          kind: 'free',
+          exercises: [{ exerciseId: ex[slug], sets: [{ load: 40, reps: 5 }] }],
+        })
+        .expect(201);
+    // The curl has the longer history (set first), the bench was done in more workouts.
+    await free('barbell-curl', localDate);
+    await free('bench-press', localDate);
+    await free('bench-press', new Date(Date.now() - 86_400_000).toISOString().slice(0, 10));
+    const lifts = (await http.get('/api/me/progress/exercises').set(auth).expect(200)).body;
+    expect(lifts.map((l: { exerciseId: string }) => l.exerciseId)).toEqual([
+      ex['bench-press'],
+      ex['barbell-curl'],
+    ]);
+    expect(lifts[0]).not.toHaveProperty('recent');
+  });
+
   it('is empty for a user without history and refuses anonymous requests', async () => {
     const auth = await register('empty');
     expect((await http.get('/api/me/progress/exercises').set(auth).expect(200)).body).toEqual([]);

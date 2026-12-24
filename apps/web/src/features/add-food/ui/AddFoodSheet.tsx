@@ -1,17 +1,19 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { ChevronLeft } from 'lucide-react';
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { invalidateDiary } from '@/entities/nutrition';
 import { ApiError, getListFoodsQueryKey, useAddFoodEntry, type FoodDto } from '@/shared/api';
 import { errorText } from '@/shared/lib';
-import { IconButton, SegmentedControl, Sheet, toast } from '@/shared/ui';
-import { BarcodeScan } from './BarcodeScan';
+import { IconButton, SegmentedControl, Sheet, Spinner, toast } from '@/shared/ui';
 import { FoodAmount, type EntryAmount } from './FoodAmount';
 import { FoodCardSheet } from './FoodCardSheet';
 import { FoodSearch } from './FoodSearch';
 import { OwnFoodForm } from './OwnFoodForm';
 import { SayFood } from './SayFood';
+
+// The barcode reader is its own file, loaded when «Штрихкод» opens (task 066).
+const BarcodeScan = lazy(() => import('./BarcodeScan').then((m) => ({ default: m.BarcodeScan })));
 
 type Step =
   | { kind: 'search' }
@@ -206,17 +208,19 @@ function AddFoodBody({
         />
       )}
       {step.kind === 'scan' && (
-        <BarcodeScan
-          onFound={toAmount}
-          onMissing={({ offFound, name }) =>
-            setStep({
-              kind: 'create',
-              name: name ?? '',
-              note:
-                offFound && name ? t('addFood.offNoNutrients', { name }) : t('addFood.notFound'),
-            })
-          }
-        />
+        <Suspense fallback={<Spinner />}>
+          <BarcodeScan
+            onFound={toAmount}
+            onMissing={({ offFound, name }) =>
+              setStep({
+                kind: 'create',
+                name: name ?? '',
+                note:
+                  offFound && name ? t('addFood.offNoNutrients', { name }) : t('addFood.notFound'),
+              })
+            }
+          />
+        </Suspense>
       )}
       {failure && step.kind === 'create' ? <p className="body-sm m-0">{failure}</p> : null}
       <FoodCardSheet

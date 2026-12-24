@@ -129,6 +129,22 @@ export class DrizzleExerciseRepository implements ExerciseRepository {
         group by t.exercise_id`
       : sql`select null::uuid as exercise_id, 0::real as sim, false as exact where false`;
 
+    // A replacement without a text (task 066): 0 same muscles and same force, 1 same muscles,
+    // 2 the rest; inside a group the gym first, then what was done lately, then by name.
+    const base = !text && q.similarTo?.primaryMuscles.length ? q.similarTo : null;
+    const likeness = base
+      ? sql`(case
+          when e.primary_muscles && ${list(base.primaryMuscles)}
+            then (case when ${base.force}::text is not null and e.force::text = ${base.force}::text then 0 else 1 end)
+          else 2 end)`
+      : sql`0::int`;
+    const sameSet = base
+      ? sql`(e.primary_muscles <@ ${list(base.primaryMuscles)} and e.primary_muscles @> ${list(base.primaryMuscles)}) desc,`
+      : sql``;
+    const inGym = base
+      ? sql`(g.gym_equipment is null or e.equipment <@ (g.gym_equipment || ${list(ALWAYS_AVAILABLE)})) desc,`
+      : sql``;
+
     const rows = await this.db.execute<{ id: Id; recent: boolean }>(sql`
       with scored as (${scored}),
       recent as (
@@ -146,6 +162,9 @@ export class DrizzleExerciseRepository implements ExerciseRepository {
       left join exercise_translations tr on tr.exercise_id = e.id and tr.locale = 'ru'
       where ${sql.join(filters, sql` and `)}
       order by
+        ${likeness},
+        ${sameSet}
+        ${inGym}
         (r.exercise_id is not null) desc,
         coalesce(s.exact, false) desc,
         coalesce(s.sim, 0) desc,

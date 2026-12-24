@@ -13,11 +13,14 @@ export {
 export { localIsoDate, shiftIsoDate } from './date';
 export { mediaUrl } from './media';
 export {
+  formatDateTime,
   formatDay,
   formatKg,
   formatMonth,
+  formatMonthName,
   formatNumber,
   formatSignedKg,
+  formatWeekday,
   parseDecimal,
 } from './format';
 export { emptyText, pickText, textOf, type LocalizedText } from './localized';

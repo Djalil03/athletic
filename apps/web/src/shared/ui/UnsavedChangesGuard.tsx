@@ -6,11 +6,13 @@ import { Button } from './Button';
  * While `when` is true: leaving the page in the app asks first, closing or reloading the tab
  * gets the browser's own warning.
  */
-export function UnsavedChangesGuard({ when }: { when: boolean }) {
+/** `when` can be a function: asked at the moment of leaving, so a save can lift the guard first. */
+export function UnsavedChangesGuard({ when }: { when: boolean | (() => boolean) }) {
+  const asked = () => (typeof when === 'function' ? when() : when);
   const { t } = useTranslation();
   const blocker = useBlocker({
-    shouldBlockFn: () => when,
-    enableBeforeUnload: () => when,
+    shouldBlockFn: asked,
+    enableBeforeUnload: asked,
     withResolver: true,
   });
   if (blocker.status !== 'blocked') return null;

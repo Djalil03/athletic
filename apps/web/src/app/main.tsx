@@ -1,5 +1,4 @@
 import './styles.css';
-import '@/shared/i18n';
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { RouterProvider } from '@tanstack/react-router';
@@ -7,6 +6,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { sessionAuthBinding } from '@/entities/session';
 import { ApiError, bindAuth } from '@/shared/api';
+import { i18nReady } from '@/shared/i18n';
 import { startTheme } from '@/shared/lib';
 import { router } from './router';
 
@@ -23,10 +23,15 @@ const queryClient = new QueryClient({
   },
 });
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
-    </QueryClientProvider>
-  </StrictMode>,
-);
+// Russian is there at once; Kazakh or English start after their file. A failed load shows Russian.
+void i18nReady
+  .catch(() => undefined)
+  .then(() =>
+    createRoot(document.getElementById('root')!).render(
+      <StrictMode>
+        <QueryClientProvider client={queryClient}>
+          <RouterProvider router={router} />
+        </QueryClientProvider>
+      </StrictMode>,
+    ),
+  );

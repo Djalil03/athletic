@@ -22,6 +22,7 @@ interface Item {
   equipment: string[];
   category: string;
   recent: boolean;
+  primaryMuscles: string[];
 }
 type Auth = Record<string, string>;
 
@@ -211,5 +212,24 @@ describe.skipIf(!hasDb)('catalogue search', () => {
       Math.max(estimateOneRepMax(40, 5), estimateOneRepMax(42.5, 3)),
     );
     expect(history.points).toHaveLength(1);
+  });
+
+  it('a replacement without a text: the same muscles first, the rest after (066)', async () => {
+    const auth = await register('replace');
+    const bench = ex['bench-press'];
+    const page = await search(auth, { similarTo: bench, limit: 50 });
+    const first = page.items.slice(0, 10);
+    expect(first).toHaveLength(10);
+    expect(first.every((e) => e.primaryMuscles.includes('chest'))).toBe(true);
+    // Never an exercise of other muscles in front of one with the chest.
+    const flags = page.items.map((e) => e.primaryMuscles.includes('chest'));
+    const firstOther = flags.indexOf(false);
+    if (firstOther >= 0) expect(flags.slice(firstOther)).not.toContain(true);
+    // A text puts the usual search back; an unknown id changes nothing.
+    const typed = await search(auth, { similarTo: bench, query: 'присед' });
+    expect(typed.items.length).toBeGreaterThan(0);
+    const plain = await search(auth, { limit: 50 });
+    const unknown = await search(auth, { similarTo: randomUUID(), limit: 50 });
+    expect(unknown.items.map((e) => e.id)).toEqual(plain.items.map((e) => e.id));
   });
 });

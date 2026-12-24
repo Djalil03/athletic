@@ -109,5 +109,5 @@ export const dishNameOf = (text: string) => {
   return s ? s[0].toLocaleUpperCase() + s.slice(1) : '';
 };
 
-/** Examples without a history (SPEC app-v2 N3). */
-export const DEFAULT_EXAMPLES = ['картошка варёная с курицей', '2 яйца и хлеб', 'плов и салат'];
+/** Examples without a history (SPEC app-v2 N3): keys in the language of the screen (066). */
+export const DEFAULT_EXAMPLE_KEYS = ['say.example1', 'say.example2', 'say.example3'] as const;

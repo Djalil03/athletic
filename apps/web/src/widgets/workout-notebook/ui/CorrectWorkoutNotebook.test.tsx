@@ -61,13 +61,19 @@ afterEach(() => vi.unstubAllGlobals());
 const renderNotebook = () => {
   const onSaved = vi.fn();
   const onLocked = vi.fn();
+  const onCancel = vi.fn();
   render(
     <QueryClientProvider client={new QueryClient()}>
-      <CorrectWorkoutNotebook workout={workout} onSaved={onSaved} onLocked={onLocked} />
+      <CorrectWorkoutNotebook
+        workout={workout}
+        onSaved={onSaved}
+        onLocked={onLocked}
+        onCancel={onCancel}
+      />
       <Toaster />
     </QueryClientProvider>,
   );
-  return { onSaved, onLocked };
+  return { onSaved, onLocked, onCancel };
 };
 
 describe('CorrectWorkoutNotebook', () => {
@@ -83,6 +89,14 @@ describe('CorrectWorkoutNotebook', () => {
     // The timed rest stays with its set.
     expect(screen.getByText('отдых 2:10')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Сохранить изменения' })).toBeTruthy();
+  });
+
+  it('«Отмена» goes back and sends nothing (066)', async () => {
+    serve();
+    const { onCancel } = renderNotebook();
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Отмена' }));
+    expect(onCancel).toHaveBeenCalledTimes(1);
+    expect(sent).toEqual([]);
   });
 
   it('reps 5 → 7 and a note: PATCH with every set by its id', async () => {

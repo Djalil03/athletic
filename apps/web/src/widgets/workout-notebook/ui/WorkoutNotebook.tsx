@@ -828,6 +828,7 @@ export function WorkoutNotebook({ plan, own = null, resume = false, onCollapse, 
         }
         alternatives={replacingPlan ? [replacingPlan.exercise, ...replacingPlan.alternatives] : []}
         exclude={replacing ? [replacing.exercise.id] : []}
+        similarTo={replacing?.exercise.id}
         pickLabel={replacing ? t('card.replaceWith') : t('card.add')}
         onPick={(e) => void pick(e)}
       />

@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import { useGetCalendar } from '@/shared/api';
 import { currentLocale } from '@/shared/i18n';
-import { cn, localIsoDate, shiftIsoDate } from '@/shared/lib';
+import { cn, formatMonthName, formatWeekday, localIsoDate, shiftIsoDate } from '@/shared/lib';
 
 /** Monday of the week the date is in (ISO weeks, as the strip shows them). */
 const mondayOf = (iso: string) => {
@@ -23,8 +23,6 @@ export function WeekDays() {
   const days = Array.from({ length: 7 }, (_, i) => shiftIsoDate(from, i));
   const calendar = useGetCalendar({ from, to: days[6] });
   const trained = new Set(calendar.data?.dates ?? []);
-  const weekday = new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' });
-  const month = new Intl.DateTimeFormat(locale, { month: 'long', timeZone: 'UTC' });
 
   return (
     <ol className="m-0 grid list-none grid-cols-7 gap-1 p-0" aria-label={t('today.thisWeek')}>
@@ -32,10 +30,10 @@ export function WeekDays() {
         const isToday = d === today;
         const past = d < today;
         const worked = trained.has(d);
-        const name = weekday.format(new Date(`${d}T00:00:00Z`)).replace(/\.$/, '');
+        const name = formatWeekday(d, locale);
         // The name starts with what is shown («пн 21»), then the month: WCAG 2.5.3 (label in name).
         const label = [
-          `${name} ${Number(d.slice(8))}, ${month.format(new Date(`${d}T00:00:00Z`))}`,
+          `${name} ${Number(d.slice(8))}, ${formatMonthName(d, locale)}`,
           worked && t('today.dayTrained'),
         ]
           .filter(Boolean)

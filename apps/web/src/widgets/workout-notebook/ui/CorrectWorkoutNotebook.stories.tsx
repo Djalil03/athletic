@@ -52,7 +52,7 @@ const workout: WorkoutHistoryItemDto = {
 const meta = {
   title: 'widgets/CorrectWorkoutNotebook',
   component: CorrectWorkoutNotebook,
-  args: { workout, onSaved: () => undefined, onLocked: () => undefined },
+  args: { workout, onSaved: () => undefined, onLocked: () => undefined, onCancel: () => undefined },
   decorators: [
     (Story) => (
       <QueryClientProvider client={new QueryClient()}>

@@ -13,13 +13,15 @@ interface Props {
   onSaved: () => void;
   /** The block closed meanwhile: the feed is refreshed, the notebook should close. */
   onLocked: () => void;
+  /** «Отмена»: back to the feed; with unsaved edits the page asks first. */
+  onCancel: () => void;
 }
 
 /**
  * "Сохранить изменения" (task 022): the corrected weights, reps and note. The server recomputes
  * the outcome and the 1RM of this workout, as if it had been logged so.
  */
-export function SaveCorrectionBar({ workoutId, correction, onSaved, onLocked }: Props) {
+export function SaveCorrectionBar({ workoutId, correction, onSaved, onLocked, onCancel }: Props) {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const save = useCorrectWorkout();
@@ -61,6 +63,9 @@ export function SaveCorrectionBar({ workoutId, correction, onSaved, onLocked }: 
         loadingText={t('today.saving')}
       >
         {t('correct.save')}
+      </Button>
+      <Button variant="secondary" block onClick={onCancel} disabled={save.isPending}>
+        {t('correct.cancel')}
       </Button>
     </div>
   );

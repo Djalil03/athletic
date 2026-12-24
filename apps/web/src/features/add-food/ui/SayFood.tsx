@@ -25,7 +25,7 @@ import {
 } from '@/shared/ui';
 import {
   CONFIRM_GRAMS,
-  DEFAULT_EXAMPLES,
+  DEFAULT_EXAMPLE_KEYS,
   dishNameOf,
   lineOf,
   MAX_GRAMS,
@@ -79,7 +79,9 @@ export function SayFood({
   const [dishName, setDishName] = useState<string | null>(null);
 
   const names = (frequent.data ?? []).map((f) => f.food.name.toLocaleLowerCase(locale));
-  const examples = (names.length >= EXAMPLES.min ? names : DEFAULT_EXAMPLES).slice(0, EXAMPLES.max);
+  const examples = (
+    names.length >= EXAMPLES.min ? names : DEFAULT_EXAMPLE_KEYS.map((k) => t(k))
+  ).slice(0, EXAMPLES.max);
 
   const run = async (phrase: string) => {
     const words = phrase.trim();

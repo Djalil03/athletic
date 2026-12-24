@@ -550,6 +550,7 @@ export const ru = {
     cancel: 'Отмена',
   },
   correct: {
+    cancel: 'Отмена',
     edit: 'Исправить',
     delete: 'Удалить',
     free: 'свободная',
@@ -747,6 +748,9 @@ export const ru = {
     target: 'Отдых: {{t}}',
   },
   say: {
+    example1: 'картошка варёная с курицей',
+    example2: '2 яйца и хлеб',
+    example3: 'плов и салат',
     tabs: 'Как добавить',
     tab: 'Словами',
     search: 'Поиск',

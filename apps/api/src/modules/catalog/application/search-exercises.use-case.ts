@@ -51,6 +51,8 @@ export interface ExerciseSearchInput {
   myGym?: boolean;
   category?: ExerciseCategory[];
   level?: ExerciseLevel;
+  /** Id of the exercise being replaced (task 066). */
+  similarTo?: string;
   cursor?: string;
   limit?: number;
 }
@@ -92,6 +94,11 @@ export class SearchExercises {
   async execute(userId: Id, input: ExerciseSearchInput, locale: Locale): Promise<ExercisePageView> {
     const offset = input.cursor ? decode(input.cursor) : 0;
     const limit = Math.min(input.limit ?? SEARCH_SETTINGS.limit, SEARCH_SETTINGS.maxLimit);
+    // An unknown or foreign id is not an error: the list is just not ordered by it.
+    const base =
+      input.similarTo && !input.query?.trim()
+        ? await this.exercises.findVisible(userId, input.similarTo)
+        : null;
     const { hits, more } = await this.exercises.search(userId, locale, {
       query: input.query ?? null,
       muscleGroup: input.muscleGroup ?? null,
@@ -100,6 +107,7 @@ export class SearchExercises {
       myGym: input.myGym ?? false,
       categories: defaultCategories(input.category),
       level: input.level ?? null,
+      similarTo: base ? { primaryMuscles: base.primaryMuscles, force: base.force } : null,
       offset,
       limit,
     });

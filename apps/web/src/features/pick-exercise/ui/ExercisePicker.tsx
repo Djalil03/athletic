@@ -26,6 +26,11 @@ interface Props {
   title: string;
   /** The slot's alternatives, on top while nothing is typed (replace only). */
   alternatives?: readonly ExerciseDto[];
+  /**
+   * The exercise being replaced (task 066): while nothing is typed the list is ordered by it —
+   * the same muscles and kind of force first, then the same muscles, then the rest.
+   */
+  similarTo?: string;
   /** Not offered: the one already in the place, the alternatives already chosen. */
   exclude?: readonly string[];
   onPick: (exercise: PickedExercise) => void;
@@ -74,6 +79,7 @@ export function ExercisePicker({ open, onOpenChange, title, ...body }: Props) {
 function PickerBody({
   alternatives = [],
   exclude = [],
+  similarTo,
   onPick,
   gymFirst = true,
   pickLabel,
@@ -103,7 +109,7 @@ function PickerBody({
     if (gymFirst) setFilters((f) => ({ ...f, myGym: gym.length > 0 }));
   }
 
-  const params = searchParams(filters, query);
+  const params = searchParams(filters, query, similarTo);
   const found = useInfiniteQuery({
     // Pages, not a single answer: a key of its own next to the plain query of the same params.
     queryKey: [...getListExercisesQueryKey(params), 'pages'],

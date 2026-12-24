@@ -1,6 +1,7 @@
 import { Check, Copy } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { formatDateTime } from '@/shared/lib';
 import { Button, Sheet, TextField, toast } from '@/shared/ui';
 
 /** The link for a new password, shown once (task 064): the owner copies it and sends it himself. */
@@ -21,12 +22,7 @@ export function PasswordLinkSheet({
 }) {
   const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
-  const until = new Date(expiresAt).toLocaleString(locale, {
-    day: 'numeric',
-    month: 'long',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
+  const until = formatDateTime(expiresAt, locale);
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(url);

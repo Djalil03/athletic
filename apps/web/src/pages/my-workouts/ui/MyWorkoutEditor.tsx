@@ -178,6 +178,7 @@ export function MyWorkoutEditor({ value: w, onChange, errors }: Props) {
             : t('notebook.addExerciseTitle')
         }
         exclude={replacing ? [replacing.exercise.id] : []}
+        similarTo={replacing?.exercise.id}
         onPick={(exercise) => {
           if (picking?.mode === 'replace')
             // The same slot: the weight of another exercise is picked again anyway (SPEC 8).

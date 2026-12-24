@@ -96,12 +96,28 @@ export class DrizzleProgressReader implements ProgressReader {
     }));
   }
 
-  async historyExercises(userId: Id): Promise<{ exerciseId: Id; points: number }[]> {
-    return this.db
-      .select({ exerciseId: oneRepMaxHistory.exerciseId, points: count() })
-      .from(oneRepMaxHistory)
-      .where(eq(oneRepMaxHistory.userId, userId))
-      .groupBy(oneRepMaxHistory.exerciseId);
+  async historyExercises(
+    userId: Id,
+    since: string,
+  ): Promise<{ exerciseId: Id; points: number; recent: number }[]> {
+    const [points, done] = await Promise.all([
+      this.db
+        .select({ exerciseId: oneRepMaxHistory.exerciseId, points: count() })
+        .from(oneRepMaxHistory)
+        .where(eq(oneRepMaxHistory.userId, userId))
+        .groupBy(oneRepMaxHistory.exerciseId),
+      this.db
+        .select({
+          exerciseId: setLogs.exerciseId,
+          workouts: sql<number>`count(distinct ${setLogs.workoutId})::int`,
+        })
+        .from(setLogs)
+        .innerJoin(workouts, eq(workouts.id, setLogs.workoutId))
+        .where(and(eq(workouts.userId, userId), gte(workouts.performedOn, since)))
+        .groupBy(setLogs.exerciseId),
+    ]);
+    const recent = new Map(done.map((d) => [d.exerciseId, d.workouts]));
+    return points.map((p) => ({ ...p, recent: recent.get(p.exerciseId) ?? 0 }));
   }
 
   async bodyMetrics(userId: Id, range: { from?: string; to?: string }): Promise<BodyMetricPoint[]> {

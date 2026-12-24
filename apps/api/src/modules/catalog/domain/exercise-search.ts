@@ -26,8 +26,16 @@ export interface ExerciseSearch {
   myGym: boolean;
   categories: readonly ExerciseCategory[];
   level: ExerciseLevel | null;
+  /** The exercise being replaced: without a text the order follows it (task 066). */
+  similarTo: SimilarTo | null;
   offset: number;
   limit: number;
+}
+
+/** What a replacement is compared by: the primary muscles and the kind of force (push, pull). */
+export interface SimilarTo {
+  primaryMuscles: readonly string[];
+  force: string | null;
 }
 
 export interface ExerciseHit {

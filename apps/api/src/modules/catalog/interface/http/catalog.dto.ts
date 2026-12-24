@@ -34,6 +34,7 @@ import {
   IsInt,
   IsOptional,
   IsString,
+  IsUUID,
   Max,
   MaxLength,
   Min,
@@ -109,6 +110,14 @@ export class ExerciseQueryDto {
   @IsOptional()
   @IsIn(EXERCISE_LEVELS)
   level?: ExerciseLevel;
+
+  @ApiPropertyOptional({
+    description:
+      'Replacing this exercise (task 066): while nothing is typed, the same primary muscles and the same kind of force come first, then the same muscles, then the rest; inside a group the gym first',
+  })
+  @IsOptional()
+  @IsUUID()
+  similarTo?: string;
 
   @ApiPropertyOptional({ description: 'nextCursor of the previous page' })
   @IsOptional()

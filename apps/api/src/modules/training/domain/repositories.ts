@@ -309,8 +309,14 @@ export interface WorkoutCursor {
 export interface ProgressReader {
   /** Oldest first. */
   oneRepMaxHistory(userId: Id, exerciseId: Id): Promise<OneRepMaxPoint[]>;
-  /** Exercises with at least one history point, and how many points each has. */
-  historyExercises(userId: Id): Promise<{ exerciseId: Id; points: number }[]>;
+  /**
+   * Exercises with at least one history point: how many points each has and in how many workouts
+   * since the date it was done (task 066: the most frequent one opens «Прогресс»).
+   */
+  historyExercises(
+    userId: Id,
+    since: string,
+  ): Promise<{ exerciseId: Id; points: number; recent: number }[]>;
   /** One value per day (the last one entered), oldest first. */
   bodyMetrics(userId: Id, range: { from?: string; to?: string }): Promise<BodyMetricPoint[]>;
   /** Newest first, strictly after the cursor. */

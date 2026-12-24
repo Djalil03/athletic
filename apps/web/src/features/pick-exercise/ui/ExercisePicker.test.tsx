@@ -129,6 +129,16 @@ describe('ExercisePicker', () => {
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 
+  it('replacing: the list is asked for by the exercise; a typed text drops it (066)', async () => {
+    serve();
+    renderPicker({ similarTo: 'bench-press' });
+    await screen.findByRole('option', { name: /^Тяга штанги/ });
+    expect(last().get('similarTo')).toBe('bench-press');
+    await userEvent.setup().type(screen.getByRole('combobox'), 'жим');
+    await waitFor(() => expect(last().get('query')).toBe('жим'));
+    expect(last().get('similarTo')).toBeNull();
+  });
+
   it('arrows move through the results, Enter picks', async () => {
     serve();
     const { onPick } = renderPicker();

@@ -1,6 +1,6 @@
 import { Link, useNavigate } from '@tanstack/react-router';
 import { Check, MoreHorizontal } from 'lucide-react';
-import { useCallback, useState } from 'react';
+import { lazy, Suspense, useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { phaseAt, weekIndex } from '@/entities/cycle';
 import {
@@ -10,7 +10,6 @@ import {
   StalledWeekCard,
 } from '@/features/advance-week';
 import { isReviewPostponed, postponeReview, ReviewInvite } from '@/features/decide-review';
-import { RecommendSheet } from '@/features/recommend-program';
 import { RememberChangesSheet } from '@/features/remember-changes';
 import { draftKey, loadDraft } from '@/features/workout-draft';
 import {
@@ -28,6 +27,11 @@ import { WeekStrip } from '@/widgets/week-strip';
 import { MonthSummary } from './MonthSummary';
 import { NutritionToday } from './NutritionToday';
 import { WeekDays } from './WeekDays';
+
+// The sheet opens on a tap: its file is loaded then (task 066).
+const RecommendSheet = lazy(() =>
+  import('@/features/recommend-program').then((m) => ({ default: m.RecommendSheet })),
+);
 
 /** «Присед, жим, тяга»: the first three exercises of a session. */
 const MAIN_SHOWN = 3;
@@ -119,12 +123,16 @@ function NoProgram() {
       <Link to="/programs" className="label text-ink underline underline-offset-4">
         {t('today.pickProgram')}
       </Link>
-      <RecommendSheet
-        open={picking}
-        onOpenChange={setPicking}
-        sports={sports}
-        onSeeAll={() => void navigate({ to: '/programs' })}
-      />
+      {picking && (
+        <Suspense fallback={null}>
+          <RecommendSheet
+            open
+            onOpenChange={setPicking}
+            sports={sports}
+            onSeeAll={() => void navigate({ to: '/programs' })}
+          />
+        </Suspense>
+      )}
     </Card>
   );
 }

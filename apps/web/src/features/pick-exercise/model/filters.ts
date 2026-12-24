@@ -33,10 +33,15 @@ export const initialFilters = (gym: readonly string[] | null | undefined): Picke
 
 export const PAGE_SIZE = 30;
 
-export function searchParams(f: PickerFilters, query: string): ListExercisesParams {
+export function searchParams(
+  f: PickerFilters,
+  query: string,
+  similarTo?: string,
+): ListExercisesParams {
   return {
     limit: PAGE_SIZE,
     ...(query && { query }),
+    ...(similarTo && !query && { similarTo }),
     ...(f.myGym && { myGym: true }),
     ...(f.muscleGroup && { muscleGroup: f.muscleGroup }),
     ...(f.muscle && { muscle: f.muscle }),

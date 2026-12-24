@@ -552,6 +552,7 @@ export const en: Messages = {
     cancel: 'Cancel',
   },
   correct: {
+    cancel: 'Cancel',
     edit: 'Correct',
     delete: 'Delete',
     free: 'free',
@@ -749,6 +750,9 @@ export const en: Messages = {
     target: 'Rest: {{t}}',
   },
   say: {
+    example1: 'boiled potatoes with chicken',
+    example2: '2 eggs and bread',
+    example3: 'rice and salad',
     tabs: 'How to add',
     tab: 'In words',
     search: 'Search',

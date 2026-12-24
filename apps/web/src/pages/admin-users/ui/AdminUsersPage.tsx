@@ -10,17 +10,9 @@ import {
   type AdminUserDto,
 } from '@/shared/api';
 import { currentLocale } from '@/shared/i18n';
-import { errorText } from '@/shared/lib';
+import { errorText, formatDay } from '@/shared/lib';
 import { Badge, Button, ErrorNote, Skeleton, TextField, toast } from '@/shared/ui';
 import { PasswordLinkSheet } from './PasswordLinkSheet';
-
-const LOCALE_TAG = { ru: 'ru-RU', kk: 'kk-KZ', en: 'en-GB' } as const;
-const dayOf = (iso: string, locale: string) =>
-  new Date(`${iso.slice(0, 10)}T12:00:00`).toLocaleDateString(locale, {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  });
 
 /**
  * «Пользователи» of the admin area (task 064): name, address, role, the day of registration, the
@@ -31,7 +23,7 @@ export function AdminUsersPage() {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const me = useSession();
-  const locale = LOCALE_TAG[currentLocale()];
+  const locale = currentLocale();
   const [q, setQ] = useState('');
   const [offset, setOffset] = useState(0);
   const params = { ...(q.trim() ? { q: q.trim() } : {}), offset };
@@ -106,9 +98,11 @@ export function AdminUsersPage() {
                   </div>
                   <span className="body-sm min-w-0 break-all text-ink-muted">{u.email}</span>
                   <span className="body-sm text-ink-muted">
-                    {t('adminUsers.registered', { date: dayOf(u.createdAt, locale) })} ·{' '}
+                    {t('adminUsers.registered', { date: formatDay(u.createdAt, locale, true) })} ·{' '}
                     {u.lastWorkoutOn
-                      ? t('adminUsers.lastWorkout', { date: dayOf(u.lastWorkoutOn, locale) })
+                      ? t('adminUsers.lastWorkout', {
+                          date: formatDay(u.lastWorkoutOn, locale, true),
+                        })
                       : t('adminUsers.noWorkouts')}
                   </span>
                 </div>

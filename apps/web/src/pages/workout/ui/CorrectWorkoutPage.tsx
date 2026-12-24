@@ -1,9 +1,10 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from '@tanstack/react-router';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getGetWorkoutQueryKey, useGetWorkout } from '@/shared/api';
 import { errorText } from '@/shared/lib';
-import { Button, ErrorNote, Spinner } from '@/shared/ui';
+import { Button, ErrorNote, Spinner, UnsavedChangesGuard } from '@/shared/ui';
 import { CorrectWorkoutNotebook } from '@/widgets/workout-notebook';
 
 /**
@@ -15,9 +16,18 @@ export function CorrectWorkoutPage({ workoutId }: { workoutId: string }) {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const workout = useGetWorkout(workoutId, { query: { staleTime: 0 } });
+  // Edits not saved yet: «Отмена» and the menu ask first; after a save or a lock the page leaves freely.
+  const [dirty, setDirty] = useState(false);
+  const leaving = useRef(false);
+  // The saved copy is dropped when the page is left, not before: a refused leave keeps the edits.
+  useEffect(
+    () => () => qc.removeQueries({ queryKey: getGetWorkoutQueryKey(workoutId) }),
+    [qc, workoutId],
+  );
+  const toFeed = () => void navigate({ to: '/progress' });
   const back = () => {
-    qc.removeQueries({ queryKey: getGetWorkoutQueryKey(workoutId) });
-    void navigate({ to: '/progress' });
+    leaving.current = true;
+    toFeed();
   };
 
   if (workout.isPending) return <Spinner />;
@@ -33,5 +43,17 @@ export function CorrectWorkoutPage({ workoutId }: { workoutId: string }) {
       </section>
     );
   }
-  return <CorrectWorkoutNotebook workout={workout.data} onSaved={back} onLocked={back} />;
+  return (
+    <>
+      <UnsavedChangesGuard when={() => dirty && !leaving.current} />
+      <CorrectWorkoutNotebook
+        workout={workout.data}
+        onSaved={back}
+        onLocked={back}
+        // The guard asks when there are edits; without them the feed opens at once.
+        onCancel={toFeed}
+        onDirtyChange={setDirty}
+      />
+    </>
+  );
 }

@@ -145,15 +145,19 @@ function WorkoutRow({
           </span>
           <span className="body-sm text-ink-muted">{summary}</span>
         </span>
-        <span className="numeral-md shrink-0 tabular-nums">
-          {lead?.oneRepMaxAfter !== null && lead?.oneRepMaxAfter !== undefined ? (
-            formatKg(lead.oneRepMaxAfter, locale)
-          ) : (
-            <>
-              <span aria-hidden>—</span>
-              <span className="sr-only">{t('progress.noValue')}</span>
-            </>
-          )}
+        <span className="flex shrink-0 flex-col items-end">
+          <span className="numeral-md tabular-nums">
+            {lead?.oneRepMaxAfter !== null && lead?.oneRepMaxAfter !== undefined ? (
+              formatKg(lead.oneRepMaxAfter, locale)
+            ) : (
+              <>
+                <span aria-hidden>—</span>
+                <span className="sr-only">{t('progress.noValue')}</span>
+              </>
+            )}
+          </span>
+          {/* The number alone says nothing: which one it is (task 066). */}
+          <span className="caption text-ink-muted">{t('progress.oneRepMax')}</span>
         </span>
         <ChevronDown
           size={20}

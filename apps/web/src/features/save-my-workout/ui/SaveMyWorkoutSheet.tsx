@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getListMyWorkoutsQueryKey, useCreateMyWorkout, type ExerciseDto } from '@/shared/api';
 import { currentLocale } from '@/shared/i18n';
-import { errorText, fieldErrorsOf } from '@/shared/lib';
+import { errorText, fieldErrorsOf, formatDay, localIsoDate } from '@/shared/lib';
 import { Button, ErrorNote, Sheet, Stepper, TextField, toast } from '@/shared/ui';
 
 /** What is saved: the exercises in the order done and how many sets each had. */
@@ -35,9 +35,7 @@ export function defaultName(
   const [a, b] = [...counts.entries()]
     .sort((x, y) => y[1] - x[1])
     .map(([m]) => t(`catalog.muscle.${m}`));
-  const date = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' }).format(
-    new Date(),
-  );
+  const date = formatDay(localIsoDate(), locale);
   const muscles = a && b ? t('saveMine.twoMuscles', { a, b: b.toLocaleLowerCase(locale) }) : a;
   return muscles ? `${date} · ${muscles}` : date;
 }

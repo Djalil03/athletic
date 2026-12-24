@@ -10,10 +10,16 @@ import {
 } from '../domain/repositories.js';
 import type { ProgressExerciseView } from './views.js';
 
+/** Days back that count for «the most frequent» (task 066). */
+const FREQUENT_DAYS = 90;
+
+const daysBefore = (iso: string, days: number) =>
+  new Date(Date.parse(`${iso}T00:00:00Z`) - days * 86_400_000).toISOString().slice(0, 10);
+
 /**
  * Lifts with a 1RM history: the current value, the change over 30 days and, for weighted
  * pull-ups / dips, the added-weight part. The default one comes first: a main lift of the running
- * programme with the longest history.
+ * programme done most often lately; without a programme, the one done most often in 90 days.
  */
 @Injectable()
 export class ListProgressExercises {
@@ -24,7 +30,10 @@ export class ListProgressExercises {
   ) {}
 
   async execute(userId: Id, locale: Locale): Promise<ProgressExerciseView[]> {
-    const withHistory = await this.progress.historyExercises(userId);
+    const withHistory = await this.progress.historyExercises(
+      userId,
+      daysBefore(isoToday(), FREQUENT_DAYS),
+    );
     if (withHistory.length === 0) return [];
     const ids = withHistory.map((e) => e.exerciseId);
     const [exercises, current, bodyweight, mainIds] = await Promise.all([
@@ -36,7 +45,7 @@ export class ListProgressExercises {
     const today = isoToday();
 
     const views = await Promise.all(
-      withHistory.map(async ({ exerciseId, points }) => {
+      withHistory.map(async ({ exerciseId, points, recent }) => {
         const exercise = exercises.get(exerciseId);
         const value = current.get(exerciseId) ?? null;
         const history = await this.progress.oneRepMaxHistory(userId, exerciseId);
@@ -53,13 +62,21 @@ export class ListProgressExercises {
           change: value === null ? null : changeOver(history, value, today),
           points,
           main: mainIds.has(exerciseId),
+          recent,
         };
       }),
     );
-    return views.sort(
-      (a, b) =>
-        Number(b.main) - Number(a.main) || b.points - a.points || a.name.localeCompare(b.name),
-    );
+    // The main lifts of the running programme first, then the one done in most workouts of the
+    // last 90 days (no programme: that is the only rule), then the longest history.
+    return views
+      .sort(
+        (a, b) =>
+          Number(b.main) - Number(a.main) ||
+          b.recent - a.recent ||
+          b.points - a.points ||
+          a.name.localeCompare(b.name),
+      )
+      .map(({ recent: _recent, ...view }) => view);
   }
 
   private async mainLiftsOfRunningProgram(userId: Id, locale: Locale): Promise<Set<Id>> {

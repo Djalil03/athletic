@@ -3,31 +3,83 @@ import {
   createRoute,
   createRouter,
   Outlet,
+  lazyRouteComponent,
   redirect,
 } from '@tanstack/react-router';
 import { isAdmin, sessionStore } from '@/entities/session';
-import { AdminExercisesPage, ExerciseEditPage, ExercisePlaceholder } from '@/pages/admin-exercises';
-import { AdminFoodsPage, FoodEditPage, FoodPlaceholder } from '@/pages/admin-foods';
-import { AdminUsersPage } from '@/pages/admin-users';
-import { AdminProgramsPage, ProgramEditPage, ProgramPlaceholder } from '@/pages/admin-programs';
-import { AboutPage } from '@/pages/about';
-import { AccountPage } from '@/pages/account';
-import { AuthPage } from '@/pages/auth';
-import { CycleReviewPage } from '@/pages/cycle-review';
-import { ExercisePage } from '@/pages/exercise';
-import { ProgramPage } from '@/pages/program';
-import { ProgramsPage } from '@/pages/programs';
-import { ProgressPage } from '@/pages/progress';
-import { ResetPasswordPage } from '@/pages/reset-password';
-import { StartProgramPage } from '@/pages/start-program';
 import { TodayPage } from '@/pages/today';
-import { CorrectWorkoutPage, FreeWorkoutPage, OwnWorkoutPage, WorkoutPage } from '@/pages/workout';
 import { NotFoundPage } from '@/pages/not-found';
-import { MyProgramBuilderPage } from '@/pages/my-program-builder';
-import { NutritionPage, NutritionProfilePage } from '@/pages/nutrition';
-import { MyWorkoutEditPage, MyWorkoutsPage } from '@/pages/my-workouts';
-import { AdminShell } from '@/widgets/admin-shell';
 import { AppShell } from '@/widgets/app-shell';
+
+const AuthPage = lazyRouteComponent(() => import('@/pages/auth'), 'AuthPage');
+
+// A page is its own file loaded when its route opens (task 066): the first screen carries the shell
+// and «Сегодня», and an ordinary user never downloads the admin area.
+const AdminExercisesPage = lazyRouteComponent(
+  () => import('@/pages/admin-exercises'),
+  'AdminExercisesPage',
+);
+const ExerciseEditPage = lazyRouteComponent(
+  () => import('@/pages/admin-exercises'),
+  'ExerciseEditPage',
+);
+const ExercisePlaceholder = lazyRouteComponent(
+  () => import('@/pages/admin-exercises'),
+  'ExercisePlaceholder',
+);
+const AdminFoodsPage = lazyRouteComponent(() => import('@/pages/admin-foods'), 'AdminFoodsPage');
+const FoodEditPage = lazyRouteComponent(() => import('@/pages/admin-foods'), 'FoodEditPage');
+const FoodPlaceholder = lazyRouteComponent(() => import('@/pages/admin-foods'), 'FoodPlaceholder');
+const AdminUsersPage = lazyRouteComponent(() => import('@/pages/admin-users'), 'AdminUsersPage');
+const AdminProgramsPage = lazyRouteComponent(
+  () => import('@/pages/admin-programs'),
+  'AdminProgramsPage',
+);
+const ProgramEditPage = lazyRouteComponent(
+  () => import('@/pages/admin-programs'),
+  'ProgramEditPage',
+);
+const ProgramPlaceholder = lazyRouteComponent(
+  () => import('@/pages/admin-programs'),
+  'ProgramPlaceholder',
+);
+const AboutPage = lazyRouteComponent(() => import('@/pages/about'), 'AboutPage');
+const AccountPage = lazyRouteComponent(() => import('@/pages/account'), 'AccountPage');
+const CycleReviewPage = lazyRouteComponent(() => import('@/pages/cycle-review'), 'CycleReviewPage');
+const ExercisePage = lazyRouteComponent(() => import('@/pages/exercise'), 'ExercisePage');
+const ProgramPage = lazyRouteComponent(() => import('@/pages/program'), 'ProgramPage');
+const ProgramsPage = lazyRouteComponent(() => import('@/pages/programs'), 'ProgramsPage');
+const ProgressPage = lazyRouteComponent(() => import('@/pages/progress'), 'ProgressPage');
+const ResetPasswordPage = lazyRouteComponent(
+  () => import('@/pages/reset-password'),
+  'ResetPasswordPage',
+);
+const StartProgramPage = lazyRouteComponent(
+  () => import('@/pages/start-program'),
+  'StartProgramPage',
+);
+const CorrectWorkoutPage = lazyRouteComponent(
+  () => import('@/pages/workout'),
+  'CorrectWorkoutPage',
+);
+const FreeWorkoutPage = lazyRouteComponent(() => import('@/pages/workout'), 'FreeWorkoutPage');
+const OwnWorkoutPage = lazyRouteComponent(() => import('@/pages/workout'), 'OwnWorkoutPage');
+const WorkoutPage = lazyRouteComponent(() => import('@/pages/workout'), 'WorkoutPage');
+const MyProgramBuilderPage = lazyRouteComponent(
+  () => import('@/pages/my-program-builder'),
+  'MyProgramBuilderPage',
+);
+const NutritionPage = lazyRouteComponent(() => import('@/pages/nutrition'), 'NutritionPage');
+const NutritionProfilePage = lazyRouteComponent(
+  () => import('@/pages/nutrition'),
+  'NutritionProfilePage',
+);
+const MyWorkoutEditPage = lazyRouteComponent(
+  () => import('@/pages/my-workouts'),
+  'MyWorkoutEditPage',
+);
+const MyWorkoutsPage = lazyRouteComponent(() => import('@/pages/my-workouts'), 'MyWorkoutsPage');
+const AdminShell = lazyRouteComponent(() => import('@/widgets/admin-shell'), 'AdminShell');
 
 const root = createRootRoute({ component: Outlet, notFoundComponent: NotFoundPage });
 

@@ -394,6 +394,15 @@
             }
           },
           {
+            "name": "similarTo",
+            "required": false,
+            "in": "query",
+            "description": "Replacing this exercise (task 066): while nothing is typed, the same primary muscles and the same kind of force come first, then the same muscles, then the rest; inside a group the gym first",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "name": "cursor",
             "required": false,
             "in": "query",

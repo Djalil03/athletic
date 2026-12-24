@@ -39,6 +39,10 @@ export type ListExercisesParams = {
   category?: ListExercisesCategoryItem[];
   level?: ListExercisesLevel;
   /**
+   * Replacing this exercise (task 066): while nothing is typed, the same primary muscles and the same kind of force come first, then the same muscles, then the rest; inside a group the gym first
+   */
+  similarTo?: string;
+  /**
    * nextCursor of the previous page
    */
   cursor?: string;

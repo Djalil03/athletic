@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { correctionOf, SaveCorrectionBar, updateCorrectionSet } from '@/features/correct-workout';
 import { SetRow } from '@/features/log-set';
@@ -12,6 +12,10 @@ interface Props {
   workout: WorkoutHistoryItemDto;
   onSaved: () => void;
   onLocked: () => void;
+  /** «Отмена»: the page goes back to the feed. */
+  onCancel: () => void;
+  /** Whether the weights, reps or note differ from the saved ones: the page asks before leaving. */
+  onDirtyChange?: (dirty: boolean) => void;
 }
 
 const NOTE_MAX = 1000;
@@ -21,10 +25,20 @@ const NOTE_MAX = 1000;
  * sets, but only weights, reps and the note change — nothing is added, removed, moved or
  * replaced, and there is no tick: every set here was done.
  */
-export function CorrectWorkoutNotebook({ workout, onSaved, onLocked }: Props) {
+export function CorrectWorkoutNotebook({
+  workout,
+  onSaved,
+  onLocked,
+  onCancel,
+  onDirtyChange,
+}: Props) {
   const { t } = useTranslation();
   const [c, setC] = useState(() => correctionOf(workout));
   const phase = workout.phase ?? 'accumulation';
+  // Unsaved edits (task 066): the page asks before leaving.
+  const [initial] = useState(() => JSON.stringify(correctionOf(workout)));
+  const dirty = JSON.stringify(c) !== initial;
+  useEffect(() => onDirtyChange?.(dirty), [dirty, onDirtyChange]);
 
   return (
     <div className="flex flex-col gap-6">
@@ -90,6 +104,7 @@ export function CorrectWorkoutNotebook({ workout, onSaved, onLocked }: Props) {
         correction={c}
         onSaved={onSaved}
         onLocked={onLocked}
+        onCancel={onCancel}
       />
     </div>
   );
