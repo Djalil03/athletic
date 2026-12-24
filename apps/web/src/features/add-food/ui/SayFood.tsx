@@ -31,6 +31,7 @@ import {
   MAX_GRAMS,
   per100Of,
   stepGrams,
+  switchForm,
   totalOf,
   withGrams,
   writable,
@@ -38,6 +39,7 @@ import {
 } from '../model/say';
 
 const MAX_TEXT = 300;
+const formKey = (form: 'dry' | 'cooked') => (form === 'dry' ? 'say.formDry' : 'say.formCooked');
 /** «Частое» of the meal as examples: 3 to 5 (SPEC app-v2 N3). */
 const EXAMPLES = { min: 3, max: 5 } as const;
 
@@ -265,6 +267,20 @@ export function SayFood({
                   >
                     <div className="flex items-center gap-2">
                       <span className="body min-w-0 flex-1">{l.name}</span>
+                      {l.form && l.alternative && (
+                        <button
+                          type="button"
+                          aria-label={t('say.formSwitch', {
+                            name: l.name,
+                            form: t(formKey(l.form)),
+                            other: t(formKey(l.alternative.form)),
+                          })}
+                          onClick={() => change(l.key, switchForm)}
+                          className="body-sm min-h-10 cursor-pointer rounded-pill bg-surface px-3 text-ink shadow-sm hover:shadow-[inset_0_0_0_1px_var(--line)]"
+                        >
+                          {t(formKey(l.form))}
+                        </button>
+                      )}
                       {(l.source === 'estimate' || l.amountEstimated) && (
                         <Badge>{t('say.approx')}</Badge>
                       )}

@@ -125,6 +125,25 @@ describe.skipIf(!hasDb)('food idea', () => {
     await http.get(`/api/me/nutrition/idea?date=${today}&localTime=4pm`).set(auth).expect(400);
   });
 
+  it('what is in the diary of today is not offered again, the frequent or the base (task 065)', async () => {
+    const { auth, meals } = await athlete('idea-eaten');
+    const [breakfast, lunch] = meals;
+    for (const d of [iso(-1), iso(-2)]) {
+      await eat(auth, lunch.id, 'chicken-breast-cooked', d, 150);
+      await eat(auth, lunch.id, 'buckwheat-cooked', d, 200);
+    }
+    // Today the chicken is eaten already, and the buckwheat's dry form: both are out.
+    await eat(auth, lunch.id, 'chicken-breast-cooked', today, 100);
+    await eat(auth, breakfast.id, 'buckwheat-dry', today, 30);
+    await eat(auth, breakfast.id, 'banana', today, 900);
+    const res = (await idea(auth, '16:00')).body as Idea;
+    expect(res.items.length).toBeGreaterThan(0);
+    const out = await Promise.all(
+      ['chicken-breast-cooked', 'buckwheat-cooked', 'buckwheat-dry', 'banana'].map(slugId),
+    );
+    expect(res.items.map((i) => i.food.id).filter((id) => out.includes(id))).toEqual([]);
+  });
+
   it('200 kcal left → none', async () => {
     const { auth, meals, targets } = await athlete('idea-full');
     // Sunflower oil: 899 kcal in 100 g, no protein — up to 200 kcal short of the target.

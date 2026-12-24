@@ -10036,6 +10036,43 @@
           "text"
         ]
       },
+      "ParsedAlternativeDto": {
+        "type": "object",
+        "properties": {
+          "foodId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "form": {
+            "type": "string",
+            "enum": [
+              "dry",
+              "cooked"
+            ]
+          },
+          "grams": {
+            "type": "number",
+            "description": "Its grams for the same phrase"
+          },
+          "per100": {
+            "description": "Per 100 g: the line is counted by it",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NutrientsDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "foodId",
+          "name",
+          "form",
+          "grams",
+          "per100"
+        ]
+      },
       "ParsedFoodDto": {
         "type": "object",
         "properties": {
@@ -10098,6 +10135,25 @@
           "amountEstimated": {
             "type": "boolean",
             "description": "No amount said: the usual portion («примерно»)"
+          },
+          "form": {
+            "type": "string",
+            "enum": [
+              "dry",
+              "cooked"
+            ],
+            "nullable": true,
+            "description": "Dry or cooked, where the base has the food both ways (task 065)"
+          },
+          "alternative": {
+            "nullable": true,
+            "description": "The other form of the same food: a tap switches the line to it",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ParsedAlternativeDto"
+              }
+            ]
           }
         },
         "required": [

@@ -327,4 +327,21 @@ describe.skipIf(!hasDb)('food in words', () => {
       expect(JSON.stringify(bad.body)).toContain('invalid_text');
     }
   });
+
+  it('task 065: the model’s «рис» is the cooked one; «сухой рис» and «гречневой крупы» the dry ones; the case of «кефира» does not matter', async () => {
+    const { auth } = await register('form-ai');
+    model = {
+      items: [
+        { name: 'рис', amount: 150, unit: 'g', amountEstimated: false },
+        { name: 'сухой рис', amount: 50, unit: 'g', amountEstimated: false },
+        { name: 'гречневой крупы', amount: 60, unit: 'g', amountEstimated: false },
+        { name: 'кефира', amount: 1, unit: 'cup', amountEstimated: false },
+      ],
+    };
+    const res = await parse(auth, 'обед: рис, сухой рис, крупа, кефир');
+    expect(res.mode).toBe('ai');
+    expect(res.items.map((i) => i.foodId)).toEqual(
+      await Promise.all(['rice-cooked', 'rice-dry', 'buckwheat-dry', 'kefir-2-5'].map(slugId)),
+    );
+  });
 });

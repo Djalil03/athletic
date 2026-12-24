@@ -27,6 +27,7 @@ export * from './foods';
 export * from './diary';
 export * from './workout-v2';
 export * from './idea';
+export * from './food-form';
 export * from './meal-parse';
 export * from './water';
 export * from './duration';

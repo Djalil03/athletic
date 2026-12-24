@@ -34,6 +34,8 @@ export const toFood = (r: Row): Food => ({
   measures: r.measures,
   hidden: r.hidden,
   ingredients: r.ingredients,
+  form: r.form,
+  counterpartId: r.counterpartId,
   updatedAt: r.updatedAt,
   translations: r.translations.map((t) => ({
     locale: t.locale,
@@ -221,7 +223,7 @@ export class DrizzleFoodRepository implements FoodRepository {
     userId: Id,
     locale: Locale,
     name: string,
-  ): Promise<{ food: Food; similarity: number } | null> {
+  ): Promise<{ food: Food; similarity: number; exact: boolean } | null> {
     const term = sql`exercise_search_text(${name}::text)`;
     const good = sql.raw(String(MEAL_PARSE.matchSimilarity));
     const rows = await this.db.transaction(async (tx) => {
@@ -230,7 +232,7 @@ export class DrizzleFoodRepository implements FoodRepository {
       await tx.execute(sql`
         select set_config('pg_trgm.similarity_threshold', ${threshold}, true),
           set_config('pg_trgm.word_similarity_threshold', ${threshold}, true)`);
-      return tx.execute<{ id: Id; sim: number }>(sql`
+      return tx.execute<{ id: Id; sim: number; exact: boolean }>(sql`
       with scored as (
       select f.id,
         max(greatest(
@@ -264,7 +266,7 @@ export class DrizzleFoodRepository implements FoodRepository {
           or ${term} <% exercise_search_text(t.aliases))
       group by f.id),
       ranked as (select *, greatest(name_sim, alias_sim) as sim from scored)
-      select id, sim from ranked
+      select id, sim, exact from ranked
       where head >= ${sql.raw(String(MEAL_PARSE.headSimilarity))}
         and (ours or own or estimate or sim >= ${sql.raw(String(MEAL_PARSE.offSimilarity))})
       -- Among the good matches: one's own, then our base (with its measures), then the same name
@@ -279,7 +281,7 @@ export class DrizzleFoodRepository implements FoodRepository {
     const best = rows.rows[0];
     if (!best) return null;
     const [food] = await this.byIds([best.id]);
-    return food ? { food, similarity: Number(best.sim) } : null;
+    return food ? { food, similarity: Number(best.sim), exact: best.exact } : null;
   }
 
   async ideaBase(): Promise<Food[]> {

@@ -13,7 +13,7 @@ import {
   sessionTranslations,
 } from '../schema.js';
 import { SEED_EXERCISES } from './exercises.js';
-import { SEED_ALIASES } from './foods/aliases.js';
+import { SEED_ALIASES, SEED_FORM_PAIRS } from './foods/aliases.js';
 import { SEED_FOODS } from './foods/index.js';
 import { CATALOG_V1 } from './catalog-v1.js';
 import { STREETLIFTING, type SeedProgram } from './streetlifting.js';
@@ -202,6 +202,7 @@ for (const a of SEED_ALIASES) {
   for (const [locale, words] of [
     ['ru', a.ru],
     ['kk', a.kk],
+    ['en', a.en ?? []],
   ] as const) {
     const t = food.translations.find((x) => x.locale === locale);
     if (!t || (locale === 'kk' && t.status === 'reviewed')) continue;
@@ -216,5 +217,31 @@ for (const a of SEED_ALIASES) {
   }
 }
 console.log(`food aliases: ${String(aliasesAdded)} added`);
+
+// Dry ↔ cooked (task 065): each of a pair points at the other; only where none is set yet.
+let pairsSet = 0;
+for (const [dry, cooked] of SEED_FORM_PAIRS) {
+  const [d, c] = await Promise.all(
+    [dry, cooked].map((slug) =>
+      db.query.foods.findFirst({
+        where: and(eq(foods.slug, slug), isNull(foods.ownerId)),
+        columns: { id: true, form: true },
+      }),
+    ),
+  );
+  if (!d || !c) {
+    console.warn(`form pair: no food ${!d ? dry : cooked}`);
+    continue;
+  }
+  if (d.form === null) {
+    await db.update(foods).set({ form: 'dry', counterpartId: c.id }).where(eq(foods.id, d.id));
+    pairsSet++;
+  }
+  if (c.form === null) {
+    await db.update(foods).set({ form: 'cooked', counterpartId: d.id }).where(eq(foods.id, c.id));
+    pairsSet++;
+  }
+}
+console.log(`food form pairs: ${String(pairsSet)} set`);
 
 await pool.end();

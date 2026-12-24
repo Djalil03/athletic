@@ -116,6 +116,54 @@ describe('SayFood (task 056, SPEC app-v2 N3)', () => {
     expect(new Set(entries.map((e) => e.clientId)).size).toBe(2);
   });
 
+  it('«200 г риса»: the cooked one shows «отварной»; a tap makes it dry, counted again; it is the dry one that is written (task 065)', async () => {
+    answer = {
+      mode: 'basic',
+      items: [
+        line({
+          text: 'риса',
+          foodId: 'rice-cooked',
+          name: 'Рис отварной',
+          grams: 200,
+          unit: 'g',
+          amount: 200,
+          kcal: 260,
+          protein: 5.4,
+          fat: 0.6,
+          carbs: 56.4,
+          form: 'cooked',
+          alternative: {
+            foodId: 'rice-dry',
+            name: 'Рис белый сухой',
+            form: 'dry',
+            grams: 200,
+            per100: { kcal: 344, protein: 6.7, fat: 0.7, carbs: 78.9 },
+          },
+        }),
+      ],
+    };
+    const { onDone } = renderSay();
+    const user = userEvent.setup();
+    await user.type(screen.getByLabelText('Что съели'), '200 г риса');
+    await user.click(screen.getByRole('button', { name: 'Посчитать' }));
+    expect(await screen.findByText('Рис отварной')).toBeTruthy();
+    expect(screen.getByText(/^Итого/).textContent).toContain('260 ккал');
+
+    await user.click(screen.getByRole('button', { name: /Рис отварной: отварной.*«сухой»/ }));
+    expect(screen.getByText('Рис белый сухой')).toBeTruthy();
+    expect(screen.getByText(/^Итого/).textContent).toContain('688 ккал');
+    expect(screen.getByRole('button', { name: /Рис белый сухой: сухой.*«отварной»/ })).toBeTruthy();
+
+    await user.click(screen.getByRole('button', { name: 'Добавить в «Завтрак»' }));
+    await waitFor(() => expect(onDone).toHaveBeenCalled());
+    expect(
+      posts('/entries').map((c) => [
+        (c.body as { foodId: string }).foodId,
+        (c.body as { grams: number }).grams,
+      ]),
+    ).toEqual([['rice-dry', 200]]);
+  });
+
   it('an estimate is «примерно» and gets a food of its own; not found leads to «Создать своё»', async () => {
     answer = {
       mode: 'ai',

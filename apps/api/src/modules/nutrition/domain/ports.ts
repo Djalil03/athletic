@@ -52,7 +52,7 @@ export interface FoodRepository {
     userId: Id,
     locale: Locale,
     name: string,
-  ): Promise<{ food: Food; similarity: number } | null>;
+  ): Promise<{ food: Food; similarity: number; exact: boolean } | null>;
   /**
    * Our base as the idea may take it (task 057): read-through products with a real serving (a
    * measure of 100 g or more), raw meat and fish left out.

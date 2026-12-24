@@ -35,6 +35,10 @@ export interface Food {
   measures: Measure[];
   hidden: boolean;
   translations: FoodTranslation[];
+  /** Dry or cooked, where the food has the other form in the base (task 065). */
+  form?: 'dry' | 'cooked' | null;
+  /** The same food the other way round: its dry for a cooked one and back. */
+  counterpartId?: Id | null;
   /** «Моё блюдо» (task 056): what it is made of; none for the rest. */
   ingredients?: FoodIngredient[] | null;
   /** When it last changed: the admin's form is checked against it (task 063). */

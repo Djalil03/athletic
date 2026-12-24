@@ -225,6 +225,13 @@ export const foods = pgTable(
       .$type<Measure[]>()
       .notNull()
       .default(sql`'[]'::jsonb`),
+    /**
+     * Dry or cooked, for the grains, pasta and pulses that come in both (task 065): the pair is
+     * data, not a guess from the name. Null for any other food.
+     */
+    form: text().$type<'dry' | 'cooked'>(),
+    /** The same food the other way (dry ↔ cooked); each of the pair points at the other. */
+    counterpartId: uuid().references((): AnyPgColumn => foods.id, { onDelete: 'set null' }),
     /** «Моё блюдо» (task 056): the foods and grams it is made of; null for the rest. */
     ingredients: jsonb().$type<{ foodId: string; grams: number }[]>(),
     /** Out of the search instead of deleted: the diary still points at it. */

@@ -5,6 +5,8 @@
  * Training periodisation, logs and nutrition. Clients are generated from this spec.
  * OpenAPI spec version: 0.1.0
  */
+import type { ParsedAlternativeDto } from './parsedAlternativeDto';
+import type { ParsedFoodDtoForm } from './parsedFoodDtoForm';
 import type { ParsedFoodDtoSource } from './parsedFoodDtoSource';
 import type { ParsedFoodDtoUnit } from './parsedFoodDtoUnit';
 
@@ -32,4 +34,14 @@ export interface ParsedFoodDto {
   needsConfirm: boolean;
   /** No amount said: the usual portion («примерно») */
   amountEstimated: boolean;
+  /**
+     * Dry or cooked, where the base has the food both ways (task 065)
+     * @nullable
+     */
+  form?: ParsedFoodDtoForm;
+  /**
+     * The other form of the same food: a tap switches the line to it
+     * @nullable
+     */
+  alternative?: ParsedAlternativeDto | null;
 }

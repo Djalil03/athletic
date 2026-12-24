@@ -44,6 +44,41 @@ export function withGrams(line: SayLine, grams: number): SayLine {
   };
 }
 
+/**
+ * The line as the other form of its food (task 065: «отварной» ↔ «сухой»): the same grams when
+ * they were said or set by hand, the other form's own portion when not; the values are counted
+ * again from its per 100 g. The line it was becomes the way back.
+ */
+export function switchForm(line: SayLine): SayLine {
+  const to = line.alternative;
+  if (!to || !line.foodId || !line.form) return line;
+  const edited = line.grams !== line.first.grams;
+  const grams = edited || line.unit === 'g' ? line.grams : to.grams;
+  const k = grams / 100;
+  const values = {
+    kcal: Math.round(to.per100.kcal * k),
+    protein: round1(to.per100.protein * k),
+    fat: round1(to.per100.fat * k),
+    carbs: round1(to.per100.carbs * k),
+  };
+  return {
+    ...line,
+    foodId: to.foodId,
+    name: to.name,
+    form: to.form,
+    grams,
+    ...values,
+    first: { grams, ...values },
+    alternative: {
+      foodId: line.foodId,
+      name: line.name,
+      form: line.form,
+      grams: line.grams,
+      per100: per100Of(line),
+    },
+  };
+}
+
 /** What goes into the meal: every line but those not found. */
 export const writable = (lines: readonly SayLine[]) => lines.filter((l) => l.source !== 'unknown');
 

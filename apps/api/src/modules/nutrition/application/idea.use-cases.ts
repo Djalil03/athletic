@@ -47,7 +47,7 @@ const portionOf = (f: Food) =>
  * «Идея под остаток» (task 057, SPEC app-v2 N7, decision 6): from 15:00, with at least 300 kcal and
  * 20 g of protein left and not closed for the day — a source of protein and a side that fit what is
  * left (core suggestIdea). The athlete's frequent foods first; our read-through base when they have
- * none of a kind. Null otherwise.
+ * none of a kind left — what is in the diary of the day is never offered again (065). Null otherwise.
  */
 @Injectable()
 export class NutritionIdea {
@@ -76,11 +76,18 @@ export class NutritionIdea {
       shift(this.clock.utcToday(), -FREQUENT.days),
       FREQUENT.take,
     );
-    const frequent = (await this.foods.byIds(frequentIds)).filter((f) => !f.hidden);
+    // What is in the diary of this day is not an idea (065): neither it, nor its other form.
+    const eaten = new Set(day.meals.flatMap((m) => m.entries.map((e) => e.food.id)));
+    for (const f of await this.foods.byIds([...eaten]))
+      if (f.counterpartId) eaten.add(f.counterpartId);
+    const frequent = (await this.foods.byIds(frequentIds)).filter(
+      (f) => !f.hidden && !eaten.has(f.id),
+    );
     const byFrequency = (a: Food, b: Food) => frequentIds.indexOf(a.id) - frequentIds.indexOf(b.id);
     frequent.sort(byFrequency);
-    const base = await this.foods.ideaBase();
-    // The frequent ones of a kind when there are any, else the base (SPEC: «сначала частые»).
+    const base = (await this.foods.ideaBase()).filter((f) => !eaten.has(f.id));
+    // The frequent ones of a kind when there are any left, else the base (SPEC: «сначала
+    // частые»; what was eaten today does not count as left).
     const pick = (test: (f: Food) => boolean) => {
       const mine = frequent.filter(test);
       return mine.length > 0 ? mine : base.filter(test);

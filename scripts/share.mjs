@@ -241,6 +241,19 @@ async function checkDatabase() {
         'have a password from the test code. What would be deleted: pnpm --filter @athletic/api db:clean-tests ' +
         '(after a backup and a look at the list: … db:clean-tests --yes)',
     );
+  // «200 г риса» is the cooked rice only once the migrations and the seed (dry ↔ cooked pairs,
+  // aliases) are applied to this database (task 065).
+  const paired = await withDatabase((client) =>
+    client
+      .query('select count(*)::int as n from foods where form is not null')
+      .then((r) => r.rows[0].n)
+      .catch(() => -1),
+  );
+  if (paired <= 0)
+    problems.push(
+      'the base of foods is not updated for «Словами» (dry ↔ cooked): «200 г риса» would be counted as dry rice. ' +
+        'Run pnpm db:migrate, then pnpm db:seed',
+    );
   if (problems.length > 0) fail(`the tunnel is not opened:\n  - ${problems.join('\n  - ')}`);
 }
 

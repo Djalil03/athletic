@@ -2,6 +2,7 @@ import {
   basicParse,
   MEAL_UNITS,
   nutrientsOf,
+  type FoodForm,
   type MealUnit,
   type MeasureKey,
   type Per100,
@@ -53,6 +54,16 @@ export interface MealItem {
 
 export type ParsedSource = 'base' | 'estimate' | 'unknown';
 
+/** The same food the other way round (task 065): dry for a cooked one, cooked for a dry one. */
+export interface ParsedAlternative {
+  foodId: Id;
+  name: string;
+  form: FoodForm;
+  /** Its grams for the same phrase: as said, or its own usual portion. */
+  grams: number;
+  per100: Per100;
+}
+
 export interface ParsedFood {
   text: string;
   foodId: Id | null;
@@ -68,6 +79,9 @@ export interface ParsedFood {
   needsConfirm: boolean;
   /** The amount was not said: the usual portion, «примерно» (056). */
   amountEstimated: boolean;
+  /** Dry or cooked, for a food that has both in the base (065). */
+  form: FoodForm | null;
+  alternative: ParsedAlternative | null;
 }
 
 /** A unit of the phrase as a measure of a food. */
@@ -112,7 +126,7 @@ const gramsOutside = (item: MealItem) =>
  */
 export function resolveMealItem(
   item: MealItem,
-  match: { food: Food; name: string } | null,
+  match: { food: Food; name: string; alternative?: { food: Food; name: string } | null } | null,
 ): ParsedFood {
   const said = {
     amount: item.amount ?? null,
@@ -130,7 +144,9 @@ export function resolveMealItem(
       needsConfirm: grams > MEAL_PARSE.confirmGrams,
     };
   };
-  if (match)
+  if (match) {
+    const other = match.alternative;
+    const otherForm = other?.food.form;
     return {
       text: item.text,
       foodId: match.food.id,
@@ -138,7 +154,24 @@ export function resolveMealItem(
       ...said,
       ...line(gramsInBase(match.food, item), match.food),
       source: 'base',
+      form: match.food.form ?? null,
+      alternative:
+        other && otherForm
+          ? {
+              foodId: other.food.id,
+              name: other.name,
+              form: otherForm,
+              grams: round1(gramsInBase(other.food, item)),
+              per100: {
+                kcal: other.food.kcal,
+                protein: other.food.protein,
+                fat: other.food.fat,
+                carbs: other.food.carbs,
+              },
+            }
+          : null,
     };
+  }
   return {
     text: item.text,
     foodId: null,
@@ -146,6 +179,8 @@ export function resolveMealItem(
     ...said,
     ...line(gramsOutside(item), item.per100 ?? null),
     source: item.per100 ? 'estimate' : 'unknown',
+    form: null,
+    alternative: null,
   };
 }
 

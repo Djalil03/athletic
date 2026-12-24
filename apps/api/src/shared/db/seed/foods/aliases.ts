@@ -7,7 +7,21 @@ export interface SeedAliases {
   slug: string;
   ru: string[];
   kk: string[];
+  /** What English speakers say (task 065); optional. */
+  en?: string[];
 }
+
+/**
+ * Dry and cooked of one food (task 065): «200 г риса» is the cooked one, «сухого риса» the dry.
+ * [dry, cooked]; set once — a pair the admin area has changed is left as it is.
+ */
+export const SEED_FORM_PAIRS: [dry: string, cooked: string][] = [
+  ['buckwheat-dry', 'buckwheat-cooked'],
+  ['rice-dry', 'rice-cooked'],
+  ['pasta-dry', 'pasta-cooked'],
+  ['millet-dry', 'millet-cooked'],
+  ['bulgur-dry', 'bulgur-cooked'],
+];
 
 export const SEED_ALIASES: SeedAliases[] = [
   {
@@ -31,9 +45,19 @@ export const SEED_ALIASES: SeedAliases[] = [
     ru: ['курица жареная', 'окорочок', 'бедро'],
     kk: ['қуырылған тауық'],
   },
-  { slug: 'buckwheat-cooked', ru: ['гречка', 'гречка варёная'], kk: ['қарақұмық'] },
-  { slug: 'rice-cooked', ru: ['рис', 'рис варёный'], kk: ['күріш'] },
-  { slug: 'pasta-cooked', ru: ['макароны', 'паста', 'рожки'], kk: ['макарон'] },
+  {
+    slug: 'buckwheat-cooked',
+    ru: ['гречка', 'гречка варёная'],
+    kk: ['қарақұмық'],
+    en: ['buckwheat'],
+  },
+  { slug: 'rice-cooked', ru: ['рис', 'рис варёный'], kk: ['күріш'], en: ['rice', 'white rice'] },
+  {
+    slug: 'pasta-cooked',
+    ru: ['макароны', 'паста', 'рожки'],
+    kk: ['макарон'],
+    en: ['pasta', 'spaghetti', 'macaroni'],
+  },
   { slug: 'egg', ru: ['яйцо', 'яйца', 'яичко'], kk: ['жұмыртқа'] },
   { slug: 'fried-eggs', ru: ['яичница', 'глазунья'], kk: ['қуырылған жұмыртқа'] },
   { slug: 'bread-white', ru: ['хлеб', 'хлебушек', 'хлеб пшеничный'], kk: ['нан'] },

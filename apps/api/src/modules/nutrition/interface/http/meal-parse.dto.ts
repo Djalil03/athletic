@@ -1,6 +1,7 @@
 import { LOCALES, MEAL_UNITS, type Locale, type MealUnit } from '@athletic/core';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsIn, IsOptional, IsString, Matches, MaxLength } from 'class-validator';
+import { NutrientsDto } from './diary.dto.js';
 
 export class MealParseInputDto {
   @ApiProperty({ maxLength: 300, example: 'картошка вареная с курицей' })
@@ -26,6 +27,15 @@ export class MealParseInputDto {
   date?: string;
 }
 
+export class ParsedAlternativeDto {
+  @ApiProperty() foodId: string;
+  @ApiProperty() name: string;
+  @ApiProperty({ enum: ['dry', 'cooked'] }) form: 'dry' | 'cooked';
+  @ApiProperty({ description: 'Its grams for the same phrase' }) grams: number;
+  @ApiProperty({ type: () => NutrientsDto, description: 'Per 100 g: the line is counted by it' })
+  per100: NutrientsDto;
+}
+
 export class ParsedFoodDto {
   @ApiProperty({ description: 'The words of the phrase it comes from' }) text: string;
   @ApiPropertyOptional({ type: String, nullable: true, description: 'Found in the base' })
@@ -46,6 +56,18 @@ export class ParsedFoodDto {
   @ApiProperty({ description: 'Over 3 kg: to be confirmed, as an entry is' }) needsConfirm: boolean;
   @ApiProperty({ description: 'No amount said: the usual portion («примерно»)' })
   amountEstimated: boolean;
+  @ApiPropertyOptional({
+    enum: ['dry', 'cooked'],
+    nullable: true,
+    description: 'Dry or cooked, where the base has the food both ways (task 065)',
+  })
+  form: 'dry' | 'cooked' | null;
+  @ApiPropertyOptional({
+    type: () => ParsedAlternativeDto,
+    nullable: true,
+    description: 'The other form of the same food: a tap switches the line to it',
+  })
+  alternative: ParsedAlternativeDto | null;
 }
 
 export class MealParseDto {
